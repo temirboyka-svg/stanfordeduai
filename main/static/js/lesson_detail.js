@@ -82,47 +82,101 @@ function clearUnsubmittedCode(){
     });
 }
 
-let compilerTabSwitchPending = false;
-let compilerTabSwitchTimeout;
+let compilerWindow = null;
+let compilerLaunchPending = false;
+let compilerWindowFocused = false;
 
-function expectCompilerTabSwitch(){
-    compilerTabSwitchPending = true;
-    window.clearTimeout(compilerTabSwitchTimeout);
-    compilerTabSwitchTimeout = window.setTimeout(function(){
-        if(!document.hidden){
-            compilerTabSwitchPending = false;
-        }
-    }, 3000);
+function openCompilerWindow(event){
+    const link = event.currentTarget;
+    compilerLaunchPending = true;
+    compilerWindowFocused = true;
+
+    const popup = window.open(
+        link.href,
+        'stanfordEduAICompiler',
+        'popup,width=1200,height=850'
+    );
+
+    if(!popup){
+        compilerLaunchPending = false;
+        compilerWindowFocused = false;
+        return;
+    }
+
+    event.preventDefault();
+    compilerWindow = popup;
+    popup.focus();
 }
 
 function clearCodeWhenLeaving(){
-    if(!compilerTabSwitchPending){
-        clearUnsubmittedCode();
+    if(compilerLaunchPending || compilerWindowFocused){
+        return;
     }
+
+    if(compilerWindow && !compilerWindow.closed){
+        window.setTimeout(function(){
+            if(!compilerLaunchPending && !compilerWindowFocused){
+                clearUnsubmittedCode();
+            }
+        }, 250);
+        return;
+    }
+
+    clearUnsubmittedCode();
 }
 
-function resetCompilerTabSwitch(){
-    compilerTabSwitchPending = false;
-    window.clearTimeout(compilerTabSwitchTimeout);
-}
+window.addEventListener('message', function(event){
+    if(
+        event.origin !== window.location.origin
+        || event.source !== compilerWindow
+        || !event.data
+        || event.data.type !== 'stanford-compiler-focus'
+    ){
+        return;
+    }
+
+    compilerLaunchPending = false;
+    compilerWindowFocused = event.data.focused === true;
+
+    if(
+        !compilerWindowFocused
+        && document.hidden
+        && event.data.openerFocused !== true
+    ){
+        window.setTimeout(function(){
+            if(
+                document.hidden
+                && compilerWindow
+                && !compilerWindow.closed
+                && !compilerWindowFocused
+            ){
+                clearUnsubmittedCode();
+            }
+        }, 300);
+    }
+});
 
 document.addEventListener('DOMContentLoaded', function(){
     document
     .querySelectorAll('.compiler-launch-link')
     .forEach(function(link){
-        link.addEventListener('click', expectCompilerTabSwitch);
+        link.addEventListener('click', openCompilerWindow);
     });
 });
 
 window.addEventListener('pagehide', clearUnsubmittedCode);
-window.addEventListener('pageshow', clearUnsubmittedCode);
+window.addEventListener('pageshow', function(){
+    clearUnsubmittedCode();
+    compilerLaunchPending = false;
+    compilerWindowFocused = false;
+});
 window.addEventListener('blur', clearCodeWhenLeaving);
-window.addEventListener('focus', resetCompilerTabSwitch);
 document.addEventListener('visibilitychange', function(){
     if(document.hidden){
         clearCodeWhenLeaving();
     }else{
-        resetCompilerTabSwitch();
+        compilerLaunchPending = false;
+        compilerWindowFocused = false;
     }
 });
 
