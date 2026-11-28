@@ -29,12 +29,32 @@
                 <div class="quiz-field-grid">
                     <div class="quiz-field">
                         <label for="{{ form.course.id_for_label }}">Kurs</label>
-                        {{ form.course }}
+                        {% with selected_course=form.course.value|stringformat:"s" %}
+                        <select id="id_course" name="course" class="form-select" required>
+                            <option value="">Kursni tanlang</option>
+                            {% for course in form.fields.course.queryset %}
+                            <option value="{{ course.pk }}" {% if selected_course == course.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ course.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% endwith %}
                         {{ form.course.errors }}
                     </div>
                     <div class="quiz-field">
                         <label for="{{ form.lesson.id_for_label }}">Dars / mavzu</label>
-                        {{ form.lesson }}
+                        {% with selected_lesson=form.lesson.value|stringformat:"s" %}
+                        <select id="id_lesson" name="lesson" class="form-select" required>
+                            <option value="">Dars / mavzuni tanlang</option>
+                            {% for lesson_option in form.fields.lesson.queryset %}
+                            <option value="{{ lesson_option.pk }}"
+                                    data-course-id="{{ lesson_option.course_id }}"
+                                    {% if selected_lesson == lesson_option.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ lesson_option.title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% endwith %}
                         {{ form.lesson.errors }}
                     </div>
                 </div>

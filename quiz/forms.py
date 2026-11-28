@@ -9,23 +9,6 @@ from .models import (
 )
 
 
-class LessonCourseSelect(forms.Select):
-    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
-        option = super().create_option(
-            name,
-            value,
-            label,
-            selected,
-            index,
-            subindex=subindex,
-            attrs=attrs,
-        )
-        lesson = getattr(value, "instance", None)
-        if lesson is not None:
-            option["attrs"]["data-course-id"] = str(lesson.course_id)
-        return option
-
-
 class QuizForm(forms.ModelForm):
     course = forms.ModelChoiceField(
         queryset=Course.objects.none(),
@@ -75,9 +58,6 @@ class QuizForm(forms.ModelForm):
             self.fields["lesson"].queryset = Lesson.objects.filter(
                 course__in=courses
             ).select_related("course").order_by("course__title", "order", "title")
-            self.fields["lesson"].widget = LessonCourseSelect(
-                attrs={"class": "form-select"}
-            )
             self.fields["lesson"].label = "Dars / mavzu"
             if lesson is not None:
                 self.initial.setdefault("course", lesson.course_id)

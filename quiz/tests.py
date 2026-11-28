@@ -51,6 +51,11 @@ class TeacherQuizCreationTests(TestCase):
         self.assertTemplateUsed(response, "teacher_panel/quiz_add.html")
         self.assertContains(response, "Kurs va darsni tanlang")
         self.assertContains(response, "Dars / mavzu")
+        self.assertContains(response, self.lesson.title)
+        self.assertContains(
+            response,
+            f'data-course-id="{self.course.id}"',
+        )
 
     def test_teacher_can_create_quiz_for_lesson(self):
         response = self.client.post(
