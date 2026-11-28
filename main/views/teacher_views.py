@@ -1,7 +1,8 @@
 from .common import *
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
 from main.services.statistics_service import teacher_dashboard_statistics
-from quiz.forms import QuizForm
+from quiz.forms import AnswerOptionForm, QuestionForm, QuizForm
+from quiz.services.question_service import QuestionService
 from quiz.services.quiz_service import QuizService
 
 
@@ -333,12 +334,18 @@ def teacher_quiz_questions(request, quiz_id):
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
         return redirect('/')
 
-    questions = Question.objects.filter(quiz=quiz).order_by("order")
+    questions = Question.objects.filter(
+        quiz=quiz
+    ).prefetch_related("options").order_by("order")
 
     return render(
         request,
         "teacher_panel/questions.html",
-        {"quiz": quiz, "questions": questions}
+        {
+            "quiz": quiz,
+            "questions": questions,
+            "question_count": questions.count(),
+        }
     )
 
 
@@ -349,27 +356,22 @@ def teacher_question_add(request, quiz_id):
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
         return redirect('/')
 
-    if request.method == "POST":
-        Question.objects.create(
-            quiz=quiz,
-            title=request.POST.get("title"),
-            question_type=request.POST.get("question_type", "single"),
-            explanation=request.POST.get("explanation", ""),
-            expected_answer=request.POST.get("expected_answer", ""),
-            expected_code=request.POST.get("expected_code", ""),
-            difficulty=request.POST.get("difficulty", "easy"),
-            points=request.POST.get("points", 1) or 1,
-            time_limit=request.POST.get("time_limit", 60) or 60,
-            order=request.POST.get("order", 1) or 1,
-            image=request.FILES.get("image"),
-            code=request.POST.get("code", "")
-        )
+    form = QuestionForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        question = QuestionService.create(form, quiz)
+        messages.success(request, "Savol muvaffaqiyatli yaratildi.")
+        if question.question_type in ("single", "multiple", "true_false"):
+            return redirect("teacher_question_options", question.id)
         return redirect("teacher_quiz_questions", quiz.id)
 
     return render(
         request,
         "teacher_panel/question_add.html",
-        {"quiz": quiz}
+        {"quiz": quiz, "form": form}
     )
 
 
@@ -430,7 +432,11 @@ def teacher_question_options(request, question_id):
     return render(
         request,
         "teacher_panel/options.html",
-        {"question": question, "options": options}
+        {
+            "question": question,
+            "options": options,
+            "quiz": question.quiz,
+        }
     )
 
 
@@ -441,20 +447,23 @@ def teacher_option_add(request, question_id):
     if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
         return redirect('/')
 
-    if request.method == "POST":
-        AnswerOption.objects.create(
-            question=question,
-            text=request.POST.get("text"),
-            image=request.FILES.get("image"),
-            is_correct=(request.POST.get("is_correct") == "on"),
-            order=request.POST.get("order", 1) or 1
-        )
+    form = AnswerOptionForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        option = form.save(commit=False)
+        option.question = question
+        option.order = question.options.count() + 1
+        option.save()
+        messages.success(request, "Javob varianti qo'shildi.")
         return redirect("teacher_question_options", question.id)
 
     return render(
         request,
         "teacher_panel/option_add.html",
-        {"question": question}
+        {"question": question, "form": form}
     )
 
 

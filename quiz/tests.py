@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from main.models import Course, Lesson, UserProfile
-from quiz.models import Quiz
+from quiz.models import AnswerOption, Question, Quiz
 
 
 class TeacherQuizCreationTests(TestCase):
@@ -63,3 +63,42 @@ class TeacherQuizCreationTests(TestCase):
         self.assertEqual(quiz.lesson, self.lesson)
         self.assertEqual(quiz.title, "Fractions quiz")
         self.assertTemplateUsed(response, "teacher_panel/tests.html")
+
+    def test_teacher_can_add_question_and_answer_option(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Fractions quiz",
+        )
+
+        response = self.client.post(
+            reverse("teacher_question_add", args=[quiz.id]),
+            {
+                "title": "What is 1/2 as a decimal?",
+                "question_type": "single",
+                "difficulty": "easy",
+                "points": 1,
+                "time_limit": 60,
+                "is_required": "on",
+                "is_active": "on",
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        question = Question.objects.get(quiz=quiz)
+        self.assertTemplateUsed(response, "teacher_panel/options.html")
+
+        response = self.client.post(
+            reverse("teacher_option_add", args=[question.id]),
+            {
+                "text": "0.5",
+                "is_correct": "on",
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        option = AnswerOption.objects.get(question=question)
+        self.assertEqual(option.text, "0.5")
+        self.assertTrue(option.is_correct)
+        self.assertTemplateUsed(response, "teacher_panel/options.html")
