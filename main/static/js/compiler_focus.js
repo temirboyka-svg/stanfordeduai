@@ -1,5 +1,6 @@
 (function(){
     let pasteWarningTimer;
+    let blurReportTimer;
 
     function reportFocus(focused){
         if(!window.opener || window.opener.closed){
@@ -107,11 +108,15 @@
     );
 
     window.addEventListener('focus', function(){
+        window.clearTimeout(blurReportTimer);
         reportFocus(true);
     });
 
     window.addEventListener('blur', function(){
-        reportFocus(false);
+        window.clearTimeout(blurReportTimer);
+        blurReportTimer = window.setTimeout(function(){
+            reportFocus(document.hasFocus());
+        }, 200);
     });
 
     window.addEventListener('beforeunload', function(){

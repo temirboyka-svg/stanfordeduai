@@ -151,7 +151,7 @@ window.addEventListener('message', function(event){
             ){
                 clearUnsubmittedCode();
             }
-        }, 300);
+        }, 600);
     }
 });
 
@@ -163,9 +163,12 @@ document.addEventListener('DOMContentLoaded', function(){
     });
 });
 
-window.addEventListener('pagehide', clearUnsubmittedCode);
+window.addEventListener('pagehide', function(){
+    if(!compilerLaunchPending && !compilerWindowFocused){
+        clearUnsubmittedCode();
+    }
+});
 window.addEventListener('pageshow', function(){
-    clearUnsubmittedCode();
     compilerLaunchPending = false;
     compilerWindowFocused = false;
 });
