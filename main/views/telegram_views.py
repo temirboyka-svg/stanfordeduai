@@ -12,7 +12,7 @@ def generate_telegram_token(request):
 
     profile.save(update_fields=["telegram_token"])
 
-    bot_username = getattr(settings, "BOT_USERNAME", "smartedu_ai_bot")
+    bot_username = getattr(settings, "BOT_USERNAME", "stanfordeduai_bot")
 
     return redirect(
         f"https://t.me/{bot_username}?start={profile.telegram_token}"
