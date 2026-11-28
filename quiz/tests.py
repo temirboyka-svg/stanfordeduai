@@ -133,7 +133,9 @@ class TeacherQuizCreationTests(TestCase):
         response = self.client.get(
             reverse("chat_updates", args=[self.lesson.id])
         )
-        answer_payload = response.json()["questions"][0]["answers"][0]
+        question_payload = response.json()["questions"][0]
+        answer_payload = question_payload["answers"][0]
+        self.assertEqual(question_payload["user_name"], "Ali Valiyev")
         self.assertEqual(answer_payload["author_name"], "O'qituvchi Testov")
         self.assertEqual(answer_payload["author_role"], "O'qituvchi")
 

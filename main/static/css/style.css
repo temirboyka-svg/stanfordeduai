@@ -779,11 +779,48 @@ border:1px solid #ddd;
     line-height:1.6;
 }
 
-.answer-author{
-   margin-bottom:8px;
-   color:#176b36;
-   font-size:13px;
-   font-weight:700;
+.qa-message-heading{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:7px 10px;
+    margin-bottom:10px;
+}
+
+.qa-message-tag{
+    display:inline-flex;
+    align-items:center;
+    min-height:23px;
+    padding:3px 8px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.question-tag{
+    color:#2755a1;
+    background:#dce9ff;
+}
+
+.answer-tag{
+    color:#176b36;
+    background:#d4f1dc;
+}
+
+.qa-message-author{
+    color:#24334c;
+    font-size:13px;
+    font-weight:700;
+}
+
+.message.student .bubble{
+    background:#f0f5ff;
+    border-left:4px solid #4778d0;
+}
+
+.message.mentor .bubble{
+    background:#eaf7ed;
+    border-left:4px solid #28a745;
 }
 
 .message-date{

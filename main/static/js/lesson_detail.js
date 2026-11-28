@@ -183,7 +183,7 @@ function loadChat(){
 
 }
 
-  const safeUser = escapeHtml(q.user);
+  const safeUser = escapeHtml(q.user_name || q.user);
   const safeQuestion = escapeHtml(q.question);
   const safeCreatedAt = escapeHtml(q.created_at);
   const safeAttachment = q.attachment ? escapeHtml(q.attachment) : null;
@@ -199,9 +199,10 @@ function loadChat(){
 
     <div class="bubble">
 
-        <b>${safeUser}</b>
-
-        <br><br>
+        <div class="qa-message-heading">
+            <span class="qa-message-tag question-tag">O'quvchi savoli</span>
+            <strong class="qa-message-author">${safeUser}</strong>
+        </div>
 
         ${safeQuestion}
 
@@ -299,8 +300,9 @@ onclick="event.stopPropagation(); replyToQuestion(this.dataset.questionId, this.
 
                     <div class="bubble mentor-bubble">
 
-                        <div class="answer-author">
-                            ${safeAuthorRole}: ${safeAuthorName}
+                        <div class="qa-message-heading answer-author">
+                            <span class="qa-message-tag answer-tag">${safeAuthorRole} javobi</span>
+                            <strong class="qa-message-author">${safeAuthorName}</strong>
                         </div>
 
                         ${safeAnswer}

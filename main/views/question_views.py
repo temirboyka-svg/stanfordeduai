@@ -109,6 +109,8 @@ def chat_updates(request, lesson_id):
 
             'user': q.user.username,
 
+            'user_name': q.user.get_full_name().strip() or q.user.username,
+
             'question': q.question,
 
             'status': q.status,

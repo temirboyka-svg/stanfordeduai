@@ -297,13 +297,12 @@ Savol-javob
 
 <div class="bubble">
 
-    {% if request.user.userprofile.role == 'mentor' or request.user.userprofile.role == 'admin' %}
-
-    <div class="question-user">
-        {{ q.user.username }}
+    <div class="qa-message-heading">
+        <span class="qa-message-tag question-tag">O'quvchi savoli</span>
+        <strong class="qa-message-author">
+            {{ q.user.get_full_name|default:q.user.username }}
+        </strong>
     </div>
-
-    {% endif %}
 
     <div class="message-text">
             {{ q.question }}
@@ -363,17 +362,19 @@ Savol-javob
 
 <div class="bubble mentor-bubble">
 
-    <div class="answer-author">
+    <div class="qa-message-heading answer-author">
         {% if answer.mentor.userprofile.role == "teacher" %}
-            O'qituvchi
+            <span class="qa-message-tag answer-tag">O'qituvchi javobi</span>
         {% elif answer.mentor.userprofile.role == "mentor" %}
-            Mentor
+            <span class="qa-message-tag answer-tag">Mentor javobi</span>
         {% elif answer.mentor.userprofile.role == "admin" %}
-            Administrator
+            <span class="qa-message-tag answer-tag">Administrator javobi</span>
         {% else %}
-            Javob bergan
-        {% endif %}:
-        {{ answer.mentor.get_full_name|default:answer.mentor.username }}
+            <span class="qa-message-tag answer-tag">Javob</span>
+        {% endif %}
+        <strong class="qa-message-author">
+            {{ answer.mentor.get_full_name|default:answer.mentor.username }}
+        </strong>
     </div>
 
     <div class="message-text">
