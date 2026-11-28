@@ -6,7 +6,7 @@ from main.permissions import superuser_required
 def admin_dashboard(request):
     context = {
         'students_count':
-            User.objects.count(),
+            UserProfile.objects.filter(role='student').count(),
         'courses_count':
             Course.objects.count(),
         'lessons_count':

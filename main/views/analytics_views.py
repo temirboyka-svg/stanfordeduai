@@ -133,7 +133,7 @@ def results_list(request):
 @superuser_required
 def ai_statistics(request):
 
-    students_count = User.objects.count()
+    students_count = UserProfile.objects.filter(role='student').count()
 
     courses_count = Course.objects.count()
 
