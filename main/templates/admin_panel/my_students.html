@@ -1,0 +1,71 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container">
+
+<h2>
+
+👨‍🎓 Mening talabalarim
+
+</h2>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Username</th>
+
+<th>Ism</th>
+
+<th>Familiya</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in students %}
+
+<tr>
+
+<td>
+
+{{ item.student.id }}
+
+</td>
+
+<td>
+
+{{ item.student.username }}
+
+</td>
+
+<td>
+
+{{ item.student.first_name }}
+
+</td>
+
+<td>
+
+{{ item.student.last_name }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

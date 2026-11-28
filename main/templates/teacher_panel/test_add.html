@@ -1,0 +1,36 @@
+{% extends "teacher_panel/teacher_base.html" %}
+
+{% block content %}
+
+<h3>Yangi Quiz yaratish</h3>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Nomi</label>
+        <input type="text" name="title" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Tavsif</label>
+        <textarea name="description" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Vaqt (minut)</label>
+        <input type="number" name="time_limit" value="30" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>O'tish bali (%)</label>
+        <input type="number" name="passing_score" value="60" class="form-control">
+    </div>
+
+    <button class="btn btn-success">
+        Saqlash
+    </button>
+
+</form>
+
+{% endblock %}

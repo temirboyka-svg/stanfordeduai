@@ -1,0 +1,439 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ course.title }}</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#f5f7fb;
+}
+
+.navbar{
+background:#0f172a;
+padding:20px;
+}
+
+.menu{
+display:flex;
+justify-content:center;
+gap:40px;
+}
+
+.menu a{
+color:white;
+text-decoration:none;
+font-weight:bold;
+}
+
+.hero{
+max-width:1400px;
+margin:40px auto;
+background:white;
+border-radius:30px;
+overflow:hidden;
+box-shadow:0 15px 40px rgba(0,0,0,.08);
+display:grid;
+grid-template-columns:1fr 1fr;
+}
+
+.hero-left{
+padding:60px;
+}
+
+.badge{
+display:inline-block;
+background:#dbeafe;
+color:#2563eb;
+padding:10px 20px;
+border-radius:50px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+.hero-left h1{
+font-size:55px;
+color:#0f172a;
+margin-bottom:20px;
+}
+
+.hero-left p{
+font-size:18px;
+line-height:1.8;
+color:#64748b;
+margin-bottom:30px;
+}
+
+.btn{
+display:inline-block;
+padding:15px 30px;
+background:#2563eb;
+color:white;
+text-decoration:none;
+border-radius:12px;
+font-weight:bold;
+border:none;
+cursor:pointer;
+}
+
+.hero-right img{
+width:100%;
+max-height:600px;
+object-fit:contain;
+display:block;
+}
+
+.stats{
+max-width:1400px;
+margin:40px auto;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+}
+
+.stat{
+background:white;
+padding:30px;
+text-align:center;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+
+.stat h2{
+font-size:35px;
+color:#2563eb;
+margin-bottom:10px;
+}
+
+.section{
+max-width:1400px;
+margin:50px auto;
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+
+.section h2{
+margin-bottom:25px;
+color:#0f172a;
+}
+
+.features{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.feature{
+background:#f8fafc;
+padding:20px;
+border-radius:15px;
+}
+
+.feature h3{
+color:#2563eb;
+margin-bottom:10px;
+}
+
+.lessons-grid{
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(300px,1fr));
+gap:25px;
+margin-top:30px;
+}
+
+.lesson-card{
+background:#f8fafc;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+}
+
+.lesson-number{
+width:50px;
+height:50px;
+border-radius:50%;
+background:#2563eb;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+.lesson-card h3{
+margin-bottom:20px;
+min-height:60px;
+}
+
+.footer{
+background:#0f172a;
+color:white;
+padding:50px;
+margin-top:70px;
+text-align:center;
+}
+
+@media(max-width:900px){
+
+.hero{
+grid-template-columns:1fr;
+}
+
+.hero-left{
+padding:30px;
+}
+
+.hero-left h1{
+font-size:40px;
+}
+
+.stats{
+grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+<div class="menu">
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Dashboard</a>
+
+<a href="/courses/">Kurslar</a>
+
+</div>
+
+</nav>
+
+<div class="hero">
+
+<div class="hero-left">
+
+<span class="badge">
+
+🎓 SmartEdu AI Kursi
+
+</span>
+
+<h1>
+
+{{ course.title }}
+
+</h1>
+
+<p>
+
+{{ course.description }}
+
+</p>
+
+{% if enrollment %}
+
+
+{% if enrollment.status == 'pending' %}
+
+    <button
+    class="btn"
+    style="background:orange;">
+
+    🟡 So'rov yuborilgan
+
+    </button>
+
+{% elif enrollment.status == 'approved' %}
+
+    {% if lessons %}
+
+    <a
+    href="{% url 'lesson_detail' lessons.0.id %}"
+    class="btn">
+
+    🚀 Kursni Boshlash
+
+    </a>
+
+    {% endif %}
+
+{% elif enrollment.status == 'rejected' %}
+
+    <button
+    class="btn"
+    style="background:red;">
+
+    🔴 So'rov rad etilgan
+
+    </button>
+
+{% endif %}
+
+
+{% else %}
+
+<a
+href="{% url 'enroll_course' course.id %}"
+class="btn">
+
+📝 Kursga yozilish
+
+</a>
+
+{% endif %}
+
+</div>
+
+<div class="hero-right">
+
+<img src="{{ course.image.url }}">
+
+</div>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<h2>{{ lessons|length }}</h2>
+<p>Darslar</p>
+</div>
+
+<div class="stat">
+<h2>24/7</h2>
+<p>AI Yordamchi</p>
+</div>
+
+<div class="stat">
+<h2>∞</h2>
+<p>Amaliyot</p>
+</div>
+
+<div class="stat">
+<h2>🏆</h2>
+<p>Sertifikat</p>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>📚 Kursda nimalarni o'rganasiz?</h2>
+
+<div class="features">
+
+<div class="feature">
+<h3>📖 Nazariya</h3>
+Kurs bo'yicha barcha nazariy bilimlar.
+</div>
+
+<div class="feature">
+<h3>💻 Amaliyot</h3>
+Real loyihalar va amaliy mashqlar.
+</div>
+
+<div class="feature">
+<h3>📝 Testlar</h3>
+Bilimlarni mustahkamlovchi testlar.
+</div>
+
+<div class="feature">
+<h3>🤖 AI Yordamchi</h3>
+Sun'iy intellekt yordamida ishlash.
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>📚 Kurs Darslari</h2>
+
+<div class="lessons-grid">
+
+{% for lesson in lessons %}
+
+<div class="lesson-card">
+
+<div class="lesson-number">
+
+{{ lesson.order }}
+
+</div>
+
+<h3>
+
+{{ lesson.title }}
+
+</h3>
+
+<a
+href="{% url 'lesson_detail' lesson.id %}"
+class="btn">
+
+Ochish
+
+</a>
+
+</div>
+
+{% empty %}
+
+<p>
+
+Bu kurs uchun darslar mavjud emas.
+
+</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<div class="footer">
+
+<h2>
+
+SmartEdu AI
+
+</h2>
+
+<p>
+
+Bilim bilan kelajak sari!
+
+</p>
+
+</div>
+
+</body>
+</html>

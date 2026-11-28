@@ -1,0 +1,167 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>
+
+📚 Kurs qo'shish
+
+</h2>
+
+<form
+method="POST"
+enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<div class="mb-3">
+
+<label>
+
+Kurs nomi
+
+</label>
+
+<input
+type="text"
+name="title"
+class="form-control">
+
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">
+        ⚙️ Kurs funksiyalari
+    </div>
+
+    <div class="card-body">
+
+        <div class="form-check form-switch mb-3">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_blockly"
+                id="show_blockly"
+                {% if course.show_blockly %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_blockly">
+
+                💻 Blockly Python ko'rsatilsin
+
+            </label>
+
+        </div>
+
+        <div class="form-check form-switch mb-3">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_html_compiler"
+                id="show_html_compiler"
+                {% if course.show_html_compiler %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_html_compiler">
+
+                🌐 HTML Compiler ko'rsatilsin
+
+            </label>
+
+        </div>
+
+        <div class="form-check form-switch">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_compiler"
+                id="show_compiler"
+                {% if course.show_compiler %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_compiler">
+
+                🐍 Python Compiler ko'rsatilsin
+
+            </label>
+
+        </div>
+
+    </div>
+</div>
+
+<div class="form-group">
+
+<label>O‘qituvchi</label>
+
+<select
+    name="teacher"
+    class="form-control">
+
+    {% for teacher in teachers %}
+
+    <option value="{{ teacher.id }}">
+
+    {{ teacher.first_name }}
+    {{ teacher.last_name }}
+
+    </option>
+
+    {% endfor %}
+
+ </select>
+
+</div>
+
+
+<div class="mb-3">
+
+<label>
+
+Tavsif
+
+</label>
+
+<textarea
+name="description"
+class="form-control"
+rows="5"></textarea>
+
+</div>
+
+
+<div class="mb-3">
+
+<label>
+
+Kurs rasmi
+
+</label>
+
+<input
+type="file"
+name="image"
+class="form-control">
+
+</div>
+
+<button
+class="btn btn-success">
+
+Saqlash
+
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

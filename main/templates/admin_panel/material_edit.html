@@ -1,0 +1,70 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h1>✏️ Qo'llanmani tahrirlash</h1>
+
+<form
+method="post"
+enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<select name="lesson">
+
+{% for lesson in lessons %}
+
+<option
+value="{{ lesson.id }}"
+{% if lesson.id == material.lesson.id %}
+selected
+{% endif %}
+>
+
+{{ lesson.title }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<br><br>
+
+<input
+type="text"
+name="title"
+value="{{ material.title }}"
+required>
+
+<br><br>
+
+{% if material.file %}
+
+<a
+href="{{ material.file.url }}"
+target="_blank">
+
+📎 Joriy fayl
+
+</a>
+
+<br><br>
+
+{% endif %}
+
+<input
+type="file"
+name="file">
+
+<br><br>
+
+<button type="submit">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+{% endblock %}

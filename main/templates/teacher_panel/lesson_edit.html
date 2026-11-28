@@ -1,0 +1,93 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card lesson-edit-card">
+
+    <h2 class="lesson-edit-title">
+        ✏️ Darsni tahrirlash
+    </h2>
+
+    <br>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <label>Dars nomi</label>
+        <br>
+
+        <input
+            type="text"
+            name="title"
+            value="{{ lesson.title }}"
+            required
+            class="lesson-edit-input">
+
+        <br><br>
+
+        <label>Video URL</label>
+        <br>
+
+        <input
+            type="url"
+            name="video_url"
+            value="{{ lesson.video_url }}"
+            class="lesson-edit-input">
+
+        <br><br>
+
+        <label>QR Code URL</label>
+        <br>
+
+        <input
+            type="url"
+            name="qr_image"
+            value="{{ lesson.qr_image }}"
+            class="lesson-edit-input">
+
+        <br><br>
+
+        <label>Dars tartibi</label>
+        <br>
+
+        <input
+            type="number"
+            name="order"
+            value="{{ lesson.order }}"
+            min="1"
+            class="lesson-edit-input">
+
+        <br><br>
+
+        <label>Dars matni</label>
+        <br>
+
+        <textarea
+            name="content"
+            rows="12"
+            class="lesson-edit-textarea">{{ lesson.content }}</textarea>
+
+        <br><br>
+
+        <button
+            type="submit"
+            class="btn lesson-edit-btn">
+
+            💾 Saqlash
+
+        </button>
+
+        <a
+            href="{% url 'teacher_course_detail' lesson.course.id %}"
+            class="btn lesson-back-btn">
+
+            ↩ Ortga
+
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

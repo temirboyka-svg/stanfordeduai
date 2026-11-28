@@ -1,0 +1,81 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<h1>📥 Topshirilgan vazifalar</h1>
+
+<table>
+
+<tr>
+
+<th>Talaba</th>
+<th>Vazifa</th>
+<th>Fayl</th>
+<th>Status</th>
+<th>Ball</th>
+<th>Amal</th>
+
+</tr>
+
+{% for s in submissions %}
+
+<tr>
+
+<td>
+
+{{ s.student.first_name }}
+{{ s.student.last_name }}
+
+</td>
+
+<td>
+
+{{ s.assignment.title }}
+
+</td>
+
+<td>
+
+{% if s.file %}
+
+<a href="{{ s.file.url }}">
+
+📎 Fayl
+
+</a>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{{ s.get_status_display }}
+
+</td>
+
+<td>
+
+{{ s.score }}
+
+</td>
+
+<td>
+
+<a
+href="{% url 'teacher_check_submission' s.id %}"
+class="btn">
+
+Tekshirish
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

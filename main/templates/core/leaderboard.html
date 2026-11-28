@@ -1,0 +1,74 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+
+
+<title>Reyting jadvali</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<div class="card"
+style="max-width:800px;width:95%;margin:40px auto;">
+
+<h1>Eng yaxshi foydalanuvchilar</h1>
+
+<table border="1"
+width="100%"
+cellpadding="10">
+
+<tr>
+
+<th>Foydalanuvchi</th>
+
+<th>Ball</th>
+
+</tr>
+
+{% for leader in leaders %}
+
+<tr>
+
+<td>
+
+{{ leader.user.username }}
+
+</td>
+
+<td>
+
+{{ leader.score }}
+
+ball
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+
+<a href="/dashboard/" class="back-btn">
+
+    Boshqaruv paneliga qaytish
+
+</a>
+
+</div>
+
+</body>
+</html>

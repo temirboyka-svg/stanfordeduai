@@ -1,0 +1,204 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block title %}
+{{ course.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ========================================== -->
+    <!-- Header -->
+    <!-- ========================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+
+                📚 {{ course.title }}
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Kurs darslari va ularning boshqaruvi
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href=" {% url 'lesson_add_course' course.id %}"
+               class="btn btn-success">
+
+                <i class="fas fa-plus"></i>
+
+                Dars qo'shish
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- Lessons -->
+    <!-- ========================================== -->
+
+    <div class="row">
+
+        {% for lesson in lessons %}
+
+        <div class="col-lg-6 mb-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+
+                            <h5 class="fw-bold">
+
+                                📖 {{ lesson.title }}
+
+                            </h5>
+
+                            <small class="text-muted">
+
+                                Lesson ID :
+                                {{ lesson.id }}
+
+                            </small>
+
+                        </div>
+
+                        <span class="badge bg-primary">
+
+                            Lesson
+
+                        </span>
+
+                    </div>
+
+                    <hr>
+
+                                        <!-- ========================================== -->
+                    <!-- Lesson Actions -->
+                    <!-- ========================================== -->
+
+                    <div class="d-grid gap-2">
+
+                        <a href="{% url 'lesson_edit' lesson.id %}"
+                           class="btn btn-outline-primary">
+
+                            <i class="fas fa-edit"></i>
+
+                            Darsni tahrirlash
+
+                        </a>
+
+                        <a href="{% url 'quiz:quiz_by_lesson' lesson.id %}"
+                           class="btn btn-outline-success">
+
+                            <i class="fas fa-list-check"></i>
+
+                            Quizni boshqarish
+
+                        </a>
+
+
+                    <a href="{% url 'admin_lesson_assignments' lesson.id %}"
+                       class="btn btn-outline-warning">
+
+                        📋 Vazifalar
+
+                    </a>
+
+                    <a href="{% url 'admin_lesson_materials' lesson.id %}"
+                       class="btn btn-outline-info">
+
+                        📚 Materiallar
+
+                    </a>
+
+
+                        <a href="{% url 'lesson_delete' lesson.id %}"
+                           class="btn btn-outline-danger"
+                           onclick="return confirm('Darsni o‘chirishni tasdiqlaysizmi?')">
+
+                            <i class="fas fa-trash"></i>
+
+                            Darsni o‘chirish
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="alert alert-warning text-center">
+
+                <h5 class="mb-2">
+
+                    📚 Hozircha dars mavjud emas
+
+                </h5>
+
+                <p class="mb-3">
+
+                    Ushbu kurs uchun hali birorta ham dars qo'shilmagan.
+
+                </p>
+
+               <a href="{% url 'lesson_add_course' course.id %}"
+                   class="btn btn-success">
+
+                    <i class="fas fa-plus"></i>
+
+                    Birinchi darsni qo'shish
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+        </div>
+
+    <!-- ========================================== -->
+    <!-- Footer -->
+    <!-- ========================================== -->
+
+    <div class="mt-4">
+
+        <a href="{% url 'courses_list' %}"
+           class="btn btn-secondary">
+
+            <i class="fas fa-arrow-left"></i>
+
+            Kurslar ro'yxatiga qaytish
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

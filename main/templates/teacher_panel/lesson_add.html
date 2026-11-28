@@ -1,0 +1,70 @@
+
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card lesson-card">
+
+<h1 class="lesson-title">
+    ➕ Dars qo'shish
+</h1>
+
+<form method="post">
+
+{% csrf_token %}
+
+<label><b>Dars nomi</b></label>
+
+<input
+type="text"
+name="title"
+placeholder="Masalan: Python O'zgaruvchilar"
+required
+class="lesson-input">
+
+<label><b>Video URL</b></label>
+
+<input
+type="url"
+name="video_url"
+placeholder="https://youtube.com/..."
+class="lesson-input">
+
+<label><b>QR Code URL</b></label>
+
+<input
+type="url"
+name="qr_image"
+placeholder="QR rasm havolasi"
+class="lesson-input">
+
+<label><b>Dars tartibi</b></label>
+
+<input
+type="number"
+name="order"
+value="1"
+class="lesson-input">
+
+<label><b>Dars matni</b></label>
+
+<textarea
+name="content"
+rows="15"
+placeholder="Dars matnini kiriting..."
+class="lesson-textarea"></textarea>
+
+<button
+type="submit"
+class="btn lesson-save-btn">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,839 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils.text import slugify
+
+
+
+class Test(models.Model):
+
+    lesson = models.ForeignKey(
+
+        'Lesson',
+
+        on_delete=models.CASCADE,
+
+        null=True,
+
+        blank=True
+
+    )
+
+    question = models.TextField()
+
+    option1 = models.CharField(
+        max_length=255
+    )
+
+    option2 = models.CharField(
+        max_length=255
+    )
+
+    option3 = models.CharField(
+        max_length=255
+    )
+
+    option4 = models.CharField(
+        max_length=255
+    )
+
+    correct_answer = models.CharField(
+        max_length=255
+    )
+
+    image = models.ImageField(
+        upload_to="tests/",
+        blank=True,
+        null=True,
+    )
+
+    code = models.TextField(
+        blank=True,
+        default=""
+    )
+
+    explanation = models.TextField(
+        blank=True,
+        default=""
+    )
+
+    difficulty = models.CharField(
+        max_length=20,
+        choices=[
+            ("easy", "Easy"),
+            ("medium", "Medium"),
+            ("hard", "Hard"),
+        ],
+        default="easy"
+    )
+
+    points = models.PositiveIntegerField(
+        default=1
+    )
+
+    time_limit = models.PositiveIntegerField(
+        default=60,
+        help_text="Seconds"
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    order = models.PositiveIntegerField(
+        default=1
+    )
+
+
+
+
+
+class Question(models.Model):
+
+    QUESTION_TYPES = [
+
+        ("single", "Single Choice"),
+
+        ("multiple", "Multiple Choice"),
+
+        ("true_false", "True / False"),
+
+        ("text", "Short Answer"),
+
+        ("code", "Code"),
+
+        ("essay", "Essay"),
+
+    ]
+
+    test = models.ForeignKey(
+        Test,
+        on_delete=models.CASCADE,
+        related_name="questions"
+    )
+
+    title = models.TextField()
+
+    image = models.ImageField(
+        upload_to="questions/",
+        blank=True,
+        null=True
+    )
+
+    code = models.TextField(
+        blank=True
+    )
+
+    explanation = models.TextField(
+        blank=True
+    )
+
+    question_type = models.CharField(
+        max_length=20,
+        choices=QUESTION_TYPES,
+        default="single"
+    )
+
+    difficulty = models.CharField(
+        max_length=20,
+        default="easy"
+    )
+
+    points = models.PositiveIntegerField(
+        default=1
+    )
+
+    time_limit = models.PositiveIntegerField(
+        default=60
+    )
+
+    order = models.PositiveIntegerField(
+        default=1
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+
+        ordering = ["order"]
+
+    def __str__(self):
+
+        return self.title[:60]
+
+
+
+
+
+class Choice(models.Model):
+
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name="choices"
+    )
+
+    text = models.TextField()
+
+    image = models.ImageField(
+        upload_to="choices/",
+        blank=True,
+        null=True
+    )
+
+    is_correct = models.BooleanField(
+        default=False
+    )
+
+    order = models.PositiveIntegerField(
+        default=1
+    )
+
+    def __str__(self):
+
+        return self.text[:50]
+
+
+
+class Result(models.Model):
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    lesson = models.ForeignKey(
+        'Lesson',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+    score = models.IntegerField()
+
+    total_questions = models.IntegerField(
+        default=10
+    )
+
+    percentage = models.IntegerField(
+        default=0
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+
+        unique_together = (
+            'user',
+            'lesson'
+        )
+
+    def __str__(self):
+
+        return f"{self.user.username} - {self.score}"
+
+
+
+class Course(models.Model):
+
+    
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='teacher_courses'
+    )
+
+
+    title = models.CharField(
+        max_length=200
+    )
+
+    description = models.TextField()
+
+    image = models.ImageField(
+        upload_to='courses/'
+    )
+
+    show_blockly = models.BooleanField(
+        default=False
+    )
+
+    show_html_compiler = models.BooleanField(
+        default=False
+    )
+
+    show_compiler = models.BooleanField(
+        default=False
+    )
+
+
+
+    def __str__(self):
+
+        return self.title
+
+
+
+class Lesson(models.Model):
+
+    course = models.ForeignKey(
+
+        Course,
+
+        on_delete=models.CASCADE
+
+    )
+
+    title = models.CharField(
+        max_length=200
+    )
+
+    video_url = models.URLField()
+
+    content = models.TextField()
+
+    qr_image = models.URLField(
+
+        blank=True,
+
+        null=True
+
+    )
+
+
+    order = models.IntegerField(
+        default=1
+    )
+
+    def __str__(self):
+
+        return self.title
+
+
+class LessonProgress(models.Model):
+
+    user = models.ForeignKey(
+
+        User,
+
+        on_delete=models.CASCADE
+
+    )
+
+    lesson = models.ForeignKey(
+
+        Lesson,
+
+        on_delete=models.CASCADE
+
+    )
+
+    completed = models.BooleanField(
+        default=False
+    )
+
+    score = models.IntegerField(
+        default=0
+    )
+
+    
+    def __str__(self):
+
+        return f"{self.user.username} - {self.lesson.title}"
+
+
+class Contact(models.Model):
+
+    name = models.CharField(
+        max_length=200
+    )
+
+    phone = models.CharField(
+        max_length=50
+    )
+
+    telegram = models.CharField(
+        max_length=100
+    )
+
+    message = models.TextField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+
+        return self.name
+
+class LessonQuestion(models.Model):
+
+
+    STATUS_CHOICES = (
+        ('pending', '🟡 Kutilmoqda'),
+        ('answered', '🟢 Javob berildi'),
+        ('closed', '🔴 Yopildi'),
+    )
+
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    question = models.TextField()
+
+    reply_to = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='replies'
+    )
+
+
+    attachment = models.FileField(
+        upload_to='question_files/',
+        blank=True,
+        null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.user.username} - {self.question[:50]}"
+
+
+class LessonMaterial(models.Model):
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE
+    )
+
+    title = models.CharField(
+        max_length=255
+    )
+
+    file = models.FileField(
+        upload_to='materials/'
+    )
+
+    def __str__(self):
+        return self.title
+
+
+class Assignment(models.Model):
+
+    ASSIGNMENT_TYPES = (
+
+        ('text', 'Text'),
+
+        ('code', 'Code'),
+
+        ('file', 'File'),
+
+    )
+
+    LEVEL_CHOICES = (
+
+        ('easy', '🟢 Oson'),
+
+        ('medium', '🟡 O‘rta'),
+
+        ('hard', '🔴 Qiyin'),
+
+    )
+
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE
+    )
+
+    title = models.CharField(
+        max_length=255
+    )
+
+    description = models.TextField()
+
+    assignment_type = models.CharField(
+        max_length=20,
+        choices=ASSIGNMENT_TYPES,
+        default='text'
+    )
+
+    score = models.IntegerField(
+        default=5
+    )
+
+    level = models.CharField(
+        max_length=20,
+        choices=LEVEL_CHOICES,
+        default='easy'
+    )
+
+    def __str__(self):
+        return self.title
+
+
+class AssignmentSubmission(models.Model):
+
+
+    assignment = models.ForeignKey(
+        Assignment,
+        on_delete=models.CASCADE
+    )
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    message = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    attachment = models.FileField(
+        upload_to='assignment_files/',
+        blank=True,
+        null=True
+    )
+
+    score = models.IntegerField(
+        default=0
+    )
+
+    STATUS_CHOICES = (
+
+
+        ('pending', '🟡 Kutilmoqda'),
+
+        ('checked', '🟢 Tekshirildi'),
+
+
+    )
+
+    status = models.CharField(
+
+
+        max_length = 20,
+
+    choices = STATUS_CHOICES,
+
+    default = 'pending'
+
+
+    )
+
+
+
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.student.username} - {self.assignment.title}"
+
+    compiler_image = models.ImageField(
+        upload_to='compiler_results/',
+        blank=True,
+        null=True
+    )
+
+
+class AssignmentReply(models.Model):
+
+
+    submission = models.ForeignKey(
+        AssignmentSubmission,
+        on_delete=models.CASCADE
+    )
+
+    mentor = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    message = models.TextField()
+
+    score = models.IntegerField(
+        default=0
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.mentor.username
+
+
+class LessonAnswer(models.Model):
+
+    question = models.ForeignKey(
+        LessonQuestion,
+        on_delete=models.CASCADE,
+        related_name='answers'
+    )
+
+    mentor = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    answer = models.TextField()
+
+    attachment = models.FileField(
+        upload_to='answer_files/',
+        blank=True,
+        null=True
+    )
+    
+
+    # YANGI QATOR
+    reply_to = models.ForeignKey(
+        LessonQuestion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reply_answers'
+    )
+
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.answer[:50]
+
+class MentorNotification(models.Model):
+
+    question = models.ForeignKey(
+        LessonQuestion,
+        on_delete=models.CASCADE
+    )
+
+    is_read = models.BooleanField(
+        default=False
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+
+
+class MentorStudent(models.Model):
+    mentor = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='mentor_students'
+    )
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='student_mentors'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        unique_together = (
+            'mentor',
+            'student'
+        )
+
+    def __str__(self):
+        return f"{self.mentor.username} -> {self.student.username}"
+
+
+class ChatAttachment(models.Model):
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    question = models.TextField()
+
+    file = models.FileField(
+        upload_to='chat_files/'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.user.username
+
+
+class MentorComment(models.Model):
+    mentor = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='mentor_comments'
+    )
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='student_comments'
+    )
+
+    comment = models.TextField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+
+
+
+class Certificate(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE
+    )
+
+    certificate_id = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    score = models.FloatField(
+        default=0
+    )
+
+    issued_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.certificate_id
+
+
+
+class CourseEnrollment(models.Model):
+
+    STATUS_CHOICES = (
+
+        ('pending', '🟡 Kutilmoqda'),
+
+        ('approved', '🟢 Tasdiqlandi'),
+
+        ('rejected', '🔴 Rad etildi'),
+
+    )
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+
+        unique_together = (
+            'student',
+            'course'
+        )
+
+    def __str__(self):
+
+        return f"{self.student.username} - {self.course.title}"
+
+
+
+
+class UserProfile(models.Model):
+    ROLE_CHOICES = (
+        ('student', 'Student'),
+        ('mentor', 'Mentor'),
+        ('teacher', 'Teacher'),
+        ('admin', 'Admin'),
+    )
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE
+    )
+
+    role = models.CharField(
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default='student'
+    )
+
+    telegram_chat_id = models.CharField(
+
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    telegram_token = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
+    )
+
+    dark_mode = models.BooleanField(
+        default=False
+    )
+
+    profile_image = models.ImageField(
+        upload_to='profiles/',
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return self.user.username

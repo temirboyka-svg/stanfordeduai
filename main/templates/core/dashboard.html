@@ -1,0 +1,364 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>Boshqaruv paneli</title>
+
+
+
+
+  <link rel="stylesheet" href="{% static 'css/core.css' %}">
+
+
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>
+        SmartEdu AI Boshqaruv paneli
+    </h1>
+
+    <p>
+
+        Xush kelibsiz:
+
+        {{ request.user.first_name }}
+
+        {{ request.user.last_name }}
+
+    </p>
+
+
+    <div class="profile-circle">
+
+        <a href="/profile/">
+            👤
+        </a>
+
+    </div>
+
+</header>
+
+
+
+
+<nav class="dashboard-nav">
+
+    <a href="/">Bosh sahifa</a>
+
+    
+    <a href="/logout/">
+
+        Boshqaruv panelidan chiqish
+
+    </a>
+
+
+
+
+
+
+
+    {% if request.user.userprofile.role == 'mentor' or request.user.userprofile.role == 'admin' %}
+
+        <a href="{% url 'mentor_notifications' %}"
+        class="notification-link">
+
+        🔔
+
+        {% if mentor_unread_count > 0 %}
+        <span class="notification-badge">
+            {{ mentor_unread_count }}
+        </span>
+        {% endif %}
+
+
+        </a>
+
+        {% else %}
+
+        <a href="{% url 'notifications' %}"
+        class="notification-link">
+
+
+        🔔
+
+        {% if unread_count > 0 %}
+        <span class="notification-badge">
+            {{ unread_count }}
+        </span>
+        {% endif %}
+
+
+        </a>
+
+        {% endif %}
+
+
+
+
+</nav>
+
+<section class="dashboard-hero">
+
+    <h1>
+
+        Siz tizimga muvaffaqiyatli kirdingiz
+
+    </h1>
+
+    <br><br><br><br>
+
+    <p class="hero-description">
+
+        AI asosidagi ta’lim platformasiga xush kelibsiz
+
+    </p>
+
+</section>
+
+<section class="statistics-section">
+
+
+<h1 class="statistics-title">
+
+    📊 O‘zlashtirish Statistikasi
+
+</h1>
+
+<div class="chart-wrapper">
+
+    <canvas id="progressChart"></canvas>
+
+</div>
+
+<h2 class="progress-title">
+
+    Umumiy progress:
+    {{ progress }}%
+
+</h2>
+
+<p class="completed-lessons">
+
+    Tugallangan darslar:
+
+    {{ completed_lessons }}
+
+    /
+
+    {{ total_lessons }}
+
+</p>
+
+
+</section>
+
+<!-- KURSLAR PROGRESSI -->
+
+<section class="courses-progress-section">
+
+<h2 class="courses-progress-title">
+
+📚 Kurslar Progressi
+
+</h2>
+
+{% for item in courses_progress %}
+
+<div class="course-progress-card">
+
+    <h3>{{ item.course.title }}</h3>
+
+    <p>
+        {{ item.completed }}/{{ item.total }}
+        dars tugallangan
+    </p>
+
+    <div class="progress-bar-container">
+
+        <div
+        class="progress-bar-fill"
+        style="width:{{ item.progress }}%;">
+        </div>
+
+    </div>
+
+    <p class="progress-percent">
+        {{ item.progress }}%
+    </p>
+
+</div>
+
+{% empty %}
+
+<p class="no-courses">
+
+Kurslar topilmadi
+
+</p>
+
+{% endfor %}
+
+</section>
+
+
+<section class="dashboard-cards dashboard-tools">
+
+    <div class="card dashboard-tool-card">
+
+        <h2 class="tool-title">
+
+            🤖 AI Chatbot
+
+        </h2>
+
+        <p class="tool-description">
+
+            Sun’iy intellekt yordamchisi
+
+        </p>
+
+        <a
+        href="/chatbot/" class="dashboard-tool-btn">
+
+            Ochish
+
+        </a>
+
+    </div>
+
+
+
+
+
+    <div class="card dashboard-tool-card">
+
+        <h2 class="tool-title">
+
+            🧪 Virtual laboratoriya
+
+        </h2>
+
+        <p class="tool-description">
+
+            Online compilatorlar
+
+        </p>
+
+        <a href="/compiler/" class="dashboard-tool-btn">
+
+            Sinab ko'rish
+
+        </a>
+
+    </div>
+
+
+<div class="card dashboard-tool-card">
+
+    <h2 class="tool-title">
+
+        🏆 Reyting
+
+    </h2>
+
+    <p class="tool-description">
+
+        Eng faol o‘quvchilar
+
+    </p>
+
+    <a
+    href="/leaderboard/"
+    class="dashboard-tool-btn">
+
+        Ko‘rish
+
+    </a>
+
+</div>
+
+
+
+
+
+
+
+
+    <div class="card dashboard-tool-card">
+
+<h2 class="tool-title">
+    🧩 Blockly Python
+</h2>
+
+<p class="tool-description text-center">
+    Pythonni bloklar orqali o‘rganish
+</p>
+
+<a href="/blockly-lab/" class="dashboard-tool-btn blockly-btn">
+
+Ochish
+
+</a>
+
+
+
+
+</div>
+
+
+
+
+<div class="card dashboard-tool-card">
+
+    <h2 class="tool-title">
+
+        📚 Kurslar
+
+    </h2>
+
+    <p class="tool-description">
+
+        Elektron darslik
+
+    </p>
+
+    <a
+    href="/courses/"
+    class="dashboard-tool-btn">
+
+        Ochish
+
+    </a>
+
+</div>
+
+</section>
+
+<script>
+
+const progressValue =
+    {{ progress|default:0 }};
+
+const remainingValue =
+    {{ remaining_progress|default:0 }};
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

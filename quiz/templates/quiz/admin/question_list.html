@@ -1,0 +1,358 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}Question Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                {{ quiz.title }}
+
+            </h2>
+
+            <p class="text-muted">
+
+                Question Management
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'quiz:quiz_list' %}"
+
+               class="btn btn-secondary">
+
+                ← Quiz List
+
+            </a>
+
+            <a href="{% url 'quiz:question_add' quiz.id %}"
+
+               class="btn btn-primary">
+
+                + Add Question
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Statistics -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6>Total Questions</h6>
+
+                    <h2>{{ questions.count }}</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6>Total Points</h6>
+
+                    <h2>
+
+                        {% for q in questions %}
+                            {% if forloop.first %}
+                            {% endif %}
+                        {% endfor %}
+                        --
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6>Active</h6>
+
+                    <h2 class="text-success">
+
+                        {{ questions.count }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6>Quiz Time</h6>
+
+                    <h2>
+
+                        {{ quiz.time_limit }} min
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Question</th>
+
+                        <th>Type</th>
+
+                        <th>Difficulty</th>
+
+                        <th>Points</th>
+
+                        <th>Time</th>
+
+                        <th>Options</th>
+
+                        <th>Status</th>
+
+                        <th width="250">
+
+                            Action
+
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for question in questions %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ question.order }}
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                {{ question.title|truncatechars:70 }}
+
+                            </strong>
+
+                            {% if question.image %}
+
+                            <br>
+
+                            <small class="text-success">
+
+                                📷 Image Attached
+
+                            </small>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge bg-info">
+
+                                {{ question.get_question_type_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if question.difficulty == "easy" %}
+
+                                <span class="badge bg-success">
+
+                                    Easy
+
+                                </span>
+
+                            {% elif question.difficulty == "medium" %}
+
+                                <span class="badge bg-warning">
+
+                                    Medium
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Hard
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ question.points }}
+
+                        </td>
+
+                        <td>
+
+                            {{ question.time_limit }} sec
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge bg-primary">
+
+                                {{ question.options.count }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if question.is_active %}
+
+                            <span class="badge bg-success">
+
+                                Active
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-danger">
+
+                                Disabled
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            
+                            <a href="{% url 'quiz:question_edit' question.id %}"
+
+                               class="btn btn-sm btn-warning">
+
+                                Edit
+
+                            </a>
+
+                            <a href="{% url 'quiz:question_delete' question.id %}"
+
+                               onclick="return confirm('Delete this question?')"
+
+                               class="btn btn-sm btn-danger">
+
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="9"
+
+                            class="text-center py-5">
+
+                            <h4>
+
+                                No Question Added
+
+                            </h4>
+
+                            <p>
+
+                                Click "Add Question"
+
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+<h1>
+
+📚 {{ course.title }}
+
+</h1>
+
+<br>
+
+<a
+href="{% url 'teacher_lesson_add' course.id %}"
+class="btn">
+
+➕ Dars qo'shish
+
+</a>
+
+<br><br>
+
+<table>
+
+<tr>
+
+<th>ID</th>
+
+<th>Dars</th>
+
+<th>Amal</th>
+
+</tr>
+
+{% for lesson in lessons %}
+
+<tr>
+
+<td>
+
+{{ lesson.id }}
+
+</td>
+
+<td>
+
+{{ lesson.title }}
+
+</td>
+
+
+<td>
+
+<a
+href="{% url 'teacher_lesson_edit' lesson.id %}"
+class="btn">
+
+✏️ Tahrirlash
+
+</a>
+
+<a
+href="{% url 'teacher_lesson_tests' lesson.id %}"
+class="btn">
+
+📝 Testlar
+
+</a>
+
+<a
+href="{% url 'teacher_lesson_assignments' lesson.id %}"
+class="btn">
+
+📋 Vazifalar
+
+</a>
+
+
+
+<a
+href="{% url 'teacher_materials' lesson.id %}"
+class="btn">
+
+📚 Qo'llanmalar
+
+</a>
+
+
+<a
+href="{% url 'teacher_lesson_delete' lesson.id %}"
+class="btn"
+onclick="return confirm('Dars o‘chirilsinmi?')">
+
+🗑 O‘chirish
+
+</a>
+
+
+    
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="3">
+
+Dars topilmadi
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

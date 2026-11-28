@@ -1,0 +1,96 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+<h1>✏️ Vazifani tahrirlash</h1>
+
+<form method="post">
+
+{% csrf_token %}
+
+<input
+type="text"
+name="title"
+value="{{ assignment.title }}"
+required>
+
+<br><br>
+
+<textarea
+name="description"
+rows="8">{{ assignment.description }}</textarea>
+
+<br><br>
+
+<input
+type="number"
+name="score"
+value="{{ assignment.score }}">
+
+<br><br>
+
+<select name="assignment_type">
+
+<option value="text"
+{% if assignment.assignment_type == 'text' %}
+selected
+{% endif %}
+>
+📝 Text
+</option>
+
+<option value="code"
+{% if assignment.assignment_type == 'code' %}
+selected
+{% endif %}
+>
+💻 Code
+</option>
+
+<option value="file"
+{% if assignment.assignment_type == 'file' %}
+selected
+{% endif %}
+>
+📎 File
+</option>
+
+</select>
+
+<br><br>
+
+
+<select name="level">
+
+<option value="easy"
+{% if assignment.level == 'easy' %}selected{% endif %}>
+🟢 Oson
+</option>
+
+<option value="medium"
+{% if assignment.level == 'medium' %}selected{% endif %}>
+🟡 O'rta
+</option>
+
+<option value="hard"
+{% if assignment.level == 'hard' %}selected{% endif %}>
+🔴 Qiyin
+</option>
+
+</select>
+
+<br><br>
+
+<button class="btn">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

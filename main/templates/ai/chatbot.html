@@ -1,0 +1,143 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Stanford EduAI</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+
+</head>
+
+<body>
+
+<nav>
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Boshqaruv paneli</a>
+
+
+</nav>
+
+<div class="chat-container">
+
+<h1>
+
+🤖 Stanford EduAI Yordamchi
+
+</h1>
+
+<p>
+
+Informatika va Python bo‘yicha
+savollar bering
+
+</p>
+
+<form method="POST" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+
+     <div class="file-upload-box">
+
+<label class="file-upload-btn file-upload-btn:hover">
+
++
+
+</label>
+
+<input
+id="fileInput"
+type="file"
+name="attachment"
+hidden>
+
+<span id="fileName">
+
+Fayl tanlanmagan
+
+</span>
+
+</div>
+
+
+
+<textarea
+name="question"
+placeholder="Savolingizni yozing..."
+required>
+
+
+
+</textarea>
+
+<br><br>
+
+<button class="btn">
+
+AI dan so‘rash
+
+</button>
+
+</form>
+
+{% if response %}
+
+<div class="response">
+
+<h2>AI Javob:</h2>
+
+
+
+<div class="ai-response">
+
+{{ response|linebreaks }}
+
+</div>
+
+
+
+
+</div>
+
+{% endif %}
+
+</div>
+
+<script>
+
+document
+.getElementById('fileInput')
+.addEventListener(
+
+'change',
+
+function(){
+
+document
+.getElementById('fileName')
+.innerText = this.files[0]
+? this.files[0].name
+: 'Fayl tanlanmagan';
+
+}
+
+);
+
+</script>
+
+
+</body>
+</html>

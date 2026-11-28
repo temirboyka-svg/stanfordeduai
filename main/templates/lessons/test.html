@@ -1,0 +1,192 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Online Test</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<nav>
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Boshqaruv paneli</a>
+
+<a href="/logout/">Chiqish</a>
+
+</nav>
+
+<div class="card"
+style="max-width:800px;width:95%;margin:40px auto;">
+
+<h1>Online Test</h1>
+
+<h2 id="timer"
+style="color:red;">
+20:00
+</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{% for quiz in quizzes %}
+
+<h2>{{ forloop.counter }}. {{ quiz.title }}</h2>
+
+<label>
+
+    <input
+    type="radio"
+    name="{{ quiz.id }}"
+    value="{{ quiz.option1 }}">
+
+    {{ quiz.option1 }}
+
+</label>
+
+<br><br>
+
+<label>
+
+    <input
+    type="radio"
+    name="{{ quiz.id }}"
+    value="{{ quiz.option2 }}">
+
+    {{ quiz.option2 }}
+
+</label>
+
+<br><br>
+
+<label>
+
+    <input
+    type="radio"
+    name="{{ quiz.id }}"
+    value="{{ quiz.option3 }}">
+
+    {{ quiz.option3 }}
+
+</label>
+
+<br><br>
+
+<label>
+
+    <input
+    type="radio"
+    name="{{ quiz.id }}"
+    value="{{ quiz.option4 }}">
+
+    {{ quiz.option4 }}
+
+</label>
+
+<br><br><br>
+
+{% endfor %}
+
+<button class="btn">
+
+    Testni yakunlash
+
+</button>
+
+</form>
+
+{% if score != None %}
+
+
+
+<hr>
+
+<h2>
+
+Natija:
+{{ score }}/{{ total_questions }}
+
+</h2>
+
+
+
+<h2>
+
+Foiz:
+{{ percentage }}%
+
+</h2>
+
+
+
+<h3 style="color:green;">
+
+AI tavsiya:
+
+{{ ai_message }}
+
+</h3>
+
+
+     {% if passed %}
+
+<br><br>
+
+<a href="/certificate/" class="btn">
+
+Sertifikatni yuklab olish
+
+</a>
+
+{% endif %}
+
+
+
+{% endif %}
+
+</div>
+
+<script>
+
+let time = 1200;
+
+let timer = document.getElementById("timer");
+
+setInterval(function(){
+
+let minutes =
+Math.floor(time / 60);
+
+let seconds =
+time % 60;
+
+timer.innerHTML =
+minutes + ":" + seconds;
+
+time--;
+
+if(time < 0){
+
+location.reload();
+
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>

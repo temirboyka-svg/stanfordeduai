@@ -1,0 +1,102 @@
+from django.urls import path
+from main.views.teacher_views import (
+    teacher_dashboard,
+    teacher_courses,
+    teacher_course_detail,
+    teacher_lesson_add,
+    teacher_lesson_edit,
+    teacher_lesson_delete,
+    teacher_lesson_tests,
+    teacher_test_add,
+    teacher_test_edit,
+    teacher_test_delete,
+    teacher_enrollments,
+    teacher_students,
+    approve_enrollment,
+    reject_enrollment,
+    teacher_quizzes,
+    teacher_quiz_add,
+    teacher_quiz_edit,
+    teacher_quiz_delete,
+    teacher_quiz_questions,
+    teacher_question_add,
+    teacher_question_edit,
+    teacher_question_delete,
+    teacher_question_options,
+    teacher_option_add,
+    teacher_option_edit,
+    teacher_option_delete,
+)
+from main.views.assignment_views import (
+    teacher_lesson_assignments,
+    teacher_assignment_add,
+    teacher_assignment_edit,
+    teacher_assignment_delete,
+    teacher_submissions,
+    teacher_check_submission,
+    teacher_materials,
+    teacher_material_add,
+    teacher_material_edit,
+    teacher_material_delete,
+)
+from main.views.analytics_views import teacher_statistics
+
+urlpatterns = [
+    path('teacher-dashboard/', teacher_dashboard, name='teacher_dashboard'),
+    path('teacher-dashboard/courses/', teacher_courses, name='teacher_courses'),
+    path('teacher-dashboard/course/<int:id>/', teacher_course_detail, name='teacher_course_detail'),
+
+    # Lessons
+    path('teacher-dashboard/course/<int:course_id>/lesson/add/', teacher_lesson_add, name='teacher_lesson_add'),
+    path('teacher-dashboard/lesson/<int:id>/edit/', teacher_lesson_edit, name='teacher_lesson_edit'),
+    path('teacher-dashboard/lesson/<int:id>/delete/', teacher_lesson_delete, name='teacher_lesson_delete'),
+    path('teacher-dashboard/lesson/<int:id>/tests/', teacher_lesson_tests, name='teacher_lesson_tests'),
+    path('teacher-dashboard/lesson/<int:id>/assignments/', teacher_lesson_assignments, name='teacher_lesson_assignments'),
+
+    # Tests (legacy)
+    path('teacher-dashboard/lesson/<int:lesson_id>/test/add/', teacher_test_add, name='teacher_test_add'),
+    path('teacher-dashboard/test/<int:id>/edit/', teacher_test_edit, name='teacher_test_edit'),
+    path('teacher-dashboard/test/<int:id>/delete/', teacher_test_delete, name='teacher_test_delete'),
+
+    # Assignments
+    path('teacher-dashboard/lesson/<int:lesson_id>/assignment/add/', teacher_assignment_add, name='teacher_assignment_add'),
+    path('teacher-dashboard/assignment/<int:id>/edit/', teacher_assignment_edit, name='teacher_assignment_edit'),
+    path('teacher-dashboard/assignment/<int:id>/delete/', teacher_assignment_delete, name='teacher_assignment_delete'),
+
+    # Submissions
+    path('teacher-dashboard/submissions/', teacher_submissions, name='teacher_submissions'),
+    path('teacher-dashboard/submission/<int:id>/', teacher_check_submission, name='teacher_check_submission'),
+
+    # Materials
+    path('teacher-dashboard/materials/<int:lesson_id>/', teacher_materials, name='teacher_materials'),
+    path('teacher-dashboard/materials/add/<int:lesson_id>/', teacher_material_add, name='teacher_material_add'),
+    path('teacher-dashboard/materials/edit/<int:material_id>/', teacher_material_edit, name='teacher_material_edit'),
+    path('teacher-dashboard/materials/delete/<int:material_id>/', teacher_material_delete, name='teacher_material_delete'),
+
+    # Enrollments
+    path('teacher-dashboard/enrollments/', teacher_enrollments, name='teacher_enrollments'),
+    path('teacher-dashboard/enrollment/<int:id>/approve/', approve_enrollment, name='approve_enrollment'),
+    path('teacher-dashboard/enrollment/<int:id>/reject/', reject_enrollment, name='reject_enrollment'),
+
+    # Students & Statistics
+    path('teacher-dashboard/students/', teacher_students, name='teacher_students'),
+    path('teacher-dashboard/statistics/', teacher_statistics, name='teacher_statistics'),
+
+    # Quizzes
+    path('teacher-dashboard/lesson/<int:lesson_id>/quizzes/', teacher_quizzes, name='teacher_quizzes'),
+    path('teacher-dashboard/lesson/<int:lesson_id>/quiz/add/', teacher_quiz_add, name='teacher_quiz_add'),
+    path('teacher-dashboard/quiz/<int:quiz_id>/edit/', teacher_quiz_edit, name='teacher_quiz_edit'),
+    path('teacher-dashboard/quiz/<int:quiz_id>/delete/', teacher_quiz_delete, name='teacher_quiz_delete'),
+    path('teacher-dashboard/quiz/<int:quiz_id>/questions/', teacher_quiz_questions, name='teacher_quiz_questions'),
+
+    # Quiz Questions
+    path('teacher-dashboard/quiz/<int:quiz_id>/question/add/', teacher_question_add, name='teacher_question_add'),
+    path('teacher-dashboard/question/<int:id>/edit/', teacher_question_edit, name='teacher_question_edit'),
+    path('teacher-dashboard/question/<int:id>/delete/', teacher_question_delete, name='teacher_question_delete'),
+
+    # Answer Options
+    path('teacher-dashboard/question/<int:question_id>/options/', teacher_question_options, name='teacher_question_options'),
+    path('teacher-dashboard/question/<int:question_id>/option/add/', teacher_option_add, name='teacher_option_add'),
+    path('teacher-dashboard/option/<int:id>/edit/', teacher_option_edit, name='teacher_option_edit'),
+    path('teacher-dashboard/option/<int:id>/delete/', teacher_option_delete, name='teacher_option_delete'),
+]

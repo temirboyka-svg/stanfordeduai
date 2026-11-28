@@ -1,0 +1,274 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}Review Answers{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                {{ quiz.title }}
+
+            </h2>
+
+            <p class="text-muted">
+
+                Review Your Answers
+
+            </p>
+
+        </div>
+
+        <a
+
+            href="{% url 'quiz:quiz_finish' attempt.id %}"
+
+            class="btn btn-secondary">
+
+            ← Back Result
+
+        </a>
+
+    </div>
+
+    {% for answer in answers %}
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header d-flex justify-content-between">
+
+            <strong>
+
+                Question {{ forloop.counter }}
+
+            </strong>
+
+            {% if answer.is_correct %}
+
+                <span class="badge bg-success">
+
+                    Correct
+
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-danger">
+
+                    Wrong
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- Question -->
+
+            <h5>
+
+                {{ answer.question.title }}
+
+            </h5>
+
+            {% if answer.question.image %}
+
+                <img
+
+                    src="{{ answer.question.image.url }}"
+
+                    class="img-fluid rounded my-3"
+
+                    style="max-height:300px;">
+
+            {% endif %}
+
+            {% if answer.question.code %}
+
+<pre class="bg-dark text-light rounded p-3 mt-3"><code>{{ answer.question.code }}</code></pre>
+
+            {% endif %}
+
+            <hr>
+
+            <!-- Options -->
+
+            {% if answer.question.question_type == "single" or answer.question.question_type == "true_false" %}
+
+                {% for option in answer.question.options.all %}
+
+                <div class="card mb-2">
+
+                    <div class="card-body">
+
+                        {% if answer.selected_option and answer.selected_option.id == option.id %}
+
+                            <strong>
+
+                                👤 Your Answer
+
+                            </strong>
+
+                        {% endif %}
+
+                        {% if option.is_correct %}
+
+                            <span class="badge bg-success ms-2">
+
+                                Correct Answer
+
+                            </span>
+
+                        {% endif %}
+
+                        <div class="mt-2">
+
+                            {{ option.text }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+            <!-- Short Text -->
+
+            {% if answer.question.question_type == "short_text" %}
+
+                <div class="alert alert-primary">
+
+                    <strong>Your Answer</strong>
+
+                    <hr>
+
+                    {{ answer.text_answer|default:"No answer" }}
+
+                </div>
+
+                <div class="alert alert-success">
+
+                    <strong>Expected Answer</strong>
+
+                    <hr>
+
+                    {{ answer.question.expected_answer }}
+
+                </div>
+
+            {% endif %}
+
+            <!-- Essay -->
+
+            {% if answer.question.question_type == "essay" %}
+
+                <div class="alert alert-primary">
+
+                    <strong>Your Essay</strong>
+
+                    <hr>
+
+                    {{ answer.text_answer|linebreaks }}
+
+                </div>
+
+            {% endif %}
+
+            <!-- Code -->
+
+            {% if answer.question.question_type == "code" %}
+
+<pre class="bg-dark text-light rounded p-3"><code>{{ answer.code_answer }}</code></pre>
+
+                <div class="alert alert-success mt-3">
+
+                    <strong>Expected Code</strong>
+
+                    <hr>
+
+<pre><code>{{ answer.question.expected_code }}</code></pre>
+
+                </div>
+
+            {% endif %}
+
+            <!-- Explanation -->
+
+            {% if answer.question.explanation %}
+
+                <div class="alert alert-info mt-4">
+
+                    <strong>
+
+                        Explanation
+
+                    </strong>
+
+                    <hr>
+
+                    {{ answer.question.explanation|linebreaks }}
+
+                </div>
+
+            {% endif %}
+
+            <!-- Score -->
+
+            <div class="mt-4">
+
+                <strong>
+
+                    Score:
+
+                </strong>
+
+                {{ answer.score }}
+
+                /
+
+                {{ answer.question.points }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+        <div class="alert alert-warning">
+
+            No answers found.
+
+        </div>
+
+    {% endfor %}
+
+    <div class="text-center mt-5">
+
+        <a
+
+            href="{% url 'quiz:quiz_start' quiz.id %}"
+
+            class="btn btn-primary btn-lg">
+
+            🔄 Try Again
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

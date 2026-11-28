@@ -1,0 +1,112 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+
+
+<div class="container">
+
+<h1>
+
+📝 Vazifani tekshirish
+
+</h1>
+
+<hr>
+
+<p>
+
+<b>Talaba:</b>
+
+{{ submission.student.first_name }} {{ submission.student.last_name }}
+
+
+<b>Vazifa:</b>
+
+{{ submission.assignment.title }}
+
+</p>
+
+<p>
+
+<b>Javob:</b>
+
+</p>
+
+{% if submission.assignment.assignment_type == 'code' %}
+
+<pre class="code-box">{{ submission.message }}</pre>
+
+{% else %}
+
+<div class="card p-3">
+    {{ submission.message|linebreaksbr }}
+</div>
+
+{% endif %}
+
+<br>
+
+{% if submission.attachment %}
+
+<a
+href="{{ submission.attachment.url }}"
+target="_blank"
+class="btn btn-info">
+
+📎 Javob faylni ochish
+
+</a>
+
+{% endif %}
+
+<hr>
+
+<form method="post">
+
+{% csrf_token %}
+
+<div class="mb-3">
+
+<label>
+
+Ball
+
+</label>
+
+<input
+type="number"
+name="score"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>
+
+Mentor izohi
+
+</label>
+
+<textarea
+name="message"
+class="form-control"
+rows="5"></textarea>
+
+</div>
+
+<button
+type="submit"
+class="btn btn-success">
+
+✅ Tekshirishni yakunlash
+
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

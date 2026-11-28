@@ -1,0 +1,292 @@
+/* lesson_detail  */
+.lesson-content{
+    background:#ffffff;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+    margin-top:20px;
+
+    font-size:20px;
+    line-height:1.9;
+    color:#334155;
+}
+
+.lesson-content h1{
+    color:#2563eb;
+    font-size:38px;
+    margin-bottom:20px;
+    border-bottom:3px solid #2563eb;
+    padding-bottom:10px;
+}
+
+.lesson-content h2{
+    color:#1d4ed8;
+    margin-top:30px;
+    margin-bottom:15px;
+}
+
+.lesson-content h3{
+    color:#1e40af;
+    margin-top:25px;
+    margin-bottom:10px;
+}
+
+.lesson-content ul{
+    margin-left:25px;
+    margin-top:10px;
+    margin-bottom:20px;
+}
+
+.lesson-content li{
+    margin-bottom:10px;
+}
+
+.lesson-content p{
+    margin-bottom:18px;
+}
+
+.lesson-content strong{
+    color:#111827;
+}
+
+.lesson-content blockquote{
+    background:#eff6ff;
+    border-left:5px solid #2563eb;
+    padding:15px;
+    border-radius:10px;
+    margin:20px 0;
+}
+
+.lesson-content code{
+    background:#f1f5f9;
+    padding:3px 8px;
+    border-radius:6px;
+    color:#dc2626;
+    font-family:Consolas, monospace;
+}
+
+.lesson-content pre{
+    background:#0f172a;
+    color:white;
+    padding:20px;
+    border-radius:12px;
+    overflow-x:auto;
+    margin:20px 0;
+}
+
+.collapsed{
+    max-height:300px;
+    overflow:hidden;
+    position:relative;
+}
+
+.collapsed::after{
+    content:'';
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:100px;
+    background:linear-gradient(transparent, white);
+}
+
+
+/* lesson_detail  */
+
+/* lesson_javascript  */
+
+
+.question-item{
+    cursor:pointer;
+}
+
+.reply-btn{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    padding:5px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.reply-btn:hover{
+    background:#0b5ed7;
+}
+
+.status-pending{
+    color:#ff9800;
+    font-weight:bold;
+}
+
+.status-answered{
+    color:green;
+    font-weight:bold;
+}
+
+.status-closed{
+    color:red;
+    font-weight:bold;
+}
+
+
+.reply-preview{
+    background:#eef5ff;
+    padding:10px;
+    border-left:4px solid #0d6efd;
+    margin-bottom:10px;
+    border-radius:8px;
+}
+
+
+/* lesson_detail aichatbot.html style */
+
+.chatbot-tab{
+    display:none;
+}
+
+.chatbot-frame{
+    width:100%;
+    height:800px;
+    border:none;
+    border-radius:15px;
+    background:white;
+}
+
+/* lesson_detail aichatbot.html style */
+
+
+/* lesson_detail  */
+
+.question-user{
+    font-weight:bold;
+    color:#0d6efd;
+    margin-bottom:8px;
+}
+
+
+.status-pending{
+    color:orange;
+    font-weight:bold;
+    display:block;
+    margin-top:8px;
+}
+
+
+.status-answered{
+    color:green;
+    font-weight:bold;
+    display:block;
+    margin-top:8px;
+}
+
+
+.status-closed{
+    color:red;
+    font-weight:bold;
+    display:block;
+    margin-top:8px;
+}
+
+
+.mentor-file-link{
+    color:#0d6efd;
+    font-weight:bold;
+    text-decoration:none;
+}
+
+.mentor-file-link:hover{
+    text-decoration:underline;
+}
+
+
+.answer-form{
+    margin-top:10px;
+    margin-bottom:30px;
+    padding:15px;
+    border-radius:12px;
+}
+
+
+.answer-textarea{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    resize:vertical;
+    min-height:120px;
+    font-size:15px;
+}
+
+.answer-textarea:focus{
+    outline:none;
+    border-color:#0d6efd;
+    box-shadow:0 0 0 3px rgba(13,110,253,.15);
+}
+
+
+.answer-submit{
+    margin-top:10px;
+    transition:.3s;
+}
+
+.answer-submit:hover{
+    transform:translateY(-2px);
+}
+
+
+
+.quiz-card{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:30px;
+
+margin:30px 0;
+
+border-radius:20px;
+
+background:white;
+
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.quiz-left{
+
+flex:1;
+
+}
+
+.quiz-right{
+
+text-align:center;
+
+}
+
+.quiz-info{
+
+margin-top:15px;
+
+display:flex;
+
+gap:20px;
+
+font-weight:bold;
+
+color:#666;
+
+}
+
+.quiz-card .btn{
+
+padding:12px 25px;
+
+font-size:18px;
+
+border-radius:12px;
+
+}

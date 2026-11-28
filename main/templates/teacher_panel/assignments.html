@@ -1,0 +1,87 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+<h1>
+
+📋 {{ lesson.title }}
+
+Vazifalari
+
+</h1>
+
+<br>
+
+<a
+href="{% url 'teacher_assignment_add' lesson.id %}"
+class="btn">
+
+➕ Vazifa qo'shish
+
+</a>
+
+<br><br>
+<table>
+
+<tr>
+
+<th>Nomi</th>
+<th>Ball</th>
+<th>Daraja</th>
+<th>Amal</th>
+
+</tr>
+
+{% for assignment in assignments %}
+
+<tr>
+
+<td>{{ assignment.title }}</td>
+
+<td>{{ assignment.score }}</td>
+
+<td>{{ assignment.get_level_display }}</td>
+
+<td>
+
+<a
+href="{% url 'teacher_assignment_edit' assignment.id %}"
+class="btn">
+
+✏️
+
+</a>
+
+<a
+href="{% url 'teacher_assignment_delete' assignment.id %}"
+class="btn btn-danger">
+
+🗑
+
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="4">
+
+Vazifalar topilmadi
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

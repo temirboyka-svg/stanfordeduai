@@ -1,0 +1,154 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow p-4">
+
+        <h2 class="mb-4">
+            ➕ Dars qo'shish
+        </h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Kurs
+                </label>
+
+                {% if course %}
+
+                <input
+                    type="hidden"
+                    name="course"
+                    value="{{ course.id }}"
+                >
+
+                <div class="alert alert-info">
+
+                    <strong>Course:</strong>
+
+                    {{ course.title }}
+
+                </div>
+
+                {% else %}
+
+                    <select
+                        name="course"
+                        class="form-select"
+                    >
+
+                        {% for course in courses %}
+
+                            <option value="{{ course.id }}">
+
+                                {{ course.title }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% endif %}
+
+                    {% for course in courses %}
+
+                    <option
+                        value="{{ course.id }}">
+
+                        {{ course.title }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Dars nomi
+                </label>
+
+                <input
+                    type="text"
+                    name="title"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    YouTube Video URL
+                </label>
+
+                <input
+                    type="url"
+                    name="video_url"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    QR Rasm URL
+                </label>
+
+                <input
+                    type="url"
+                    name="qr_image"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Tartib raqami
+                </label>
+
+                <input
+                    type="number"
+                    name="order"
+                    value="1"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Dars matni
+                </label>
+
+                <textarea
+                    name="content"
+                    rows="10"
+                    class="form-control"></textarea>
+
+            </div>
+
+            <button
+                class="btn btn-success">
+
+                💾 Saqlash
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

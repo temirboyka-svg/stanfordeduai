@@ -1,0 +1,51 @@
+from django.urls import path
+from main.views.core_views import home, contact_view, health_check
+from main.views.analytics_views import dashboard_view, leaderboard
+from main.views.course_views import courses, course_detail, enroll_course
+from main.views.lesson_views import python_course_view
+from main.views.lesson_views import lesson_detail_view, compiler_view, blockly_lab, html_compiler_view
+from main.views.question_views import chat_updates, serve_media, add_question
+from main.views.mentor_views import add_answer, my_notifications
+from main.views.certificate_views import certificate
+from main.views.chatbot_views import chatbot
+from main.views.assignment_views import add_assignment_submission, add_assignment_reply, assignment_detail
+from main.views.telegram_views import generate_telegram_token, telegram_test
+
+urlpatterns = [
+    path('', home, name='home'),
+    path('health/', health_check, name='health_check'),
+    path('dashboard/', dashboard_view, name='dashboard'),
+    path('leaderboard/', leaderboard, name='leaderboard'),
+    path('contact/', contact_view, name='contact'),
+    path('certificate/', certificate, name='certificate'),
+    path('chatbot/', chatbot, name='chatbot'),
+
+    # Courses
+    path('courses/', courses, name='courses'),
+    path('course/<int:course_id>/', course_detail, name='course_detail'),
+    path('python-course/', python_course_view, name='python_course'),
+    path('course/<int:id>/enroll/', enroll_course, name='enroll_course'),
+
+    # Lessons
+    path('lesson/<int:lesson_id>/', lesson_detail_view, name='lesson_detail'),
+    path('chat-updates/<int:lesson_id>/', chat_updates, name='chat_updates'),
+
+    # Compilers
+    path('compiler/', compiler_view, name='compiler'),
+    path('html-compiler/', html_compiler_view, name='html_compiler'),
+    path('blockly-lab/', blockly_lab, name='blockly_lab'),
+
+    # Q&A
+    path('lesson/<int:lesson_id>/question/', add_question, name='add_question'),
+    path('question/<int:question_id>/answer/', add_answer, name='add_answer'),
+    path('notifications/', my_notifications, name='notifications'),
+
+    # Assignments
+    path('assignment/<int:assignment_id>/submit/', add_assignment_submission, name='add_assignment_submission'),
+    path('assignment/<int:assignment_id>/', assignment_detail, name='assignment_detail'),
+    path('submission/<int:submission_id>/reply/', add_assignment_reply, name='add_assignment_reply'),
+
+    # Telegram
+    path('telegram/connect/', generate_telegram_token, name='generate_telegram_token'),
+    path('telegram/test/', telegram_test, name='telegram_test'),
+]

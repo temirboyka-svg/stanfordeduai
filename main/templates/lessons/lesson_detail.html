@@ -1,0 +1,1086 @@
+{% load static %}
+
+
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+
+{{ lesson.title }}
+
+</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}">
+
+</head>
+
+<body>
+
+<nav>
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/course/{{ lesson.course.id }}/">
+    {{ lesson.course.title }}
+</a>
+
+<a href="/dashboard/">
+
+Boshqaruv paneliga qaytish
+
+</a>
+
+</nav>
+
+<div class="lesson-container">
+
+<h1>
+
+{{ lesson.order }}-dars:
+{{ lesson.title }}
+
+</h1>
+
+<div class="video-box">
+
+
+<iframe
+    width="100%"
+    height="500"
+    src="{{ video_url }}"
+    title="YouTube video player"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+</iframe>
+
+
+
+<div id="contentBox" class="collapsed">
+
+    {{ lesson.content|linebreaks }}
+
+</div>
+
+<a href="#"
+   onclick="toggleContent(); return false;"
+   id="toggleBtn">
+
+   📖 Davomini o‘qish
+
+</a>
+
+<hr style="margin:40px 0;">
+
+
+
+{% if quiz %}
+
+<div class="quiz-card">
+
+    <div class="quiz-left">
+
+        <h2>
+            📝 Lesson Quiz
+        </h2>
+
+        <h3>
+
+            {{ quiz.title }}
+
+        </h3>
+
+        {% if quiz.description %}
+
+        <p>
+
+            {{ quiz.description }}
+
+        </p>
+
+        {% endif %}
+
+        <div class="quiz-info">
+
+            <span>
+
+                ⏱ {{ quiz.time_limit }} min
+
+            </span>
+
+            <span>
+
+                🎯 {{ quiz.passing_score }}%
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="quiz-right">
+
+        {% if quiz_attempt %}
+
+            {% if quiz_attempt.status == "started" %}
+
+                <a
+
+                href="{% url 'quiz:quiz_play' quiz_attempt.id %}"
+
+                class="btn btn-warning">
+
+                    ▶ Continue Quiz
+
+                </a>
+
+            {% elif quiz_attempt.status == "submitted" %}
+
+                {% if quiz_attempt.is_passed %}
+
+                    <div class="alert alert-success">
+
+                        ✅ Passed
+
+
+
+                        {{ quiz_attempt.percentage }}%
+                    <br> <br><br> <br>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="alert alert-danger">
+
+                        ❌ Failed
+
+
+
+                        {{ quiz_attempt.percentage }}%
+                          <br> <br><br> <br>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+    <a
+        href="{% url 'quiz:quiz_review' quiz_attempt.id %}"
+        class="btn btn-warning">
+
+        🔍 Review Answers
+
+    </a>
+
+    <a
+        href="{% url 'quiz:quiz_start' quiz.id %}"
+        class="btn btn-primary">
+
+        🔄 Try Again
+
+    </a>
+
+</div>
+
+            {% endif %}
+
+        {% else %}
+
+            <a
+
+            href="{% url 'quiz:quiz_start' quiz.id %}"
+
+            class="btn btn-success">
+
+                🚀 Start Quiz
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+
+
+
+<div class="lesson-tabs">
+
+
+<button onclick="showTab('materials')"
+class="tab-btn">
+
+Qo'llanmalar
+
+</button>
+
+
+
+{% if lesson.course.show_blockly %}
+
+<button
+onclick="window.open('/blockly-lab/','_blank')"
+class="tab-btn">
+
+💻 Blockly Python
+
+</button>
+
+{% endif %}
+
+
+<button onclick="showTab('chatbot')"
+class="tab-btn">
+
+🤖 AI Yordamchi
+
+</button>
+
+
+
+
+<button onclick="showTab('assignments')"
+class="tab-btn">
+
+Vazifalar
+
+</button>
+
+
+<button onclick="showTab('questions')"
+class="tab-btn">
+
+Savol-javob
+
+</button>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+
+<div id="questions" class="tab-content">
+
+<div class="chat-container" id="chat-container">
+
+{% for q in questions %}
+
+<div class="message student">
+
+
+<div class="avatar">
+    👤
+</div>
+
+<div class="bubble">
+
+    {% if request.user.userprofile.role == 'mentor' or request.user.userprofile.role == 'admin' %}
+
+    <div class="question-user">
+        {{ q.user.username }}
+    </div>
+
+    {% endif %}
+
+    <div class="message-text">
+            {{ q.question }}
+        {% if q.attachment %}
+
+            <br>
+
+            <a href="{{ q.attachment.url }}"
+               target="_blank">
+
+            📎 Biriktirilgan fayl
+
+            </a>
+
+        {% endif %}
+
+
+        </div>
+
+        {% if q.status == 'pending' %}
+
+       <span class="status-pending">
+    🟡 Kutilmoqda
+        </span>
+
+        {% elif q.status == 'answered' %}
+
+        <span class="status-answered">
+            🟢 Javob berildi
+        </span>
+
+        {% elif q.status == 'closed' %}
+
+        <span class="status-closed">
+    🔴 Yopildi
+        </span>
+
+        {% endif %}
+
+        <div class="message-date">
+            {{ q.created_at }}
+        </div>
+
+</div>
+
+
+</div>
+
+{% for answer in q.answers.all %}
+
+<div class="message mentor">
+
+
+<div class="avatar">
+    👨‍🏫
+</div>
+
+<div class="bubble mentor-bubble">
+
+    <div class="message-text">
+
+        {{ answer.answer }}
+
+         {% if answer.attachment %}
+
+                <br><br>
+
+               <a href="{{ answer.attachment.url }}"
+                   target="_blank"
+                   class="mentor-file-link">
+
+                   📎 Mentor faylini ochish
+
+                </a>
+
+            {% endif %}
+
+
+    </div>
+
+    <div class="message-date">
+
+        {{ answer.created_at }}
+
+    </div>
+
+</div>
+
+
+</div>
+
+{% endfor %}
+
+
+
+{% empty %}
+
+<div class="message">
+
+
+<div class="bubble">
+
+    Hozircha savollar mavjud emas.
+
+</div>
+
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+   {% if request.user.userprofile.role == 'mentor' or request.user.userprofile.role == 'admin' %}
+
+<form
+    method="post"
+    id="answerForm"
+    action=""
+    enctype="multipart/form-data"
+    class="answer-form"
+>
+
+{% csrf_token %}
+
+
+           <div id="mentor-reply-box"></div>
+
+<input
+    type="hidden"
+    id="mentor_reply_to"
+    name="reply_to">
+
+
+<textarea
+name="answer"
+placeholder="Javob yozing..."
+required
+class="answer-textarea"></textarea>
+<br><br>
+
+<input
+type="file"
+name="attachment">
+
+<button
+type="submit"
+class="btn answer-submit">
+
+Javob yuborish
+
+</button>
+
+</form>
+
+    {% endif %}
+
+    {% if request.user.userprofile.role == 'student' %}
+<form method="post"
+      enctype="multipart/form-data"
+      action="{% url 'add_question' lesson.id %}"
+      class="chat-form">
+
+{% csrf_token %}
+
+    <div id="user-reply-box"></div>
+
+<input
+    type="hidden"
+    id="user_reply_to"
+    name="reply_to">
+
+
+<input
+type="text"
+name="question"
+placeholder="Savolingizni yozing..."
+required>
+
+<input
+type="file"
+name="attachment">
+
+<button type="submit">
+➤
+</button>
+
+</form>
+{% endif %}
+
+</div>
+
+
+
+
+<div id="assignments"
+class="tab-content"
+style="display:none;">
+
+<h3>📌 Vazifalar</h3>
+
+<div class="progress-box">
+
+    <div class="progress-title">
+
+        UMUMIY YIG'ILGAN BALL
+
+    </div>
+
+    <div class="progress">
+
+
+    </div>
+
+    <div class="progress-percent">
+
+        {{ progress }}%
+
+    </div>
+
+    <div class="progress-score">
+
+        ⭐ {{ total_score }}/{{ max_score }}
+
+    </div>
+
+</div>
+
+
+
+{% if assignments %}
+
+<div class="assignment-tabs">
+
+{% for task in assignments %}
+
+<button
+type="button"
+class="assignment-btn"
+onclick="showAssignment('{{ task.id }}');
+setCurrentAssignment('{{ task.id }}')">
+
+<div class="assignment-score">
+
+⭐ {{ task.score }}
+
+</div>
+
+<div class="assignment-level">
+
+{{ task.get_level_display }}
+
+</div>
+
+<div class="assignment-number">
+
+{{ forloop.counter }}
+
+</div>
+
+{% for s in submissions %}
+
+{% if s.assignment.id == task.id %}
+
+<div class="assignment-status">
+
+{% if s.status == 'checked' %}
+
+✅
+
+{% else %}
+
+🟡
+
+{% endif %}
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+</button>
+
+
+{% endfor %}
+
+</div>
+
+{% for task in assignments %}
+
+<div
+id="assignment-{{ task.id }}"
+class="assignment-content"
+{% if not forloop.first %}
+style="display:none;"
+{% endif %}
+>
+
+<div class="card-box">
+
+<h2>
+{{ task.title }}
+</h2>
+
+<p>
+{{ task.description }}
+</p>
+
+
+
+<div class="lab-box">
+
+{% if lesson.course.show_compiler %}
+
+<a
+href="/compiler/?lesson={{ lesson.id }}"
+target="_blank"
+class="lab-btn"
+onclick="setCurrentAssignment('{{ task.id }}')">
+
+🧪 Kodni sinab ko'rish
+
+</a>
+
+{% endif %}
+
+</div>
+
+
+<div class="lab-box">
+
+{% if lesson.course.show_html_compiler %}
+
+<a
+href="/html-compiler/?lesson={{ lesson.id }}"
+target="_blank"
+class="lab-btn">
+
+🌐 HTML/CSS/JS ni sinab ko'rish
+
+</a>
+
+{% endif %}
+
+</div>
+
+
+
+
+<hr>
+
+<div class="chat-container">
+
+{% for s in submissions %}
+
+{% if s.assignment.id == task.id %}
+
+<div class="message student">
+
+
+{% for reply in replies %}
+
+    {% if reply.submission.id == s.id %}
+
+    <div class="message mentor">
+
+        <div class="avatar">
+            🎓
+        </div>
+
+        <div class="bubble">
+
+            <b>Mentor</b>
+
+            <br><br>
+
+            <pre class="student-code">{{ reply.message }}</pre>
+
+            <br><br>
+
+            ⭐ Ball: {{ reply.score }}/5
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+{% endfor %}
+
+{% if request.user.userprofile.role == 'mentor' or request.user.userprofile.role == 'admin' %}
+
+<form method="post"
+      action="{% url 'add_assignment_reply' s.id %}">
+
+    {% csrf_token %}
+
+    <textarea
+    name="message"
+    placeholder="Mentor javobi..."
+    required></textarea>
+
+    <br><br>
+
+    <input
+    type="number"
+    name="score"
+    min="0"
+    max="5"
+    value="5">
+
+    <br><br>
+
+    <button type="submit">
+
+        ⭐ Ball berish
+
+    </button>
+
+</form>
+
+{% endif %}
+
+<div class="avatar">
+    👤
+</div>
+
+<div class="bubble">
+
+   <b>
+    {{ s.student.username }}
+</b>
+
+<br><br>
+
+{% if s.assignment.assignment_type == 'code' %}
+
+<pre class="student-code">{{ s.message }}</pre>
+
+{% else %}
+
+{{ s.message|linebreaksbr }}
+
+{% endif %}
+
+{% if s.attachment %}
+
+    <br><br>
+
+    <a href="{{ s.attachment.url }}"
+       target="_blank">
+
+        📎 Biriktirilgan fayl
+
+    </a>
+
+    {% endif %}
+
+    {% if s.compiler_image %}
+
+    <br><br>
+
+    <a href="{{ s.compiler_image.url }}"
+       target="_blank">
+
+        <img
+        src="{{ s.compiler_image.url }}"
+        style="
+        max-width:300px;
+        border-radius:10px;
+        border:1px solid #ddd;
+        cursor:pointer;
+        ">
+
+    </a>
+
+    {% endif %}
+
+    <br><br>
+
+    <small>
+
+        {{ s.created_at }}
+
+    </small>
+
+    <br>
+
+    ⭐ Ball: {{ s.score }}/5
+
+    <br>
+
+    {{ s.get_status_display }}
+
+</div>
+
+
+</div>
+
+{% endif %}
+
+{% endfor %}
+
+
+</div>
+
+{% if task.id not in submitted_assignments %}
+
+<form method="post"
+      enctype="multipart/form-data"
+      action="{% url 'add_assignment_submission' task.id %}">
+
+{% csrf_token %}
+
+{% if task.assignment_type == 'code' %}
+
+<textarea
+name="message"
+placeholder="Kodingizni shu yerga yozing..."
+required></textarea>
+
+{% elif task.assignment_type == 'text' %}
+
+<textarea
+name="message"
+placeholder="Javobingizni shu yerga yozing..."
+required></textarea>
+
+{% elif task.assignment_type == 'file' %}
+
+<input
+type="file"
+name="attachment"
+required>
+
+{% endif %}
+
+
+
+<br><br>
+
+<button type="submit">
+📤 Yuborish
+</button>
+
+</form>
+
+{% else %}
+
+<div class="already-submitted">
+✅ Siz bu vazifani topshirgansiz
+</div>
+
+{% endif %}
+
+
+</div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p>
+Vazifalar mavjud emas
+</p>
+
+{% endif %}
+
+</div>
+
+
+
+
+<div id="materials"
+class="tab-content"
+style="display:none;">
+
+<h3>📚 Qo'llanmalar</h3>
+
+{% for material in materials %}
+
+<div class="material-card">
+
+<div class="material-info">
+
+<h4>
+
+{% if ".pdf" in material.file.name|lower %}
+
+📕 PDF
+
+{% elif ".pptx" in material.file.name|lower %}
+
+📊 PPTX
+
+{% elif ".ppt" in material.file.name|lower %}
+
+📊 PPT
+
+{% elif ".docx" in material.file.name|lower %}
+
+📘 DOCX
+
+{% elif ".doc" in material.file.name|lower %}
+
+📘 DOC
+
+{% elif ".xlsx" in material.file.name|lower %}
+
+📗 XLSX
+
+{% elif ".zip" in material.file.name|lower %}
+
+🗜 ZIP
+
+{% elif ".rar" in material.file.name|lower %}
+
+🗜 RAR
+
+{% elif ".png" in material.file.name|lower or ".jpg" in material.file.name|lower or ".jpeg" in material.file.name|lower %}
+
+🖼 RASM
+
+{% else %}
+
+📄 FAYL
+
+{% endif %}
+
+{{ material.title }}
+
+</h4>
+
+<p>
+
+📦 Fayl Hajmi:
+
+
+{{ material.file.size|filesizeformat }}
+
+</p>
+
+
+
+<p>
+
+Dars uchun qo'llanma
+
+</p>
+
+</div>
+
+<div class="material-actions">
+
+{% if ".pdf" in material.file.name|lower %}
+
+<a
+href="{{ material.file.url }}"
+target="_blank"
+class="view-btn">
+
+👁 Ko'rish
+
+</a>
+
+<a
+href="{{ material.file.url }}"
+download
+class="download-btn">
+
+⬇ Yuklab olish
+
+</a>
+
+{% elif ".jpg" in material.file.name|lower or ".jpeg" in material.file.name|lower or ".png" in material.file.name|lower %}
+
+<a
+href="{{ material.file.url }}"
+target="_blank"
+class="view-btn">
+
+🖼 Ko'rish
+
+</a>
+
+<a
+href="{{ material.file.url }}"
+download
+class="download-btn">
+
+⬇ Yuklab olish
+
+</a>
+
+{% else %}
+
+<a
+href="{{ material.file.url }}"
+download
+class="download-btn">
+
+⬇ Yuklab olish
+
+</a>
+
+{% endif %}
+
+</div>
+
+
+</div>
+
+{% empty %}
+
+<div class="material-empty">
+
+📚 Hozircha qo'llanmalar mavjud emas
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+
+
+<div id="chatbot"
+class="tab-content chatbot-tab">
+
+<h3>🤖 SmartEdu AI Yordamchi</h3>
+
+<iframe
+src="/chatbot/"
+class="chatbot-frame">
+</iframe>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+<div class="lesson-buttons">
+
+
+<a href="/course/{{ lesson.course.id }}/"
+class="btn">
+Ortga qaytish
+</a>
+
+</div>
+
+</div>
+
+
+
+
+
+<script>
+const USER_ROLE = "{{ request.user.userprofile.role }}";
+const LESSON_ID = "{{ lesson.id }}";
+</script>
+
+<script src="{% static 'js/lesson_detail.js' %}"></script>
+
+
+
+</body>
+
+</html>

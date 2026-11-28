@@ -1,0 +1,494 @@
+from .common import *
+from main.permissions import superuser_required, teacher_required
+from main.services.statistics_service import build_results_ranking
+
+
+@login_required(login_url='/login/')
+def dashboard_view(request):
+
+    courses = Course.objects.all()
+
+    total_lessons = Lesson.objects.count()
+
+    completed_lessons = LessonProgress.objects.filter(
+
+        user=request.user,
+
+        completed=True
+
+    ).count()
+
+    progress = 0
+
+    remaining_progress = 100
+
+    if total_lessons > 0:
+
+        progress = int(
+            completed_lessons * 100
+            / total_lessons
+        )
+
+        remaining_progress = (
+            100 - progress
+        )
+
+    # HAR BIR KURS UCHUN PROGRESS
+
+    courses_progress = []
+
+    for course in courses:
+
+        course_total = Lesson.objects.filter(
+            course=course
+        ).count()
+
+        course_completed = LessonProgress.objects.filter(
+
+            user=request.user,
+
+            lesson__course=course,
+
+            completed=True
+
+        ).count()
+
+        course_progress = 0
+
+        if course_total > 0:
+
+            course_progress = int(
+
+                course_completed * 100
+                / course_total
+
+            )
+
+        courses_progress.append({
+
+            'course': course,
+
+            'total': course_total,
+
+            'completed': course_completed,
+
+            'progress': course_progress
+
+        })
+
+    return render(
+
+        request,
+
+        'core/dashboard.html',
+
+        {
+
+            'courses': courses,
+
+            'total_lessons': total_lessons,
+
+            'completed_lessons': completed_lessons,
+
+            'progress': progress,
+
+            'remaining_progress': remaining_progress,
+
+            'courses_progress': courses_progress
+
+        }
+
+    )
+
+
+
+def leaderboard(request):
+
+    leaders = Result.objects.order_by('-score')[:10]
+
+    return render(request, 'core/leaderboard.html', {
+
+        'leaders': leaders
+
+    })
+
+
+
+@superuser_required
+def results_list(request):
+
+    context = build_results_ranking()
+
+    return render(
+
+        request,
+
+        'admin_panel/results.html',
+
+        context
+
+    )
+
+
+@superuser_required
+def ai_statistics(request):
+
+    students_count = User.objects.count()
+
+    courses_count = Course.objects.count()
+
+    lessons_count = Lesson.objects.count()
+
+    questions_count = LessonQuestion.objects.count()
+
+    assignments_count = AssignmentSubmission.objects.count()
+
+    checked_assignments = AssignmentSubmission.objects.filter(
+        status='checked'
+    ).count()
+
+    top_lessons = Lesson.objects.annotate(
+        question_count=Count('lessonquestion')
+    ).order_by(
+        '-question_count'
+    )[:5]
+
+
+
+    top_students = (
+
+        Result.objects
+
+        .values(
+            'user__username'
+        )
+
+        .annotate(
+            avg_score=Avg('percentage')
+        )
+
+        .order_by(
+            '-avg_score'
+        )[:5]
+
+    )
+
+    context = {
+
+        'students_count': students_count,
+
+        'courses_count': courses_count,
+
+        'lessons_count': lessons_count,
+
+        'questions_count': questions_count,
+
+        'assignments_count': assignments_count,
+
+        'checked_assignments': checked_assignments,
+
+        'top_lessons': top_lessons,
+
+        'top_students': top_students,
+
+    }
+
+    return render(
+        request,
+        'admin_panel/ai_statistics.html',
+        context
+    )
+
+
+@superuser_required
+def course_ratings(request):
+
+    courses = Course.objects.all()
+
+    course_stats = []
+
+    for course in courses:
+
+        results = Result.objects.filter(
+            lesson__course=course
+        )
+
+        avg_test = results.aggregate(
+            Avg('percentage')
+        )['percentage__avg'] or 0
+
+        submissions = AssignmentSubmission.objects.filter(
+            assignment__lesson__course=course,
+            status='checked'
+        )
+
+        avg_assignment = submissions.aggregate(
+            Avg('score')
+        )['score__avg'] or 0
+
+        overall = (
+            avg_test * 0.6
+        ) + (
+            avg_assignment * 0.4
+        )
+
+        course_stats.append({
+
+            'course': course,
+
+            'test_avg': round(avg_test,1),
+
+            'assignment_avg': round(avg_assignment,1),
+
+            'overall': round(overall,1)
+
+        })
+
+    course_stats.sort(
+        key=lambda x: x['overall'],
+        reverse=True
+    )
+
+    return render(
+
+        request,
+
+        'admin_panel/course_ratings.html',
+
+        {
+
+            'course_stats': course_stats
+
+        }
+
+    )
+
+
+
+@superuser_required
+def lesson_ratings(request):
+
+    lessons = Lesson.objects.select_related(
+        'course'
+    )
+
+    lesson_stats = []
+
+    for lesson in lessons:
+
+        test_avg = Result.objects.filter(
+            lesson=lesson
+        ).aggregate(
+            Avg('percentage')
+        )['percentage__avg'] or 0
+
+        assignment_avg = AssignmentSubmission.objects.filter(
+            assignment__lesson=lesson,
+            status='checked'
+        ).aggregate(
+            Avg('score')
+        )['score__avg'] or 0
+
+        questions_count = LessonQuestion.objects.filter(
+            lesson=lesson
+        ).count()
+
+        activity_score = min(
+            questions_count * 5,
+            100
+        )
+
+        overall = (
+
+            test_avg * 0.6
+
+            +
+
+            assignment_avg * 0.3
+
+            +
+
+            activity_score * 0.1
+
+        )
+
+        lesson_stats.append({
+
+            'lesson': lesson,
+
+            'course': lesson.course,
+
+            'test_avg': round(
+                test_avg,
+                1
+            ),
+
+            'assignment_avg': round(
+                assignment_avg,
+                1
+            ),
+
+            'questions_count': questions_count,
+
+            'overall': round(
+                overall,
+                1
+            )
+
+        })
+
+    lesson_stats.sort(
+        key=lambda x: x['overall'],
+        reverse=True
+    )
+
+    return render(
+
+        request,
+
+        'admin_panel/lesson_ratings.html',
+
+        {
+
+            'lesson_stats': lesson_stats
+
+        }
+
+    )
+
+
+
+@superuser_required
+def mentor_ratings(request):
+
+    mentors = User.objects.filter(
+        userprofile__role='mentor'
+    )
+
+    mentor_stats = []
+
+    for mentor in mentors:
+
+        students_count = MentorStudent.objects.filter(
+            mentor=mentor
+        ).count()
+
+        answers_count = LessonAnswer.objects.filter(
+            mentor=mentor
+        ).count()
+
+        checked_assignments = AssignmentReply.objects.filter(
+            mentor=mentor
+        ).count()
+
+        mentor_students = MentorStudent.objects.filter(
+            mentor=mentor
+        ).values_list(
+            'student_id',
+            flat=True
+        )
+
+        avg_result = Result.objects.filter(
+            user_id__in=mentor_students
+        ).aggregate(
+            Avg('percentage')
+        )['percentage__avg'] or 0
+
+        overall = (
+
+            min(students_count * 5, 100) * 0.2
+
+            +
+
+            min(answers_count * 2, 100) * 0.3
+
+            +
+
+            min(checked_assignments * 2, 100) * 0.3
+
+            +
+
+            avg_result * 0.2
+
+        )
+
+        mentor_stats.append({
+
+            'mentor': mentor,
+
+            'students_count': students_count,
+
+            'answers_count': answers_count,
+
+            'checked_assignments': checked_assignments,
+
+            'avg_result': round(avg_result,1),
+
+            'overall': round(overall,1)
+
+        })
+
+    mentor_stats.sort(
+        key=lambda x: x['overall'],
+        reverse=True
+    )
+
+    return render(
+
+        request,
+
+        'admin_panel/mentor_ratings.html',
+
+        {
+
+            'mentor_stats': mentor_stats
+
+        }
+
+    )
+
+
+
+@login_required
+def student_dashboard(request):
+
+    courses_count = CourseEnrollment.objects.filter(
+        student=request.user,
+        status='approved'
+    ).count()
+
+    total_assignments = Assignment.objects.filter(
+        lesson__course__courseenrollment__student=request.user,
+        lesson__course__courseenrollment__status='approved'
+    ).distinct().count()
+
+    submitted_assignments = AssignmentSubmission.objects.filter(
+        student=request.user
+    ).count()
+
+    certificates_count = Certificate.objects.filter(
+        user=request.user
+    ).count()
+
+    completed_percent = 0
+
+    return render(
+        request,
+        'student_panel/dashboard.html',
+        {
+            'courses_count': courses_count,
+            'total_assignments': total_assignments,
+            'submitted_assignments': submitted_assignments,
+            'certificates_count': certificates_count,
+            'completed_percent': completed_percent,
+        }
+    )
+
+
+@teacher_required
+def teacher_statistics(request):
+
+    return render(
+        request,
+        'teacher_panel/statistics.html'
+    )

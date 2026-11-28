@@ -1,0 +1,142 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+
+
+<h2>
+
+👨‍🏫 Mentor Dashboard
+
+</h2>
+
+<div class="dashboard-grid">
+
+<div class="stat-box">
+
+<div class="stat-icon">
+👨‍🎓
+</div>
+
+<div class="stat-number">
+{{ students_count }}
+</div>
+
+<div class="stat-title">
+Talabalar
+</div>
+
+</div>
+
+<div class="stat-box">
+
+<div class="stat-icon">
+📝
+</div>
+
+<div class="stat-number">
+{{ assignments_count }}
+</div>
+
+<div class="stat-title">
+Topshirilgan vazifalar
+</div>
+
+</div>
+
+<div class="stat-box">
+
+<div class="stat-icon">
+💬
+</div>
+
+<div class="stat-number">
+{{ questions_count }}
+</div>
+
+<div class="stat-title">
+Savollar
+</div>
+
+</div>
+
+<div class="stat-box">
+
+<div class="stat-icon">
+📈
+</div>
+
+<div class="stat-number">
+{{ avg_score }}
+</div>
+
+<div class="stat-title">
+O'rtacha ball
+</div>
+
+</div>
+
+</div>
+
+
+    <div class="top-students">
+
+<h3>
+
+🏆 TOP Talabalar
+
+</h3>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Talaba</th>
+<th>Faollik</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for student in top_students %}
+
+<tr>
+
+<td>
+
+{{ forloop.counter }}
+
+</td>
+
+<td>
+
+{% if student.student__first_name or student.student__last_name %}
+    {{ student.student__first_name }} {{ student.student__last_name }}
+{% else %}
+    {{ student.student__username }}
+{% endif %}
+
+</td>
+
+<td>
+
+{{ student.total_score }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

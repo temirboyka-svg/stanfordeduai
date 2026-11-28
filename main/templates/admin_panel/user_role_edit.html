@@ -1,0 +1,56 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h2>
+
+Role o'zgartirish
+
+</h2>
+
+<form method="post">
+
+{% csrf_token %}
+
+<select
+name="role"
+class="form-control">
+
+<option value="student">
+
+Student
+
+</option>
+
+<option value="mentor">
+
+Mentor
+
+</option>
+
+<option value="teacher">
+
+Teacher
+
+</option>
+
+<option value="admin">
+
+Admin
+
+</option>
+
+</select>
+
+<br>
+
+<button
+class="btn btn-success">
+
+Saqlash
+
+</button>
+
+</form>
+
+{% endblock %}

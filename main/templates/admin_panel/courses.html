@@ -1,0 +1,104 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between">
+
+        <h2>📚 Kurslar</h2>
+
+        <a
+        href="{% url 'course_add' %}"
+        class="btn btn-primary">
+
+            + Kurs qo'shish
+
+        </a>
+
+    </div>
+
+    <table class="table table-striped mt-4">
+
+        <tr>
+
+            <th>ID</th>
+
+            <th>Nomi</th>
+
+            <th>Rasm</th>
+
+            <th>Kurs</th>
+
+            <th>Page</th>
+
+            <th>Amal</th>
+
+
+
+        </tr>
+
+        {% for course in courses %}
+
+        <tr>
+
+            <td>{{ course.id }}</td>
+
+            <td>{{ course.title }}</td>
+
+            <td>
+
+                <img
+                src="{{ course.image.url }}"
+                width="80"
+                style="border-radius:10px;">
+
+                </td>
+
+                <td>
+
+                {{ course.title }}
+
+                </td>
+
+            <td>
+
+                <a
+                href="{% url 'course_edit' course.id %}"
+                class="btn btn-warning">
+
+                    Tahrirlash
+
+                </a>
+
+
+                <a href="{% url 'course_detail' course.id %}"
+                   class="btn btn-primary">
+
+                    <i class="fas fa-folder-open"></i>
+
+                    Ochish
+
+                </a>
+
+
+
+                <a
+                href="{% url 'course_delete' course.id %}"
+                class="btn btn-danger">
+
+                    O'chirish
+
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}Option Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                Answer Options
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                {{ question.title }}
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'quiz:question_list' quiz.id %}"
+               class="btn btn-secondary">
+
+                ← Back
+
+            </a>
+
+            <a href="{% url 'quiz:option_add' question.id %}"
+               class="btn btn-primary">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Add Option
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUESTION CARD -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+
+                Question
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <strong>
+
+                {{ question.title }}
+
+            </strong>
+
+            <br>
+
+            <small class="text-muted">
+
+                Type :
+                {{ question.get_question_type_display }}
+
+            </small>
+
+            <br>
+
+            <small class="text-muted">
+
+                Difficulty :
+                {{ question.get_difficulty_display }}
+
+            </small>
+
+            <br>
+
+            <small class="text-muted">
+
+                Points :
+                {{ question.points }}
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- OPTION TABLE -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                    <tr>
+
+                        <th width="60">
+
+                            #
+
+                        </th>
+
+                        <th>
+
+                            Option
+
+                        </th>
+
+                        <th width="120">
+
+                            Image
+
+                        </th>
+
+                        <th width="120">
+
+                            Correct
+
+                        </th>
+
+                        <th width="200">
+
+                            Action
+
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for option in options %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ forloop.counter }}
+
+                        </td>
+
+                        <td>
+
+                            {{ option.text }}
+
+                        </td>
+
+                        <td>
+
+                            {% if option.image %}
+
+                                <span class="badge bg-info">
+
+                                    Image
+
+                                </span>
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if option.is_correct %}
+
+                                <span class="badge bg-success">
+
+                                    Correct
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+
+                                    Wrong
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'quiz:option_edit' option.id %}"
+
+                               class="btn btn-warning btn-sm">
+
+                                Edit
+
+                            </a>
+
+                            <a href="{% url 'quiz:option_delete' option.id %}"
+
+                               onclick="return confirm('Delete this option?')"
+
+                               class="btn btn-danger btn-sm">
+
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5"
+
+                            class="text-center py-5">
+
+                            <h4>
+
+                                No Options
+
+                            </h4>
+
+                            <p class="text-muted">
+
+                                Click "Add Option"
+
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

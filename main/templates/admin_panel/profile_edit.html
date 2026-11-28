@@ -1,0 +1,114 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container">
+
+<h1>
+
+👤 Profil Sozlamalari
+
+</h1>
+
+<form method="post" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<div class="mb-3">
+
+<label>
+
+Ism
+
+</label>
+
+<input
+type="text"
+name="first_name"
+class="form-control"
+value="{{ request.user.first_name }}">
+
+</div>
+
+<div class="mb-3">
+
+<label>
+
+Familiya
+
+</label>
+
+<input
+type="text"
+name="last_name"
+class="form-control"
+value="{{ request.user.last_name }}">
+
+</div>
+<div class="mb-3">
+    <label>Profil rasmi</label>
+    <input
+        type="file"
+        name="profile_image"
+        class="form-control">
+</div>
+
+
+<div class="mb-3">
+
+<label>
+
+Email
+
+</label>
+
+<input
+type="email"
+name="email"
+class="form-control"
+value="{{ request.user.email }}">
+
+</div>
+
+<div class="mb-3">
+
+<label>
+
+Telegram Chat ID
+
+</label>
+
+<input
+type="text"
+name="telegram_chat_id"
+class="form-control"
+value="{{ profile.telegram_chat_id }}">
+</div>
+
+<div class="mb-3">
+
+<label>
+
+Telegram Token
+
+</label>
+
+<input
+type="text"
+name="telegram_token"
+class="form-control"
+value="{{ profile.telegram_token }}">
+</div>
+
+<button
+class="btn btn-success">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+
+<h2 class="mb-4">
+    💬 Talabalar Savollari
+</h2>
+
+<div class="card shadow">
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-hover">
+
+            <thead>
+
+                <tr>
+
+                    <th>Talaba</th>
+
+                    <th>Dars</th>
+
+                    <th>Savol</th>
+
+                    <th>Fayl</th>
+
+                    <th>Status</th>
+
+                    <th>Amal</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for q in questions %}
+
+                <tr>
+
+                    <td>
+                        {{ q.user.first_name }} {{ q.user.last_name }}
+                    </td>
+
+                    <td>
+                        {{ q.lesson.title }}
+                    </td>
+
+                    <td>
+                        {{ q.question|truncatechars:60 }}
+                    </td>
+
+
+                        <td>
+
+                                {% if q.attachment %}
+
+                                <a
+                                href="{{ q.attachment.url }}"
+                                target="_blank"
+                                class="btn btn-info btn-sm">
+
+                                📎 Fayl
+
+                                </a>
+
+                                {% else %}
+
+                                —
+
+                                {% endif %}
+
+                        </td>
+
+
+
+
+                    <td>
+
+                        {% if q.status == 'pending' %}
+
+                            <span class="badge bg-warning">
+                                🟡 Kutilmoqda
+                            </span>
+
+                        {% elif q.status == 'answered' %}
+
+                            <span class="badge bg-success">
+                                🟢 Javob berildi
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                🔴 Yopilgan
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            href="{% url 'answer_question' q.id %}"
+                            class="btn btn-success btn-sm">
+
+                            Javob berish
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="5" class="text-center">
+
+                        Savollar topilmadi
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+</div>
+
+{% endblock %}

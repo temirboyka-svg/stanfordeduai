@@ -1,0 +1,74 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h1>📚 Qo'llanmalar</h1>
+
+<br>
+
+<a href="{% url 'material_add' %}" class="btn">
+➕ Qo'llanma qo'shish
+</a>
+
+<br><br>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Dars</th>
+<th>Nomi</th>
+<th>Fayl</th>
+<th>Amal</th>
+</tr>
+
+{% for material in materials %}
+
+<tr>
+
+<td>{{ material.id }}</td>
+
+<td>{{ material.lesson.title }}</td>
+
+<td>{{ material.title }}</td>
+
+<td>
+
+<a
+href="{{ material.file.url }}"
+target="_blank">
+
+📎 Ochish
+
+</a>
+
+</td>
+
+<td>
+
+<a
+href="{% url 'material_edit' material.id %}">
+
+✏️ Tahrirlash
+
+</a>
+
+|
+
+<a
+href="{% url 'material_delete' material.id %}"
+onclick="return confirm('O‘chirilsinmi?')">
+
+🗑 O'chirish
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

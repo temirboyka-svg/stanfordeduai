@@ -1,0 +1,91 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+
+<div class="profile-container">
+
+
+<div class="profile-card">
+
+    <h1>👤 Profilni tahrirlash</h1>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+
+            <label>Ism</label>
+
+            <input
+                type="text"
+                name="first_name"
+                value="{{ request.user.first_name }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Familiya</label>
+
+            <input
+                type="text"
+                name="last_name"
+                value="{{ request.user.last_name }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ request.user.email }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Profil rasmi</label>
+
+            <input
+                type="file"
+                name="profile_image">
+
+        </div>
+
+        {% if request.user.userprofile.profile_image %}
+
+        <div class="preview-box">
+
+            <img
+                src="{{ request.user.userprofile.profile_image.url }}"
+                class="profile-image">
+
+        </div>
+
+        {% endif %}
+
+        <button
+            type="submit"
+            class="save-btn">
+
+            💾 Saqlash
+
+        </button>
+
+    </form>
+
+</div>
+
+
+</div>
+
+
+
+{% endblock %}

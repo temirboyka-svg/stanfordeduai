@@ -1,0 +1,44 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<h1>📊 Teacher Dashboard</h1>
+
+<br>
+
+<div style="
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+">
+
+<div class="card">
+<h2>{{ courses_count }}</h2>
+<p>Kurslar</p>
+</div>
+
+<div class="card">
+<h2>{{ lessons_count }}</h2>
+<p>Darslar</p>
+</div>
+
+<div class="card">
+<h2>{{ tests_count }}</h2>
+<p>Testlar</p>
+</div>
+
+<div class="card">
+<h2>{{ assignments_count }}</h2>
+<p>Vazifalar</p>
+</div>
+
+
+<a href="{% url 'user_profile_edit' %}">
+    👤 Profilni tahrirlash
+</a>
+
+
+
+</div>
+
+{% endblock %}

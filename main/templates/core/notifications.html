@@ -1,0 +1,147 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+
+Bildirishnomalar
+
+</title>
+
+<link rel="stylesheet"
+href="{% static 'css/style.css' %}">
+
+<style>
+
+.container{
+
+max-width:1000px;
+margin:40px auto;
+padding:20px;
+
+}
+
+.notification-card{
+
+background:#fff;
+border:1px solid #ddd;
+border-radius:12px;
+padding:20px;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,.05);
+
+}
+
+.notification-card h4{
+
+margin-bottom:10px;
+color:#0d6efd;
+
+}
+
+.notification-card p{
+
+margin-bottom:10px;
+
+}
+
+.notification-date{
+
+color:#999;
+font-size:13px;
+
+}
+
+.back-btn{
+
+display:inline-block;
+padding:10px 20px;
+background:#0d6efd;
+color:white;
+text-decoration:none;
+border-radius:8px;
+margin-bottom:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="/dashboard/"
+class="back-btn">
+
+← Dashboard
+
+</a>
+
+<h1>
+
+🔔 Bildirishnomalar
+
+</h1>
+
+<br>
+
+{% for notification in notifications %}
+
+<div class="notification-card">
+
+<h4>
+
+Mentor javobi
+
+</h4>
+
+<p>
+
+<b>Savol:</b>
+
+{{ notification.question.question }}
+
+</p>
+
+<p>
+
+<b>Javob:</b>
+
+{{ notification.answer }}
+
+</p>
+
+<div class="notification-date">
+
+{{ notification.created_at }}
+
+</div>
+
+</div>
+
+{% empty %}
+
+<div class="notification-card">
+
+Hozircha yangi bildirishnomalar yo'q.
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,171 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>
+
+💬 Savol-Javob Monitoring
+
+</h2>
+
+<div class="row mt-4">
+
+<div class="col-md-4">
+
+<div class="card bg-warning text-dark">
+
+<div class="card-body">
+
+<h3>
+
+{{ pending_count }}
+
+</h3>
+
+<p>
+
+🟡 Kutilayotgan
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card bg-success text-white">
+
+<div class="card-body">
+
+<h3>
+
+{{ answered_count }}
+
+</h3>
+
+<p>
+
+🟢 Javob berilgan
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card bg-danger text-white">
+
+<div class="card-body">
+
+<h3>
+
+{{ closed_count }}
+
+</h3>
+
+<p>
+
+🔴 Yopilgan
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<table class="table table-striped mt-4">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Talaba</th>
+
+<th>Kurs</th>
+
+<th>Dars</th>
+
+<th>Savol</th>
+
+<th>Status</th>
+
+<th>Sana</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for q in questions %}
+
+<tr>
+
+<td>
+
+{{ q.id }}
+
+</td>
+
+<td>
+
+{{ q.user.username }}
+
+</td>
+
+<td>
+
+{{ q.lesson.course.title }}
+
+</td>
+
+<td>
+
+{{ q.lesson.title }}
+
+</td>
+
+<td>
+
+{{ q.question|truncatechars:80 }}
+
+</td>
+
+<td>
+
+{{ q.get_status_display }}
+
+</td>
+
+<td>
+
+{{ q.created_at|date:"d.m.Y H:i" }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

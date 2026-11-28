@@ -1,0 +1,119 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="assignment-card">
+
+
+<div class="page-header">
+
+    <h1>
+        📋 Vazifa qo'shish
+    </h1>
+
+    <p>
+        Talabalar uchun yangi topshiriq yarating
+    </p>
+
+</div>
+
+<form method="post" class="assignment-form">
+
+    {% csrf_token %}
+
+    <div class="form-group">
+
+        <label>Vazifa nomi</label>
+
+        <input
+        type="text"
+        name="title"
+        placeholder="Masalan: Hello World dasturini yozing"
+        required>
+
+    </div>
+
+    <div class="form-group">
+
+        <label>Vazifa tavsifi</label>
+
+        <textarea
+        name="description"
+        rows="8"
+        placeholder="Vazifa matnini kiriting..."></textarea>
+
+    </div>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+
+            <label>Ball</label>
+
+            <input
+            type="number"
+            name="score"
+            value="5">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Vazifa turi</label>
+
+            <select name="assignment_type">
+
+                <option value="text">
+                    📝 Matnli javob
+                </option>
+
+                <option value="code">
+                    💻 Kod yozish
+                </option>
+
+                <option value="file">
+                    📁 Fayl yuklash
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Qiyinlik darajasi</label>
+
+            <select name="level">
+
+                <option value="easy">
+                    🟢 Oson
+                </option>
+
+                <option value="medium">
+                    🟡 O'rta
+                </option>
+
+                <option value="hard">
+                    🔴 Qiyin
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <button
+    type="submit"
+    class="save-btn">
+
+        💾 Saqlash
+
+    </button>
+
+</form>
+
+
+</div>
+
+{% endblock %}

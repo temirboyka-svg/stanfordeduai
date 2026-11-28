@@ -1,0 +1,60 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Mentor Bildirishnomalari</title>
+
+<link rel="stylesheet"
+href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<h1>
+🔔 Yangi Savollar
+</h1>
+
+{% for item in notifications %}
+
+<div class="card-box">
+
+
+<h3>
+
+{{ item.question.user.username }}
+
+</h3>
+
+<p>
+
+{{ item.question.question }}
+
+</p>
+
+<a href="/lesson/{{ item.question.lesson.id }}/">
+
+    Darsni ochish
+
+</a>
+
+
+</div>
+
+{% empty %}
+
+<p>
+
+Yangi savollar mavjud emas.
+
+</p>
+
+{% endfor %}
+
+</body>
+
+</html>

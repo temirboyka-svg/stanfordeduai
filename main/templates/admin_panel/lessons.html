@@ -1,0 +1,113 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="d-flex justify-content-between">
+
+<h2>
+
+📄 Darslar
+
+</h2>
+
+<a
+href="{% url 'lesson_add' %}"
+class="btn btn-primary">
+
++ Dars qo'shish
+
+</a>
+
+</div>
+
+<table class="table table-striped mt-4">
+
+<tr>
+
+<th>ID</th>
+
+<th>Kurs</th>
+
+<th>Dars</th>
+
+<th>Video</th>
+
+<th>Tartib</th>
+
+<th>Amal</th>
+
+</tr>
+
+{% for lesson in lessons %}
+
+<tr>
+
+<td>
+
+{{ lesson.id }}
+
+</td>
+
+<td>
+
+{{ lesson.course.title }}
+
+</td>
+
+<td>
+
+{{ lesson.title }}
+
+</td>
+
+
+<td>
+
+    <a
+        href="{{ lesson.video_url }}"
+        target="_blank"
+        class="btn btn-info btn-sm">
+
+        🎥 Video
+
+    </a>
+
+</td>
+
+<td>
+
+{{ lesson.order }}
+
+</td>
+
+<td>
+
+<a
+href="{% url 'lesson_edit' lesson.id %}"
+class="btn btn-warning">
+
+Tahrirlash
+
+</a>
+
+<a
+href="{% url 'lesson_delete' lesson.id %}"
+class="btn btn-danger">
+
+O'chirish
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

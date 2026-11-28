@@ -1,0 +1,36 @@
+{% extends "admin_panel/dashboard.html" %}
+{% load static %}
+
+{% block title %}
+SmartEdu AI Analytics
+{% endblock %}
+
+{% block content %}
+
+{% include "admin_panel/analytics/dashboard_css.html" %}
+
+<div class="container-fluid py-4">
+
+    {% include "admin_panel/analytics/cards.html" %}
+
+    {% include "admin_panel/analytics/charts.html" %}
+
+    {% include "admin_panel/analytics/top_students.html" %}
+
+    {% include "admin_panel/analytics/ranking_table.html" %}
+
+    {% include "admin_panel/analytics/certificate_candidates.html" %}
+
+    {% include "admin_panel/analytics/weak_students.html" %}
+
+    {% include "admin_panel/analytics/top_courses.html" %}
+
+    {% include "admin_panel/analytics/top_lessons.html" %}
+
+    {% include "admin_panel/analytics/top_teachers.html" %}
+
+    {% include "admin_panel/analytics/top_mentors.html" %}
+
+</div>
+
+{% endblock %}

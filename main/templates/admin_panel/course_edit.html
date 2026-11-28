@@ -1,0 +1,198 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>
+        ✏ Kursni tahrirlash
+    </h2>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="mb-3">
+
+            <label>
+                Kurs nomi
+            </label>
+
+            <input
+                type="text"
+                name="title"
+                value="{{ course.title }}"
+                class="form-control">
+
+        </div>
+
+
+    <div class="mb-3">
+
+<label>
+
+O‘qituvchi
+
+</label>
+
+<select
+name="teacher"
+class="form-control">
+
+{% for teacher in teachers %}
+
+<option
+value="{{ teacher.id }}"
+{% if course.teacher and course.teacher.id == teacher.id %}
+selected
+{% endif %}>
+
+{{ teacher.first_name }}
+{{ teacher.last_name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+    
+
+        <div class="mb-3">
+
+            <label>
+                Tavsif
+            </label>
+
+            <textarea
+                name="description"
+                rows="5"
+                class="form-control">{{ course.description }}</textarea>
+
+        </div>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">
+        ⚙️ Kurs funksiyalari
+    </div>
+
+    <div class="card-body">
+
+        <div class="form-check form-switch mb-3">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_blockly"
+                id="show_blockly"
+                {% if course.show_blockly %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_blockly">
+
+                💻 Blockly Python ko'rsatilsin
+
+            </label>
+
+        </div>
+
+        <div class="form-check form-switch mb-3">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_html_compiler"
+                id="show_html_compiler"
+                {% if course.show_html_compiler %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_html_compiler">
+
+                🌐 HTML Compiler ko'rsatilsin
+
+            </label>
+
+        </div>
+
+        <div class="form-check form-switch">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_compiler"
+                id="show_compiler"
+                {% if course.show_compiler %}checked{% endif %}>
+
+            <label
+                class="form-check-label"
+                for="show_compiler">
+
+                🐍 Python Compiler ko'rsatilsin
+
+            </label>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+        <div class="mb-3">
+
+            <label>
+                Joriy rasm
+            </label>
+
+            <br>
+
+            {% if course.image %}
+
+                <img
+                    src="{{ course.image.url }}"
+                    width="150"
+                    class="rounded shadow">
+
+            {% endif %}
+
+        </div>
+
+        <div class="mb-3">
+
+            <label>
+                Yangi rasm
+            </label>
+
+            <input
+                type="file"
+                name="image"
+                class="form-control">
+
+        </div>
+
+        <button
+            class="btn btn-success">
+
+            💾 Saqlash
+
+        </button>
+
+        <a
+            href="{% url 'courses_list' %}"
+            class="btn btn-secondary">
+
+            Bekor qilish
+
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

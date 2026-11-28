@@ -1,0 +1,141 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow p-4">
+
+        <h2 class="mb-4">
+
+            ✏ Darsni tahrirlash
+
+        </h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+
+                <label>
+
+                    Kurs
+
+                </label>
+
+                <select
+                    name="course"
+                    class="form-select">
+
+                    {% for course in courses %}
+
+                    <option
+                        value="{{ course.id }}"
+                        {% if lesson.course.id == course.id %}
+                        selected
+                        {% endif %}>
+
+                        {{ course.title }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    Dars nomi
+
+                </label>
+
+                <input
+                    type="text"
+                    name="title"
+                    value="{{ lesson.title }}"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    Video URL
+
+                </label>
+
+                <input
+                    type="url"
+                    name="video_url"
+                    value="{{ lesson.video_url }}"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    QR URL
+
+                </label>
+
+                <input
+                    type="url"
+                    name="qr_image"
+                    value="{{ lesson.qr_image }}"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    Tartib raqami
+
+                </label>
+
+                <input
+                    type="number"
+                    name="order"
+                    value="{{ lesson.order }}"
+                    class="form-control">
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>
+
+                    Dars matni
+
+                </label>
+
+                <textarea
+                    name="content"
+                    rows="10"
+                    class="form-control">{{ lesson.content }}</textarea>
+
+            </div>
+
+            <button
+                class="btn btn-primary">
+
+                💾 Yangilash
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

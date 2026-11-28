@@ -1,0 +1,284 @@
+from .common import *
+from main.permissions import superuser_required
+
+
+def courses(request):
+
+    courses = Course.objects.all()
+
+    return render(
+        request,
+        'courses/courses.html',
+        {
+            'courses': courses
+        }
+    )
+
+
+
+
+@login_required
+def course_detail(request, course_id):
+
+
+    course = get_object_or_404(
+        Course,
+        id=course_id
+    )
+
+    lessons = Lesson.objects.filter(
+        course=course
+    ).order_by('order')
+
+    enrollment = CourseEnrollment.objects.filter(
+        student=request.user,
+        course=course
+    ).first()
+
+    return render(
+        request,
+        'courses/course_detail.html',
+        {
+            'course': course,
+            'lessons': lessons,
+            'enrollment': enrollment,
+        }
+    )
+
+
+
+
+
+
+@superuser_required
+def courses_list(request):
+
+    courses = Course.objects.all()
+
+    return render(
+        request,
+        'admin_panel/courses.html',
+        {
+            'courses': courses
+        }
+    )
+
+
+
+
+@superuser_required
+def course_add(request):
+
+
+    teachers = User.objects.filter(
+        userprofile__role='teacher'
+    )
+
+    if request.method == 'POST':
+
+        teacher_id = request.POST.get(
+            'teacher'
+        )
+
+        teacher = None
+
+        if teacher_id:
+            teacher = User.objects.get(
+                id=teacher_id
+            )
+
+        Course.objects.create(
+
+            title=request.POST.get(
+                'title'
+            ),
+
+            description=request.POST.get(
+                'description'
+            ),
+
+            image=request.FILES.get(
+                'image'
+            ),
+
+            teacher=teacher,
+
+            show_blockly = (
+                    'show_blockly' in request.POST
+            ),
+
+            show_html_compiler = (
+                    'show_html_compiler' in request.POST
+            ),
+
+            show_compiler = (
+                    'show_compiler' in request.POST
+            ),
+
+            )
+
+        return redirect(
+            'courses_list'
+        )
+
+    return render(
+
+        request,
+
+        'admin_panel/course_add.html',
+
+        {
+
+            'teachers': teachers
+
+
+        }
+
+    )
+
+
+
+@superuser_required
+def course_edit(request, id):
+
+    course = get_object_or_404(
+        Course,
+        id=id
+    )
+
+    teachers = User.objects.filter(
+        userprofile__role='teacher'
+    )
+
+
+    if request.method == 'POST':
+
+        course.title = request.POST.get(
+            'title'
+        )
+
+        teacher_id = request.POST.get(
+            'teacher'
+        )
+
+        if teacher_id:
+            course.teacher = User.objects.get(
+                id=teacher_id
+            )
+
+
+
+        course.description = request.POST.get(
+            'description'
+        )
+
+        # YANGI QISM
+        course.show_blockly = (
+                'show_blockly' in request.POST
+        )
+
+        course.show_html_compiler = (
+                'show_html_compiler' in request.POST
+        )
+
+        course.show_compiler = (
+                'show_compiler' in request.POST
+        )
+
+
+
+        if request.FILES.get(
+            'image'
+        ):
+
+            course.image = request.FILES.get(
+                'image'
+            )
+
+        course.save()
+
+        return redirect(
+            'courses_list'
+        )
+
+    return render(
+
+        request,
+
+        'admin_panel/course_edit.html',
+
+        {
+            'course': course,
+            'teachers': teachers
+        }
+
+    )
+
+
+
+@superuser_required
+def course_delete(request, id):
+
+    Course.objects.get(id=id).delete()
+
+    return redirect('courses_list')
+
+
+
+@superuser_required
+def admin_course_detail(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        pk=course_id
+    )
+
+    lessons = Lesson.objects.filter(
+        course=course
+    ).order_by("order")
+
+    return render(
+
+        request,
+
+        "admin_panel/course_detail.html",
+
+        {
+
+            "course": course,
+
+            "lessons": lessons,
+
+        }
+
+    )
+
+
+@login_required
+def enroll_course(request, id):
+
+    course = get_object_or_404(
+        Course,
+        id=id
+    )
+
+    CourseEnrollment.objects.get_or_create(
+
+        student=request.user,
+
+        course=course
+
+    )
+
+    messages.success(
+
+        request,
+
+        "So'rov yuborildi"
+
+    )
+
+    return redirect(
+        'course_detail',
+        course_id=id
+    )

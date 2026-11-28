@@ -1,0 +1,76 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+<h1>📋 Vazifani tekshirish</h1>
+
+<p>
+
+<b>Talaba:</b>
+
+{{ submission.student.first_name }}
+
+{{ submission.student.last_name }}
+
+</p>
+
+<p>
+
+<b>Vazifa:</b>
+
+{{ submission.assignment.title }}
+
+</p>
+
+<p>
+
+<b>Xabar:</b>
+
+{{ submission.message }}
+
+</p>
+
+{% if submission.attachment %}
+
+<a
+href="{{ submission.attachment.url }}"
+target="_blank"
+class="btn">
+
+📎 Biriktirilgan fayl
+
+</a>
+
+{% endif %}
+
+<hr>
+
+<form method="post">
+
+{% csrf_token %}
+
+<label>Ball</label>
+
+<input
+type="number"
+name="score"
+value="{{ submission.score }}"
+class="form-control">
+
+<br>
+
+<button
+type="submit"
+class="btn">
+
+✅ Tekshirildi
+
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

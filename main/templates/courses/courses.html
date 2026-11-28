@@ -1,0 +1,406 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SmartEdu AI | Kurslar</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#f5f7fb;
+}
+
+.hero{
+
+background:linear-gradient(
+135deg,
+#0f172a,
+#2563eb
+);
+
+color:white;
+
+padding:90px 20px;
+
+text-align:center;
+
+}
+
+.hero h1{
+
+font-size:60px;
+margin-bottom:20px;
+
+}
+
+.hero p{
+
+font-size:20px;
+opacity:.9;
+
+}
+
+.container{
+
+max-width:1400px;
+margin:auto;
+padding:60px 20px;
+
+}
+
+.course-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(340px,1fr));
+
+gap:35px;
+
+}
+
+.course-card{
+
+background:white;
+
+border-radius:25px;
+
+overflow:hidden;
+
+box-shadow:
+0 10px 30px rgba(0,0,0,.08);
+
+transition:.35s;
+
+}
+
+.course-card:hover{
+
+transform:translateY(-10px);
+
+box-shadow:
+0 20px 40px rgba(0,0,0,.15);
+
+}
+
+.course-image{
+
+width:100%;
+height:240px;
+object-fit:cover;
+
+}
+
+.course-body{
+
+padding:25px;
+
+}
+
+.course-title{
+
+font-size:26px;
+font-weight:700;
+color:#111827;
+
+margin-bottom:15px;
+
+}
+
+.course-description{
+
+color:#64748b;
+
+line-height:1.7;
+
+min-height:90px;
+
+}
+
+.course-footer{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-top:25px;
+
+}
+
+.course-tag{
+
+background:#dbeafe;
+
+color:#2563eb;
+
+padding:8px 14px;
+
+border-radius:50px;
+
+font-size:13px;
+
+font-weight:600;
+
+}
+
+.btn{
+
+background:#2563eb;
+
+color:white;
+
+padding:12px 24px;
+
+text-decoration:none;
+
+border-radius:12px;
+
+font-weight:600;
+
+transition:.3s;
+
+}
+
+.btn:hover{
+
+background:#1d4ed8;
+
+}
+
+.empty{
+
+text-align:center;
+
+padding:100px 20px;
+
+font-size:24px;
+
+color:#64748b;
+
+}
+
+.stats{
+
+display:flex;
+
+justify-content:center;
+
+gap:40px;
+
+margin-top:30px;
+
+flex-wrap:wrap;
+
+}
+
+.stat-box{
+
+background:rgba(255,255,255,.15);
+
+padding:15px 30px;
+
+border-radius:15px;
+
+backdrop-filter:blur(10px);
+
+}
+
+.stat-number{
+
+font-size:30px;
+font-weight:bold;
+
+}
+
+.footer{
+
+background:#0f172a;
+
+color:white;
+
+padding:40px;
+
+text-align:center;
+
+margin-top:80px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+<nav class="navbar">
+
+<div class="logo">
+🎓 SmartEdu AI
+</div>
+
+<div class="menu">
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Boshqaruv paneli</a>
+    
+
+</div>
+
+</nav>
+
+<section class="hero">
+
+<h1>🎓 SmartEdu AI</h1>
+
+<p>
+Kelajak kasblarini bugundan o'rganing
+</p>
+
+<div class="stats">
+
+<div class="stat-box">
+
+<div class="stat-number">
+
+{{ courses|length }}
+
+</div>
+
+<div>
+
+Kurslar
+
+</div>
+
+</div>
+
+<div class="stat-box">
+
+<div class="stat-number">
+
+24/7
+
+</div>
+
+<div>
+
+AI Yordamchi
+
+</div>
+
+</div>
+
+<div class="stat-box">
+
+<div class="stat-number">
+
+∞
+
+</div>
+
+<div>
+
+Online Ta'lim
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<div class="container">
+
+{% if courses %}
+
+<div class="course-grid">
+
+{% for course in courses %}
+
+<div class="course-card">
+
+<img src="{{ course.image.url }}" class="course-image">
+
+<div class="course-body">
+
+<div class="course-title">
+
+{{ course.title }}
+
+</div>
+
+<div class="course-description">
+
+{{ course.description|truncatewords:30 }}
+
+</div>
+
+<div class="course-footer">
+
+<span class="course-tag">
+
+📚 Online Kurs
+
+</span>
+
+<a
+href="{% url 'course_detail' course.id %}"
+class="btn">
+
+Kursni ochish
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty">
+
+📭 Hozircha kurslar mavjud emas
+
+</div>
+
+{% endif %}
+
+</div>
+
+<div class="footer">
+
+<h3>SmartEdu AI</h3>
+
+<p>
+Python • JavaScript • Scratch • Office Dasturlari • Informatika
+</p>
+
+</div>
+
+</body>
+</html>

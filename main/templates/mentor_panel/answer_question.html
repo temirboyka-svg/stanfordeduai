@@ -1,0 +1,89 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+<h1>💬 Savolga javob berish</h1>
+
+<hr>
+
+<p>
+<b>Talaba:</b>
+{{ question.user.first_name }} {{ question.user.last_name }}
+</p>
+
+<p>
+<b>Dars:</b>
+{{ question.lesson.title }}
+</p>
+
+<p>
+<b>Savol:</b>
+</p>
+
+<div class="card p-3">
+{{ question.question }}
+</div>
+
+<br>
+
+
+    {% if question.attachment %}
+
+<br><br>
+
+<a
+href="{{ question.attachment.url }}"
+target="_blank"
+class="btn btn-info">
+
+📎 Biriktirilgan faylni ochish
+
+</a>
+
+{% endif %}
+
+
+
+
+<form method="post" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<textarea
+name="answer"
+class="form-control"
+rows="6"
+required>
+</textarea>
+
+
+    <div class="mb-3">
+
+<label>
+
+📎 Fayl biriktirish
+
+</label>
+
+<input
+type="file"
+name="attachment"
+class="form-control">
+
+</div>
+
+
+
+<br>
+
+<button
+type="submit"
+class="btn btn-success">
+
+Javob yuborish
+
+</button>
+
+</form>
+
+{% endblock %}

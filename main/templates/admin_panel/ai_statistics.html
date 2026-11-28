@@ -1,0 +1,208 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<h2 class="mb-4">
+
+🤖 AI Statistika Markazi
+
+</h2>
+
+<div class="row">
+
+<div class="col-md-3">
+<div class="card shadow mb-3">
+<div class="card-body text-center">
+<h2>{{ students_count }}</h2>
+<p>Talabalar</p>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card shadow mb-3">
+<div class="card-body text-center">
+<h2>{{ courses_count }}</h2>
+<p>Kurslar</p>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card shadow mb-3">
+<div class="card-body text-center">
+<h2>{{ lessons_count }}</h2>
+<p>Darslar</p>
+</div>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="card shadow mb-3">
+<div class="card-body text-center">
+<h2>{{ questions_count }}</h2>
+<p>Savollar</p>
+</div>
+</div>
+</div>
+
+</div>
+
+<hr>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<div class="card shadow">
+
+<div class="card-header">
+
+📚 Eng Faol Darslar
+
+</div>
+
+<div class="card-body">
+
+<table class="table">
+
+<tr>
+
+<th>Dars</th>
+
+<th>Savollar</th>
+
+</tr>
+
+{% for lesson in top_lessons %}
+
+<tr>
+
+<td>
+
+{{ lesson.title }}
+
+</td>
+
+<td>
+
+{{ lesson.question_count }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="card shadow">
+
+<div class="card-header">
+
+🏆 TOP Talabalar
+
+</div>
+
+<div class="card-body">
+
+<table class="table">
+
+<tr>
+
+<th>Talaba</th>
+
+<th>%</th>
+
+</tr>
+
+{% for student in top_students %}
+
+<tr>
+
+<td>
+
+{{ student.user__username }}
+
+</td>
+
+<td>
+
+{{ student.avg_score|floatformat:1 }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<hr>
+
+<div class="card shadow mt-4">
+
+<div class="card-header">
+
+🤖 AI Xulosasi
+
+</div>
+
+<div class="card-body">
+
+<p>
+
+👨‍🎓 Platformada {{ students_count }} ta talaba mavjud.
+
+</p>
+
+<p>
+
+📚 {{ courses_count }} ta kurs faol holatda.
+
+</p>
+
+<p>
+
+💬 Talabalar tomonidan {{ questions_count }} ta savol berilgan.
+
+</p>
+
+<p>
+
+📝 {{ checked_assignments }} ta vazifa mentorlar tomonidan tekshirilgan.
+
+</p>
+
+<p>
+
+🤖 Tavsiya:
+Eng ko'p savol berilgan darslarni qayta ko'rib chiqish va qo'shimcha video yoki material qo'shish tavsiya etiladi.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

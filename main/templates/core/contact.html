@@ -1,0 +1,191 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Aloqa</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<nav>
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Boshqaruv paneli</a>
+
+<a href="/contact/">Aloqa</a>
+
+</nav>
+
+<div class="contact-wrapper">
+
+    <div class="contact-form-box">
+
+        <h2>
+
+            📞 Biz bilan bog'laning
+
+        </h2>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="input-group">
+
+                <label>
+
+                    Ismingiz
+
+                </label>
+
+                <input type="text"
+                       name="name"
+                       placeholder="Ismingizni yozing"
+                       required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label>
+
+                    Telefon raqamingiz
+
+                </label>
+
+                <input type="text"
+                       name="phone"
+                       placeholder="+998 90 123 45 67"
+                       required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label>
+
+                    Telegram username
+
+                </label>
+
+                <input type="text"
+                       name="telegram"
+                       placeholder="@username">
+
+            </div>
+
+            <div class="input-group">
+
+                <label>
+
+                    Xabar
+
+                </label>
+
+                <textarea
+                    name="message"
+                    placeholder="Xabaringizni yozing"
+                    required></textarea>
+
+            </div>
+
+            <button class="send-btn">
+
+                Jo'natish
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="contact-card">
+
+        <h1>
+
+            📞 Biz bilan bog'laning
+
+        </h1>
+
+        <p class="contact-text">
+
+            Stanford EduAI platformasi orqali
+            zamonaviy va aqlli ta'lim tizimidan foydalaning.
+
+        </p>
+
+        <div class="contact-info">
+
+            <h3>
+
+                📧 Email
+
+            </h3>
+
+            <p>
+
+                temirovhusniddin@gmail.com
+
+            </p>
+
+        </div>
+
+        <div class="contact-info">
+
+            <h3>
+
+                📱 Telefon
+
+            </h3>
+
+            <p>
+
+                +998 99 020 89 22
+
+            </p>
+
+        </div>
+
+        <div class="contact-info">
+
+            <h3>
+
+                📍 Manzil
+
+            </h3>
+
+            <p>
+
+                Chortoq, Namangan
+
+            </p>
+
+        </div>
+
+        <a href="/dashboard/"
+           class="contact-btn">
+
+            Boshqaruv paneliga qaytish
+
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

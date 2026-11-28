@@ -1,0 +1,326 @@
+from django.db.models import Avg, Count
+
+from main.models import (
+    Result,
+    AssignmentSubmission,
+)
+
+
+def build_results_ranking():
+
+    results = Result.objects.select_related(
+        "user",
+        "lesson"
+    )
+
+    submissions = AssignmentSubmission.objects.select_related(
+        "student"
+    ).filter(
+        status="checked"
+    )
+
+    students = {}
+
+    for result in results:
+
+        user_id = result.user.id
+
+        if user_id not in students:
+
+            students[user_id] = {
+
+                "user": result.user,
+
+                "test_scores": [],
+
+                "assignment_scores": []
+
+            }
+
+        students[user_id]["test_scores"].append(
+            result.percentage
+        )
+
+    for submission in submissions:
+
+        user_id = submission.student.id
+
+        if user_id not in students:
+
+            students[user_id] = {
+
+                "user": submission.student,
+
+                "test_scores": [],
+
+                "assignment_scores": []
+
+            }
+
+        students[user_id]["assignment_scores"].append(
+            submission.score
+        )
+
+    ranking = []
+
+    for student in students.values():
+
+        test_avg = 0
+        assignment_avg = 0
+
+        if student["test_scores"]:
+
+            test_avg = sum(
+                student["test_scores"]
+            ) / len(
+                student["test_scores"]
+            )
+
+        if student["assignment_scores"]:
+
+            assignment_avg = sum(
+                student["assignment_scores"]
+            ) / len(
+                student["assignment_scores"]
+            )
+
+        overall = (
+
+            test_avg * 0.6
+
+            +
+
+            assignment_avg * 0.4
+
+        )
+
+        ranking.append({
+
+            "user": student["user"],
+
+            "test_avg": round(test_avg, 1),
+
+            "assignment_avg": round(assignment_avg, 1),
+
+            "overall": round(overall, 1)
+
+        })
+
+    ranking.sort(
+
+        key=lambda x: x["overall"],
+
+        reverse=True
+
+    )
+
+    certificate_candidates = [
+
+        x
+
+        for x in ranking
+
+        if x["overall"] >= 80
+
+    ]
+
+    top_students = ranking[:10]
+
+    avg_percentage = 0
+
+    if ranking:
+
+        avg_percentage = round(
+
+            sum(
+
+                x["overall"]
+
+                for x in ranking
+
+            ) / len(ranking),
+
+            1
+
+        )
+
+    return {
+
+        "ranking": ranking,
+
+        "top_students": top_students,
+
+        "avg_percentage": avg_percentage,
+
+        "certificate_candidates": certificate_candidates,
+
+    }
+
+
+
+
+
+
+from django.db.models import Avg, Count
+
+from main.models import (
+    MentorStudent,
+    AssignmentSubmission,
+    LessonQuestion,
+)
+
+
+def mentor_dashboard_statistics(mentor):
+
+    student_ids = MentorStudent.objects.filter(
+        mentor=mentor
+    ).values_list(
+        "student_id",
+        flat=True
+    )
+
+    students_count = len(student_ids)
+
+    assignments_count = AssignmentSubmission.objects.filter(
+        student_id__in=student_ids
+    ).count()
+
+    questions_count = LessonQuestion.objects.filter(
+        user_id__in=student_ids
+    ).count()
+
+    avg_score = AssignmentSubmission.objects.filter(
+        student_id__in=student_ids
+    ).aggregate(
+        Avg("score")
+    )["score__avg"] or 0
+
+    top_students = (
+        AssignmentSubmission.objects
+        .filter(
+            student_id__in=student_ids
+        )
+        .values(
+            "student__username",
+            "student__first_name",
+            "student__last_name",
+        )
+        .annotate(
+            total_score=Count("id")
+        )
+        .order_by(
+            "-total_score"
+        )[:5]
+    )
+
+    return {
+
+        "students_count": students_count,
+
+        "assignments_count": assignments_count,
+
+        "questions_count": questions_count,
+
+        "avg_score": round(avg_score, 1),
+
+        "top_students": top_students,
+
+    }
+
+
+
+
+from main.models import (
+    Course,
+    Lesson,
+    Assignment,
+)
+
+from quiz.models import (
+    Quiz,
+)
+
+
+def teacher_dashboard_statistics(teacher):
+
+    courses_count = Course.objects.filter(
+        teacher=teacher
+    ).count()
+
+    lessons_count = Lesson.objects.filter(
+        course__teacher=teacher
+    ).count()
+
+    tests_count = Quiz.objects.filter(
+        lesson__course__teacher=teacher
+    ).count()
+
+    assignments_count = Assignment.objects.filter(
+        lesson__course__teacher=teacher
+    ).count()
+
+    return {
+
+        "courses_count": courses_count,
+
+        "lessons_count": lessons_count,
+
+        "tests_count": tests_count,
+
+        "assignments_count": assignments_count,
+
+    }
+
+
+
+
+
+from main.models import (
+    CourseEnrollment,
+    Assignment,
+    AssignmentSubmission,
+    Certificate,
+)
+
+
+def student_dashboard_statistics(student):
+
+    courses_count = CourseEnrollment.objects.filter(
+        student=student,
+        status="approved"
+    ).count()
+
+    total_assignments = Assignment.objects.filter(
+        lesson__course__courseenrollment__student=student,
+        lesson__course__courseenrollment__status="approved"
+    ).distinct().count()
+
+    submitted_assignments = AssignmentSubmission.objects.filter(
+        student=student
+    ).count()
+
+    certificates_count = Certificate.objects.filter(
+        user=student
+    ).count()
+
+    completed_percent = 0
+
+    if total_assignments > 0:
+        completed_percent = round(
+            (submitted_assignments / total_assignments) * 100,
+            1
+        )
+
+    return {
+
+        "courses_count": courses_count,
+
+        "total_assignments": total_assignments,
+
+        "submitted_assignments": submitted_assignments,
+
+        "certificates_count": certificates_count,
+
+        "completed_percent": completed_percent,
+
+    }

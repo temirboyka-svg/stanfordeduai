@@ -1,0 +1,728 @@
+<!-- cards.html component -->
+<!-- ===================================================== -->
+<!-- SMARTEDU AI ANALYTICS HEADER -->
+<!-- ===================================================== -->
+
+<div class="analytics-header mb-4">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-8">
+
+            <h2 class="fw-bold mb-1">
+
+                <i class="fas fa-chart-line text-primary me-2"></i>
+
+                SmartEdu AI Analytics
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Platformadagi barcha statistik ma'lumotlar real vaqt rejimida.
+
+            </p>
+
+        </div>
+
+        <div class="col-lg-4 text-end">
+
+            <span class="badge rounded-pill bg-success fs-6 px-4 py-3">
+
+                <i class="fas fa-circle me-2"></i>
+
+                LIVE
+
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===================================================== -->
+<!-- FIRST ROW -->
+<!-- ===================================================== -->
+
+<div class="row g-4">
+
+    <!-- STUDENTS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card students-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-user-graduate"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Talabalar
+
+                </small>
+
+                <h2>
+
+                    {{ ranking|length }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar bg-primary"
+                            style="width:100%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Platformadagi barcha talabalar
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- COURSES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card courses-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-book-open"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Kurslar
+
+                </small>
+
+                <h2>
+
+                    {{ courses_count }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar bg-success"
+                            style="width:100%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Platformadagi kurslar
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LESSONS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card lessons-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-video"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Darslar
+
+                </small>
+
+                <h2>
+
+                    {{ lessons_count }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar bg-warning"
+                            style="width:100%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Video darslar
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- QUIZZES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card quiz-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-brain"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Quizlar
+
+                </small>
+
+                <h2>
+
+                    {{ quiz_count }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar bg-danger"
+                            style="width:100%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Faol Quiz Engine
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SECOND ROW -->
+
+<div class="row g-4 mt-1">
+        <!-- ASSIGNMENTS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card assignment-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-tasks"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Vazifalar
+
+                </small>
+
+                <h2>
+
+                    {{ assignments_count }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+
+                            class="progress-bar bg-info"
+
+                            style="width:100%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Berilgan barcha vazifalar
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- MATERIALS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card material-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-folder-open"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Materiallar
+
+                </small>
+
+                <h2>
+
+                    {{ materials_count }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+
+                            class="progress-bar bg-secondary"
+
+                            style="width:100%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Yuklangan dars materiallari
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- CERTIFICATES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card certificate-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-award"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    Sertifikatlar
+
+                </small>
+
+                <h2>
+
+                    {{ certificate_candidates|length }}
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+
+                            class="progress-bar bg-warning"
+
+                            style="width:100%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Sertifikat oladigan talabalar
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- AVERAGE SCORE -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="analytics-card average-card">
+
+            <div class="analytics-icon">
+
+                <i class="fas fa-chart-pie"></i>
+
+            </div>
+
+            <div class="analytics-body">
+
+                <small>
+
+                    O'rtacha Reyting
+
+                </small>
+
+                <h2>
+
+                    {{ avg_percentage }}%
+
+                </h2>
+
+                <div class="analytics-progress">
+
+                    <div class="progress">
+
+                        <div
+
+                            class="progress-bar bg-success"
+
+                            style="width:{{ avg_percentage }}%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="analytics-footer">
+
+                    <span>
+
+                        Platforma umumiy ko'rsatkichi
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+<!-- ===================================================== -->
+<!-- THIRD ROW -->
+<!-- ===================================================== -->
+
+<div class="row g-4 mt-1">
+    <!-- ===================================================== -->
+<!-- KPI ROW -->
+<!-- ===================================================== -->
+
+<div class="row mt-4 g-4">
+
+    <!-- ACTIVE STUDENTS -->
+
+    <div class="col-xl-3 col-lg-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-header">
+
+                <span>
+
+                    Faol Talabalar
+
+                </span>
+
+                <i class="fas fa-fire text-danger"></i>
+
+            </div>
+
+            <div class="kpi-number">
+
+                {{ ranking|length }}
+
+            </div>
+
+            <div class="kpi-footer">
+
+                <span class="text-success">
+
+                    <i class="fas fa-arrow-up"></i>
+
+                    +12%
+
+                </span>
+
+                So'nggi 30 kun
+
+            </div>
+
+            <div class="mini-progress">
+
+                <div
+                    class="mini-bar bg-success"
+                    style="width:82%">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- QUIZ ATTEMPTS -->
+
+    <div class="col-xl-3 col-lg-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-header">
+
+                <span>
+
+                    Quiz Urinishlari
+
+                </span>
+
+                <i class="fas fa-brain text-primary"></i>
+
+            </div>
+
+            <div class="kpi-number">
+
+                {{ quiz_attempts }}
+
+            </div>
+
+            <div class="kpi-footer">
+
+                Umumiy bajarilgan Quiz
+
+            </div>
+
+            <div class="mini-progress">
+
+                <div
+                    class="mini-bar bg-primary"
+                    style="width:91%">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- QUESTIONS -->
+
+    <div class="col-xl-3 col-lg-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-header">
+
+                <span>
+
+                    Savollar
+
+                </span>
+
+                <i class="fas fa-comments text-warning"></i>
+
+            </div>
+
+            <div class="kpi-number">
+
+                {{ questions_count }}
+
+            </div>
+
+            <div class="kpi-footer">
+
+                Mentor bilan yozishmalar
+
+            </div>
+
+            <div class="mini-progress">
+
+                <div
+                    class="mini-bar bg-warning"
+                    style="width:68%">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- CERTIFICATE -->
+
+    <div class="col-xl-3 col-lg-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-header">
+
+                <span>
+
+                    Tayyor Sertifikat
+
+                </span>
+
+                <i class="fas fa-award text-success"></i>
+
+            </div>
+
+            <div class="kpi-number">
+
+                {{ certificate_candidates|length }}
+
+            </div>
+
+            <div class="kpi-footer">
+
+                Berishga tayyor
+
+            </div>
+
+            <div class="mini-progress">
+
+                <div
+                    class="mini-bar bg-success"
+                    style="width:100%">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

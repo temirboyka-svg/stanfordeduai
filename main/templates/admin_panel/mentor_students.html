@@ -1,0 +1,158 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="card p-4">
+
+<h2>
+
+🔗 Mentor ↔ Talaba
+
+</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<div class="mb-3">
+
+<label>
+
+Mentor
+
+</label>
+
+<select
+name="mentor"
+class="form-control"
+required>
+
+<option value="">
+
+Tanlang
+
+</option>
+
+{% for mentor in mentors %}
+
+<option
+value="{{ mentor.user.id }}">
+
+{{ mentor.user.first_name }}
+{{ mentor.user.last_name }}
+
+(
+{{ mentor.user.username }}
+)
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+<div class="mb-3">
+
+<label>
+
+Talabalar
+
+</label>
+
+{% for student in students %}
+
+<div class="form-check">
+
+<input
+
+type="checkbox"
+
+name="students"
+
+value="{{ student.user.id }}"
+
+class="form-check-input"
+
+id="s{{ student.user.id }}">
+
+<label
+for="s{{ student.user.id }}"
+class="form-check-label">
+
+{{ student.user.first_name }}
+{{ student.user.last_name }}
+
+(
+{{ student.user.username }}
+)
+
+</label>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<button
+class="btn btn-success">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+<hr>
+
+<h3>
+
+📋 Biriktirilganlar
+
+</h3>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Mentor</th>
+
+<th>Talaba</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in relations %}
+
+<tr>
+
+<td>
+
+{{ item.mentor.username }}
+
+</td>
+
+<td>
+
+{{ item.student.username }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

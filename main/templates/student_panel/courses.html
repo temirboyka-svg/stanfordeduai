@@ -1,0 +1,70 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>📚 Mening Kurslarim</h1>
+    <p>Ro'yxatdan o'tgan va tasdiqlangan kurslaringiz</p>
+</div>
+
+<div class="courses-grid">
+
+    {% for enrollment in enrollments %}
+
+    <div class="course-card">
+
+        {% if enrollment.course.image %}
+        <img
+            src="{{ enrollment.course.image.url }}"
+            class="course-image">
+        {% endif %}
+
+        <div class="course-body">
+
+            <h3>
+                {{ enrollment.course.title }}
+            </h3>
+
+            <p>
+                {{ enrollment.course.description|truncatechars:120 }}
+            </p>
+
+            <div class="course-footer">
+
+                <span class="status">
+                    🟢 Faol kurs
+                </span>
+
+                <a
+                    href="{% url 'course_detail' enrollment.course.id %}"
+                    class="open-btn">
+
+                    Kursni ochish
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty-box">
+
+        <h2>📭 Kurs topilmadi</h2>
+
+        <p>
+            Siz hali hech bir kursga yozilmagansiz.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h2>👥 Foydalanuvchilar</h2>
+
+<table class="table">
+
+<tr>
+
+<th>F.I.SH</th>
+
+<th>Username</th>
+
+<th>Role</th>
+
+<th></th>
+
+</tr>
+
+{% for p in profiles %}
+
+<tr>
+
+<td>
+
+{{ p.user.first_name }}
+{{ p.user.last_name }}
+
+</td>
+
+<td>
+
+{{ p.user.username }}
+
+</td>
+
+<td>
+
+{{ p.role }}
+
+</td>
+
+<td>
+
+<a
+href="{% url 'user_role_edit' p.id %}"
+class="btn btn-primary">
+
+Role
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

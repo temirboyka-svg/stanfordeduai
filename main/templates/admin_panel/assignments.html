@@ -1,0 +1,93 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<div class="d-flex justify-content-between">
+
+<h2>
+
+📝 Vazifalar
+
+</h2>
+
+<a
+href="{% url 'assignment_add' %}"
+class="btn btn-primary">
+
++ Vazifa qo'shish
+
+</a>
+
+</div>
+
+<table class="table table-striped mt-4">
+
+<tr>
+
+<th>ID</th>
+<th>Kurs</th>
+<th>Dars</th>
+<th>Vazifa</th>
+<th>Ball</th>
+<th>Level</th>
+<th>Amal</th>
+
+</tr>
+
+{% for assignment in assignments %}
+
+<tr>
+
+<td>{{ assignment.id }}</td>
+
+<td>
+{{ assignment.lesson.course.title }}
+</td>
+
+<td>
+{{ assignment.lesson.title }}
+</td>
+
+<td>
+{{ assignment.title }}
+</td>
+
+<td>
+{{ assignment.score }}
+</td>
+
+<td>
+{{ assignment.get_level_display }}
+</td>
+
+<td>
+
+<a
+href="{% url 'assignment_edit' assignment.id %}"
+class="btn btn-warning btn-sm">
+
+✏
+
+</a>
+
+<a
+href="{% url 'assignment_delete' assignment.id %}"
+class="btn btn-danger btn-sm">
+
+🗑
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

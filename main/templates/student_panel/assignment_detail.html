@@ -1,0 +1,20 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+
+<h1>{{ assignment.title }}</h1>
+
+<p>
+{{ assignment.description }}
+</p>
+
+<p>
+Ball: {{ assignment.score }}
+</p>
+
+<p>
+Daraja:
+{{ assignment.get_level_display }}
+</p>
+
+{% endblock %}

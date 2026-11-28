@@ -1,0 +1,485 @@
+from .common import *
+from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
+from main.services.statistics_service import teacher_dashboard_statistics
+
+
+@teacher_or_superuser_required
+def teacher_dashboard(request):
+    context = teacher_dashboard_statistics(request.user)
+    return render(request, "teacher_panel/dashboard.html", context)
+
+
+@teacher_or_superuser_required
+def teacher_courses(request):
+    if request.user.is_superuser:
+        courses = Course.objects.all()
+    else:
+        courses = Course.objects.filter(teacher=request.user)
+
+    return render(
+        request,
+        'teacher_panel/courses.html',
+        {'courses': courses}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_course_detail(request, id):
+
+    course = get_object_or_404(Course, id=id)
+    if not owns_course_or_superuser(request.user, course):
+        return redirect('/')
+
+    lessons = Lesson.objects.filter(course=course).order_by('order')
+
+    return render(
+        request,
+        'teacher_panel/course_detail.html',
+        {'course': course, 'lessons': lessons}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_lesson_add(request, course_id):
+
+    course = get_object_or_404(Course, id=course_id)
+    if not owns_course_or_superuser(request.user, course):
+        return redirect('/')
+
+    if request.method == 'POST':
+        Lesson.objects.create(
+            course=course,
+            title=request.POST.get('title'),
+            video_url=request.POST.get('video_url'),
+            content=request.POST.get('content'),
+            qr_image=request.POST.get('qr_image'),
+            order=request.POST.get('order') or 1
+        )
+        return redirect('teacher_course_detail', course.id)
+
+    return render(
+        request,
+        'teacher_panel/lesson_add.html',
+        {'course': course}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_lesson_edit(request, id):
+
+    lesson = get_object_or_404(Lesson, id=id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    if request.method == 'POST':
+        lesson.title = request.POST.get('title')
+        lesson.video_url = request.POST.get('video_url')
+        lesson.content = request.POST.get('content')
+        lesson.qr_image = request.POST.get('qr_image')
+        lesson.order = request.POST.get('order') or lesson.order
+        lesson.save()
+
+        return redirect('teacher_course_detail', lesson.course.id)
+
+    return render(
+        request,
+        'teacher_panel/lesson_edit.html',
+        {'lesson': lesson}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_lesson_delete(request, id):
+
+    lesson = get_object_or_404(Lesson, id=id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    course_id = lesson.course.id
+    lesson.delete()
+
+    return redirect('teacher_course_detail', course_id)
+
+
+@teacher_or_superuser_required
+def teacher_lesson_tests(request, id):
+
+    lesson = get_object_or_404(Lesson, id=id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    quizzes = Quiz.objects.filter(lesson=lesson).prefetch_related("questions")
+
+    return render(
+        request,
+        "teacher_panel/tests.html",
+        {"lesson": lesson, "quizzes": quizzes}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_test_add(request, lesson_id):
+
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        Quiz.objects.create(
+            lesson=lesson,
+            title=request.POST.get("title"),
+            description=request.POST.get("description", ""),
+            passing_score=request.POST.get("passing_score", 60) or 60,
+            time_limit=request.POST.get("time_limit", 30) or 30,
+            random_questions=request.POST.get("random_questions") == "on",
+            show_result=True,
+            show_correct_answers=True,
+            is_active=True,
+        )
+        return redirect("teacher_lesson_tests", lesson.id)
+
+    return render(
+        request,
+        "teacher_panel/test_add.html",
+        {"lesson": lesson}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_test_edit(request, id):
+
+    quiz = get_object_or_404(Quiz, id=id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        quiz.title = request.POST.get("title")
+        quiz.description = request.POST.get("description", "")
+        quiz.time_limit = request.POST.get("time_limit") or quiz.time_limit
+        quiz.passing_score = request.POST.get("passing_score") or quiz.passing_score
+        quiz.random_questions = request.POST.get("random_questions") == "on"
+        quiz.is_active = request.POST.get("is_active") == "on"
+        quiz.save()
+
+        return redirect("teacher_lesson_tests", quiz.lesson.id)
+
+    return render(
+        request,
+        "teacher_panel/test_edit.html",
+        {"quiz": quiz}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_test_delete(request, id):
+
+    quiz = get_object_or_404(Quiz, id=id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    lesson_id = quiz.lesson.id
+    quiz.delete()
+
+    return redirect("teacher_lesson_tests", lesson_id)
+
+
+@teacher_or_superuser_required
+def teacher_enrollments(request):
+
+    enrollments = CourseEnrollment.objects.filter(
+        course__teacher=request.user,
+        status='pending'
+    ).select_related('student', 'course')
+
+    return render(
+        request,
+        'teacher_panel/enrollments.html',
+        {'enrollments': enrollments}
+    )
+
+
+@teacher_or_superuser_required
+def approve_enrollment(request, id):
+
+    enrollment = get_object_or_404(CourseEnrollment, id=id)
+    if not owns_course_or_superuser(request.user, enrollment.course):
+        return redirect('/')
+
+    enrollment.status = 'approved'
+    enrollment.save()
+
+    return redirect('teacher_enrollments')
+
+
+@teacher_or_superuser_required
+def reject_enrollment(request, id):
+
+    enrollment = get_object_or_404(CourseEnrollment, id=id)
+    if not owns_course_or_superuser(request.user, enrollment.course):
+        return redirect('/')
+
+    enrollment.status = 'rejected'
+    enrollment.save()
+
+    return redirect('teacher_enrollments')
+
+
+@teacher_or_superuser_required
+def teacher_students(request):
+
+    students = User.objects.filter(
+        courseenrollment__course__teacher=request.user,
+        courseenrollment__status='approved'
+    ).distinct()
+
+    return render(
+        request,
+        'teacher_panel/students.html',
+        {'students': students}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_quizzes(request, lesson_id):
+
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    quizzes = Quiz.objects.filter(lesson=lesson)
+
+    return render(
+        request,
+        "teacher_panel/quizzes.html",
+        {"lesson": lesson, "quizzes": quizzes}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_quiz_add(request, lesson_id):
+
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    if not owns_course_or_superuser(request.user, lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        Quiz.objects.create(
+            lesson=lesson,
+            title=request.POST.get("title"),
+            description=request.POST.get("description", ""),
+            passing_score=request.POST.get("passing_score", 60) or 60,
+            time_limit=request.POST.get("time_limit", 30) or 30,
+        )
+        return redirect("teacher_quizzes", lesson.id)
+
+    return render(
+        request,
+        "teacher_panel/quiz_add.html",
+        {"lesson": lesson}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_quiz_edit(request, quiz_id):
+
+    quiz = get_object_or_404(Quiz, id=quiz_id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        quiz.title = request.POST.get("title")
+        quiz.description = request.POST.get("description", "")
+        quiz.time_limit = request.POST.get("time_limit") or quiz.time_limit
+        quiz.passing_score = request.POST.get("passing_score") or quiz.passing_score
+        quiz.save()
+
+        return redirect("teacher_quizzes", quiz.lesson.id)
+
+    return render(
+        request,
+        "teacher_panel/quiz_edit.html",
+        {"quiz": quiz}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_quiz_delete(request, quiz_id):
+
+    quiz = get_object_or_404(Quiz, id=quiz_id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    lesson_id = quiz.lesson.id
+    quiz.delete()
+
+    return redirect("teacher_quizzes", lesson_id)
+
+
+@teacher_or_superuser_required
+def teacher_quiz_questions(request, quiz_id):
+
+    quiz = get_object_or_404(Quiz, id=quiz_id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    questions = Question.objects.filter(quiz=quiz).order_by("order")
+
+    return render(
+        request,
+        "teacher_panel/questions.html",
+        {"quiz": quiz, "questions": questions}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_question_add(request, quiz_id):
+
+    quiz = get_object_or_404(Quiz, id=quiz_id)
+    if not owns_course_or_superuser(request.user, quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        Question.objects.create(
+            quiz=quiz,
+            title=request.POST.get("title"),
+            question_type=request.POST.get("question_type", "single"),
+            explanation=request.POST.get("explanation", ""),
+            expected_answer=request.POST.get("expected_answer", ""),
+            expected_code=request.POST.get("expected_code", ""),
+            difficulty=request.POST.get("difficulty", "easy"),
+            points=request.POST.get("points", 1) or 1,
+            time_limit=request.POST.get("time_limit", 60) or 60,
+            order=request.POST.get("order", 1) or 1,
+            image=request.FILES.get("image"),
+            code=request.POST.get("code", "")
+        )
+        return redirect("teacher_quiz_questions", quiz.id)
+
+    return render(
+        request,
+        "teacher_panel/question_add.html",
+        {"quiz": quiz}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_question_edit(request, id):
+
+    question = get_object_or_404(Question, id=id)
+    if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        question.title = request.POST.get("title")
+        question.question_type = request.POST.get("question_type", question.question_type)
+        question.explanation = request.POST.get("explanation", "")
+        question.expected_answer = request.POST.get("expected_answer", "")
+        question.expected_code = request.POST.get("expected_code", "")
+        question.points = request.POST.get("points") or question.points
+        question.time_limit = request.POST.get("time_limit") or question.time_limit
+        question.order = request.POST.get("order") or question.order
+        question.difficulty = request.POST.get("difficulty", question.difficulty)
+        question.code = request.POST.get("code", "")
+
+        if request.FILES.get("image"):
+            question.image = request.FILES.get("image")
+
+        question.save()
+        return redirect("teacher_quiz_questions", question.quiz.id)
+
+    return render(
+        request,
+        "teacher_panel/question_edit.html",
+        {"question": question}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_question_delete(request, id):
+
+    question = get_object_or_404(Question, id=id)
+    if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
+        return redirect('/')
+
+    quiz_id = question.quiz.id
+    question.delete()
+
+    return redirect("teacher_quiz_questions", quiz_id)
+
+
+@teacher_or_superuser_required
+def teacher_question_options(request, question_id):
+
+    question = get_object_or_404(Question, id=question_id)
+    if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
+        return redirect('/')
+
+    options = AnswerOption.objects.filter(question=question).order_by("order")
+
+    return render(
+        request,
+        "teacher_panel/options.html",
+        {"question": question, "options": options}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_option_add(request, question_id):
+
+    question = get_object_or_404(Question, id=question_id)
+    if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        AnswerOption.objects.create(
+            question=question,
+            text=request.POST.get("text"),
+            image=request.FILES.get("image"),
+            is_correct=(request.POST.get("is_correct") == "on"),
+            order=request.POST.get("order", 1) or 1
+        )
+        return redirect("teacher_question_options", question.id)
+
+    return render(
+        request,
+        "teacher_panel/option_add.html",
+        {"question": question}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_option_edit(request, id):
+
+    option = get_object_or_404(AnswerOption, id=id)
+    if not owns_course_or_superuser(request.user, option.question.quiz.lesson.course):
+        return redirect('/')
+
+    if request.method == "POST":
+        option.text = request.POST.get("text")
+        option.is_correct = (request.POST.get("is_correct") == "on")
+        option.order = request.POST.get("order", 1) or option.order
+
+        if request.FILES.get("image"):
+            option.image = request.FILES.get("image")
+
+        option.save()
+        return redirect("teacher_question_options", option.question.id)
+
+    return render(
+        request,
+        "teacher_panel/option_edit.html",
+        {"option": option}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_option_delete(request, id):
+
+    option = get_object_or_404(AnswerOption, id=id)
+    if not owns_course_or_superuser(request.user, option.question.quiz.lesson.course):
+        return redirect('/')
+
+    question_id = option.question.id
+    option.delete()
+
+    return redirect("teacher_question_options", question_id)

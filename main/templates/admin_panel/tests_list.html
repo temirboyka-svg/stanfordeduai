@@ -1,0 +1,55 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h1>📝 Testlar</h1>
+
+<br>
+
+<a href="{% url 'test_add' %}" class="btn">
+➕ Test qo'shish
+</a>
+
+<br><br>
+
+<table class="table">
+
+<tr>
+<th>ID</th>
+<th>Dars</th>
+<th>Savol</th>
+<th>Amal</th>
+</tr>
+
+{% for quiz in quizzes %}
+
+<tr>
+
+<td>{{ quiz.id }}</td>
+
+<td>{{ quiz.lesson.title }}</td>
+
+<td>{{ quiz.title|truncatechars:60 }}</td>
+
+<td>
+
+<a href="{% url 'test_edit' quiz.id %}">
+✏️ Tahrirlash
+</a>
+
+|
+
+<a
+href="{% url 'test_delete' quiz.id %}"
+onclick="return confirm('O‘chirilsinmi?')">
+🗑 O'chirish </a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

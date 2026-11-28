@@ -1,0 +1,259 @@
+{% extends "admin_panel/dashboard.html" %}
+
+{% block title %}
+Lesson Materials
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ======================================= -->
+    <!-- Header -->
+    <!-- ======================================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                📚 Lesson Materials
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                <strong>Course:</strong>
+
+                {{ lesson.course.title }}
+
+                <br>
+
+                <strong>Lesson:</strong>
+
+                {{ lesson.title }}
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'material_add_lesson' lesson.id %}"
+               class="btn btn-success">
+
+                <i class="fas fa-plus"></i>
+
+                Add Material
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================= -->
+    <!-- Materials Table -->
+    <!-- ======================================= -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">
+
+                Material List
+
+            </h5>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th width="60">
+
+                            #
+
+                        </th>
+
+                        <th>
+
+                            Title
+
+                        </th>
+
+                        <th>
+
+                            File
+
+                        </th>
+
+                        <th width="260">
+
+                            Actions
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for material in materials %}
+
+                                    <tr>
+
+                        <td>
+
+                            {{ forloop.counter }}
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                {{ material.title }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            {% if material.file %}
+
+                                <span class="badge bg-success">
+
+                                    <i class="fas fa-file"></i>
+
+                                    {{ material.file.name|cut:"materials/" }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+
+                                    No File
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if material.file %}
+
+                                <a href="{{ material.file.url }}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-success">
+
+                                    <i class="fas fa-download"></i>
+
+                                    Download
+
+                                </a>
+
+                            {% endif %}
+
+                            <a href="{% url 'material_edit' material.id %}"
+                               class="btn btn-sm btn-outline-primary">
+
+                                <i class="fas fa-edit"></i>
+
+                                Edit
+
+                            </a>
+
+                            <a href="{% url 'material_delete' material.id %}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Materialni o‘chirishni tasdiqlaysizmi?')">
+
+                                <i class="fas fa-trash"></i>
+
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="4"
+                            class="text-center py-5">
+
+                            <h5 class="text-muted">
+
+                                📚 Ushbu dars uchun material mavjud emas
+
+                            </h5>
+
+                            <br>
+
+                            <a href="{% url 'material_add_lesson' lesson.id %}"
+                               class="btn btn-success">
+
+                                <i class="fas fa-plus"></i>
+
+                                Birinchi Materialni qo'shish
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                            </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================= -->
+    <!-- Footer Buttons -->
+    <!-- ======================================= -->
+
+    <div class="mt-4 d-flex justify-content-between">
+
+        <a href="{% url 'course_detail' lesson.course.id %}"
+           class="btn btn-secondary">
+
+            <i class="fas fa-arrow-left"></i>
+
+            Kursga qaytish
+
+        </a>
+
+        <a href="{% url 'material_add_lesson' lesson.id %}"
+           class="btn btn-success">
+
+            <i class="fas fa-plus"></i>
+
+            Yangi Material
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

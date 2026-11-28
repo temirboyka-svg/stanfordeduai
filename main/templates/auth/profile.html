@@ -1,0 +1,222 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Profil</title>
+
+    <link
+    rel="stylesheet"
+    href="{% static 'css/profile.css' %}">
+
+</head>
+
+
+<body>
+<div class="profile-container">
+ <h1>Profil</h1>
+
+
+<div class="profile-header">
+
+    {% if request.user.userprofile.profile_image %}
+
+<img
+src="{{ request.user.userprofile.profile_image.url }}"
+class="profile-img">
+
+{% else %}
+
+<div class="profile-avatar">
+    {{ request.user.username|first|upper }}
+</div>
+
+{% endif %}
+
+
+
+    <h2>
+
+        {{ request.user.get_full_name|default:request.user.username }}
+
+    </h2>
+
+    <p>
+
+        @{{ request.user.username }}
+
+    </p>
+
+
+
+     {% if request.user.is_superuser %}
+
+    <a class="dropdown-item"
+       href="{% url 'admin_dashboard' %}">
+
+       ⚙️ Admin Dashboard
+
+    </a>
+
+    {% endif %}
+
+
+
+
+{% if request.user.userprofile.role == 'teacher' %}
+
+<a class="dropdown-item"
+   href="{% url 'teacher_dashboard' %}">
+
+   ⚙️ Teacher Dashboard
+
+</a>
+
+{% endif %}
+
+
+
+
+
+{% if request.user.userprofile.role == 'mentor' %}
+
+<a class="dropdown-item"
+   href="{% url 'mentor_dashboard' %}">
+
+   ⚙️ Mentor Dashboard
+
+</a>
+
+{% endif %}
+
+
+
+
+
+
+{% if request.user.userprofile.role == 'student' %}
+
+<a class="dropdown-item"
+   href="{% url 'student_dashboard' %}">
+
+   ⚙️ Student Dashboard
+
+</a>
+
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+<div class="profile-stats">
+
+    <div class="stat-card">
+
+        <h3>{{ completed_lessons }}</h3>
+
+        <span>📚 Tugallangan darslar</span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <h3>{{ tests_count }}</h3>
+
+        <span>📝 Testlar</span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <h3>{{ total_score }}</h3>
+
+        <span>⭐ Ballar</span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <h3>{{ certificates_count }}</h3>
+
+        <span>🏆 Sertifikatlar</span>
+
+    </div>
+
+</div>
+
+<div class="telegram-box">
+
+    <h3>📲 Telegram integratsiyasi</h3>
+
+    {% if request.user.userprofile.telegram_chat_id %}
+
+        <div class="connected">
+
+            ✅ Telegram ulangan
+
+        </div>
+
+    {% else %}
+
+        <a
+            href="{% url 'generate_telegram_token' %}"
+            class="telegram-btn">
+
+                📲 Telegram ulash
+
+        </a>
+
+        <div style="
+            margin-top:15px;
+            padding:15px;
+            background:#f8f9fa;
+            border-radius:10px;">
+
+            Tugmani bosing va Telegram bot orqali akkauntingizni ulang.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<div class="progress-section">
+
+    <h3>Kurs progressi</h3>
+
+    <div class="progress">
+
+        <div
+        class="progress-fill"
+        style="width:{{ progress }}%;">
+        </div>
+
+    </div>
+
+    <p>
+
+        {{ progress }}%
+
+    </p>
+
+</div>
+
+
+</div>
+
+
+</body>
+</html>

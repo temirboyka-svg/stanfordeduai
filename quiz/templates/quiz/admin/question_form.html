@@ -1,0 +1,364 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">{{ title }}</h2>
+
+            <p class="text-muted mb-0">
+
+                {{ quiz.title }}
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'quiz:question_list' quiz.id %}"
+
+           class="btn btn-secondary">
+
+            ← Back
+
+        </a>
+
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% csrf_token %}
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert alert-{{ message.tags }} mb-3">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{% if form.non_field_errors %}
+
+    <div class="alert alert-danger mb-3">
+
+        {% for error in form.non_field_errors %}
+
+            <div>{{ error }}</div>
+
+        {% endfor %}
+
+    </div>
+
+{% endif %}
+
+
+        {{ form.non_field_errors }}
+
+        <div class="row">
+
+            <!-- LEFT -->
+
+            <div class="col-lg-8">
+
+                <div class="card shadow-sm border-0 mb-4">
+
+                    <div class="card-header bg-white">
+
+                        <h5 class="mb-0">
+
+                            Question Information
+
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+
+                                Question
+
+                            </label>
+
+                            {{ form.title }}
+
+                            {{ form.title.errors }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+
+                                Question Image
+
+                            </label>
+
+                            {{ form.image }}
+
+                        </div>
+
+                        {% if question.image %}
+
+                        <div class="mb-3">
+
+                            <img src="{{ question.image.url }}"
+
+                                 class="img-fluid rounded shadow"
+
+                                 style="max-height:220px;">
+
+                        </div>
+
+                        {% endif %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+
+                                Code
+
+                            </label>
+
+                            {{ form.code }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+
+                                Explanation
+
+                            </label>
+
+                            {{ form.explanation }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT -->
+
+            <div class="col-lg-4">
+
+                <div class="card shadow-sm border-0 mb-4">
+
+                    <div class="card-header bg-white">
+
+                        <h5>
+
+                            Question Settings
+
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Question Type
+
+                            </label>
+
+                            {{ form.question_type }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Difficulty
+
+                            </label>
+
+                            {{ form.difficulty }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Points
+
+                            </label>
+
+                            {{ form.points }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Time Limit
+
+                            </label>
+
+                            {{ form.time_limit }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4">
+
+                    <div class="card-header bg-white">
+
+                        <h5>
+
+                            Expected Answer
+
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Expected Text
+
+                            </label>
+
+                            {{ form.expected_answer }}
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>
+
+                                Expected Code
+
+                            </label>
+
+                            {{ form.expected_code }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card shadow-sm border-0">
+
+                    <div class="card-body">
+
+                        <div class="form-check form-switch mb-3">
+
+                            {{ form.is_required }}
+
+                            <label class="form-check-label">
+
+                                Required Question
+
+                            </label>
+
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+
+                            {{ form.is_active }}
+
+                            <label class="form-check-label">
+
+                                Active
+
+                            </label>
+
+                        </div>
+
+                                            <hr>
+
+                    <div id="dynamic-option-builder">
+
+                        <h5 class="mb-3">
+
+                            <i class="fa-solid fa-list-check"></i>
+
+                            Answer Options
+
+                        </h5>
+
+                        <div id="option-container">
+
+                        </div>
+
+                        <button
+                            type="button"
+                            id="add-option-btn"
+                            class="btn btn-outline-primary mt-3">
+
+                            <i class="fa-solid fa-plus"></i>
+
+                            Add Option
+
+                        </button>
+
+                    </div>
+
+
+
+                        <button
+
+                            class="btn btn-success w-100"
+
+                            type="submit">
+
+                            💾 Save Question
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+    {% block extra_js %}
+
+        <script src="{% static 'quiz/js/question_form.js' %}"></script>
+        {{ options|json_script:"existing-options" }}
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+        <script src="{% static 'quiz/js/builder.js' %}"></script>
+
+    {% endblock %}
+
+{% endblock %}

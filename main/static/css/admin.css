@@ -1,0 +1,249 @@
+/* Admin dashboard */
+:root{
+
+--sidebar:#0f172a;
+--primary:#2563eb;
+--light:#f8fafc;
+
+}
+
+body{
+
+background:#eef2f7;
+
+overflow-x:hidden;
+
+}
+
+
+
+.dark-mode{
+
+    background:#0f172a !important;
+
+    color:white !important;
+
+}
+
+.dark-mode .card{
+
+    background:#1e293b !important;
+
+    color:white !important;
+
+}
+
+.dark-mode .table{
+
+    color:white !important;
+
+}
+
+.dark-mode .sidebar{
+
+    background:#020617 !important;
+
+}
+
+.dark-mode a{
+
+    color:#60a5fa !important;
+
+}
+
+.dark-mode input,
+.dark-mode textarea,
+.dark-mode select{
+
+    background:#334155 !important;
+
+    color:white !important;
+
+    border:1px solid #475569;
+
+}
+
+.dark-mode .form-control{
+
+    background:#334155 !important;
+
+    color:white !important;
+
+}
+
+
+
+/* SIDEBAR */
+
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:280px;
+    height:100vh;
+    overflow-y:auto;
+    background:#08142f;
+}
+
+.logo{
+
+color:white;
+
+font-size:28px;
+
+font-weight:700;
+
+text-align:center;
+
+margin-bottom:40px;
+
+}
+
+.sidebar a{
+
+display:block;
+
+padding:15px 25px;
+
+color:white;
+
+text-decoration:none;
+
+transition:.3s;
+
+font-size:17px;
+
+}
+
+.sidebar a:hover{
+
+background:var(--primary);
+
+padding-left:35px;
+
+}
+
+/* MAIN */
+
+.main{
+
+margin-left:270px;
+
+padding:30px;
+
+}
+
+/* TOPBAR */
+
+.topbar{
+
+background:white;
+
+padding:20px;
+
+border-radius:20px;
+
+box-shadow:
+0 5px 15px rgba(0,0,0,.05);
+
+margin-bottom:30px;
+
+}
+
+/* CARDS */
+
+.stat-card{
+
+background:white;
+
+border:none;
+
+border-radius:25px;
+
+padding:25px;
+
+box-shadow:
+0 5px 15px rgba(0,0,0,.08);
+
+transition:.3s;
+
+}
+
+.stat-card:hover{
+
+transform:translateY(-8px);
+
+}
+
+.icon{
+
+font-size:45px;
+
+color:var(--primary);
+
+margin-bottom:15px;
+
+}
+
+.stat-number{
+
+font-size:36px;
+
+font-weight:700;
+
+}
+
+.stat-title{
+
+color:#64748b;
+
+}
+
+/* TABLE */
+
+.table-box{
+
+background:white;
+
+padding:25px;
+
+border-radius:25px;
+
+margin-top:30px;
+
+box-shadow:
+0 5px 15px rgba(0,0,0,.08);
+
+}
+
+/* Admin dashboard */
+
+
+
+
+
+
+
+.checkbox-card{
+
+    background:#f8fafc;
+
+    padding:15px;
+
+    border-radius:12px;
+
+    margin-bottom:12px;
+
+    border:1px solid #e2e8f0;
+
+}
+
+.checkbox-card label{
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+}

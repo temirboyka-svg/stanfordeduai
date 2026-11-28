@@ -1,0 +1,42 @@
+<form method="POST">
+
+{% csrf_token %}
+
+<input
+type="text"
+name="username"
+placeholder="Username"
+class="form-control mb-3">
+
+<input
+type="text"
+name="first_name"
+placeholder="Ismi"
+class="form-control mb-3">
+
+<input
+type="text"
+name="last_name"
+placeholder="Familiyasi"
+class="form-control mb-3">
+
+<input
+type="email"
+name="email"
+placeholder="Email"
+class="form-control mb-3">
+
+<input
+type="password"
+name="password"
+placeholder="Parol"
+class="form-control mb-3">
+
+<button
+class="btn btn-success">
+
+💾 Saqlash
+
+</button>
+
+</form>

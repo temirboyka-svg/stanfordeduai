@@ -1,0 +1,55 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+
+<h1>📝 Mening Vazifalarim</h1>
+
+<div class="assignment-grid">
+
+{% for assignment in assignments %}
+
+<div class="assignment-card">
+
+    <h3>{{ assignment.title }}</h3>
+
+    <p>{{ assignment.description|truncatechars:120 }}</p>
+
+    <p>
+        <strong>Ball:</strong>
+        {{ assignment.score }}
+    </p>
+
+    <p>
+        <strong>Daraja:</strong>
+        {{ assignment.get_level_display }}
+    </p>
+
+    <a
+        href="{% url 'assignment_detail' assignment.id %}"
+        class="btn">
+
+        Vazifani ochish
+
+    </a>
+
+</div>
+
+{% empty %}
+
+<div class="empty-box">
+
+    <h2>📭 Vazifalar topilmadi</h2>
+
+    <p>
+        Sizning kurslaringiz uchun hali vazifalar qo'shilmagan.
+    </p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+
+{% endblock %}

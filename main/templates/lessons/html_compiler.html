@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HTML Compiler</title>
+
+<link rel="stylesheet" href="{% static 'css/html_compiler.css' %}">
+
+</head>
+<body>
+
+<div class="topbar">
+
+<button
+class="run-btn"
+onclick="runCode()">
+
+▶ Run
+
+</button>
+
+</div>
+
+<div class="container">
+
+<div class="editors">
+
+<h3>HTML</h3>
+
+<textarea id="htmlCode">
+
+<h1>Hello World</h1>
+
+</textarea>
+
+<h3>CSS</h3>
+
+<textarea id="cssCode">
+
+h1{
+color:red;
+}
+
+</textarea>
+
+<h3>JavaScript</h3>
+
+<textarea id="jsCode">
+
+console.log("Salom");
+
+</textarea>
+
+</div>
+
+<iframe
+id="preview"
+class="preview">
+</iframe>
+
+</div>
+
+<script>
+
+function runCode(){
+
+    const html =
+    document.getElementById(
+        "htmlCode"
+    ).value;
+
+    const css =
+    document.getElementById(
+        "cssCode"
+    ).value;
+
+    const js =
+    document.getElementById(
+        "jsCode"
+    ).value;
+
+    const iframe =
+    document.getElementById(
+        "preview"
+    );
+
+    iframe.srcdoc = `
+        <html>
+        <head>
+
+        <style>
+
+        ${css}
+
+        </style>
+
+        </head>
+
+        <body>
+
+        ${html}
+
+        <script>
+
+        ${js}
+
+        <\/script>
+
+        </body>
+        </html>
+    `;
+}
+
+window.onload = runCode;
+
+</script>
+
+</body>
+</html>

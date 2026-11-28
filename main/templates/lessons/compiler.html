@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>SmartEdu AI Compiler</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    background:#0f172a;
+    font-family:Consolas;
+    overflow:hidden;
+
+}
+
+.topbar{
+
+    height:70px;
+
+    background:#111827;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    padding:0 25px;
+
+}
+
+.logo{
+
+    color:#60a5fa;
+
+    font-size:24px;
+
+    font-weight:bold;
+
+}
+
+.run-btn{
+
+    background:#22c55e;
+
+    color:white;
+
+    border:none;
+
+    padding:14px 35px;
+
+    border-radius:10px;
+
+    font-size:22px;
+
+    cursor:pointer;
+
+}
+
+.main{
+
+    display:flex;
+
+    height:calc(100vh - 70px);
+
+}
+
+.editor{
+
+    width:50%;
+
+    height:100%;
+
+}
+
+.output-panel{
+
+    width:50%;
+
+    background:black;
+
+    color:#00ff00;
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+#editor{
+
+    width:100%;
+
+    height:100%;
+
+}
+
+#output{
+
+    flex:1;
+
+    overflow:auto;
+
+    padding:20px;
+
+    white-space:pre-wrap;
+
+    font-size:22px;
+
+}
+
+#input-area{
+
+    display:none;
+
+    border-top:1px solid #333;
+
+    padding:15px;
+
+}
+
+#stdin{
+
+    width:100%;
+
+    padding:15px;
+
+    background:#111;
+
+    color:white;
+
+    border:none;
+
+    outline:none;
+
+    font-size:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+
+<div class="logo">
+SmartEdu AI Compiler
+</div>
+
+
+{% if lesson_id %}
+<a href="{% url 'lesson_detail' lesson_id %}">
+    <button class="run-btn">
+        Darsga qaytish
+    </button>
+</a>
+{% endif %}
+
+
+
+
+
+<button
+class="run-btn"
+onclick="runCode()">
+
+▶ Run
+
+</button>
+
+</div>
+
+<div class="main">
+
+<div class="editor">
+
+<div id="editor">print("Salom Dunyo!")</div>
+
+</div>
+
+<div class="output-panel">
+
+<div id="output">
+Compilator tayyor 😎
+</div>
+
+<div id="input-area">
+
+<input
+type="text"
+id="stdin"
+placeholder="Qiymatni kiriting..."
+>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+
+
+<script>
+
+let editor = ace.edit("editor");
+
+editor.setTheme(
+    "ace/theme/monokai"
+);
+
+editor.session.setMode(
+    "ace/mode/python"
+);
+
+editor.setFontSize(20);
+
+let pyodide;
+
+async function start(){
+
+    pyodide = await loadPyodide();
+
+}
+
+start();
+
+async function runCode(){
+
+    const output =
+        document.getElementById("output");
+
+    const inputArea =
+        document.getElementById("input-area");
+
+    const stdin =
+        document.getElementById("stdin");
+
+    const code =
+        editor.getValue();
+
+    output.innerHTML = "";
+
+    let inputValues = [];
+
+    let promptIndex = 0;
+
+    const prompts =
+        [...code.matchAll(
+            /input\(["'](.*?)["']\)/g
+        )].map(x => x[1]);
+
+    async function askInput(){
+
+        if(promptIndex >= prompts.length){
+
+            execute();
+
+            return;
+
+        }
+
+        output.innerHTML += prompts[promptIndex];
+
+        inputArea.style.display =
+            "block";
+
+        stdin.value = "";
+
+        stdin.focus();
+
+        stdin.onkeydown =
+        function(e){
+
+            if(e.key === "Enter"){
+
+                output.innerHTML +=
+                    stdin.value + "\n";
+
+                inputValues.push(
+                    stdin.value
+                );
+
+                promptIndex++;
+
+                askInput();
+
+            }
+
+        };
+
+    }
+
+    async function execute(){
+
+        inputArea.style.display =
+            "none";
+
+        const setupCode = `
+import builtins
+import sys
+from js import document
+
+inputs = ${JSON.stringify(inputValues)}
+
+def custom_input(prompt=''):
+    return inputs.pop(0)
+
+builtins.input = custom_input
+
+class Writer:
+
+    def write(self, text):
+        output = document.getElementById("output")
+        output.innerHTML += text
+
+    def flush(self):
+        pass
+
+sys.stdout = Writer()
+sys.stderr = Writer()
+`;
+
+        try{
+
+            await pyodide.runPythonAsync(
+                setupCode + "\n" + code
+            );
+
+            output.innerHTML +=
+"\n\n=== ✅ Kod muvaffaqiyatli bajarildi ===";
+
+        }
+
+        catch(err){
+
+            output.innerHTML +=
+"\n\n❌ ERROR:\n" + err;
+
+        }
+
+    }
+
+    if(prompts.length > 0){
+
+        askInput();
+
+    }
+
+    else{
+
+        execute();
+
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+
+</html>

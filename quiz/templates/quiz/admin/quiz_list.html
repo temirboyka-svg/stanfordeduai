@@ -1,0 +1,358 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}Quiz Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                Quiz Management
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage all quizzes
+            </p>
+
+        </div>
+
+        <a href="{% url 'quiz:quiz_add' %}"
+           class="btn btn-primary">
+
+            <i class="fas fa-plus me-2"></i>
+
+            New Quiz
+
+        </a>
+
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Total Quiz
+                    </h6>
+
+                    <h2 class="fw-bold">
+
+                        {{ quizzes.count }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Active
+                    </h6>
+
+                    <h2 class="fw-bold text-success">
+
+                        {{ quizzes|length }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Lessons
+                    </h6>
+
+                    <h2 class="fw-bold">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Questions
+                    </h6>
+
+                    <h2 class="fw-bold">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row">
+
+                    <div class="col-md-10">
+
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Search Quiz..."
+                            value="{{ request.GET.q }}"
+                        >
+
+                    </div>
+
+                    <div class="col-md-2">
+
+                        <button
+                            class="btn btn-dark w-100">
+
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>#</th>
+
+                            <th>Title</th>
+
+                            <th>Lesson</th>
+
+                            <th>Questions</th>
+
+                            <th>Time</th>
+
+                            <th>Pass %</th>
+
+                            <th>Status</th>
+
+                            <th width="250">
+
+                                Action
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    {% for quiz in quizzes %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    {{ quiz.title }}
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ quiz.lesson.title }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="badge bg-primary">
+
+                                    {{ quiz.questions.count }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ quiz.time_limit }} min
+
+                            </td>
+
+                            <td>
+
+                                {{ quiz.passing_score }}%
+
+                            </td>
+
+                            <td>
+
+                                {% if quiz.is_active %}
+
+                                <span class="badge bg-success">
+
+                                    Active
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Inactive
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a
+                                    href="{% url 'quiz:question_list' quiz.id %}"
+                                    class="btn btn-sm btn-primary">
+
+                                    Questions
+
+                                </a>
+
+
+                                <a
+                                    href="{% url 'quiz:quiz_preview' quiz.id %}"
+                                    class="btn btn-success btn-sm">
+
+                                    Preview
+
+                                </a>
+
+
+
+                                <a
+                                    href="{% url 'quiz:quiz_edit' quiz.id %}"
+                                    class="btn btn-sm btn-warning">
+
+                                    Edit
+
+                                </a>
+
+                                <a
+                                    href="{% url 'quiz:quiz_delete' quiz.id %}"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this quiz?')">
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="8">
+
+                                <div class="text-center py-5">
+
+                                    <h5>
+
+                                        No Quiz Found
+
+                                    </h5>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

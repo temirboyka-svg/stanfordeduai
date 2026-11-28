@@ -1,0 +1,103 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3 class="mb-0">
+                👨‍🎓 Mening Talabalarim
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Username</th>
+
+                        <th>Ism</th>
+
+                        <th>Familiya</th>
+
+                        <th>Email</th>
+
+                        <th>Amallar</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for relation in students %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ forloop.counter }}
+
+                        </td>
+
+                        <td>
+
+                            {{ relation.student.username }}
+
+                        </td>
+
+                        <td>
+
+                            {{ relation.student.first_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ relation.student.last_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ relation.student.email }}
+
+                        </td>
+
+                        <td>
+
+                            <a
+                                    href="{% url 'student_profile' relation.student.id %}"
+                                    class="btn btn-sm btn-primary">
+
+                                    📄 Profil
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

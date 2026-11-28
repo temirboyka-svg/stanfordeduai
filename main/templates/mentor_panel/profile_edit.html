@@ -1,0 +1,113 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+<div class="profile-container">
+
+
+<div class="profile-card">
+
+    <h1>👤 Profilni tahrirlash</h1>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+
+            <label>Ism</label>
+
+            <input
+                type="text"
+                name="first_name"
+                value="{{ request.user.first_name }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Familiya</label>
+
+            <input
+                type="text"
+                name="last_name"
+                value="{{ request.user.last_name }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ request.user.email }}"
+                required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Telegram Chat ID</label>
+
+            <input
+                type="text"
+                name="telegram_chat_id"
+                value="{{ profile.telegram_chat_id|default:'' }}">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Telegram Bot Token</label>
+
+            <input
+                type="text"
+                name="telegram_token"
+                value="{{ profile.telegram_token|default:'' }}">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Profil rasmi</label>
+
+            <input
+                type="file"
+                name="profile_image">
+
+        </div>
+
+        {% if request.user.userprofile.profile_image %}
+
+        <div class="preview-box">
+
+            <img
+                src="{{ request.user.userprofile.profile_image.url }}"
+                class="profile-image">
+
+        </div>
+
+        {% endif %}
+
+        <button
+            type="submit"
+            class="save-btn">
+
+            💾 Saqlash
+
+        </button>
+
+    </form>
+
+</div>
+
+
+</div>
+
+
+
+{% endblock %}

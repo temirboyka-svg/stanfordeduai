@@ -1,0 +1,682 @@
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import (
+    get_object_or_404,
+    redirect,
+    render,
+)
+from django.urls import reverse
+from django.utils import timezone
+
+from quiz.models import (
+    Quiz,
+    QuizAttempt,
+    Question,
+)
+
+from quiz.services.answer_service import AnswerService
+from quiz.services.result_service import ResultService
+
+
+# ==========================================================
+# QUIZ START
+# ==========================================================
+
+@login_required
+@transaction.atomic
+def quiz_start(request, quiz_id):
+
+    quiz = get_object_or_404(
+
+        Quiz,
+
+        pk=quiz_id,
+
+        is_active=True,
+
+    )
+
+    # --------------------------------------------------
+    # Continue active attempt
+    # --------------------------------------------------
+
+    active_attempt = (
+
+        QuizAttempt.objects.filter(
+
+            user=request.user,
+
+            quiz=quiz,
+
+            status="started",
+
+        )
+
+        .order_by("-started_at")
+
+        .first()
+
+    )
+
+    if active_attempt:
+
+        return redirect(
+
+            "quiz:quiz_play",
+
+            active_attempt.id,
+
+        )
+
+    # --------------------------------------------------
+    # Next attempt number
+    # --------------------------------------------------
+
+    attempt_number = (
+
+        QuizAttempt.objects.filter(
+
+            user=request.user,
+
+            quiz=quiz,
+
+        ).count()
+
+        + 1
+
+    )
+
+    # --------------------------------------------------
+    # Create Attempt
+    # --------------------------------------------------
+
+    attempt = QuizAttempt.objects.create(
+
+        user=request.user,
+
+        quiz=quiz,
+
+        attempt_number=attempt_number,
+
+        status="started",
+
+        remaining_seconds=quiz.time_limit * 60,
+
+    )
+
+    return redirect(
+
+        "quiz:quiz_play",
+
+        attempt.id,
+
+    )
+
+
+# ==========================================================
+# QUIZ PLAY
+# ==========================================================
+
+@login_required
+@transaction.atomic
+def quiz_play(request, attempt_id):
+
+    attempt = get_object_or_404(
+
+        QuizAttempt,
+
+        pk=attempt_id,
+
+        user=request.user,
+
+    )
+
+    # Already Finished
+
+    if attempt.status == "submitted":
+
+        return redirect(
+
+            "quiz:quiz_finish",
+
+            attempt.id,
+
+        )
+
+    quiz = attempt.quiz
+
+    questions = (
+
+        quiz.questions
+
+        .filter(is_active=True)
+
+        .prefetch_related("options")
+
+        .order_by("order")
+
+    )
+
+    if not questions.exists():
+
+        return redirect(
+
+            "quiz:quiz_finish",
+
+            attempt.id,
+
+        )
+
+    total = questions.count()
+
+    try:
+
+        current = int(
+            request.GET.get("q", 1)
+        )
+
+    except ValueError:
+
+        current = 1
+
+    current = max(
+
+        1,
+
+        min(current, total)
+
+    )
+
+    question = questions[current - 1]
+
+    student_answer = (
+        attempt.answers
+        .select_related(
+            "selected_option"
+        )
+        .prefetch_related(
+            "selected_options__option"
+        )
+        .filter(
+            question=question
+        )
+        .first()
+    )
+
+    # ==========================================================
+    # POST REQUEST
+    # ==========================================================
+
+    if request.method == "POST":
+
+        # ------------------------------------------
+        # Save Remaining Timer
+        # ------------------------------------------
+
+        remaining_seconds = request.POST.get(
+            "remaining_seconds"
+        )
+
+        if remaining_seconds:
+
+            try:
+
+                attempt.remaining_seconds = int(
+                    remaining_seconds
+                )
+
+                attempt.save(
+                    update_fields=[
+                        "remaining_seconds"
+                    ]
+                )
+
+            except ValueError:
+
+                pass
+
+        # ------------------------------------------
+        # Get Selected Answer
+        # ------------------------------------------
+
+        if question.question_type == "multiple":
+
+            selected_option = request.POST.getlist(
+                "selected_option"
+            )
+
+        else:
+
+            selected_option = request.POST.get(
+                "selected_option"
+            )
+
+        text_answer = request.POST.get(
+            "text_answer",
+            ""
+        )
+
+        code_answer = request.POST.get(
+            "code_answer",
+            ""
+        )
+
+        # ------------------------------------------
+        # Save Answer
+        # ------------------------------------------
+
+        AnswerService.save_answer(
+
+            attempt=attempt,
+
+            question=question,
+
+            selected_option_id=selected_option,
+
+            text_answer=text_answer,
+
+            code_answer=code_answer,
+
+        )
+
+        # ------------------------------------------
+        # Navigation
+        # ------------------------------------------
+
+        action = request.POST.get(
+            "action"
+        )
+
+        if action == "previous":
+
+            previous_question = max(
+                current - 1,
+                1
+            )
+
+            return redirect(
+
+                f"{reverse('quiz:quiz_play', args=[attempt.id])}?q={previous_question}"
+
+            )
+
+        elif action == "next":
+
+            next_question = min(
+                current + 1,
+                total
+            )
+
+            return redirect(
+
+                f"{reverse('quiz:quiz_play', args=[attempt.id])}?q={next_question}"
+
+            )
+
+        elif action == "finish":
+
+            return redirect(
+
+                "quiz:quiz_finish",
+
+                attempt.id,
+
+            )
+        # ==========================================================
+        # Progress
+        # ==========================================================
+
+    progress = int(
+        (current / total) * 100
+    )
+
+    answered_count = attempt.answers.count()
+
+    remaining_count = max(
+        total - answered_count,
+        0
+    )
+
+    # ==========================================================
+    # Context
+    # ==========================================================
+
+    context = {
+
+        "attempt": attempt,
+
+        "quiz": quiz,
+
+        "question": question,
+
+        "student_answer": student_answer,
+
+        "questions": questions,
+
+        "current": current,
+
+        "total": total,
+
+        "progress": progress,
+
+        "answered_count": answered_count,
+
+        "remaining_count": remaining_count,
+
+    }
+
+    # ==========================================================
+    # Render
+    # ==========================================================
+
+    return render(
+
+        request,
+
+        "quiz/engine.html",
+
+        context,
+
+    )
+
+
+# ==========================================================
+# QUIZ FINISH
+# ==========================================================
+
+@login_required
+@transaction.atomic
+def quiz_finish(request, attempt_id):
+
+    attempt = get_object_or_404(
+        QuizAttempt,
+        pk=attempt_id,
+        user=request.user,
+    )
+
+    # Agar hali tugallanmagan bo'lsa
+    if attempt.status != "submitted":
+
+        attempt.finished_at = timezone.now()
+
+        attempt.save(
+            update_fields=[
+                "finished_at"
+            ]
+        )
+
+    result = ResultService.finish(attempt)
+
+    context = {
+        **result,
+        "attempt": attempt,
+        "quiz": attempt.quiz,
+        "lesson": attempt.quiz.lesson,
+    }
+
+    return render(
+        request,
+        "quiz/result.html",
+        context,
+    )
+
+
+
+
+
+# ==========================================================
+# QUIZ REVIEW
+# ==========================================================
+
+@login_required
+def quiz_review(request, attempt_id):
+
+    attempt = get_object_or_404(
+
+        QuizAttempt,
+
+        pk=attempt_id,
+
+        user=request.user,
+
+    )
+
+    answers = (
+
+        attempt.answers
+
+        .select_related(
+
+            "question",
+
+            "selected_option",
+
+        )
+
+        .prefetch_related(
+
+            "selected_options__option",
+
+            "question__options",
+
+        )
+
+        .order_by(
+
+            "question__order"
+
+        )
+
+    )
+
+    total_score = sum(
+        answer.score
+        for answer in answers
+    )
+
+    total_points = sum(
+        answer.question.points
+        for answer in answers
+    )
+
+    context = {
+
+        "attempt": attempt,
+
+        "quiz": attempt.quiz,
+
+        "answers": answers,
+
+        "total_score": total_score,
+
+        "total_points": total_points,
+
+        "percentage": attempt.percentage,
+
+        "is_passed": attempt.is_passed,
+
+    }
+
+    return render(
+
+        request,
+
+        "quiz/review.html",
+
+        context,
+
+    )
+
+
+
+
+# ==========================================================
+# SAVE ANSWER API (AJAX AUTOSAVE)
+# ==========================================================
+
+@login_required
+@transaction.atomic
+def save_answer_api(request):
+
+    if request.method != "POST":
+
+        return JsonResponse(
+
+            {
+
+                "success": False,
+
+                "message": "POST request required.",
+
+            },
+
+            status=400,
+
+        )
+
+    attempt = get_object_or_404(
+
+        QuizAttempt,
+
+        pk=request.POST.get("attempt"),
+
+        user=request.user,
+
+    )
+
+    # ------------------------------------
+    # Quiz already finished
+    # ------------------------------------
+
+    if attempt.status != "started":
+
+        return JsonResponse(
+
+            {
+
+                "success": False,
+
+                "message": "Quiz already finished.",
+
+            },
+
+            status=400,
+
+        )
+
+    question = get_object_or_404(
+
+        Question,
+
+        pk=request.POST.get("question"),
+
+        quiz=attempt.quiz,
+
+    )
+
+    # ------------------------------------
+    # Remaining Seconds
+    # ------------------------------------
+
+    remaining = request.POST.get(
+
+        "remaining_seconds"
+
+    )
+
+    if remaining:
+
+        try:
+
+            attempt.remaining_seconds = int(
+
+                remaining
+
+            )
+
+            attempt.save(
+
+                update_fields=[
+
+                    "remaining_seconds"
+
+                ]
+
+            )
+
+        except ValueError:
+
+            pass
+
+    # ------------------------------------
+    # Selected Option(s)
+    # ------------------------------------
+
+    if question.question_type == "multiple":
+
+        selected_option = request.POST.getlist(
+
+            "selected_option"
+
+        )
+
+    else:
+
+        selected_option = request.POST.get(
+
+            "selected_option"
+
+        )
+
+    # ------------------------------------
+    # Save Answer
+    # ------------------------------------
+
+    AnswerService.save_answer(
+
+        attempt=attempt,
+
+        question=question,
+
+        selected_option_id=selected_option,
+
+        text_answer=request.POST.get(
+
+            "text_answer",
+
+            "",
+
+        ),
+
+        code_answer=request.POST.get(
+
+            "code_answer",
+
+            "",
+
+        ),
+
+    )
+
+    answered = attempt.answers.count()
+
+    total = attempt.quiz.questions.filter(
+        is_active=True
+    ).count()
+
+
+
+    return JsonResponse(
+
+        {
+
+            "success": True,
+
+            "message": "Saved",
+
+            "total": total,
+
+        }
+
+    )

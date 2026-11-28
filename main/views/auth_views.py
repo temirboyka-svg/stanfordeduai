@@ -1,0 +1,320 @@
+from .common import *
+from main.permissions import superuser_required
+
+
+
+
+
+
+
+def register_view(request):
+
+    error = ""
+
+    if request.method == 'POST':
+
+        username = request.POST['username']
+
+        email = request.POST['email']
+
+        first_name = request.POST['first_name']
+
+        last_name = request.POST['last_name']
+
+        password = request.POST['password']
+
+        if User.objects.filter(username=username).exists():
+
+            error = "Bu username allaqachon mavjud"
+
+        else:
+
+            User.objects.create_user(
+
+                username=username,
+
+                email=email,
+
+                first_name=first_name,
+
+                last_name=last_name,
+
+                password=password
+
+            )
+
+            return redirect('/login/')
+
+    return render(request, 'auth/register.html', {
+
+        'error': error
+
+    })
+
+
+
+def login_view(request):
+
+    if request.user.is_authenticated:
+
+        return redirect('/dashboard/')
+
+    error = ""
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username', '').strip()
+
+        password = request.POST.get('password', '')
+
+        user = authenticate(
+
+            request,
+
+            username=username,
+
+            password=password
+
+        )
+
+        if user is not None:
+
+            login(request, user)
+
+            return redirect('/dashboard/')
+
+        error = "Foydalanuvchi nomi yoki parol noto'g'ri"
+
+    return render(request, 'auth/login.html', {'error': error})
+
+
+
+def logout_view(request):
+
+    logout(request)
+
+    return redirect('/')
+
+
+@login_required
+def profile_view(request):
+
+    results = Result.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    profile, _ = UserProfile.objects.get_or_create(
+        user=request.user
+    )
+
+    total_lessons = Lesson.objects.count()
+    completed_lessons = LessonProgress.objects.filter(
+        user=request.user,
+        completed=True
+    ).count()
+    tests_count = results.count()
+    total_score = sum(r.score for r in results)
+    certificates_count = Certificate.objects.filter(
+        user=request.user
+    ).count()
+    progress = int((completed_lessons * 100) / total_lessons) if total_lessons > 0 else 0
+
+    return render(
+        request,
+        'auth/profile.html',
+        {
+            'results': results,
+            'profile': profile,
+            'completed_lessons': completed_lessons,
+            'tests_count': tests_count,
+            'total_score': total_score,
+            'certificates_count': certificates_count,
+            'progress': progress,
+        }
+    )
+
+
+@superuser_required
+def profile_edit(request):
+
+    profile, created = UserProfile.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        request.user.first_name = request.POST.get(
+            'first_name'
+        )
+
+        request.user.last_name = request.POST.get(
+            'last_name'
+        )
+
+        request.user.email = request.POST.get(
+            'email'
+        )
+
+        request.user.save()
+
+        profile.telegram_chat_id = request.POST.get(
+            'telegram_chat_id'
+        )
+
+        profile.telegram_token = request.POST.get(
+            'telegram_token'
+        )
+
+        if request.FILES.get('profile_image'):
+            profile.profile_image = request.FILES.get(
+                'profile_image'
+            )
+
+
+        profile.save()
+
+        messages.success(
+            request,
+            "Sozlamalar saqlandi"
+        )
+
+        return redirect(
+            'profile_edit'
+        )
+
+    return render(
+
+        request,
+
+        'admin_panel/profile_edit.html',
+
+        {
+
+            'profile': profile
+
+        }
+
+    )
+
+
+
+@superuser_required
+def change_password(request):
+
+    if request.method == 'POST':
+
+        old_password = request.POST.get(
+            'old_password'
+        )
+
+        new_password = request.POST.get(
+            'new_password'
+        )
+
+        confirm_password = request.POST.get(
+            'confirm_password'
+        )
+
+        if not request.user.check_password(
+            old_password
+        ):
+
+            messages.error(
+                request,
+                "Eski parol noto'g'ri"
+            )
+
+            return redirect(
+                'change_password'
+            )
+
+        if new_password != confirm_password:
+
+            messages.error(
+                request,
+                "Yangi parollar mos emas"
+            )
+
+            return redirect(
+                'change_password'
+            )
+
+        request.user.set_password(
+            new_password
+        )
+
+        request.user.save()
+
+        update_session_auth_hash(
+            request,
+            request.user
+        )
+
+        messages.success(
+            request,
+            "Parol muvaffaqiyatli o'zgartirildi"
+        )
+
+        return redirect(
+            'change_password'
+        )
+
+    return render(
+
+        request,
+
+        'admin_panel/change_password.html'
+
+    )
+
+
+
+@login_required
+def user_profile_edit(request):
+
+    profile, created = UserProfile.objects.get_or_create(
+        user=request.user
+    )
+
+    if request.method == 'POST':
+
+        request.user.first_name = request.POST.get('first_name')
+        request.user.last_name = request.POST.get('last_name')
+        request.user.email = request.POST.get('email')
+
+        request.user.save()
+
+        if request.FILES.get('profile_image'):
+            profile.profile_image = request.FILES.get(
+                'profile_image'
+            )
+
+        profile.save()
+
+        return redirect('user_profile_edit')
+
+    role = profile.role
+
+    if role == 'teacher':
+
+        template = 'teacher_panel/profile_edit.html'
+
+    elif role == 'mentor':
+
+        template = 'mentor_panel/profile_edit.html'
+
+    elif role == 'admin':
+
+        template = 'admin_panel/profile_edit.html'
+
+    else:
+
+        template = 'student_panel/profile_edit.html'
+
+    return render(
+        request,
+        template,
+        {
+            'profile': profile
+        }
+    )

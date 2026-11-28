@@ -1,0 +1,251 @@
+from .common import *
+from main.permissions import superuser_required, mentor_required, mentor_or_superuser_required
+from main.services.statistics_service import mentor_dashboard_statistics
+from main.telegram_utils import send_telegram_message_to_user
+
+
+@mentor_required
+def mentor_dashboard(request):
+    context = mentor_dashboard_statistics(request.user)
+    return render(request, "mentor_panel/mentor_dashboard.html", context)
+
+
+@superuser_required
+def mentor_students(request):
+
+    mentors = UserProfile.objects.filter(
+        role='mentor'
+    ).select_related('user')
+
+    students = UserProfile.objects.filter(
+        role='student'
+    ).select_related('user')
+
+    if request.method == 'POST':
+
+        mentor_id = request.POST.get('mentor')
+        selected_students = request.POST.getlist('students')
+
+        mentor_user = get_object_or_404(User, id=mentor_id)
+
+        MentorStudent.objects.filter(
+            mentor=mentor_user
+        ).delete()
+
+        for student_id in selected_students:
+            student_user = get_object_or_404(User, id=student_id)
+            MentorStudent.objects.create(
+                mentor=mentor_user,
+                student=student_user
+            )
+
+        return redirect('mentor_students')
+
+    relations = MentorStudent.objects.select_related(
+        'mentor',
+        'student'
+    )
+
+    return render(
+        request,
+        'admin_panel/mentor_students.html',
+        {
+            'mentors': mentors,
+            'students': students,
+            'relations': relations
+        }
+    )
+
+
+@mentor_required
+def my_students(request):
+
+    students = MentorStudent.objects.filter(
+        mentor=request.user
+    ).select_related('student')
+
+    return render(
+        request,
+        'mentor_panel/my_students.html',
+        {'students': students}
+    )
+
+
+@mentor_or_superuser_required
+def student_profile(request, user_id):
+
+    student = get_object_or_404(User, id=user_id)
+
+    if not request.user.is_superuser:
+        is_assigned = MentorStudent.objects.filter(
+            mentor=request.user,
+            student=student
+        ).exists()
+        if not is_assigned:
+            return redirect('my_students')
+
+    assignments = AssignmentSubmission.objects.filter(
+        student=student
+    )
+
+    questions = LessonQuestion.objects.filter(
+        user=student
+    )
+
+    avg_score = AssignmentSubmission.objects.filter(
+        student=student
+    ).aggregate(
+        Avg('score')
+    )['score__avg'] or 0
+
+    student_rank = AssignmentSubmission.objects.filter(
+        student=student
+    ).count()
+
+    return render(
+        request,
+        'mentor_panel/student_profile.html',
+        {
+            'student': student,
+            'assignments': assignments,
+            'questions': questions,
+            'avg_score': round(avg_score, 1),
+            'student_rank': student_rank,
+        }
+    )
+
+
+@mentor_or_superuser_required
+def mentor_questions(request):
+
+    questions_qs = LessonQuestion.objects.select_related(
+        'user',
+        'lesson'
+    )
+
+    if not request.user.is_superuser:
+        student_ids = MentorStudent.objects.filter(
+            mentor=request.user
+        ).values_list('student_id', flat=True)
+        questions_qs = questions_qs.filter(user_id__in=student_ids)
+
+    questions = questions_qs.order_by('-created_at')
+
+    return render(
+        request,
+        'mentor_panel/questions.html',
+        {'questions': questions}
+    )
+
+
+@mentor_or_superuser_required
+def answer_question(request, id):
+
+    question = get_object_or_404(LessonQuestion, id=id)
+
+    if not request.user.is_superuser:
+        is_assigned = MentorStudent.objects.filter(
+            mentor=request.user,
+            student=question.user
+        ).exists()
+        if not is_assigned:
+            return redirect('mentor_questions')
+
+    if request.method == 'POST':
+
+        answer = request.POST.get('answer')
+        attachment = request.FILES.get('attachment')
+
+        LessonAnswer.objects.create(
+            question=question,
+            mentor=request.user,
+            answer=answer,
+            attachment=attachment
+        )
+
+        question.status = 'answered'
+        question.save()
+
+        return redirect('mentor_questions')
+
+    return render(
+        request,
+        'mentor_panel/answer_question.html',
+        {'question': question}
+    )
+
+
+@mentor_or_superuser_required
+def add_answer(request, question_id):
+
+    question = get_object_or_404(LessonQuestion, id=question_id)
+
+    if request.method == 'POST':
+
+        answer_text = request.POST.get('answer')
+        reply_to = request.POST.get('reply_to')
+        attachment = request.FILES.get("attachment")
+
+        LessonAnswer.objects.create(
+            question=question,
+            mentor=request.user,
+            answer=answer_text,
+            attachment=attachment,
+            reply_to_id=reply_to if reply_to else None
+        )
+
+        profile = UserProfile.objects.filter(user=question.user).first()
+        if profile and profile.telegram_chat_id:
+            send_telegram_message_to_user(
+                profile.telegram_chat_id,
+                f"📩 Sizning savolingizga mentor javob berdi!\n\n"
+                f"👨‍🏫 Mentor: {request.user.username}\n\n"
+                f"{answer_text}"
+            )
+
+        question.status = 'answered'
+        question.save()
+
+    return redirect(f'/lesson/{question.lesson.id}/')
+
+
+@mentor_or_superuser_required
+def mentor_notifications(request):
+
+    notifications = list(
+        MentorNotification.objects.filter(
+            is_read=False
+        ).order_by('-created_at')
+    )
+
+    MentorNotification.objects.filter(
+        is_read=False
+    ).update(is_read=True)
+
+    return render(
+        request,
+        'notifications/mentor_notifications.html',
+        {'notifications': notifications}
+    )
+
+
+@login_required
+def my_notifications(request):
+
+    notifications = list(
+        LessonAnswer.objects.filter(
+            question__user=request.user,
+            is_read=False
+        ).order_by('-created_at')
+    )
+
+    LessonAnswer.objects.filter(
+        question__user=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return render(
+        request,
+        'mentor_panel/notifications.html',
+        {'notifications': notifications}
+    )

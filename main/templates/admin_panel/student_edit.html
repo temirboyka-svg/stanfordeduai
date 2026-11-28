@@ -1,0 +1,87 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="card p-4">
+
+<h2>
+
+✏️ Talabani tahrirlash
+
+</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+
+<div class="mb-3">
+
+<label>Username</label>
+
+<input
+type="text"
+name="username"
+value="{{ profile.user.username }}"
+class="form-control">
+
+</div>
+
+
+<div class="mb-3">
+
+<label>Ismi</label>
+
+<input
+type="text"
+name="first_name"
+value="{{ profile.user.first_name }}"
+class="form-control">
+
+</div>
+
+<div class="mb-3">
+
+<label>Familiyasi</label>
+
+<input
+type="text"
+name="last_name"
+value="{{ profile.user.last_name }}"
+class="form-control">
+
+</div>
+
+<div class="mb-3">
+
+<label>Email</label>
+
+<input
+type="email"
+name="email"
+value="{{ profile.user.email }}"
+class="form-control">
+
+</div>
+
+<button
+type="submit"
+class="btn btn-success">
+
+💾 Saqlash
+
+</button>
+
+<a
+href="{% url 'students_list' %}"
+class="btn btn-secondary">
+
+⬅ Orqaga
+
+</a>
+
+</form>
+
+</div>
+
+{% endblock %}

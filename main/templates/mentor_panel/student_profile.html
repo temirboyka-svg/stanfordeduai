@@ -1,0 +1,292 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+
+    <h2>
+
+        👨‍🎓 {{ student.first_name }}
+        {{ student.last_name }}
+
+    </h2>
+
+    <hr>
+
+    <p>
+
+        <b>Username:</b>
+        {{ student.username }}
+
+    </p>
+
+    <p>
+
+        <b>Email:</b>
+        {{ student.email }}
+
+    </p>
+
+</div>
+
+<br>
+
+
+<div class="row mt-4">
+
+<div class="col-md-4">
+
+<div class="card shadow text-center p-4">
+
+<h1>📈</h1>
+
+<h3>
+
+{{ avg_score }}
+
+</h3>
+
+<p>
+
+O'rtacha Ball
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card shadow text-center p-4">
+
+<h1>📝</h1>
+
+<h3>
+
+{{ assignments.count }}
+
+</h3>
+
+<p>
+
+Topshirilgan Vazifa
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+
+    <div class="card shadow p-4 mt-4">
+
+<h3>
+
+📝 Mentor Izohi
+
+</h3>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<textarea
+name="comment"
+class="form-control"
+rows="4"></textarea>
+
+<button
+class="btn btn-success mt-3">
+
+Saqlash
+
+</button>
+
+</form>
+
+</div>
+
+<div class="card shadow text-center p-4">
+
+<h1>💬</h1>
+
+<h3>
+
+{{ questions.count }}
+
+</h3>
+
+<p>
+
+Yuborilgan Savol
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+    <div class="card shadow p-4 mt-4">
+
+<h3>
+
+📚 Kurs Progressi
+
+</h3>
+
+<div class="progress">
+
+<div
+class="progress-bar bg-success"
+style="width:{{ progress }}%;">
+
+{{ progress }}%
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card shadow p-4 mt-4">
+
+<h3>
+
+🏆 Faollik Reytingi
+
+</h3>
+
+<h1>
+
+{{ student_rank }}
+
+</h1>
+
+</div>
+
+<div class="card shadow p-4">
+
+    <h3>
+
+        📝 Topshirgan Vazifalari
+
+    </h3>
+
+    <table class="table">
+
+        <tr>
+
+            <th>#</th>
+
+            <th>Vazifa</th>
+
+            <th>Sana</th>
+
+        </tr>
+
+        {% for item in assignments %}
+
+        <tr>
+
+            <td>
+
+                {{ forloop.counter }}
+
+            </td>
+
+            <td>
+
+                {{ item.assignment.title }}
+
+            </td>
+
+            <td>
+
+                {{ item.created_at }}
+
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="3">
+
+                Vazifa topilmadi
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+<br>
+
+<div class="card shadow p-4">
+
+    <h3>
+
+        💬 Savollari
+
+    </h3>
+
+    <table class="table">
+
+        <tr>
+
+            <th>#</th>
+
+            <th>Savol</th>
+
+        </tr>
+
+        {% for q in questions %}
+
+        <tr>
+
+            <td>
+
+                {{ forloop.counter }}
+
+            </td>
+
+            <td>
+
+                {{ q.question }}
+
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="2">
+
+                Savollar topilmadi
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+{% endblock %}

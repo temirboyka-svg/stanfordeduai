@@ -1,0 +1,45 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<h1>✏️ Qo'llanmani tahrirlash</h1>
+
+<form
+method="post"
+enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<input
+type="text"
+name="title"
+value="{{ material.title }}"
+required>
+
+<br><br>
+
+<a
+href="{{ material.file.url }}"
+target="_blank">
+
+📎 Joriy fayl
+
+</a>
+
+<br><br>
+
+<input
+type="file"
+name="file">
+
+<br><br>
+
+<button type="submit">
+
+💾 Saqlash
+
+</button>
+
+</form>
+
+{% endblock %}

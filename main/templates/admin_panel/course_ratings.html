@@ -1,0 +1,111 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<h2 class="mb-4">
+
+📚 Kurslar Reytingi
+
+</h2>
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<table class="table table-striped">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+
+<th>Kurs</th>
+
+<th>Test O'rtacha</th>
+
+<th>Vazifa O'rtacha</th>
+
+<th>Yakuniy Reyting</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in course_stats %}
+
+<tr>
+
+<td>
+
+{{ forloop.counter }}
+
+</td>
+
+<td>
+
+{{ item.course.title }}
+
+</td>
+
+<td>
+
+{{ item.quiz_avg }}%
+
+</td>
+
+<td>
+
+{{ item.assignment_avg }}
+
+</td>
+
+<td>
+
+{% if item.overall >= 90 %}
+
+<span class="badge bg-success">
+
+🏆 {{ item.overall }}
+
+</span>
+
+{% elif item.overall >= 70 %}
+
+<span class="badge bg-warning text-dark">
+
+⭐ {{ item.overall }}
+
+</span>
+
+{% else %}
+
+<span class="badge bg-danger">
+
+📚 {{ item.overall }}
+
+</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

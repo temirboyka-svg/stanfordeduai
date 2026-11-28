@@ -1,0 +1,420 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+
+   <div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2 class="fw-bold">
+            {{ quiz.title }}
+        </h2>
+
+        <small class="text-muted">
+            Question {{ current }} / {{ total }}
+        </small>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+
+        <span
+            id="savedBadge"
+            class="badge bg-success"
+            style="display:none;">
+
+            Saved ✓
+
+        </span>
+
+        <span
+            id="timer"
+            class="badge bg-danger fs-5">
+
+            {{ attempt.remaining_seconds }}
+
+        </span>
+
+    </div>
+
+</div>
+
+
+    <!-- Progress -->
+
+    <div class="progress mb-4" style="height:12px;">
+
+        <div
+
+            class="progress-bar progress-bar-striped progress-bar-animated"
+
+            role="progressbar"
+
+            style="width:{{ progress }}%;">
+
+            {{ progress }}%
+
+        </div>
+
+    </div>
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+       <input
+        type="hidden"
+        id="remaining_seconds"
+        name="remaining_seconds"
+        value="{{ attempt.remaining_seconds }}">
+
+    <input
+        type="hidden"
+        id="attempt_id"
+        value="{{ attempt.id }}">
+
+    <input
+        type="hidden"
+        id="question_id"
+        value="{{ question.id }}">
+
+    <!-- ⭐ SHU YER -->
+    <input
+        type="hidden"
+        id="save_answer_url"
+        value="{% url 'quiz:save_answer_api' %}">
+
+
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header">
+
+                <strong>
+
+                    Question {{ current }}
+
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <h4 class="mb-4">
+
+                    {{ question.title }}
+
+                </h4>
+
+                {% if question.image %}
+
+                    <img
+
+                        src="{{ question.image.url }}"
+
+                        class="img-fluid rounded mb-4"
+
+                        style="max-height:300px;">
+
+                {% endif %}
+
+                {% if question.code %}
+
+<pre class="bg-dark text-light rounded p-3 mb-4"><code>{{ question.code }}</code></pre>
+
+                {% endif %}
+
+                <!-- SINGLE -->
+
+                {% if question.question_type == "single" %}
+
+                    {% for option in question.options.all %}
+
+                    <div class="card mb-3">
+
+                        <div class="card-body">
+
+                            <div class="form-check">
+
+                                <input
+
+class="form-check-input"
+
+type="radio"
+
+name="selected_option"
+
+value="{{ option.id }}"
+
+id="option{{ option.id }}"
+
+{% if student_answer and student_answer.selected_option and student_answer.selected_option.id == option.id %}
+checked
+{% endif %}
+
+style="width:22px;height:22px;">
+
+                                <label
+
+                                    class="form-check-label ms-3"
+
+                                    for="option{{ option.id }}"
+
+                                    style="font-size:18px;">
+
+                                    {{ option.text }}
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+                <!-- TRUE FALSE -->
+
+                {% if question.question_type == "true_false" %}
+
+                    {% for option in question.options.all %}
+
+                    <div class="card mb-3">
+
+                        <div class="card-body">
+
+                            <div class="form-check">
+
+                                <input
+
+                                    class="form-check-input"
+
+                                    type="radio"
+
+                                    name="selected_option"
+
+                                    value="{{ option.id }}"
+
+                                    id="tf{{ option.id }}"
+
+                                    {% if student_answer and student_answer.selected_option and student_answer.selected_option.id == option.id %}
+                                    checked
+                                    {% endif %}
+
+                                    style="width:22px;height:22px;">
+
+                                <label
+
+                                    class="form-check-label ms-3"
+
+                                    for="tf{{ option.id }}"
+
+                                    style="font-size:18px;">
+
+                                    {{ option.text }}
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+                <!-- MULTIPLE -->
+
+                {% if question.question_type == "multiple" %}
+
+                    {% for option in question.options.all %}
+
+                    <div class="card mb-3">
+
+                        <div class="card-body">
+
+                            <div class="form-check">
+
+                                <input
+
+class="form-check-input"
+
+type="checkbox"
+
+name="selected_option"
+
+value="{{ option.id }}"
+
+id="multi{{ option.id }}"
+
+{% if student_answer %}
+    {% for selected in student_answer.selected_options.all %}
+        {% if selected.option.id == option.id %}
+            checked
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+style="width:22px;height:22px;">
+
+                                <label
+
+                                    class="form-check-label ms-3"
+
+                                    for="multi{{ option.id }}"
+
+                                    style="font-size:18px;">
+
+                                    {{ option.text }}
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+                <!-- SHORT TEXT -->
+
+                {% if question.question_type == "short_text" %}
+
+                    <textarea
+
+                        class="form-control"
+
+                        rows="5"
+
+                        name="text_answer"
+
+                        placeholder="Type your answer here...">{% if student_answer %}{{ student_answer.text_answer }}{% endif %}</textarea>
+
+                {% endif %}
+
+                <!-- ESSAY -->
+
+                {% if question.question_type == "essay" %}
+
+                    <textarea
+
+                        class="form-control"
+
+                        rows="8"
+
+                        name="text_answer"
+
+                        placeholder="Write your essay...">{% if student_answer %}{{ student_answer.text_answer }}{% endif %}</textarea>
+
+                {% endif %}
+
+                <!-- CODE -->
+
+                {% if question.question_type == "code" %}
+
+                    <textarea
+
+                        class="form-control font-monospace"
+
+                        rows="12"
+
+                        name="code_answer"
+
+                        placeholder="Write your code...">{% if student_answer %}{{ student_answer.code_answer }}{% endif %}</textarea>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+
+            {% if current > 1 %}
+
+                <button
+
+                    class="btn btn-secondary"
+
+                    name="action"
+
+                    value="previous">
+
+                    ← Previous
+
+                </button>
+
+            {% else %}
+
+                <div></div>
+
+            {% endif %}
+
+            <div>
+
+                {% if current < total %}
+
+                    <button
+
+                        class="btn btn-primary"
+
+                        name="action"
+
+                        value="next">
+
+                        Next →
+
+                    </button>
+
+                {% else %}
+
+                    <button
+
+                        class="btn btn-success"
+
+                        name="action"
+
+                        value="finish">
+
+                        Finish Quiz
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+    {% block extra_js %}
+
+<script src="{% static 'quiz/js/timer.js' %}"></script>
+
+{% endblock %}
+
+    <script src="{% static 'quiz/js/autosave.js' %}"></script>
+
+    
+
+{% endblock %}

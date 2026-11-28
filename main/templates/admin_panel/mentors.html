@@ -1,0 +1,81 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<h2>👨‍🏫 Mentorlar</h2>
+
+<a
+href="{% url 'mentor_add' %}"
+class="btn btn-success mb-3">
+
+➕ Mentor qo'shish
+
+</a>
+
+<table class="table table-hover">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+
+<th>Username</th>
+
+<th>Ismi</th>
+
+<th>Familiyasi</th>
+
+<th>Email</th>
+
+<th>Amallar</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for mentor in mentors %}
+
+<tr>
+
+<td>{{ mentor.id }}</td>
+
+<td>{{ mentor.user.username }}</td>
+
+<td>{{ mentor.user.first_name }}</td>
+
+<td>{{ mentor.user.last_name }}</td>
+
+<td>{{ mentor.user.email }}</td>
+
+<td>
+
+<a
+href="{% url 'mentor_edit' mentor.id %}"
+class="btn btn-warning btn-sm">
+
+✏️
+
+</a>
+
+<a
+href="{% url 'mentor_delete' mentor.id %}"
+class="btn btn-danger btn-sm">
+
+🗑️
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% endblock %}

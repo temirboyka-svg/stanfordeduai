@@ -1,0 +1,113 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Ro'yxatdan o'tish</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<nav>
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/login/">Tizimga kirish</a>
+
+</nav>
+
+<div class="card"
+style="max-width:400px;width:90%;margin:60px auto;">
+
+<h1>Ro‘yxatdan o‘tish</h1>
+
+{% if error %}
+
+<p style="color:red;text-align:center;">
+
+{{ error }}
+
+</p>
+
+{% endif %}
+
+<form method="POST">
+
+{% csrf_token %}
+
+<input type="text"
+name="username"
+placeholder="Foydalanuvchi nomi"
+required
+style="width:100%;padding:12px;">
+
+<br><br>
+
+<input type="email"
+name="email"
+placeholder="Email manzilingiz"
+required
+style="width:100%;padding:12px;">
+
+<br><br>
+
+<input type="text"
+name="first_name"
+placeholder="Ismingiz"
+required
+style="width:100%;padding:12px;">
+
+<br><br>
+
+<input type="text"
+name="last_name"
+placeholder="Familiyangiz"
+required
+style="width:100%;padding:12px;">
+
+<br><br>
+
+<input type="password"
+name="password"
+placeholder="Parolingiz"
+required
+style="width:100%;padding:12px;">
+
+<br><br>
+
+<button class="btn">
+
+Ro‘yxatdan o‘tish
+
+</button>
+
+</form>
+
+<br>
+
+<p style="text-align:center;">
+
+Akkauntingiz bormi?
+
+<a href="/login/">
+
+Tizimga kirish
+
+</a>
+
+</p>
+
+</div>
+
+</body>
+</html>

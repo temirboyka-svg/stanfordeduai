@@ -1,0 +1,1289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Blockly Python Lab</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<!-- BLOCKLY CORE -->
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/blockly_compressed.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/blocks_compressed.js"></script>
+
+
+
+
+
+<!-- BLOCKLY LANGUAGES -->
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/msg/en.js"></script>
+
+
+
+
+
+
+
+
+
+<!-- CODE GENERATORS -->
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/python_compressed.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/javascript_compressed.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/php_compressed.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/lua_compressed.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly/dart_compressed.js"></script>
+
+
+
+
+
+<!-- PYODIDE -->
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+
+
+
+</head>
+
+<body>
+
+
+<nav class="navbar">
+
+<div class="logo">
+🎓 SmartEdu AI
+</div>
+
+<div class="menu">
+
+<a href="/">Bosh sahifa</a>
+
+<a href="/dashboard/">Boshqaruv paneli</a>
+
+<a href="/courses/">Kurslar</a>
+
+</div>
+
+</nav>
+
+
+<h1>
+
+🧩 Blockly Python
+
+</h1>
+
+
+
+<div class="topbar">
+
+    <!-- DASTURLASH TILI -->
+
+    <select id="languageSelect">
+
+        <option value="Python">Python</option>
+
+        <option value="JavaScript">JavaScript</option>
+
+        <option value="PHP">PHP</option>
+
+        <option value="Lua">Lua</option>
+
+        <option value="C++">C++</option>
+
+        <option value="Dart">Dart</option>
+
+    </select>
+
+
+
+
+
+    <!-- DAVLAT TILI -->
+
+
+</div>
+
+
+
+
+
+
+<div id="blocklyDiv">
+
+</div>
+
+
+
+
+
+<div class="buttons">
+
+<button
+id="generateBtn"
+onclick="generateCode()">
+
+📄 Tanlangan tilda kodni chiqarish
+
+</button>
+
+
+
+
+
+<button
+id="runBtn"
+onclick="runPythonCode()">
+
+▶️ Pythonni Ishlatish
+
+</button>
+
+
+
+
+
+<button
+id="clearBtn"
+onclick="clearWorkspace()">
+
+🗑 Tozalash
+
+</button>
+
+</div>
+
+
+
+
+<pre
+class="code-area"
+id="codeArea">
+
+Python kodi shu yerda chiqadi...
+
+</pre>
+
+
+<pre
+class="output-area"
+id="outputArea">
+
+Natija shu yerda chiqadi...
+
+</pre>
+
+
+
+
+
+<xml id="toolbox" style="display:none">
+
+
+
+<!-- INPUT -->
+
+<category
+name="Input"
+colour="#ff8800">
+
+    <block type="number_input"></block>
+
+    <block type="float_input"></block>
+
+    <block type="text_input"></block>
+
+</category>
+
+
+
+
+
+<!-- TEXT -->
+
+<category
+name="Text"
+colour="%{BKY_TEXTS_HUE}">
+
+    <block type="text"></block>
+
+    <block type="text_print"></block>
+
+    <block type="text_join"></block>
+
+    <block type="text_length"></block>
+
+    <block type="text_isEmpty"></block>
+
+    <block type="text_indexOf"></block>
+
+    <block type="text_charAt"></block>
+
+    <block type="text_changeCase"></block>
+
+    <block type="text_trim"></block>
+
+</category>
+
+
+
+
+
+<!-- LISTS -->
+
+<category
+name="Lists"
+colour="%{BKY_LISTS_HUE}">
+
+    <block type="lists_create_empty"></block>
+
+    <block type="lists_create_with"></block>
+
+    <block type="lists_repeat"></block>
+
+    <block type="lists_length"></block>
+
+    <block type="lists_isEmpty"></block>
+
+    <block type="lists_indexOf"></block>
+
+    <block type="lists_getIndex"></block>
+
+    <block type="lists_setIndex"></block>
+
+    <block type="lists_getSublist"></block>
+
+    <block type="lists_sort"></block>
+
+    <block type="lists_reverse"></block>
+
+</category>
+
+
+
+
+
+<!-- LOGIC -->
+
+<category
+name="Logic"
+colour="%{BKY_LOGIC_HUE}">
+
+    <block type="controls_if"></block>
+
+    <block type="logic_compare"></block>
+
+    <block type="logic_operation"></block>
+
+    <block type="logic_negate"></block>
+
+    <block type="logic_boolean"></block>
+
+    <block type="logic_null"></block>
+
+    <block type="logic_ternary"></block>
+
+</category>
+
+
+
+
+
+<!-- LOOPS -->
+
+<category
+name="Loops"
+colour="%{BKY_LOOPS_HUE}">
+
+    <block type="controls_repeat_ext"></block>
+
+    <block type="controls_whileUntil"></block>
+
+    <block type="controls_for"></block>
+
+    <block type="controls_forEach"></block>
+
+    <block type="controls_flow_statements"></block>
+
+</category>
+
+
+
+
+
+<!-- MATH -->
+
+<category
+name="Math"
+colour="%{BKY_MATH_HUE}">
+
+    <block type="math_number"></block>
+
+    <block type="math_arithmetic"></block>
+
+    <block type="math_single"></block>
+
+    <block type="math_trig"></block>
+
+    <block type="math_constant"></block>
+
+    <block type="math_number_property"></block>
+
+    <block type="math_round"></block>
+
+    <block type="math_on_list"></block>
+
+    <block type="math_modulo"></block>
+
+    <block type="math_constrain"></block>
+
+    <block type="math_random_int"></block>
+
+    <block type="math_random_float"></block>
+
+    <block type="math_atan2"></block>
+
+</category>
+
+
+
+
+
+<!-- VARIABLES -->
+
+<category
+name="Variables"
+custom="VARIABLE"
+colour="%{BKY_VARIABLES_HUE}">
+</category>
+
+
+
+
+
+<!-- FUNCTIONS -->
+
+<category
+name="Functions"
+custom="PROCEDURE"
+colour="%{BKY_PROCEDURES_HUE}">
+</category>
+
+
+
+</xml>
+
+
+
+
+
+<script>
+
+/* =========================
+   CUSTOM BLOCKS
+========================= */
+
+/* TEXT INPUT */
+
+Blockly.Blocks['text_input'] = {
+
+init: function(){
+
+this.appendDummyInput()
+
+.appendField("text")
+
+.appendField(
+
+new Blockly.FieldTextInput(
+"Salom"
+),
+
+"TEXT"
+
+);
+
+
+
+
+
+this.setOutput(true, "String");
+
+this.setColour("#9b59b6");
+
+}
+
+};
+
+
+
+
+
+Blockly.Python.forBlock['text_input'] = function(block, generator){
+
+const text =
+
+block.getFieldValue('TEXT');
+
+
+
+
+
+return [
+
+`"${text}"`,
+
+generator.ORDER_ATOMIC
+
+];
+
+};
+
+
+
+
+
+/* NUMBER INPUT */
+
+Blockly.Blocks['number_input'] = {
+
+init: function(){
+
+this.appendDummyInput()
+
+.appendField("number")
+
+.appendField(
+
+new Blockly.FieldNumber(
+0
+),
+
+"NUM"
+
+);
+
+
+
+
+
+this.setOutput(true, "Number");
+
+this.setColour("#ff8800");
+
+}
+
+};
+
+
+
+
+
+Blockly.Python.forBlock['number_input'] = function(block, generator){
+
+const number =
+
+block.getFieldValue('NUM');
+
+
+
+
+
+return [
+
+number,
+
+generator.ORDER_ATOMIC
+
+];
+
+};
+
+
+
+
+
+/* FLOAT INPUT */
+
+Blockly.Blocks['float_input'] = {
+
+init: function(){
+
+this.appendDummyInput()
+
+.appendField("float")
+
+.appendField(
+
+new Blockly.FieldNumber(
+
+0,
+
+null,
+
+null,
+
+0.1
+
+),
+
+"FLOAT"
+
+);
+
+
+
+
+
+this.setOutput(true, "Number");
+
+this.setColour("#00b894");
+
+}
+
+};
+
+
+
+
+
+Blockly.Python.forBlock['float_input'] = function(block, generator){
+
+const number =
+
+block.getFieldValue('FLOAT');
+
+
+
+
+
+return [
+
+number,
+
+generator.ORDER_ATOMIC
+
+];
+
+};
+
+
+
+
+
+/* =========================
+   BLOCKLY WORKSPACE
+========================= */
+
+window.workspace = Blockly.inject(
+
+'blocklyDiv',
+
+{
+
+toolbox:
+
+document.getElementById(
+'toolbox'
+),
+
+scrollbars:true,
+
+trashcan:true
+
+}
+
+);
+
+
+
+
+
+/* =========================
+   GENERATE CODE
+========================= */
+
+function generateCode(){
+
+try{
+
+let selectedLanguage =
+
+document.getElementById(
+'languageSelect'
+).value;
+
+
+
+
+
+let code = '';
+
+
+
+
+
+/* PYTHON */
+
+if(selectedLanguage === 'Python'){
+
+code = Blockly.Python.workspaceToCode(
+workspace
+);
+
+}
+
+
+
+
+
+/* JAVASCRIPT */
+
+else if(selectedLanguage === 'JavaScript'){
+
+code = Blockly.JavaScript.workspaceToCode(
+workspace
+);
+
+}
+
+
+
+
+
+/* PHP */
+
+else if(selectedLanguage === 'PHP'){
+
+code = Blockly.PHP.workspaceToCode(
+workspace
+);
+
+}
+
+
+
+
+
+/* LUA */
+
+else if(selectedLanguage === 'Lua'){
+
+code = Blockly.Lua.workspaceToCode(
+workspace
+);
+
+}
+
+
+
+
+
+/* DART */
+
+else if(selectedLanguage === 'Dart'){
+
+code = Blockly.Dart.workspaceToCode(
+workspace
+);
+
+}
+
+
+/* C++ */
+
+else if(selectedLanguage === 'C++'){
+
+code = generateCppCode();
+
+}
+
+
+
+
+
+
+/* NONE QATORLARINI O'CHIRISH */
+
+const lines = code.split('\n');
+
+const cleanLines = lines.filter(
+
+line => !line.trim().match(
+
+/^\w+\s=\sNone$/
+
+)
+
+);
+
+code = cleanLines.join('\n');
+
+
+
+
+
+document.getElementById(
+'codeArea'
+).textContent = code;
+
+}
+
+catch(error){
+
+document.getElementById(
+'codeArea'
+).textContent =
+
+'Xatolik: ' + error;
+
+}
+
+}
+
+
+
+
+
+/* =========================
+   CLEAR WORKSPACE
+========================= */
+
+function clearWorkspace(){
+
+workspace.clear();
+
+
+
+
+
+document.getElementById(
+'codeArea'
+).textContent =
+
+'Python kodi shu yerda chiqadi...';
+
+
+
+
+
+document.getElementById(
+'outputArea'
+).textContent =
+
+'Natija shu yerda chiqadi...';
+
+}
+
+
+
+
+
+/* =========================
+   PYODIDE
+========================= */
+
+let pyodide;
+
+async function loadPyodideAndPackages(){
+
+pyodide = await loadPyodide();
+
+}
+
+loadPyodideAndPackages();
+
+
+
+
+
+/* =========================
+   RUN PYTHON
+========================= */
+
+async function runPythonCode(){
+
+try{
+
+let code =
+
+document.getElementById(
+'codeArea'
+).textContent;
+
+
+
+
+
+code =
+
+'import math\nimport random\n\n' + code;
+
+
+
+
+
+document.getElementById(
+'outputArea'
+).textContent = '';
+
+
+
+
+
+let output = '';
+
+
+
+
+
+pyodide.setStdout({
+
+batched: (text) => {
+
+output += text + '\n';
+
+}
+
+});
+
+
+
+
+
+await pyodide.runPythonAsync(code);
+
+
+
+
+
+document.getElementById(
+'outputArea'
+).textContent = output;
+
+}
+
+catch(error){
+
+document.getElementById(
+'outputArea'
+).textContent =
+
+'Python xatosi:\n' + error;
+
+}
+
+}
+
+
+
+
+
+/* =========================
+   MULTI LANGUAGE SYSTEM
+========================= */
+
+const toolbox = document.getElementById(
+'toolbox'
+);
+
+
+
+
+
+function reloadBlockly(){
+
+/* OLD BLOCKS SAVE */
+
+const xml = Blockly.Xml.workspaceToDom(
+
+window.workspace
+
+);
+
+
+
+
+
+/* DESTROY */
+
+window.workspace.dispose();
+
+
+
+
+
+/* CREATE NEW */
+
+window.workspace = Blockly.inject(
+
+'blocklyDiv',
+
+{
+
+toolbox: toolbox,
+
+scrollbars:true,
+
+trashcan:true
+
+}
+
+);
+
+
+
+
+
+/* RESTORE BLOCKS */
+
+Blockly.Xml.domToWorkspace(
+
+xml,
+
+window.workspace
+
+);
+
+}
+
+
+
+
+
+document.getElementById(
+
+'uiLanguage'
+
+).addEventListener(
+
+'change',
+
+function(){
+
+const lang = this.value;
+
+
+
+
+
+const categories =
+
+toolbox.getElementsByTagName(
+'category'
+);
+
+
+
+
+
+/* =========================
+   BLOCKLY LANGUAGE
+========================= */
+
+if(lang === 'ru'){
+
+Blockly.setLocale(Blockly.Msg.ru);
+
+}
+
+else{
+
+Blockly.setLocale(Blockly.Msg.en);
+
+}
+
+
+/* ENGLISH */
+
+if(lang === 'en'){
+
+categories[0].setAttribute('name','Input');
+
+categories[1].setAttribute('name','Text');
+
+categories[2].setAttribute('name','Lists');
+
+categories[3].setAttribute('name','Logic');
+
+categories[4].setAttribute('name','Loops');
+
+categories[5].setAttribute('name','Math');
+
+categories[6].setAttribute('name','Variables');
+
+categories[7].setAttribute('name','Functions');
+
+}
+
+
+
+
+
+
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+/* UZ */
+
+if(lang === 'uz'){
+
+document.getElementById(
+'generateBtn'
+).innerHTML =
+
+'📄 Python Kodni Chiqarish';
+
+
+
+
+
+document.getElementById(
+'runBtn'
+).innerHTML =
+
+'▶️ Pythonni Ishlatish';
+
+
+
+
+
+document.getElementById(
+'clearBtn'
+).innerHTML =
+
+'🗑 Tozalash';
+
+}
+
+
+
+
+
+/* EN */
+
+if(lang === 'en'){
+
+document.getElementById(
+'generateBtn'
+).innerHTML =
+
+'📄 Generate Code';
+
+
+
+
+
+document.getElementById(
+'runBtn'
+).innerHTML =
+
+'▶️ Run Code';
+
+
+
+
+
+document.getElementById(
+'clearBtn'
+).innerHTML =
+
+'🗑 Clear';
+
+}
+
+
+
+
+
+/* RU */
+
+if(lang === 'ru'){
+
+document.getElementById(
+'generateBtn'
+).innerHTML =
+
+'📄 Генерировать Код';
+
+
+
+
+
+document.getElementById(
+'runBtn'
+).innerHTML =
+
+'▶️ Запустить';
+
+
+
+
+
+document.getElementById(
+'clearBtn'
+).innerHTML =
+
+'🗑 Очистить';
+
+}
+
+
+
+
+
+/* =========================
+   RELOAD
+========================= */
+
+location.reload();
+
+}
+
+);
+
+
+
+
+
+
+/* =========================
+   C++ GENERATOR
+========================= */
+
+function generateCppCode(){
+
+let code = `#include <iostream>
+using namespace std;
+
+int main(){
+
+`;
+
+
+
+
+
+const blocks =
+
+window.workspace.getTopBlocks(true);
+
+
+
+
+
+blocks.forEach(block => {
+
+
+
+
+
+/* PRINT */
+
+if(block.type === 'text_print'){
+
+const value =
+
+Blockly.Python.valueToCode(
+
+block,
+
+'TEXT',
+
+Blockly.Python.ORDER_NONE
+
+) || '""';
+
+
+
+
+
+code += `    cout << ${value} << endl;
+
+`;
+
+}
+
+
+
+
+
+/* VARIABLE */
+
+if(block.type === 'variables_set'){
+
+const varName =
+
+block.getFieldValue('VAR');
+
+
+
+
+
+const value =
+
+Blockly.Python.valueToCode(
+
+block,
+
+'VALUE',
+
+Blockly.Python.ORDER_NONE
+
+) || 0;
+
+
+
+
+
+code += `    auto ${varName} = ${value};
+
+`;
+
+}
+
+});
+
+
+
+
+
+code += `
+
+    return 0;
+}
+`;
+
+
+
+
+
+return code;
+
+}
+
+
+
+
+
+</script>
+</body>
+</html>

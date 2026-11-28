@@ -1,0 +1,236 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<h1 class="mb-4">
+
+⚙️ Tizim Sozlamalari
+
+</h1>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<div class="card shadow">
+
+<div class="card-header">
+
+👤 Administrator
+
+</div>
+
+<div class="card-body">
+
+<p>
+
+<strong>Username:</strong>
+
+{{ request.user.username }}
+
+</p>
+
+<p>
+
+<strong>Ism:</strong>
+
+{{ request.user.first_name }}
+
+</p>
+
+<p>
+
+<strong>Familiya:</strong>
+
+{{ request.user.last_name }}
+
+</p>
+
+<p>
+
+<strong>Email:</strong>
+
+{{ request.user.email }}
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-6">
+
+<div class="card shadow">
+
+<div class="card-header">
+
+🤖 Telegram Bot
+
+</div>
+
+<div class="card-body">
+
+<p>
+
+<strong>Chat ID:</strong>
+
+{{ profile.telegram_chat_id }}
+
+</p>
+
+<p>
+
+<strong>Token:</strong>
+
+{{ profile.telegram_token }}
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<a
+        href="{% url 'profile_edit' %}"
+        class="btn btn-primary">
+
+        ✏️ Profilni tahrirlash
+
+</a>
+
+
+
+<a
+        href="{% url 'change_password' %}"
+        class="btn btn-warning">
+
+        🔐 Parolni o'zgartirish
+
+</a>
+
+
+
+
+
+
+    <div class="card shadow mt-4">
+
+<div class="card-header">
+
+🌙 Dark Mode
+
+</div>
+
+<div class="card-body">
+
+{% if profile.dark_mode %}
+
+<p>
+
+Hozirgi holat:
+<strong>Dark Mode</strong>
+
+</p>
+
+{% else %}
+
+<p>
+
+Hozirgi holat:
+<strong>Light Mode</strong>
+
+</p>
+
+{% endif %}
+
+<a
+href="{% url 'toggle_theme' %}"
+class="btn btn-dark">
+
+🌙 Rejimni almashtirish
+
+</a>
+
+</div>
+
+</div>
+
+
+
+
+
+
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-4">
+
+<div class="card text-center shadow">
+
+<div class="card-body">
+
+<h3>👨‍🎓</h3>
+
+<h2>{{ students_count|default:"0" }}</h2>
+
+<p>Talabalar</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card text-center shadow">
+
+<div class="card-body">
+
+<h3>👨‍🏫</h3>
+
+<h2>{{ mentors_count|default:"0" }}</h2>
+
+<p>Mentorlar</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card text-center shadow">
+
+<div class="card-body">
+
+<h3>📚</h3>
+
+<h2>{{ courses_count|default:"0" }}</h2>
+
+<p>Kurslar</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<h1>
+
+📝 Kursga yozilish so'rovlari
+
+</h1>
+
+
+<table>
+
+<tr>
+
+<th>Talaba</th>
+<th>Kurs</th>
+<th>Amal</th>
+
+</tr>
+
+{% for e in enrollments %}
+
+<tr>
+
+<td>
+
+{{ e.student.first_name }}
+
+{{ e.student.last_name }}
+
+</td>
+
+<td>
+
+{{ e.course.title }}
+
+</td>
+
+<td>
+
+<a
+href="{% url 'approve_enrollment' e.id %}"
+class="btn">
+
+✅ Tasdiqlash
+
+</a>
+
+<a
+href="{% url 'reject_enrollment' e.id %}"
+class="btn btn-danger">
+
+❌ Rad etish
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

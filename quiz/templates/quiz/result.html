@@ -1,0 +1,272 @@
+{% extends "quiz/base.html" %}
+{% load static %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0">
+
+                <div class="card-header bg-primary text-white text-center">
+
+                    <h2 class="mb-0">
+
+                        Quiz Result
+
+                    </h2>
+
+                </div>
+
+                <div class="card-body text-center">
+
+                    <h3 class="fw-bold mb-3">
+
+                        {{ quiz.title }}
+
+                    </h3>
+
+                    <h1 class="display-1 fw-bold text-primary">
+
+                        {{ attempt.percentage }}%
+
+                    </h1>
+
+                    {% if attempt.is_passed %}
+
+                        <span class="badge bg-success fs-5">
+
+                            PASSED
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-danger fs-5">
+
+                            FAILED
+
+                        </span>
+
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <div class="row text-center">
+
+                        <div class="col-md-3">
+
+                            <div class="card border-success">
+
+                                <div class="card-body">
+
+                                    <h5>
+
+                                        Total
+
+                                    </h5>
+
+                                    <h2 class="text-success">
+
+                                        {{ total }}
+
+                                    </h2>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-3">
+
+                            <div class="card border-primary">
+
+                                <div class="card-body">
+
+                                    <h5>
+
+                                        Correct
+
+                                    </h5>
+
+                                    <h2 class="text-primary">
+
+                                        {{ correct }}
+
+                                    </h2>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-3">
+
+                            <div class="card border-danger">
+
+                                <div class="card-body">
+
+                                    <h5>
+
+                                        Wrong
+
+                                    </h5>
+
+                                    <h2 class="text-danger">
+
+                                        {{ wrong }}
+
+                                    </h2>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-3">
+
+                            <div class="card border-warning">
+
+                                <div class="card-body">
+
+                                    <h5>
+
+                                        Unanswered
+
+                                    </h5>
+
+                                    <h2 class="text-warning">
+
+                                        {{ unanswered }}
+
+                                    </h2>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <div class="alert alert-info">
+
+                                <strong>
+
+                                    Score
+
+                                </strong>
+
+                                <br>
+
+                                {{ attempt.score }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="alert alert-secondary">
+
+                                <strong>
+
+                                    Passing Score
+
+                                </strong>
+
+                                <br>
+
+                                {{ quiz.passing_score }}%
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="progress my-4" style="height:25px;">
+
+                        <div
+
+                            class="progress-bar progress-bar-striped progress-bar-animated
+
+                            {% if attempt.is_passed %}
+
+                                bg-success
+
+                            {% else %}
+
+                                bg-danger
+
+                            {% endif %}"
+
+                            style="width: {{ attempt.percentage }}%;">
+
+                            {{ attempt.percentage }}%
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+
+                        <a
+
+                            href="{% url 'quiz:quiz_start' quiz.id %}"
+
+                            class="btn btn-primary btn-lg">
+
+                            🔄 Try Again
+
+                        </a>
+
+
+                        <a
+
+                            href="{% url 'quiz:quiz_review' attempt.id %}"
+
+                            class="btn btn-warning btn-lg">
+
+                            🔍 Review Answers
+
+                        </a>
+
+
+
+
+                                <a href="{% url 'lesson_detail' lesson.id %}"
+                                   class="btn btn-success btn-lg">
+
+                                    📚 Darsga qaytish
+
+                                </a>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

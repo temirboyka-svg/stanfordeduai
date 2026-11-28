@@ -1,0 +1,58 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>📚 Mening Kurslarim</h1>
+
+    <br>
+
+    <table>
+
+        <tr>
+            <th>Kurs</th>
+            <th>Amal</th>
+        </tr>
+
+        {% for course in courses %}
+
+        <tr>
+
+            <td>
+                {{ course.title }}
+            </td>
+
+            <td>
+
+                <a
+                href="{% url 'teacher_course_detail' course.id %}"
+                class="btn">
+
+                Ko'rish
+
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="2">
+
+                Sizga kurs biriktirilmagan
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+{% endblock %}
