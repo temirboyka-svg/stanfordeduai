@@ -62,7 +62,7 @@ class TeacherQuizCreationTests(TestCase):
         quiz = Quiz.objects.get()
         self.assertEqual(quiz.lesson, self.lesson)
         self.assertEqual(quiz.title, "Fractions quiz")
-        self.assertTemplateUsed(response, "teacher_panel/tests.html")
+        self.assertTemplateUsed(response, "teacher_panel/quiz_list.html")
 
     def test_teacher_can_add_question_and_answer_option(self):
         quiz = Quiz.objects.create(

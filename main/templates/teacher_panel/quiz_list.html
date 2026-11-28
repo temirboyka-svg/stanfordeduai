@@ -1,0 +1,128 @@
+{% extends "teacher_panel/teacher_base.html" %}
+{% load static %}
+
+{% block content %}
+<main class="teacher-quiz-dashboard">
+    <header class="teacher-quiz-header">
+        <div class="teacher-quiz-heading">
+            <span class="teacher-quiz-heading-icon"><i class="fas fa-layer-group"></i></span>
+            <div>
+                <span class="teacher-quiz-eyebrow">DARS MATERIALLARI</span>
+                <h1>Quizlar</h1>
+                <p>{{ lesson.title }}</p>
+            </div>
+        </div>
+        <a href="{% url 'teacher_quiz_add' lesson.id %}" class="teacher-quiz-add">
+            <i class="fas fa-plus"></i>
+            <span>Yangi quiz</span>
+        </a>
+    </header>
+
+    {% for message in messages %}
+    <div class="teacher-quiz-message">{{ message }}</div>
+    {% endfor %}
+
+    <section class="teacher-quiz-stats" aria-label="Quiz statistikasi">
+        <article class="teacher-quiz-stat teacher-quiz-stat-blue">
+            <span class="teacher-quiz-stat-icon"><i class="fas fa-layer-group"></i></span>
+            <div>
+                <p>Quizlar soni</p>
+                <strong>{{ quizzes.count }}</strong>
+            </div>
+        </article>
+        <article class="teacher-quiz-stat teacher-quiz-stat-green">
+            <span class="teacher-quiz-stat-icon"><i class="fas fa-circle-question"></i></span>
+            <div>
+                <p>Umumiy savollar</p>
+                <strong>{{ total_questions|default:0 }}</strong>
+            </div>
+        </article>
+        <article class="teacher-quiz-stat teacher-quiz-stat-orange">
+            <span class="teacher-quiz-stat-icon"><i class="fas fa-bolt"></i></span>
+            <div>
+                <p>Faol quizlar</p>
+                <strong>{{ active_quizzes|default:0 }}</strong>
+            </div>
+        </article>
+    </section>
+
+    <section class="teacher-quiz-list-card">
+        <div class="teacher-quiz-list-header">
+            <div>
+                <h2>Quizlar ro'yxati</h2>
+                <p>Dars uchun yaratilgan quizlarni boshqaring</p>
+            </div>
+            <span class="teacher-quiz-count">{{ quizzes.count }} ta</span>
+        </div>
+
+        <div class="teacher-quiz-table-wrap">
+            <table class="teacher-quiz-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Quiz</th>
+                        <th>Vaqt</th>
+                        <th>O'tish bali</th>
+                        <th>Savollar</th>
+                        <th>Status</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quizzes %}
+                    <tr>
+                        <td><span class="teacher-quiz-index">{{ forloop.counter }}</span></td>
+                        <td>
+                            <div class="teacher-quiz-name">{{ quiz.title }}</div>
+                            <div class="teacher-quiz-description">
+                                {{ quiz.description|default:"Tavsif kiritilmagan"|truncatechars:90 }}
+                            </div>
+                        </td>
+                        <td><span class="teacher-quiz-chip">{{ quiz.time_limit }} daq.</span></td>
+                        <td><span class="teacher-quiz-score">{{ quiz.passing_score }}%</span></td>
+                        <td><span class="teacher-quiz-question-count">{{ quiz.questions.count }}</span></td>
+                        <td>
+                            {% if quiz.is_active %}
+                            <span class="teacher-quiz-status teacher-quiz-status-active">
+                                <i class="fas fa-circle-check"></i> Faol
+                            </span>
+                            {% else %}
+                            <span class="teacher-quiz-status teacher-quiz-status-inactive">
+                                <i class="fas fa-circle-pause"></i> Nofaol
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="teacher-quiz-actions">
+                                <a href="{% url 'teacher_quiz_questions' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-questions">
+                                    <i class="fas fa-list-check"></i><span>Savollar</span>
+                                </a>
+                                <a href="{% url 'teacher_quiz_edit' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-edit" aria-label="Quizni tahrirlash" title="Tahrirlash">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <a href="{% url 'teacher_quiz_delete' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-delete" aria-label="Quizni o'chirish" title="O'chirish" onclick="return confirm('Quizni ochirish?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="teacher-quiz-empty">
+                                <span><i class="fas fa-clipboard-list"></i></span>
+                                <h3>Hozircha quiz yo'q</h3>
+                                <p>Birinchi quizni yaratib, darsingizni interaktiv qiling.</p>
+                                <a href="{% url 'teacher_quiz_add' lesson.id %}" class="teacher-quiz-add">
+                                    <i class="fas fa-plus"></i> Quiz yaratish
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

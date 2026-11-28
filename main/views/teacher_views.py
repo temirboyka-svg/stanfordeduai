@@ -115,8 +115,15 @@ def teacher_lesson_tests(request, id):
 
     return render(
         request,
-        "teacher_panel/tests.html",
-        {"lesson": lesson, "quizzes": quizzes}
+        "teacher_panel/quiz_list.html",
+        {
+            "lesson": lesson,
+            "quizzes": quizzes,
+            "total_questions": Question.objects.filter(
+                quiz__lesson=lesson
+            ).count(),
+            "active_quizzes": quizzes.filter(is_active=True).count(),
+        }
     )
 
 
@@ -255,7 +262,7 @@ def teacher_quizzes(request, lesson_id):
 
     return render(
         request,
-        "teacher_panel/tests.html",
+        "teacher_panel/quiz_list.html",
         {
             "lesson": lesson,
             "quizzes": quizzes,
