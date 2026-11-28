@@ -5,8 +5,10 @@
     <form method="post" class="quiz-form-card">
         {% csrf_token %}
         <header class="quiz-form-header">
-            <span class="quiz-form-eyebrow">QUIZ SOZLAMALARI</span>
-            <h1>Yangi quiz yaratish</h1>
+            <span class="quiz-form-eyebrow">
+                {% if quiz %}QUIZNI TAHRIRLASH{% else %}QUIZ SOZLAMALARI{% endif %}
+            </span>
+            <h1>{% if quiz %}Quizni tahrirlash{% else %}Yangi quiz yaratish{% endif %}</h1>
             <p>Quiz darsi: <strong>{{ lesson.title }}</strong></p>
         </header>
 
@@ -73,7 +75,9 @@
 
             <footer class="quiz-form-actions">
                 <a href="{% url 'teacher_quizzes' lesson.id %}" class="quiz-action-secondary">Bekor qilish</a>
-                <button type="submit" class="quiz-action-primary">Quizni saqlash</button>
+                <button type="submit" class="quiz-action-primary">
+                    {% if quiz %}O'zgarishlarni saqlash{% else %}Quizni saqlash{% endif %}
+                </button>
             </footer>
         </div>
 </main>

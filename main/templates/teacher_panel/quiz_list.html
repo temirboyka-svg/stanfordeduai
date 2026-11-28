@@ -95,7 +95,10 @@
                         <td>
                             <div class="teacher-quiz-actions">
                                 <a href="{% url 'teacher_quiz_questions' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-questions">
-                                    <i class="fas fa-list-check"></i><span>Savollar</span>
+                                    <i class="fas fa-list-check"></i><span>Savollarni ko'rish</span>
+                                </a>
+                                <a href="{% url 'teacher_question_add' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-add">
+                                    <i class="fas fa-plus"></i><span>Savol yaratish</span>
                                 </a>
                                 <a href="{% url 'teacher_quiz_edit' quiz.id %}" class="teacher-quiz-action teacher-quiz-action-edit" aria-label="Quizni tahrirlash" title="Tahrirlash">
                                     <i class="fas fa-pen"></i>

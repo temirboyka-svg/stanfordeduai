@@ -64,6 +64,31 @@ class TeacherQuizCreationTests(TestCase):
         self.assertEqual(quiz.title, "Fractions quiz")
         self.assertTemplateUsed(response, "teacher_panel/quiz_list.html")
 
+    def test_teacher_can_edit_quiz(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Old title",
+        )
+
+        response = self.client.post(
+            reverse("teacher_quiz_edit", args=[quiz.id]),
+            {
+                "title": "Updated title",
+                "description": "Updated description",
+                "passing_score": 75,
+                "time_limit": 25,
+                "is_active": "on",
+                "show_result": "on",
+                "show_correct_answers": "on",
+            },
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        quiz.refresh_from_db()
+        self.assertEqual(quiz.title, "Updated title")
+        self.assertEqual(quiz.description, "Updated description")
+
     def test_teacher_can_add_question_and_answer_option(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,

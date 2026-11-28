@@ -1048,7 +1048,7 @@ table th{
 
 .teacher-quiz-table{
     width:100%;
-    min-width:850px;
+    min-width:980px;
     margin:0;
     border-collapse:collapse;
     background:#fff;
@@ -1184,6 +1184,16 @@ table th{
 .teacher-quiz-action-questions:hover{
     color:#244b9e;
     background:#dfeaff;
+}
+
+.teacher-quiz-action-add{
+    color:#16804d;
+    background:#e9f8f0;
+}
+
+.teacher-quiz-action-add:hover{
+    color:#10643b;
+    background:#d6f2e1;
 }
 
 .teacher-quiz-action-edit{

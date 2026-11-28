@@ -305,19 +305,25 @@ def teacher_quiz_edit(request, quiz_id):
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
         return redirect('/')
 
-    if request.method == "POST":
-        quiz.title = request.POST.get("title")
-        quiz.description = request.POST.get("description", "")
-        quiz.time_limit = request.POST.get("time_limit") or quiz.time_limit
-        quiz.passing_score = request.POST.get("passing_score") or quiz.passing_score
-        quiz.save()
+    form = QuizForm(
+        request.POST if request.method == "POST" else None,
+        instance=quiz,
+        lesson=quiz.lesson,
+    )
 
+    if request.method == "POST" and form.is_valid():
+        QuizService.update(form)
+        messages.success(request, "Quiz muvaffaqiyatli yangilandi.")
         return redirect("teacher_quizzes", quiz.lesson.id)
 
     return render(
         request,
-        "teacher_panel/quiz_edit.html",
-        {"quiz": quiz}
+        "teacher_panel/quiz_add.html",
+        {
+            "quiz": quiz,
+            "lesson": quiz.lesson,
+            "form": form,
+        }
     )
 
 
