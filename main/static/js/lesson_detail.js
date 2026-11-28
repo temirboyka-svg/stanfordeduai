@@ -74,6 +74,17 @@ document.addEventListener('DOMContentLoaded', function(){
     });
 });
 
+function clearUnsubmittedCode(){
+    document
+    .querySelectorAll('.code-assignment-input')
+    .forEach(function(input){
+        input.value = '';
+    });
+}
+
+window.addEventListener('pagehide', clearUnsubmittedCode);
+window.addEventListener('pageshow', clearUnsubmittedCode);
+
 
 
 function setCurrentAssignment(id){
