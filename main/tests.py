@@ -70,6 +70,10 @@ class AdminStudentCountTests(TestCase):
                     response,
                     f'href="{reverse("user_profile_edit")}"',
                 )
+                self.assertContains(
+                    response,
+                    f'href="{reverse("dashboard")}"',
+                )
 
     def test_profile_edit_exposes_image_upload_for_each_role(self):
         for user in (self.admin, self.teacher, self.mentor, self.student):
@@ -80,6 +84,17 @@ class AdminStudentCountTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'name="profile_image"')
                 self.assertContains(response, 'accept="image/*"')
+
+    def test_student_panel_has_link_back_to_general_dashboard(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('student_dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("dashboard")}"',
+        )
+        self.assertContains(response, 'Boshqaruv paneliga qaytish')
 
     def test_dashboard_shows_uploaded_profile_image_as_avatar(self):
         profile = self.student.userprofile
