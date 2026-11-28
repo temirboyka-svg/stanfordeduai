@@ -122,6 +122,47 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'src="{profile.profile_image.url}"')
 
+    def test_online_compiler_pages_embed_selected_language(self):
+        for language in ('cpp', 'java'):
+            with self.subTest(language=language):
+                response = self.client.get(
+                    reverse('online_compiler', args=[language])
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    f'https://onecompiler.com/embed/{language}',
+                )
+                self.assertContains(
+                    response,
+                    'OneCompiler tashqi xizmatida bajariladi',
+                )
+
+    def test_course_edit_saves_cpp_and_java_compiler_options(self):
+        course = Course.objects.create(
+            title='Dasturlash',
+            description='C++ va Java',
+            image='courses/programming.jpg',
+            teacher=self.teacher,
+        )
+
+        response = self.client.post(
+            reverse('course_edit', args=[course.id]),
+            {
+                'title': course.title,
+                'description': course.description,
+                'teacher': str(self.teacher.id),
+                'show_cpp_compiler': 'on',
+                'show_java_compiler': 'on',
+            },
+        )
+
+        self.assertRedirects(response, reverse('courses_list'))
+        course.refresh_from_db()
+        self.assertTrue(course.show_cpp_compiler)
+        self.assertTrue(course.show_java_compiler)
+
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
 

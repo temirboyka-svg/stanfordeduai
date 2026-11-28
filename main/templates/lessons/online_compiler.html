@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ compiler_name }} Compiler | Stanford EduAI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #f8fafc;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            min-height: 64px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: #111827;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .back-link {
+            color: #bfdbfe;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .privacy-notice {
+            margin: 0;
+            padding: 9px 16px;
+            background: #fef3c7;
+            color: #713f12;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .compiler-frame {
+            display: block;
+            width: 100%;
+            height: calc(100vh - 106px);
+            min-height: 420px;
+            border: 0;
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .compiler-frame {
+                height: calc(100vh - 145px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <h1>Stanford EduAI — {{ compiler_name }} Compiler</h1>
+        {% if lesson %}
+            <a class="back-link" href="{% url 'lesson_detail' lesson.id %}">
+                ← Darsga qaytish
+            </a>
+        {% endif %}
+    </header>
+    <p class="privacy-notice">
+        Diqqat: kiritilgan kod OneCompiler tashqi xizmatida bajariladi.
+    </p>
+    <iframe
+        class="compiler-frame"
+        src="{{ compiler_url }}"
+        title="{{ compiler_name }} online compiler"
+        referrerpolicy="no-referrer"
+        allow="clipboard-read; clipboard-write">
+    </iframe>
+</body>
+</html>

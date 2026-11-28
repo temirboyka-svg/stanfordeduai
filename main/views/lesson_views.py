@@ -242,6 +242,42 @@ def compiler_view(request):
 
 
 @login_required(login_url='/login/')
+def online_compiler_view(request, language):
+    compilers = {
+        'cpp': {
+            'name': 'C++',
+            'url': 'https://onecompiler.com/embed/cpp',
+        },
+        'java': {
+            'name': 'Java',
+            'url': 'https://onecompiler.com/embed/java',
+        },
+    }
+    compiler = compilers.get(language)
+    if compiler is None:
+        raise Http404
+
+    lesson = None
+    lesson_id = request.GET.get('lesson')
+    if lesson_id is not None:
+        try:
+            lesson_id = int(lesson_id)
+        except ValueError:
+            raise Http404
+        lesson = get_object_or_404(Lesson, pk=lesson_id)
+
+    return render(
+        request,
+        'lessons/online_compiler.html',
+        {
+            'compiler_name': compiler['name'],
+            'compiler_url': compiler['url'],
+            'lesson': lesson,
+        }
+    )
+
+
+@login_required(login_url='/login/')
 def html_compiler_view(request):
     return render(
         request,

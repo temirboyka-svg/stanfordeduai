@@ -3,7 +3,13 @@ from main.views.core_views import home, contact_view, health_check
 from main.views.analytics_views import dashboard_view, leaderboard
 from main.views.course_views import courses, course_detail, enroll_course
 from main.views.lesson_views import python_course_view
-from main.views.lesson_views import lesson_detail_view, compiler_view, blockly_lab, html_compiler_view
+from main.views.lesson_views import (
+    lesson_detail_view,
+    compiler_view,
+    online_compiler_view,
+    blockly_lab,
+    html_compiler_view,
+)
 from main.views.question_views import chat_updates, serve_media, add_question
 from main.views.mentor_views import add_answer, my_notifications
 from main.views.certificate_views import certificate
@@ -32,6 +38,7 @@ urlpatterns = [
 
     # Compilers
     path('compiler/', compiler_view, name='compiler'),
+    path('online-compiler/<str:language>/', online_compiler_view, name='online_compiler'),
     path('html-compiler/', html_compiler_view, name='html_compiler'),
     path('blockly-lab/', blockly_lab, name='blockly_lab'),
 

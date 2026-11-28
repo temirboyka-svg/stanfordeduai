@@ -120,6 +120,14 @@ def course_add(request):
                     'show_compiler' in request.POST
             ),
 
+            show_cpp_compiler = (
+                    'show_cpp_compiler' in request.POST
+            ),
+
+            show_java_compiler = (
+                    'show_java_compiler' in request.POST
+            ),
+
             )
 
         return redirect(
@@ -188,6 +196,14 @@ def course_edit(request, id):
 
         course.show_compiler = (
                 'show_compiler' in request.POST
+        )
+
+        course.show_cpp_compiler = (
+                'show_cpp_compiler' in request.POST
+        )
+
+        course.show_java_compiler = (
+                'show_java_compiler' in request.POST
         )
 
 

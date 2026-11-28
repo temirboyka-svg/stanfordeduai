@@ -667,6 +667,29 @@ class="lab-btn">
 
 </div>
 
+<div class="lab-box">
+{% if lesson.course.show_cpp_compiler %}
+<a
+href="{% url 'online_compiler' 'cpp' %}?lesson={{ lesson.id }}"
+target="_blank"
+rel="noopener noreferrer"
+class="lab-btn">
+⚙️ C++ Compiler
+</a>
+{% endif %}
+</div>
+
+<div class="lab-box">
+{% if lesson.course.show_java_compiler %}
+<a
+href="{% url 'online_compiler' 'java' %}?lesson={{ lesson.id }}"
+target="_blank"
+rel="noopener noreferrer"
+class="lab-btn">
+☕ Java Compiler
+</a>
+{% endif %}
+</div>
 
 
 

@@ -275,6 +275,14 @@ class Course(models.Model):
         default=False
     )
 
+    show_cpp_compiler = models.BooleanField(
+        default=False
+    )
+
+    show_java_compiler = models.BooleanField(
+        default=False
+    )
+
 
 
     def __str__(self):

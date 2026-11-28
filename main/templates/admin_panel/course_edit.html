@@ -139,6 +139,30 @@ selected
 
         </div>
 
+        <div class="form-check form-switch mb-3">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_cpp_compiler"
+                id="show_cpp_compiler"
+                {% if course.show_cpp_compiler %}checked{% endif %}>
+            <label class="form-check-label" for="show_cpp_compiler">
+                ⚙️ C++ Compiler ko'rsatilsin
+            </label>
+        </div>
+
+        <div class="form-check form-switch">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                name="show_java_compiler"
+                id="show_java_compiler"
+                {% if course.show_java_compiler %}checked{% endif %}>
+            <label class="form-check-label" for="show_java_compiler">
+                ☕ Java Compiler ko'rsatilsin
+            </label>
+        </div>
+
     </div>
 </div>
 
