@@ -130,6 +130,14 @@ table th{
 
 }
 
+.btn.course-view-btn{
+    background:#16805d;
+}
+
+.btn.course-view-btn:hover{
+    background:#116849;
+}
+
 
 .action-buttons{
     display:flex;

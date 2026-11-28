@@ -24,15 +24,14 @@
             </td>
 
             <td>
-
-                <a
-                href="{% url 'teacher_course_detail' course.id %}"
-                class="btn">
-
-                Ko'rish
-
-                </a>
-
+                <div class="action-buttons">
+                    <a href="{% url 'teacher_course_detail' course.id %}" class="btn">
+                        Kursni tahrirlash
+                    </a>
+                    <a href="{% url 'course_detail' course.id %}" class="btn course-view-btn">
+                        Kursni ko'rish
+                    </a>
+                </div>
             </td>
 
         </tr>

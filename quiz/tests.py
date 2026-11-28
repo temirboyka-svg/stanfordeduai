@@ -57,6 +57,21 @@ class TeacherQuizCreationTests(TestCase):
             f'data-course-id="{self.course.id}"',
         )
 
+    def test_teacher_course_list_has_edit_and_public_view_actions(self):
+        response = self.client.get(reverse("teacher_courses"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Kursni tahrirlash")
+        self.assertContains(response, "Kursni ko'rish")
+        self.assertContains(
+            response,
+            reverse("teacher_course_detail", args=[self.course.id]),
+        )
+        self.assertContains(
+            response,
+            reverse("course_detail", args=[self.course.id]),
+        )
+
     def test_teacher_can_create_quiz_for_lesson(self):
         response = self.client.post(
             reverse("teacher_quiz_add", args=[self.lesson.id]),
