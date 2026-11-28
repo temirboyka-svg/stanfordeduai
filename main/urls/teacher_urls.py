@@ -1,6 +1,8 @@
 from django.urls import path
 from main.views.teacher_views import (
     teacher_dashboard,
+    teacher_questions,
+    teacher_answer_question,
     teacher_courses,
     teacher_course_detail,
     teacher_lesson_add,
@@ -43,6 +45,8 @@ from main.views.analytics_views import teacher_statistics
 
 urlpatterns = [
     path('teacher-dashboard/', teacher_dashboard, name='teacher_dashboard'),
+    path('teacher-dashboard/questions/', teacher_questions, name='teacher_questions'),
+    path('teacher-dashboard/question/<int:id>/answer/', teacher_answer_question, name='teacher_answer_question'),
     path('teacher-dashboard/courses/', teacher_courses, name='teacher_courses'),
     path('teacher-dashboard/course/<int:id>/', teacher_course_detail, name='teacher_course_detail'),
 

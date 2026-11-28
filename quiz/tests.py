@@ -2,7 +2,13 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from main.models import Course, Lesson, UserProfile
+from main.models import (
+    Course,
+    Lesson,
+    LessonAnswer,
+    LessonQuestion,
+    UserProfile,
+)
 from quiz.models import AnswerOption, Question, Quiz
 
 
@@ -88,6 +94,69 @@ class TeacherQuizCreationTests(TestCase):
         quiz.refresh_from_db()
         self.assertEqual(quiz.title, "Updated title")
         self.assertEqual(quiz.description, "Updated description")
+
+    def test_teacher_can_view_and_answer_student_question(self):
+        student = User.objects.create_user(username="question-student")
+        question = LessonQuestion.objects.create(
+            lesson=self.lesson,
+            user=student,
+            question="How do I solve this lesson exercise?",
+        )
+
+        response = self.client.get(reverse("teacher_questions"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "teacher_panel/student_questions.html")
+        self.assertContains(response, question.question)
+
+        response = self.client.post(
+            reverse("teacher_answer_question", args=[question.id]),
+            {"answer": "Start by applying the first rule from the lesson."},
+        )
+        self.assertRedirects(response, reverse("teacher_questions"))
+
+        question.refresh_from_db()
+        answer = LessonAnswer.objects.get(question=question)
+        self.assertEqual(question.status, "answered")
+        self.assertEqual(answer.mentor, self.teacher)
+        self.assertEqual(
+            answer.answer,
+            "Start by applying the first rule from the lesson.",
+        )
+
+    def test_teacher_cannot_view_or_answer_question_from_another_course(self):
+        other_teacher = User.objects.create_user(
+            username="other-quiz-teacher",
+            password="test-password",
+        )
+        other_profile, _ = UserProfile.objects.get_or_create(user=other_teacher)
+        other_profile.role = "teacher"
+        other_profile.save()
+        other_course = Course.objects.create(
+            teacher=other_teacher,
+            title="Another course",
+            description="",
+        )
+        other_lesson = Lesson.objects.create(
+            course=other_course,
+            title="Another lesson",
+            video_url="https://example.com/other-video",
+            content="Other lesson content",
+        )
+        student = User.objects.create_user(username="other-question-student")
+        question = LessonQuestion.objects.create(
+            lesson=other_lesson,
+            user=student,
+            question="A question from another course",
+        )
+
+        response = self.client.get(reverse("teacher_questions"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, question.question)
+
+        response = self.client.get(
+            reverse("teacher_answer_question", args=[question.id])
+        )
+        self.assertRedirects(response, reverse("teacher_questions"))
 
     def test_teacher_can_add_question_and_answer_option(self):
         quiz = Quiz.objects.create(

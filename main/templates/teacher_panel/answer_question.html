@@ -1,0 +1,67 @@
+{% extends "teacher_panel/teacher_base.html" %}
+
+{% block content %}
+<main class="teacher-qa-page">
+    <a class="teacher-qa-back" href="{% url 'teacher_questions' %}">
+        <i class="fas fa-arrow-left"></i> Savollar ro'yxatiga qaytish
+    </a>
+
+    <header class="teacher-qa-header teacher-qa-detail-header">
+        <div>
+            <span class="teacher-qa-eyebrow">TALABA SAVOLI</span>
+            <h1>
+                {% if question.user.get_full_name %}
+                    {{ question.user.get_full_name }}
+                {% else %}
+                    {{ question.user.username }}
+                {% endif %}
+            </h1>
+            <p>{{ question.lesson.course.title }} · {{ question.lesson.title }}</p>
+        </div>
+        <span class="teacher-qa-date">{{ question.created_at|date:"d.m.Y H:i" }}</span>
+    </header>
+
+    <section class="teacher-qa-card teacher-qa-thread">
+        <article class="teacher-qa-message is-student">
+            <span class="teacher-qa-message-label">O'quvchi savoli</span>
+            <p>{{ question.question|linebreaksbr }}</p>
+            {% if question.attachment %}
+                <a href="{{ question.attachment.url }}" target="_blank" rel="noopener">
+                    <i class="fas fa-paperclip"></i> Biriktirilgan faylni ochish
+                </a>
+            {% endif %}
+        </article>
+
+        {% for answer in answers %}
+        <article class="teacher-qa-message is-teacher">
+            <span class="teacher-qa-message-label">
+                Javob ·
+                {% if answer.mentor.get_full_name %}
+                    {{ answer.mentor.get_full_name }}
+                {% else %}
+                    {{ answer.mentor.username }}
+                {% endif %}
+            </span>
+            <p>{{ answer.answer|linebreaksbr }}</p>
+            <span class="teacher-qa-date">{{ answer.created_at|date:"d.m.Y H:i" }}</span>
+            {% if answer.attachment %}
+                <a href="{{ answer.attachment.url }}" target="_blank" rel="noopener">
+                    <i class="fas fa-paperclip"></i> Javob faylini ochish
+                </a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </section>
+
+    <form method="post" enctype="multipart/form-data" class="teacher-qa-reply">
+        {% csrf_token %}
+        <h2>Javob yozish</h2>
+        {% if error %}<p class="teacher-qa-error">{{ error }}</p>{% endif %}
+        <label for="teacher-answer">Javob matni</label>
+        <textarea id="teacher-answer" name="answer" rows="6" required>{{ answer_text }}</textarea>
+        <label for="teacher-answer-file">Fayl biriktirish (ixtiyoriy)</label>
+        <input id="teacher-answer-file" type="file" name="attachment">
+        <button type="submit"><i class="fas fa-paper-plane"></i> Javobni yuborish</button>
+    </form>
+</main>
+{% endblock %}

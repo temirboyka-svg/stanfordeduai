@@ -1,0 +1,58 @@
+{% extends "teacher_panel/teacher_base.html" %}
+
+{% block content %}
+<main class="teacher-qa-page">
+    <header class="teacher-qa-header">
+        <div>
+            <span class="teacher-qa-eyebrow">TALABALAR BILAN MULOQOT</span>
+            <h1>O'quvchilar savollari</h1>
+            <p>O'zingiz o'qitadigan kurs va darslar bo'yicha savollarga javob bering.</p>
+        </div>
+        <span class="teacher-qa-count">{{ questions|length }} ta savol</span>
+    </header>
+
+    <section class="teacher-qa-card">
+        {% for question in questions %}
+        <article class="teacher-qa-item">
+            <div class="teacher-qa-item-main">
+                <div class="teacher-qa-item-top">
+                    <strong>
+                        {% if question.user.get_full_name %}
+                            {{ question.user.get_full_name }}
+                        {% else %}
+                            {{ question.user.username }}
+                        {% endif %}
+                    </strong>
+                    <span class="teacher-qa-date">{{ question.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <p class="teacher-qa-lesson">{{ question.lesson.course.title }} · {{ question.lesson.title }}</p>
+                <p class="teacher-qa-question">{{ question.question|truncatechars:240 }}</p>
+                <div class="teacher-qa-meta">
+                    {% if question.status == "answered" %}
+                        <span class="teacher-qa-status is-answered">Javob berilgan</span>
+                    {% elif question.status == "closed" %}
+                        <span class="teacher-qa-status is-closed">Yopilgan</span>
+                    {% else %}
+                        <span class="teacher-qa-status is-pending">Javob kutilmoqda</span>
+                    {% endif %}
+                    <span>{{ question.answer_count }} ta javob</span>
+                    {% if question.attachment %}
+                        <a href="{{ question.attachment.url }}" target="_blank" rel="noopener">Biriktirilgan fayl</a>
+                    {% endif %}
+                </div>
+            </div>
+            <a class="teacher-qa-action" href="{% url 'teacher_answer_question' question.id %}">
+                {% if question.answer_count %}Ko'rish / javob yozish{% else %}Javob berish{% endif %}
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </article>
+        {% empty %}
+        <div class="teacher-qa-empty">
+            <i class="fas fa-comments"></i>
+            <h2>Hozircha savollar yo'q</h2>
+            <p>Talabalar darslarda savol yozganda, shu yerda ko'rinadi.</p>
+        </div>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

@@ -14,6 +14,70 @@ def teacher_dashboard(request):
 
 
 @teacher_or_superuser_required
+def teacher_questions(request):
+    questions = LessonQuestion.objects.select_related(
+        "user",
+        "lesson",
+        "lesson__course",
+    ).annotate(
+        answer_count=Count("answers")
+    )
+
+    if not request.user.is_superuser:
+        questions = questions.filter(lesson__course__teacher=request.user)
+
+    return render(
+        request,
+        "teacher_panel/student_questions.html",
+        {"questions": questions.order_by("-created_at")},
+    )
+
+
+@teacher_or_superuser_required
+def teacher_answer_question(request, id):
+    question = get_object_or_404(
+        LessonQuestion.objects.select_related(
+            "user",
+            "lesson",
+            "lesson__course",
+        ),
+        id=id,
+    )
+
+    if not owns_course_or_superuser(request.user, question.lesson.course):
+        return redirect("teacher_questions")
+
+    error = None
+    answer_text = ""
+    if request.method == "POST":
+        answer_text = (request.POST.get("answer") or "").strip()
+        if not answer_text:
+            error = "Javob matnini kiriting."
+        else:
+            with transaction.atomic():
+                LessonAnswer.objects.create(
+                    question=question,
+                    mentor=request.user,
+                    answer=answer_text,
+                    attachment=request.FILES.get("attachment"),
+                )
+                question.status = "answered"
+                question.save(update_fields=["status"])
+            return redirect("teacher_questions")
+
+    return render(
+        request,
+        "teacher_panel/answer_question.html",
+        {
+            "question": question,
+            "answers": question.answers.select_related("mentor").order_by("created_at"),
+            "answer_text": answer_text,
+            "error": error,
+        },
+    )
+
+
+@teacher_or_superuser_required
 def teacher_courses(request):
     if request.user.is_superuser:
         courses = Course.objects.all()
