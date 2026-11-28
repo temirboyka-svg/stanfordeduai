@@ -93,8 +93,7 @@ function openCompilerWindow(event){
 
     const popup = window.open(
         link.href,
-        'stanfordEduAICompiler',
-        'popup,width=1200,height=850'
+        'stanfordEduAICompiler'
     );
 
     if(!popup){
