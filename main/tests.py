@@ -19,23 +19,23 @@ class AdminStudentCountTests(TestCase):
         admin_profile.role = 'admin'
         admin_profile.save()
 
-        student = User.objects.create_user(username='student')
+        self.student = User.objects.create_user(username='student')
         student_profile, _ = UserProfile.objects.get_or_create(
-            user=student
+            user=self.student
         )
         student_profile.role = 'student'
         student_profile.save()
 
-        mentor = User.objects.create_user(username='mentor')
+        self.mentor = User.objects.create_user(username='mentor')
         mentor_profile, _ = UserProfile.objects.get_or_create(
-            user=mentor
+            user=self.mentor
         )
         mentor_profile.role = 'mentor'
         mentor_profile.save()
 
-        teacher = User.objects.create_user(username='teacher')
+        self.teacher = User.objects.create_user(username='teacher')
         teacher_profile, _ = UserProfile.objects.get_or_create(
-            user=teacher
+            user=self.teacher
         )
         teacher_profile.role = 'teacher'
         teacher_profile.save()
@@ -47,6 +47,39 @@ class AdminStudentCountTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['students_count'], 1)
+
+    def test_profile_shows_role_panel_and_profile_photo_action(self):
+        users_and_dashboards = (
+            (self.admin, 'admin_dashboard'),
+            (self.teacher, 'teacher_dashboard'),
+            (self.mentor, 'mentor_dashboard'),
+            (self.student, 'student_dashboard'),
+        )
+
+        for user, dashboard_name in users_and_dashboards:
+            with self.subTest(role=user.userprofile.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse('profile'))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    f'href="{reverse(dashboard_name)}"',
+                )
+                self.assertContains(
+                    response,
+                    f'href="{reverse("user_profile_edit")}"',
+                )
+
+    def test_profile_edit_exposes_image_upload_for_each_role(self):
+        for user in (self.admin, self.teacher, self.mentor, self.student):
+            with self.subTest(role=user.userprofile.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse('user_profile_edit'))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'name="profile_image"')
+                self.assertContains(response, 'accept="image/*"')
 
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))

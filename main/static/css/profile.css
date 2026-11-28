@@ -9,6 +9,51 @@ text-align:center;
 margin-bottom:30px;
 }
 
+.profile-actions{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:12px;
+margin-top:20px;
+}
+
+.profile-dashboard-button,
+.profile-edit-button{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:9px;
+min-height:44px;
+padding:11px 18px;
+border-radius:10px;
+font-weight:700;
+text-decoration:none;
+transition:background .18s,transform .18s,box-shadow .18s;
+}
+
+.profile-dashboard-button{
+color:#fff;
+background:#2563eb;
+box-shadow:0 5px 14px rgba(37,99,235,.2);
+}
+
+.profile-dashboard-button:hover{
+color:#fff;
+background:#1d4ed8;
+transform:translateY(-1px);
+}
+
+.profile-edit-button{
+color:#1f4f43;
+background:#e8f7ef;
+border:1px solid #ccebd9;
+}
+
+.profile-edit-button:hover{
+color:#123d32;
+background:#d9f1e4;
+}
+
 .profile-avatar{
 width:120px;
 height:120px;

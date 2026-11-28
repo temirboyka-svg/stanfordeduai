@@ -26,7 +26,8 @@
 
 <img
 src="{{ request.user.userprofile.profile_image.url }}"
-class="profile-img">
+class="profile-img"
+alt="Profil rasmi">
 
 {% else %}
 
@@ -52,72 +53,33 @@ class="profile-img">
 
 
 
-     {% if request.user.is_superuser %}
+    <div class="profile-actions">
+        {% if request.user.is_superuser %}
+            <a class="profile-dashboard-button" href="{% url 'admin_dashboard' %}">
+                ⚙️ Admin paneliga o'tish
+            </a>
+        {% elif profile.role == 'teacher' %}
+            <a class="profile-dashboard-button" href="{% url 'teacher_dashboard' %}">
+                ⚙️ O'qituvchi paneliga o'tish
+            </a>
+        {% elif profile.role == 'mentor' %}
+            <a class="profile-dashboard-button" href="{% url 'mentor_dashboard' %}">
+                ⚙️ Mentor paneliga o'tish
+            </a>
+        {% elif profile.role == 'student' %}
+            <a class="profile-dashboard-button" href="{% url 'student_dashboard' %}">
+                ⚙️ O'quvchi paneliga o'tish
+            </a>
+        {% else %}
+            <a class="profile-dashboard-button" href="{% url 'dashboard' %}">
+                ⚙️ Boshqaruv paneliga o'tish
+            </a>
+        {% endif %}
 
-    <a class="dropdown-item"
-       href="{% url 'admin_dashboard' %}">
-
-       ⚙️ Admin Dashboard
-
-    </a>
-
-    {% endif %}
-
-
-
-
-{% if request.user.userprofile.role == 'teacher' %}
-
-<a class="dropdown-item"
-   href="{% url 'teacher_dashboard' %}">
-
-   ⚙️ Teacher Dashboard
-
-</a>
-
-{% endif %}
-
-
-
-
-
-{% if request.user.userprofile.role == 'mentor' %}
-
-<a class="dropdown-item"
-   href="{% url 'mentor_dashboard' %}">
-
-   ⚙️ Mentor Dashboard
-
-</a>
-
-{% endif %}
-
-
-
-
-
-
-{% if request.user.userprofile.role == 'student' %}
-
-<a class="dropdown-item"
-   href="{% url 'student_dashboard' %}">
-
-   ⚙️ Student Dashboard
-
-</a>
-
-{% endif %}
-
-
-
-
-
-
-
-
-
-
-
+        <a class="profile-edit-button" href="{% url 'user_profile_edit' %}">
+            🖼️ Profil rasmini o'zgartirish
+        </a>
+    </div>
 
 </div>
 

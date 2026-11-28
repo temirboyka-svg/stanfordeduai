@@ -50,9 +50,19 @@ value="{{ request.user.last_name }}">
     <input
         type="file"
         name="profile_image"
+        accept="image/*"
         class="form-control">
 </div>
 
+{% if profile.profile_image %}
+<div class="mb-3">
+    <img
+        src="{{ profile.profile_image.url }}"
+        alt="Profil rasmi"
+        class="img-thumbnail"
+        style="max-width:180px;max-height:180px;object-fit:cover;">
+</div>
+{% endif %}
 
 <div class="mb-3">
 
