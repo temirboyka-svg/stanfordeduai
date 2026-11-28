@@ -215,6 +215,11 @@
             showPrintMargin: false,
             useSoftTabs: true
         });
+        editor.onPaste = function(){
+            window.dispatchEvent(
+                new Event('stanford-compiler-paste-attempt')
+            );
+        };
         editor.setValue(document.getElementById('initial-code').value, -1);
 
         const output = document.getElementById('output');

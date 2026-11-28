@@ -20,11 +20,20 @@
     }
 
     function isLocalCompilerEditor(target){
-        return Boolean(
+        const isAceTextInput =
             target
-            && typeof target.closest === 'function'
-            && target.closest(
-                '#editor, #htmlCode, #cssCode, #jsCode, #stdin'
+            && target.classList
+            && target.classList.contains('ace_text-input')
+            && document.getElementById('editor');
+
+        return Boolean(
+            isAceTextInput
+            || (
+                target
+                && typeof target.closest === 'function'
+                && target.closest(
+                    '#editor, #htmlCode, #cssCode, #jsCode, #stdin'
+                )
             )
         );
     }
@@ -91,6 +100,11 @@
             blockPaste(event);
         }
     }, true);
+
+    window.addEventListener(
+        'stanford-compiler-paste-attempt',
+        showPasteWarning
+    );
 
     window.addEventListener('focus', function(){
         reportFocus(true);
