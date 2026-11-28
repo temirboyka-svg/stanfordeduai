@@ -1,8 +1,8 @@
 from django.core.management.base import BaseCommand
+from django.core.management.base import CommandError
 from django.conf import settings
 
-from aiogram import Bot
-from aiogram import Dispatcher
+from aiogram import Bot, Dispatcher
 
 import asyncio
 
@@ -15,26 +15,18 @@ class Command(BaseCommand):
 
     async def start_bot(self):
         if not settings.BOT_TOKEN:
-            self.stderr.write(
-                self.style.ERROR("❌ BOT_TOKEN sozlanmagan (.env yoki Railway Variables ga qo'shing).")
+            raise CommandError(
+                "BOT_TOKEN sozlanmagan. Railway Variables ga BOT_TOKEN qo'shing."
             )
-            return
-
-        bot = Bot(
-            token=settings.BOT_TOKEN
-        )
 
         dp = Dispatcher()
-
         dp.include_router(router)
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                "🤖 Telegram Bot ishga tushdi."
+        async with Bot(token=settings.BOT_TOKEN) as bot:
+            self.stdout.write(
+                self.style.SUCCESS("Telegram bot polling boshlandi.")
             )
-        )
-
-        await dp.start_polling(bot)
+            await dp.start_polling(bot)
 
     def handle(self, *args, **kwargs):
 

@@ -11,11 +11,6 @@ router = Router()
 
 @router.message(CommandStart())
 async def start_handler(message: Message):
-
-    print("=" * 70)
-    print("MESSAGE:", message.text)
-    print("=" * 70)
-
     parts = message.text.split(maxsplit=1)
 
     if len(parts) != 2:
@@ -26,8 +21,6 @@ async def start_handler(message: Message):
         return
 
     token = parts[1]
-
-    print("TOKEN:", token)
 
     try:
 
@@ -66,7 +59,3 @@ async def start_handler(message: Message):
     """,
         parse_mode="HTML",
     )
-
-    print("SUCCESS")
-    print("USER:", profile.user.username)
-    print("CHAT ID:", message.chat.id)
