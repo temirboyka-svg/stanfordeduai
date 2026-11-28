@@ -184,6 +184,9 @@ BOT_ADMIN_CHAT_ID = os.getenv('BOT_ADMIN_CHAT_ID')
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
 
+JUDGE0_API_URL = os.getenv("JUDGE0_API_URL", "").strip().rstrip("/")
+JUDGE0_API_KEY = os.getenv("JUDGE0_API_KEY", "").strip()
+
 
 CSRF_TRUSTED_ORIGINS = _csv_env(
     'CSRF_TRUSTED_ORIGINS',

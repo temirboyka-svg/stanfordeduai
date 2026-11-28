@@ -1,5 +1,36 @@
 from .common import *
 from main.permissions import superuser_required
+import json
+import requests
+from urllib.parse import urlparse
+
+
+ONLINE_COMPILERS = {
+    'cpp': {
+        'name': 'C++',
+        'mode': 'c_cpp',
+        'language_id': 54,
+        'initial_code': (
+            '#include <iostream>\n\n'
+            'int main() {\n'
+            '    std::cout << "Salom, dunyo!";\n'
+            '    return 0;\n'
+            '}'
+        ),
+    },
+    'java': {
+        'name': 'Java',
+        'mode': 'java',
+        'language_id': 62,
+        'initial_code': (
+            'public class Main {\n'
+            '    public static void main(String[] args) {\n'
+            '        System.out.println("Salom, dunyo!");\n'
+            '    }\n'
+            '}'
+        ),
+    },
+}
 
 @login_required(login_url='/login/')
 def python_course_view(request):
@@ -243,17 +274,7 @@ def compiler_view(request):
 
 @login_required(login_url='/login/')
 def online_compiler_view(request, language):
-    compilers = {
-        'cpp': {
-            'name': 'C++',
-            'url': 'https://onecompiler.com/embed/cpp',
-        },
-        'java': {
-            'name': 'Java',
-            'url': 'https://onecompiler.com/embed/java',
-        },
-    }
-    compiler = compilers.get(language)
+    compiler = ONLINE_COMPILERS.get(language)
     if compiler is None:
         raise Http404
 
@@ -271,10 +292,126 @@ def online_compiler_view(request, language):
         'lessons/online_compiler.html',
         {
             'compiler_name': compiler['name'],
-            'compiler_url': compiler['url'],
+            'compiler_language': language,
+            'compiler_mode': compiler['mode'],
+            'initial_code': compiler['initial_code'],
+            'backend_configured': bool(settings.JUDGE0_API_URL),
             'lesson': lesson,
         }
     )
+
+
+@login_required(login_url='/login/')
+def online_compiler_run_view(request, language):
+    compiler = ONLINE_COMPILERS.get(language)
+    if compiler is None:
+        raise Http404
+
+    if request.method != 'POST':
+        return JsonResponse(
+            {'error': 'Faqat POST so‘rovi qabul qilinadi.'},
+            status=405,
+        )
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {'error': 'So‘rov ma’lumotlari noto‘g‘ri.'},
+            status=400,
+        )
+
+    if not isinstance(payload, dict):
+        return JsonResponse(
+            {'error': 'So‘rov ma’lumotlari noto‘g‘ri.'},
+            status=400,
+        )
+
+    source_code = payload.get('source_code')
+    stdin = payload.get('stdin', '')
+    if not isinstance(source_code, str) or not source_code.strip():
+        return JsonResponse(
+            {'error': 'Avval kod yozing.'},
+            status=400,
+        )
+    if not isinstance(stdin, str):
+        return JsonResponse(
+            {'error': 'Kiritish ma’lumoti matn bo‘lishi kerak.'},
+            status=400,
+        )
+    if len(source_code) > 50000 or len(stdin) > 10000:
+        return JsonResponse(
+            {'error': 'Kod yoki kiritish ma’lumoti juda uzun.'},
+            status=413,
+        )
+
+    api_url = settings.JUDGE0_API_URL
+    if not api_url:
+        return JsonResponse(
+            {'error': 'Compiler xizmati sozlanmagan (JUDGE0_API_URL).'},
+            status=503,
+        )
+
+    headers = {'Accept': 'application/json'}
+    if settings.JUDGE0_API_KEY:
+        headers['X-RapidAPI-Key'] = settings.JUDGE0_API_KEY
+        hostname = urlparse(api_url).hostname
+        if hostname and hostname.endswith('.rapidapi.com'):
+            headers['X-RapidAPI-Host'] = hostname
+
+    try:
+        response = requests.post(
+            f'{api_url}/submissions',
+            params={
+                'base64_encoded': 'false',
+                'wait': 'true',
+            },
+            json={
+                'source_code': source_code,
+                'language_id': compiler['language_id'],
+                'stdin': stdin,
+                'cpu_time_limit': 2,
+                'wall_time_limit': 5,
+                'memory_limit': 256000,
+            },
+            headers=headers,
+            timeout=(3, 30),
+        )
+        response.raise_for_status()
+    except requests.Timeout:
+        return JsonResponse(
+            {'error': 'Compiler javobi vaqtida kelmadi.'},
+            status=504,
+        )
+    except requests.RequestException:
+        return JsonResponse(
+            {'error': 'Compiler xizmatiga ulanib bo‘lmadi.'},
+            status=502,
+        )
+
+    try:
+        result = response.json()
+    except ValueError:
+        return JsonResponse(
+            {'error': 'Compiler xizmati noto‘g‘ri javob qaytardi.'},
+            status=502,
+        )
+
+    if not isinstance(result, dict):
+        return JsonResponse(
+            {'error': 'Compiler xizmati noto‘g‘ri javob qaytardi.'},
+            status=502,
+        )
+
+    status = result.get('status')
+    return JsonResponse({
+        'stdout': result.get('stdout') or '',
+        'stderr': result.get('stderr') or '',
+        'compile_output': result.get('compile_output') or '',
+        'status': status.get('description', '') if isinstance(status, dict) else '',
+        'time': result.get('time'),
+        'memory': result.get('memory'),
+    })
 
 
 @login_required(login_url='/login/')

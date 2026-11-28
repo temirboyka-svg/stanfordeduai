@@ -1,7 +1,8 @@
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+import json
 
 from main.models import Course, CourseEnrollment, UserProfile
 
@@ -122,7 +123,7 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'src="{profile.profile_image.url}"')
 
-    def test_online_compiler_pages_embed_selected_language(self):
+    def test_online_compiler_pages_use_local_editors(self):
         for language in ('cpp', 'java'):
             with self.subTest(language=language):
                 response = self.client.get(
@@ -132,12 +133,65 @@ class AdminStudentCountTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(
                     response,
-                    f'https://onecompiler.com/embed/{language}',
+                    'id="editor"',
                 )
                 self.assertContains(
                     response,
-                    'OneCompiler tashqi xizmatida bajariladi',
+                    'Kod paste qilish bloklangan',
                 )
+                self.assertNotContains(response, 'onecompiler.com')
+
+    @override_settings(
+        JUDGE0_API_URL='https://judge0.example',
+        JUDGE0_API_KEY='test-key',
+    )
+    @patch('main.views.lesson_views.requests.post')
+    def test_cpp_compiler_run_uses_judge0_api(self, post):
+        response_data = {
+            'stdout': 'Hello',
+            'stderr': None,
+            'compile_output': None,
+            'status': {'description': 'Accepted'},
+            'time': '0.01',
+            'memory': 1024,
+        }
+        api_response = Mock()
+        api_response.json.return_value = response_data
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse('online_compiler_run', args=['cpp']),
+            data=json.dumps({
+                'source_code': 'int main() { return 0; }',
+                'stdin': '',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['stdout'], 'Hello')
+        self.assertEqual(
+            post.call_args.kwargs['json']['language_id'],
+            54,
+        )
+        self.assertEqual(
+            post.call_args.kwargs['headers']['X-RapidAPI-Key'],
+            'test-key',
+        )
+
+    @override_settings(JUDGE0_API_URL='')
+    def test_compiler_run_reports_missing_backend_configuration(self):
+        response = self.client.post(
+            reverse('online_compiler_run', args=['java']),
+            data=json.dumps({
+                'source_code': 'class Main {}',
+                'stdin': '',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('JUDGE0_API_URL', response.json()['error'])
 
     def test_course_edit_saves_cpp_and_java_compiler_options(self):
         course = Course.objects.create(

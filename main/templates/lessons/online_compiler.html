@@ -5,13 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ compiler_name }} Compiler | Stanford EduAI</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
     <style>
         * {
             box-sizing: border-box;
         }
 
         body {
+            height: 100vh;
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             background: #0f172a;
             color: #f8fafc;
             font-family: Arial, sans-serif;
@@ -38,7 +43,7 @@
             white-space: nowrap;
         }
 
-        .privacy-notice {
+        .compiler-notice {
             margin: 0;
             padding: 9px 16px;
             background: #fef3c7;
@@ -47,22 +52,119 @@
             text-align: center;
         }
 
-        .compiler-frame {
-            display: block;
-            width: 100%;
-            height: calc(100vh - 106px);
-            min-height: 420px;
-            border: 0;
+        .compiler-layout {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(320px, .7fr);
+            gap: 12px;
+            padding: 12px;
         }
 
-        @media (max-width: 600px) {
+        .editor-panel,
+        .output-panel {
+            min-width: 0;
+            min-height: 0;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #1e293b;
+        }
+
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            min-height: 52px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #111827;
+        }
+
+        .run-button {
+            border: 0;
+            border-radius: 7px;
+            padding: 9px 16px;
+            background: #16a34a;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .run-button:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        #editor {
+            flex: 1;
+            min-height: 300px;
+        }
+
+        .output-panel {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .output-panel h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        #stdin {
+            width: 100%;
+            min-height: 80px;
+            resize: vertical;
+            padding: 9px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background: #0f172a;
+            color: #f8fafc;
+            font: 14px Consolas, monospace;
+        }
+
+        #output {
+            flex: 1;
+            min-height: 160px;
+            margin: 0;
+            padding: 12px;
+            overflow: auto;
+            border-radius: 6px;
+            background: #020617;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font: 14px Consolas, monospace;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+            }
+
             .topbar {
                 align-items: flex-start;
                 flex-direction: column;
             }
 
-            .compiler-frame {
-                height: calc(100vh - 145px);
+            .compiler-layout {
+                grid-template-columns: 1fr;
+            }
+
+            #editor {
+                height: 55vh;
+            }
+
+            .output-panel {
+                min-height: 40vh;
             }
         }
     </style>
@@ -76,16 +178,102 @@
             </a>
         {% endif %}
     </header>
-    <p class="privacy-notice">
-        Diqqat: kiritilgan kod OneCompiler tashqi xizmatida bajariladi.
+    <p class="compiler-notice">
+        {% if backend_configured %}
+            Paste bloklangan. Ishga tushirganda kod sozlangan Judge0 xizmatiga yuboriladi.
+        {% else %}
+            Paste bloklangan. Ishga tushirish uchun serverda JUDGE0_API_URL sozlanishi kerak.
+        {% endif %}
     </p>
-    <iframe
-        class="compiler-frame"
-        src="{{ compiler_url }}"
-        title="{{ compiler_name }} online compiler"
-        referrerpolicy="no-referrer"
-        allow="clipboard-read; clipboard-write">
-    </iframe>
+    <main class="compiler-layout">
+        <section class="editor-panel">
+            <div class="editor-toolbar">
+                <strong>{{ compiler_name }} kodi</strong>
+                <button class="run-button" id="run-code" type="button">
+                    ▶ Ishga tushirish
+                </button>
+            </div>
+            <div id="editor" aria-label="{{ compiler_name }} kodi"></div>
+        </section>
+        <section class="output-panel">
+            <h2>Natija</h2>
+            <label for="stdin">Kiritish ma'lumoti (stdin)</label>
+            <textarea id="stdin" placeholder="Dasturga beriladigan ma'lumot..."></textarea>
+            <pre id="output" role="status" aria-live="polite">Kod natijasi shu yerda chiqadi.</pre>
+        </section>
+    </main>
+    <textarea id="initial-code" hidden>{{ initial_code }}</textarea>
+    <form id="csrf-form" hidden>{% csrf_token %}</form>
+
     <script src="{% static 'js/compiler_focus.js' %}"></script>
+    <script>
+        const editor = ace.edit('editor');
+        editor.setTheme('ace/theme/monokai');
+        editor.session.setMode('ace/mode/{{ compiler_mode }}');
+        editor.setOptions({
+            fontSize: 16,
+            showPrintMargin: false,
+            useSoftTabs: true
+        });
+        editor.setValue(document.getElementById('initial-code').value, -1);
+
+        const output = document.getElementById('output');
+        const runButton = document.getElementById('run-code');
+        const csrfToken = document.querySelector(
+            '#csrf-form [name=csrfmiddlewaretoken]'
+        ).value;
+
+        runButton.addEventListener('click', async function(){
+            runButton.disabled = true;
+            output.textContent = 'Compiler ishlayapti...';
+
+            try{
+                const response = await fetch(
+                    "{% url 'online_compiler_run' compiler_language %}",
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            source_code: editor.getValue(),
+                            stdin: document.getElementById('stdin').value
+                        })
+                    }
+                );
+                const result = await response.json();
+
+                if(!response.ok){
+                    throw new Error(
+                        result.error || 'Compiler so‘rovini bajarib bo‘lmadi.'
+                    );
+                }
+
+                const sections = [];
+                if(result.compile_output){
+                    sections.push('Kompilyatsiya:\n' + result.compile_output);
+                }
+                if(result.stdout){
+                    sections.push('Chiqish:\n' + result.stdout);
+                }
+                if(result.stderr){
+                    sections.push('Xatolik:\n' + result.stderr);
+                }
+                if(result.status){
+                    sections.push('Holat: ' + result.status);
+                }
+
+                output.textContent = sections.length
+                    ? sections.join('\n\n')
+                    : 'Dastur bajarildi, chiqish ma’lumoti yo‘q.';
+            }catch(error){
+                output.textContent = '❌ ' + error.message;
+            }finally{
+                runButton.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

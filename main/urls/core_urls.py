@@ -7,6 +7,7 @@ from main.views.lesson_views import (
     lesson_detail_view,
     compiler_view,
     online_compiler_view,
+    online_compiler_run_view,
     blockly_lab,
     html_compiler_view,
 )
@@ -38,6 +39,7 @@ urlpatterns = [
 
     # Compilers
     path('compiler/', compiler_view, name='compiler'),
+    path('online-compiler/<str:language>/run/', online_compiler_run_view, name='online_compiler_run'),
     path('online-compiler/<str:language>/', online_compiler_view, name='online_compiler'),
     path('html-compiler/', html_compiler_view, name='html_compiler'),
     path('blockly-lab/', blockly_lab, name='blockly_lab'),
