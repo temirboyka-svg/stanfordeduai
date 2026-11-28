@@ -134,6 +134,7 @@ header{
 .profile-circle a{
     width:65px;
     height:65px;
+    overflow:hidden;
     background:linear-gradient(
         135deg,
         #2563eb,
@@ -148,6 +149,12 @@ header{
     color:white;
     box-shadow:0 5px 15px rgba(0,0,0,0.3);
     transition:0.3s;
+}
+
+.profile-circle img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
 }
 
 .profile-circle a:hover{

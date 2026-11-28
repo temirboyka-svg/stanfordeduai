@@ -81,6 +81,21 @@ class AdminStudentCountTests(TestCase):
                 self.assertContains(response, 'name="profile_image"')
                 self.assertContains(response, 'accept="image/*"')
 
+    def test_dashboard_shows_uploaded_profile_image_as_avatar(self):
+        profile = self.student.userprofile
+        profile.profile_image.name = 'profiles/avatar.jpg'
+        profile.save(update_fields=['profile_image'])
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'src="{profile.profile_image.url}"',
+        )
+        self.assertContains(response, 'alt="Profil rasmi"')
+
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
 

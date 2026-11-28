@@ -43,8 +43,14 @@
 
     <div class="profile-circle">
 
-        <a href="/profile/">
-            👤
+        <a href="{% url 'profile' %}" aria-label="Profil">
+            {% if request.user.userprofile.profile_image %}
+                <img
+                    src="{{ request.user.userprofile.profile_image.url }}"
+                    alt="Profil rasmi">
+            {% else %}
+                👤
+            {% endif %}
         </a>
 
     </div>
