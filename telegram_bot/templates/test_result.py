@@ -1,5 +1,5 @@
 """
-SmartEdu AI
+Stanford EduAI
 
 Telegram Test Result Message Template
 

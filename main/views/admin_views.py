@@ -252,7 +252,7 @@ def admin_enrollment_approve(request, id):
     if profile and profile.telegram_chat_id:
         send_telegram_message_to_user(
             profile.telegram_chat_id,
-            f"🎉 SmartEdu AI\n\n📚 Kurs: {enrollment.course.title}\n\n"
+            f"🎉 Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
             f"✅ Sizning kursga yozilish so'rovingiz tasdiqlandi.\n\n"
             f"🚀 Endi kursni boshlashingiz mumkin."
         )
@@ -270,7 +270,7 @@ def admin_enrollment_reject(request, id):
     if profile and profile.telegram_chat_id:
         send_telegram_message_to_user(
             profile.telegram_chat_id,
-            f"❌ SmartEdu AI\n\n📚 Kurs: {enrollment.course.title}\n\n"
+            f"❌ Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
             f"Kursga yozilish so'rovingiz rad etildi."
         )
 

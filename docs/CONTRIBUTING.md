@@ -1,6 +1,6 @@
-# Contributing to SmartEduAI
+# Contributing to Stanford EduAI
 
-Thank you for contributing to SmartEduAI.
+Thank you for contributing to Stanford EduAI.
 
 ---
 
@@ -129,7 +129,7 @@ Write code that is:
 
 # Long-Term Vision
 
-SmartEduAI is designed to evolve into:
+Stanford EduAI is designed to evolve into:
 
 * LMS Platform
 * Mentor Marketplace

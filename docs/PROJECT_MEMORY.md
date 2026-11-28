@@ -1,8 +1,8 @@
-# SmartEduAI - Project Memory
+# Stanford EduAI - Project Memory
 
 ## Mission
 
-SmartEduAI — O'zbek tilidagi zamonaviy ta'lim ekotizimi bo'lib, raqamli savodxonlik, dasturlash, Office texnologiyalari va informatika o'qituvchilarini tayyorlashni mentorlik, amaliy laboratoriyalar va AI yordamchisi bilan birlashtiradi.
+Stanford EduAI — O'zbek tilidagi zamonaviy ta'lim ekotizimi bo'lib, raqamli savodxonlik, dasturlash, Office texnologiyalari va informatika o'qituvchilarini tayyorlashni mentorlik, amaliy laboratoriyalar va AI yordamchisi bilan birlashtiradi.
 
 ---
 
@@ -118,7 +118,7 @@ Main focus:
 
 # Important Business Rule
 
-SmartEduAI is NOT just an LMS.
+Stanford EduAI is NOT just an LMS.
 
 The primary value is:
 

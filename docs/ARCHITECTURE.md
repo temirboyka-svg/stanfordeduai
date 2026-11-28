@@ -1,8 +1,8 @@
-# SmartEduAI Architecture
+# Stanford EduAI Architecture
 
 ## System Overview
 
-SmartEduAI follows a modular Django architecture.
+Stanford EduAI follows a modular Django architecture.
 
 ---
 

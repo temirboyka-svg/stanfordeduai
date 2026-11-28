@@ -1,4 +1,4 @@
-# SmartEduAI Database Schema
+# Stanford EduAI Database Schema
 
 ## User Management
 

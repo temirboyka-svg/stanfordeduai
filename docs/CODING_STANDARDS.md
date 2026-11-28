@@ -1,4 +1,4 @@
-# SmartEduAI Coding Standards
+# Stanford EduAI Coding Standards
 
 ## General Principles
 

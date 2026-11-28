@@ -1,4 +1,4 @@
-# SmartEduAI Roadmap
+# Stanford EduAI Roadmap
 
 ## Phase 1 — Stabilization
 

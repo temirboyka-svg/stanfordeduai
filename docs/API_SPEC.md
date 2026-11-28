@@ -1,4 +1,4 @@
-# SmartEduAI API Specification
+# Stanford EduAI API Specification
 
 Version: v1
 

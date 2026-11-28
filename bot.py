@@ -54,7 +54,7 @@ async def start(message: Message):
         )()
 
         await message.answer(
-            "✅ SmartEdu AI akkauntingiz muvaffaqiyatli ulandi!"
+            "✅ Stanford EduAI akkauntingiz muvaffaqiyatli ulandi!"
         )
 
     except UserProfile.DoesNotExist:
@@ -66,7 +66,7 @@ async def start(message: Message):
 
 async def main():
 
-    print("🤖 SmartEdu AI Bot ishga tushdi...")
+    print("🤖 Stanford EduAI Bot ishga tushdi...")
 
     await dp.start_polling(bot)
 

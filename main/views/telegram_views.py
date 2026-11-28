@@ -28,7 +28,7 @@ def telegram_test(request):
 
     res = send_telegram_message_to_user(
         profile.telegram_chat_id,
-        """🎉 SmartEdu AI
+        """🎉 Stanford EduAI
 
 Bu Notification Service orqali yuborilgan birinchi test xabari.
 

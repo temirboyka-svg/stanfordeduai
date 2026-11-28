@@ -1,4 +1,4 @@
-# SmartEduAI Deployment Guide
+# Stanford EduAI Deployment Guide
 
 ## Production Environment
 

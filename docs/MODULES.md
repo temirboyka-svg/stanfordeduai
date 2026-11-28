@@ -1,4 +1,4 @@
-# SmartEduAI Modules
+# Stanford EduAI Modules
 
 ## LMS Core
 
