@@ -1,23 +1,31 @@
 (function(){
     let pasteWarningTimer;
     let blurReportTimer;
+    let compilerTabHasBeenFocused = false;
+    const compilerSessionToken = new URLSearchParams(
+        window.location.search
+    ).get('compiler_session');
+    const compilerFocusStorageKey = compilerSessionToken
+        ? 'stanford-compiler-focus:' + compilerSessionToken
+        : null;
 
     function reportFocus(focused){
-        if(!window.opener || window.opener.closed){
-            return;
+        const hasFocus = Boolean(
+            focused
+            && document.hasFocus()
+            && !document.hidden
+        );
+
+        if(hasFocus){
+            compilerTabHasBeenFocused = true;
         }
 
-        const openerFocused = !focused
-            && window.opener.document.hasFocus();
-
-        window.opener.postMessage(
-            {
-                type: 'stanford-compiler-focus',
-                focused: focused,
-                openerFocused: openerFocused
-            },
-            window.location.origin
-        );
+        if(compilerFocusStorageKey && compilerTabHasBeenFocused){
+            window.localStorage.setItem(
+                compilerFocusStorageKey,
+                hasFocus ? '1' : '0'
+            );
+        }
     }
 
     function isLocalCompilerEditor(target){
@@ -121,6 +129,10 @@
 
     window.addEventListener('beforeunload', function(){
         reportFocus(false);
+    });
+
+    document.addEventListener('visibilitychange', function(){
+        reportFocus(document.hasFocus());
     });
 
     reportFocus(document.hasFocus());

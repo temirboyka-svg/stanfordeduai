@@ -82,29 +82,29 @@ function clearUnsubmittedCode(){
     });
 }
 
-let compilerWindow = null;
 let compilerLaunchPending = false;
 let compilerWindowFocused = false;
+let compilerSessionToken = null;
+let compilerFocusStorageKey = null;
 
 function openCompilerWindow(event){
     const link = event.currentTarget;
+    compilerSessionToken =
+        Date.now().toString(36)
+        + '-'
+        + Math.random().toString(36).slice(2);
+    compilerFocusStorageKey =
+        'stanford-compiler-focus:' + compilerSessionToken;
+
+    const compilerUrl = new URL(link.href, window.location.href);
+    compilerUrl.searchParams.set(
+        'compiler_session',
+        compilerSessionToken
+    );
+    link.href = compilerUrl.toString();
+
     compilerLaunchPending = true;
     compilerWindowFocused = true;
-
-    const popup = window.open(
-        link.href,
-        'stanfordEduAICompiler'
-    );
-
-    if(!popup){
-        compilerLaunchPending = false;
-        compilerWindowFocused = false;
-        return;
-    }
-
-    event.preventDefault();
-    compilerWindow = popup;
-    popup.focus();
 }
 
 function clearCodeWhenLeaving(){
@@ -112,43 +112,23 @@ function clearCodeWhenLeaving(){
         return;
     }
 
-    if(compilerWindow && !compilerWindow.closed){
-        window.setTimeout(function(){
-            if(!compilerLaunchPending && !compilerWindowFocused){
-                clearUnsubmittedCode();
-            }
-        }, 250);
-        return;
-    }
-
     clearUnsubmittedCode();
 }
 
-window.addEventListener('message', function(event){
+window.addEventListener('storage', function(event){
     if(
-        event.origin !== window.location.origin
-        || event.source !== compilerWindow
-        || !event.data
-        || event.data.type !== 'stanford-compiler-focus'
+        !compilerFocusStorageKey
+        || event.key !== compilerFocusStorageKey
     ){
         return;
     }
 
     compilerLaunchPending = false;
-    compilerWindowFocused = event.data.focused === true;
+    compilerWindowFocused = event.newValue === '1';
 
-    if(
-        !compilerWindowFocused
-        && document.hidden
-        && event.data.openerFocused !== true
-    ){
+    if(!compilerWindowFocused && document.hidden){
         window.setTimeout(function(){
-            if(
-                document.hidden
-                && compilerWindow
-                && !compilerWindow.closed
-                && !compilerWindowFocused
-            ){
+            if(document.hidden && !compilerWindowFocused){
                 clearUnsubmittedCode();
             }
         }, 600);
