@@ -84,6 +84,12 @@ function clearUnsubmittedCode(){
 
 window.addEventListener('pagehide', clearUnsubmittedCode);
 window.addEventListener('pageshow', clearUnsubmittedCode);
+window.addEventListener('blur', clearUnsubmittedCode);
+document.addEventListener('visibilitychange', function(){
+    if(document.hidden){
+        clearUnsubmittedCode();
+    }
+});
 
 
 
