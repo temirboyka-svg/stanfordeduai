@@ -34,6 +34,10 @@ def course_detail(request, course_id):
         student=request.user,
         course=course
     ).first()
+    is_course_teacher = (
+        request.user.is_superuser
+        or course.teacher_id == request.user.id
+    )
 
     return render(
         request,
@@ -42,6 +46,7 @@ def course_detail(request, course_id):
             'course': course,
             'lessons': lessons,
             'enrollment': enrollment,
+            'is_course_teacher': is_course_teacher,
         }
     )
 

@@ -257,7 +257,29 @@ grid-template-columns:repeat(2,1fr);
 
 </p>
 
-{% if enrollment %}
+{% if is_course_teacher %}
+
+<span class="badge">
+
+👨‍🏫 Siz ushbu kurs o'qituvchisisiz — tasdiq talab qilinmaydi
+
+</span>
+
+{% if lessons %}
+
+<a href="{% url 'lesson_detail' lessons.0.id %}" class="btn">
+
+🚀 Birinchi darsni ochish
+
+</a>
+
+{% else %}
+
+<p>Bu kursda hozircha darslar mavjud emas.</p>
+
+{% endif %}
+
+{% elif enrollment %}
 
 
 {% if enrollment.status == 'pending' %}

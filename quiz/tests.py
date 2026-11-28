@@ -30,6 +30,7 @@ class TeacherQuizCreationTests(TestCase):
             teacher=self.teacher,
             title="Test course",
             description="",
+            image="courses/test-course.png",
         )
         self.lesson = Lesson.objects.create(
             course=self.course,
@@ -71,6 +72,32 @@ class TeacherQuizCreationTests(TestCase):
             response,
             reverse("course_detail", args=[self.course.id]),
         )
+
+    def test_assigned_teacher_can_view_course_without_enrollment_approval(self):
+        response = self.client.get(
+            reverse("course_detail", args=[self.course.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["is_course_teacher"])
+        self.assertContains(response, "tasdiq talab qilinmaydi")
+        self.assertContains(
+            response,
+            reverse("lesson_detail", args=[self.lesson.id]),
+        )
+        self.assertNotContains(response, "Kursga yozilish")
+
+    def test_unenrolled_student_still_sees_enrollment_action(self):
+        student = User.objects.create_user(username="course-student")
+        self.client.force_login(student)
+
+        response = self.client.get(
+            reverse("course_detail", args=[self.course.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["is_course_teacher"])
+        self.assertContains(response, "Kursga yozilish")
 
     def test_teacher_can_create_quiz_for_lesson(self):
         response = self.client.post(
