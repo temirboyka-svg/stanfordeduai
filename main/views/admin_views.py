@@ -1,5 +1,6 @@
 from .common import *
 from main.permissions import superuser_required
+from django.db import IntegrityError, transaction
 
 
 @superuser_required
@@ -113,23 +114,61 @@ def mentors_list(request):
 @superuser_required
 def mentor_add(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        first_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
+        username = request.POST.get('username', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
 
-        user = User.objects.create_user(
-            username=username,
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            password=password
-        )
+        form_data = {
+            'username': username,
+            'first_name': first_name,
+            'last_name': last_name,
+            'email': email,
+        }
 
-        profile, _ = UserProfile.objects.get_or_create(user=user)
-        profile.role = 'mentor'
-        profile.save()
+        if not username or not password:
+            return render(
+                request,
+                'admin_panel/mentor_add.html',
+                {
+                    **form_data,
+                    'error': 'Username va parol majburiy maydonlar.'
+                }
+            )
+
+        if User.objects.filter(username__iexact=username).exists():
+            return render(
+                request,
+                'admin_panel/mentor_add.html',
+                {
+                    **form_data,
+                    'error': 'Bu username allaqachon band.'
+                }
+            )
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    first_name=first_name,
+                    last_name=last_name,
+                    email=email,
+                    password=password
+                )
+
+                profile = UserProfile.objects.get_or_create(user=user)[0]
+                profile.role = 'mentor'
+                profile.save()
+        except IntegrityError:
+            return render(
+                request,
+                'admin_panel/mentor_add.html',
+                {
+                    **form_data,
+                    'error': 'Bu username allaqachon band.'
+                }
+            )
 
         return redirect('mentors_list')
 

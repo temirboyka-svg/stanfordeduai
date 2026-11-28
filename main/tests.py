@@ -36,3 +36,27 @@ class AdminStudentCountTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['students_count'], 1)
+
+    def test_mentor_add_creates_mentor_profile(self):
+        response = self.client.post(reverse('mentor_add'), {
+            'username': 'new_mentor',
+            'first_name': 'Test',
+            'last_name': 'Mentor',
+            'email': 'mentor@example.com',
+            'password': 'strong-password',
+        })
+
+        self.assertRedirects(response, reverse('mentors_list'))
+        mentor = User.objects.get(username='new_mentor')
+        self.assertEqual(mentor.userprofile.role, 'mentor')
+
+    def test_mentor_add_rejects_duplicate_username(self):
+        User.objects.create_user(username='new_mentor', password='password')
+
+        response = self.client.post(reverse('mentor_add'), {
+            'username': 'new_mentor',
+            'password': 'strong-password',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Bu username allaqachon band.')
