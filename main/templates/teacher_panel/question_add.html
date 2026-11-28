@@ -1,82 +1,100 @@
 {% extends "teacher_panel/teacher_base.html" %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="card shadow border-0">
-        <div class="card-header bg-white">
-            <h2 class="mb-1">Quizga savol qo'shish</h2>
-            <p class="text-muted mb-0">{{ quiz.title }}</p>
-        </div>
-        <div class="card-body">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
+<main class="quiz-form-page">
+    <form method="post" enctype="multipart/form-data" class="quiz-form-card">
+        {% csrf_token %}
+        <header class="quiz-form-header">
+            <span class="quiz-form-eyebrow">SAVOL YARATISH</span>
+            <h1>Quizga savol qo'shish</h1>
+            <p><strong>{{ quiz.title }}</strong> quiziga yangi savol kiriting.</p>
+        </header>
 
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.title.id_for_label }}">Savol matni</label>
+        <div class="quiz-form-body">
+            {{ form.non_field_errors }}
+
+            <section class="quiz-form-section">
+                <h2>Savol mazmuni</h2>
+                <div class="quiz-field quiz-field-full">
+                    <label for="{{ form.title.id_for_label }}">Savol matni</label>
                     {{ form.title }}
                     {{ form.title.errors }}
                 </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.question_type.id_for_label }}">Savol turi</label>
-                    {{ form.question_type }}
-                    {{ form.question_type.errors }}
-                </div>
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label" for="{{ form.difficulty.id_for_label }}">Qiyinlik</label>
+                <div class="quiz-field-grid">
+                    <div class="quiz-field">
+                        <label for="{{ form.question_type.id_for_label }}">Savol turi</label>
+                        {{ form.question_type }}
+                        {{ form.question_type.errors }}
+                    </div>
+                    <div class="quiz-field">
+                        <label for="{{ form.difficulty.id_for_label }}">Qiyinlik darajasi</label>
                         {{ form.difficulty }}
                         {{ form.difficulty.errors }}
                     </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label" for="{{ form.points.id_for_label }}">Ball</label>
+                    <div class="quiz-field">
+                        <label for="{{ form.points.id_for_label }}">Ball</label>
                         {{ form.points }}
                         {{ form.points.errors }}
                     </div>
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label" for="{{ form.time_limit.id_for_label }}">Vaqt (soniya)</label>
-                        {{ form.time_limit }}
+                    <div class="quiz-field">
+                        <label for="{{ form.time_limit.id_for_label }}">Vaqt</label>
+                        <div class="quiz-input-suffix">
+                            {{ form.time_limit }}
+                            <span>soniya</span>
+                        </div>
                         {{ form.time_limit.errors }}
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.image.id_for_label }}">Rasm (ixtiyoriy)</label>
-                    {{ form.image }}
-                    {{ form.image.errors }}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.code.id_for_label }}">Kod (ixtiyoriy)</label>
-                    {{ form.code }}
-                    {{ form.code.errors }}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.explanation.id_for_label }}">Izoh (ixtiyoriy)</label>
-                    {{ form.explanation }}
-                    {{ form.explanation.errors }}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.expected_answer.id_for_label }}">Kutilgan javob (ixtiyoriy)</label>
-                    {{ form.expected_answer }}
-                    {{ form.expected_answer.errors }}
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.expected_code.id_for_label }}">Kutilgan kod (ixtiyoriy)</label>
-                    {{ form.expected_code }}
-                    {{ form.expected_code.errors }}
-                </div>
-                <div class="form-check mb-2">
-                    {{ form.is_required }}
-                    <label class="form-check-label" for="{{ form.is_required.id_for_label }}">Majburiy savol</label>
-                </div>
-                <div class="form-check mb-4">
-                    {{ form.is_active }}
-                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Faol</label>
-                </div>
+                <p class="quiz-form-hint">Tanlovli savol bo'lsa, saqlagandan keyin javob variantlarini ham kiriting.</p>
+            </section>
 
-                <button type="submit" class="btn btn-success">Savolni saqlash</button>
-                <a href="{% url 'teacher_quiz_questions' quiz.id %}" class="btn btn-secondary">Bekor qilish</a>
-            </form>
+            <section class="quiz-form-section">
+                <h2>Qo'shimcha ma'lumot <span>(ixtiyoriy)</span></h2>
+                <div class="quiz-field-grid">
+                    <div class="quiz-field quiz-field-full">
+                        <label for="{{ form.image.id_for_label }}">Savol rasmi</label>
+                        {{ form.image }}
+                        {{ form.image.errors }}
+                    </div>
+                    <div class="quiz-field quiz-field-full">
+                        <label for="{{ form.code.id_for_label }}">Kod namunasi</label>
+                        {{ form.code }}
+                        {{ form.code.errors }}
+                    </div>
+                    <div class="quiz-field quiz-field-full">
+                        <label for="{{ form.explanation.id_for_label }}">Tushuntirish</label>
+                        {{ form.explanation }}
+                        {{ form.explanation.errors }}
+                    </div>
+                    <div class="quiz-field quiz-field-full">
+                        <label for="{{ form.expected_answer.id_for_label }}">Kutilgan javob</label>
+                        {{ form.expected_answer }}
+                        {{ form.expected_answer.errors }}
+                    </div>
+                    <div class="quiz-field quiz-field-full">
+                        <label for="{{ form.expected_code.id_for_label }}">Kutilgan kod</label>
+                        {{ form.expected_code }}
+                        {{ form.expected_code.errors }}
+                    </div>
+                </div>
+            </section>
+
+            <section class="quiz-settings-grid">
+                <label class="quiz-setting">
+                    {{ form.is_required }}
+                    <span><strong>Majburiy savol</strong><small>Talaba javob berishi shart</small></span>
+                </label>
+                <label class="quiz-setting">
+                    {{ form.is_active }}
+                    <span><strong>Faol savol</strong><small>Quizda ko'rsatiladi</small></span>
+                </label>
+            </section>
+
+            <footer class="quiz-form-actions">
+                <a href="{% url 'teacher_quiz_questions' quiz.id %}" class="quiz-action-secondary">Bekor qilish</a>
+                <button type="submit" class="quiz-action-primary">Savolni saqlash</button>
+            </footer>
         </div>
-    </div>
-</div>
+    </form>
+</main>
 {% endblock %}

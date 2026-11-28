@@ -1,64 +1,80 @@
 {% extends "teacher_panel/teacher_base.html" %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="card shadow border-0">
-        <div class="card-header bg-white">
-            <h2 class="mb-1">Yangi quiz yaratish</h2>
-            <p class="text-muted mb-0">{{ lesson.title }}</p>
-        </div>
+<main class="quiz-form-page">
+    <form method="post" class="quiz-form-card">
+        {% csrf_token %}
+        <header class="quiz-form-header">
+            <span class="quiz-form-eyebrow">QUIZ SOZLAMALARI</span>
+            <h1>Yangi quiz yaratish</h1>
+            <p>Quiz darsi: <strong>{{ lesson.title }}</strong></p>
+        </header>
 
-        <div class="card-body">
-            <form method="post">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
+        <div class="quiz-form-body">
+            {{ form.non_field_errors }}
 
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.title.id_for_label }}">Quiz nomi</label>
+            <section class="quiz-form-section">
+                <h2>Asosiy ma'lumotlar</h2>
+                <div class="quiz-field quiz-field-full">
+                    <label for="{{ form.title.id_for_label }}">Quiz nomi</label>
                     {{ form.title }}
                     {{ form.title.errors }}
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="{{ form.description.id_for_label }}">Tavsif</label>
+                <div class="quiz-field quiz-field-full">
+                    <label for="{{ form.description.id_for_label }}">Tavsif <span>(ixtiyoriy)</span></label>
                     {{ form.description }}
                     {{ form.description.errors }}
                 </div>
+            </section>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" for="{{ form.passing_score.id_for_label }}">O'tish bali (%)</label>
-                        {{ form.passing_score }}
+            <section class="quiz-form-section">
+                <h2>Baholash va vaqt</h2>
+                <div class="quiz-field-grid">
+                    <div class="quiz-field">
+                        <label for="{{ form.passing_score.id_for_label }}">O'tish bali</label>
+                        <div class="quiz-input-suffix">
+                            {{ form.passing_score }}
+                            <span>%</span>
+                        </div>
                         {{ form.passing_score.errors }}
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" for="{{ form.time_limit.id_for_label }}">Vaqt (daqiqa)</label>
-                        {{ form.time_limit }}
+                    <div class="quiz-field">
+                        <label for="{{ form.time_limit.id_for_label }}">Vaqt chegarasi</label>
+                        <div class="quiz-input-suffix">
+                            {{ form.time_limit }}
+                            <span>daqiqa</span>
+                        </div>
                         {{ form.time_limit.errors }}
                     </div>
                 </div>
+            </section>
 
-                <div class="form-check mb-2">
-                    {{ form.is_active }}
-                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Faol</label>
+            <section class="quiz-form-section">
+                <h2>Quiz ko'rinishi</h2>
+                <div class="quiz-settings-grid">
+                    <label class="quiz-setting">
+                        {{ form.is_active }}
+                        <span><strong>Faol quiz</strong><small>Talabalar quizni yecha oladi</small></span>
+                    </label>
+                    <label class="quiz-setting">
+                        {{ form.random_questions }}
+                        <span><strong>Savollar tartibi tasodifiy</strong><small>Har bir urinishda tartib o'zgaradi</small></span>
+                    </label>
+                    <label class="quiz-setting">
+                        {{ form.show_result }}
+                        <span><strong>Natijani ko'rsatish</strong><small>Yakunlangach ballni ko'rsatadi</small></span>
+                    </label>
+                    <label class="quiz-setting">
+                        {{ form.show_correct_answers }}
+                        <span><strong>To'g'ri javoblarni ko'rsatish</strong><small>Yakunlangach javoblarni ko'rsatadi</small></span>
+                    </label>
                 </div>
-                <div class="form-check mb-2">
-                    {{ form.random_questions }}
-                    <label class="form-check-label" for="{{ form.random_questions.id_for_label }}">Savollarni tasodifiy tartiblash</label>
-                </div>
-                <div class="form-check mb-2">
-                    {{ form.show_result }}
-                    <label class="form-check-label" for="{{ form.show_result.id_for_label }}">Natijani ko'rsatish</label>
-                </div>
-                <div class="form-check mb-4">
-                    {{ form.show_correct_answers }}
-                    <label class="form-check-label" for="{{ form.show_correct_answers.id_for_label }}">To'g'ri javoblarni ko'rsatish</label>
-                </div>
+            </section>
 
-                <button type="submit" class="btn btn-success">Saqlash</button>
-                <a href="{% url 'teacher_quizzes' lesson.id %}" class="btn btn-secondary">Bekor qilish</a>
-            </form>
+            <footer class="quiz-form-actions">
+                <a href="{% url 'teacher_quizzes' lesson.id %}" class="quiz-action-secondary">Bekor qilish</a>
+                <button type="submit" class="quiz-action-primary">Quizni saqlash</button>
+            </footer>
         </div>
-    </div>
-</div>
+</main>
 {% endblock %}
