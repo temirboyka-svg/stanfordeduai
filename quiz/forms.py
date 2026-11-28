@@ -1,5 +1,7 @@
 from django import forms
 
+from main.models import Course, Lesson
+
 from .models import (
     Quiz,
     Question,
@@ -7,9 +9,38 @@ from .models import (
 )
 
 
-class QuizForm(forms.ModelForm):
+class LessonCourseSelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(
+            name,
+            value,
+            label,
+            selected,
+            index,
+            subindex=subindex,
+            attrs=attrs,
+        )
+        lesson = getattr(value, "instance", None)
+        if lesson is not None:
+            option["attrs"]["data-course-id"] = str(lesson.course_id)
+        return option
 
-    def __init__(self, *args, lesson=None, **kwargs):
+
+class QuizForm(forms.ModelForm):
+    course = forms.ModelChoiceField(
+        queryset=Course.objects.none(),
+        label="Kurs",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def __init__(
+        self,
+        *args,
+        lesson=None,
+        user=None,
+        select_location=False,
+        **kwargs
+    ):
         super().__init__(*args, **kwargs)
 
         self.fields["lesson"].widget.attrs.update({
@@ -32,11 +63,44 @@ class QuizForm(forms.ModelForm):
             "class": "form-check-input"
         })
 
-        if lesson is not None:
+        if select_location:
+            if user is not None and user.is_superuser:
+                courses = Course.objects.all().order_by("title")
+            elif user is not None:
+                courses = Course.objects.filter(teacher=user).order_by("title")
+            else:
+                courses = Course.objects.none()
+
+            self.fields["course"].queryset = courses
+            self.fields["lesson"].queryset = Lesson.objects.filter(
+                course__in=courses
+            ).select_related("course").order_by("course__title", "order", "title")
+            self.fields["lesson"].widget = LessonCourseSelect(
+                attrs={"class": "form-select"}
+            )
+            self.fields["lesson"].label = "Dars / mavzu"
+            if lesson is not None:
+                self.initial.setdefault("course", lesson.course_id)
+                self.initial.setdefault("lesson", lesson.id)
+        else:
+            self.fields.pop("course")
+
+        if lesson is not None and not select_location:
             self.fields["lesson"].initial = lesson
 
             self.fields["lesson"].disabled = True
-            
+
+    def clean(self):
+        cleaned_data = super().clean()
+        course = cleaned_data.get("course")
+        lesson = cleaned_data.get("lesson")
+        if course and lesson and lesson.course_id != course.id:
+            self.add_error(
+                "lesson",
+                "Tanlangan dars ko'rsatilgan kursga tegishli emas.",
+            )
+        return cleaned_data
+
 
     class Meta:
 

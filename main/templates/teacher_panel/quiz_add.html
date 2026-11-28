@@ -9,11 +9,37 @@
                 {% if quiz %}QUIZNI TAHRIRLASH{% else %}QUIZ SOZLAMALARI{% endif %}
             </span>
             <h1>{% if quiz %}Quizni tahrirlash{% else %}Yangi quiz yaratish{% endif %}</h1>
-            <p>Quiz darsi: <strong>{{ lesson.title }}</strong></p>
+            {% if quiz %}
+                <p>{{ quiz.lesson.course.title }} · {{ quiz.lesson.title }}</p>
+            {% else %}
+                <p>Kurs va darsni tanlang. Quiz aynan tanlangan darsda ko'rinadi.</p>
+            {% endif %}
         </header>
 
         <div class="quiz-form-body">
             {{ form.non_field_errors }}
+
+            {% if not quiz %}
+            <section class="quiz-form-section">
+                <h2>Quiz qayerda ko'rinsin?</h2>
+                <p class="quiz-form-hint">
+                    Avval kursni, keyin shu kursdagi darsni tanlang. Quiz tanlangan dars ro'yxatida ko'rinadi.
+                    Kursda dars bo'lmasa, avval dars yarating.
+                </p>
+                <div class="quiz-field-grid">
+                    <div class="quiz-field">
+                        <label for="{{ form.course.id_for_label }}">Kurs</label>
+                        {{ form.course }}
+                        {{ form.course.errors }}
+                    </div>
+                    <div class="quiz-field">
+                        <label for="{{ form.lesson.id_for_label }}">Dars / mavzu</label>
+                        {{ form.lesson }}
+                        {{ form.lesson.errors }}
+                    </div>
+                </div>
+            </section>
+            {% endif %}
 
             <section class="quiz-form-section">
                 <h2>Asosiy ma'lumotlar</h2>
@@ -81,4 +107,42 @@
             </footer>
         </div>
 </main>
+{% if not quiz %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const courseSelect = document.getElementById("id_course");
+    const lessonSelect = document.getElementById("id_lesson");
+    if (!courseSelect || !lessonSelect) {
+        return;
+    }
+
+    function filterLessons() {
+        const selectedCourse = courseSelect.value;
+        let firstAvailableLesson = "";
+
+        Array.from(lessonSelect.options).forEach(function (option) {
+            if (!option.value) {
+                return;
+            }
+
+            const matchesCourse = !selectedCourse
+                || option.dataset.courseId === selectedCourse;
+            option.hidden = !matchesCourse;
+            option.disabled = !matchesCourse;
+            if (matchesCourse && !firstAvailableLesson) {
+                firstAvailableLesson = option.value;
+            }
+        });
+
+        const selectedOption = lessonSelect.options[lessonSelect.selectedIndex];
+        if (selectedOption && selectedOption.disabled) {
+            lessonSelect.value = firstAvailableLesson;
+        }
+    }
+
+    courseSelect.addEventListener("change", filterLessons);
+    filterLessons();
+});
+</script>
+{% endif %}
 {% endblock %}

@@ -26,13 +26,13 @@ class TeacherQuizCreationTests(TestCase):
         profile.role = "teacher"
         profile.save()
 
-        course = Course.objects.create(
+        self.course = Course.objects.create(
             teacher=self.teacher,
             title="Test course",
             description="",
         )
         self.lesson = Lesson.objects.create(
-            course=course,
+            course=self.course,
             title="Test lesson",
             video_url="https://example.com/video",
             content="Lesson content",
@@ -49,6 +49,8 @@ class TeacherQuizCreationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "teacher_panel/quiz_add.html")
+        self.assertContains(response, "Kurs va darsni tanlang")
+        self.assertContains(response, "Dars / mavzu")
 
     def test_teacher_can_create_quiz_for_lesson(self):
         response = self.client.post(
@@ -56,6 +58,8 @@ class TeacherQuizCreationTests(TestCase):
             {
                 "title": "Fractions quiz",
                 "description": "Basic fractions",
+                "course": self.course.id,
+                "lesson": self.lesson.id,
                 "passing_score": 70,
                 "time_limit": 20,
                 "is_active": "on",
@@ -71,6 +75,69 @@ class TeacherQuizCreationTests(TestCase):
         self.assertEqual(quiz.lesson, self.lesson)
         self.assertEqual(quiz.title, "Fractions quiz")
         self.assertTemplateUsed(response, "teacher_panel/quiz_list.html")
+
+    def test_teacher_can_choose_course_and_lesson_for_quiz(self):
+        another_course = Course.objects.create(
+            teacher=self.teacher,
+            title="Another test course",
+            description="",
+        )
+        another_lesson = Lesson.objects.create(
+            course=another_course,
+            title="Selected topic",
+            video_url="https://example.com/selected-topic",
+            content="Selected lesson content",
+        )
+
+        response = self.client.post(
+            reverse("teacher_quiz_add", args=[self.lesson.id]),
+            {
+                "title": "Quiz for selected topic",
+                "description": "",
+                "course": another_course.id,
+                "lesson": another_lesson.id,
+                "passing_score": 70,
+                "time_limit": 20,
+                "is_active": "on",
+                "show_result": "on",
+                "show_correct_answers": "on",
+            },
+        )
+
+        quiz = Quiz.objects.get(title="Quiz for selected topic")
+        self.assertEqual(quiz.lesson, another_lesson)
+        self.assertRedirects(
+            response,
+            reverse("teacher_quizzes", args=[another_lesson.id]),
+        )
+
+    def test_quiz_course_must_match_selected_lesson(self):
+        another_course = Course.objects.create(
+            teacher=self.teacher,
+            title="Another test course",
+            description="",
+        )
+        another_lesson = Lesson.objects.create(
+            course=another_course,
+            title="Another lesson",
+            video_url="https://example.com/another-lesson",
+            content="Another lesson content",
+        )
+
+        response = self.client.post(
+            reverse("teacher_quiz_add", args=[self.lesson.id]),
+            {
+                "title": "Mismatched quiz",
+                "course": self.course.id,
+                "lesson": another_lesson.id,
+                "passing_score": 70,
+                "time_limit": 20,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("lesson", response.context["form"].errors)
+        self.assertFalse(Quiz.objects.filter(title="Mismatched quiz").exists())
 
     def test_teacher_can_edit_quiz(self):
         quiz = Quiz.objects.create(

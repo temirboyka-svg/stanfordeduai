@@ -349,12 +349,14 @@ def teacher_quiz_add(request, lesson_id):
     form = QuizForm(
         request.POST if request.method == "POST" else None,
         lesson=lesson,
+        user=request.user,
+        select_location=True,
     )
 
     if request.method == "POST" and form.is_valid():
-        QuizService.create(form, lesson=lesson)
+        quiz = QuizService.create(form)
         messages.success(request, "Quiz muvaffaqiyatli yaratildi.")
-        return redirect("teacher_quizzes", lesson.id)
+        return redirect("teacher_quizzes", quiz.lesson_id)
 
     return render(
         request,
