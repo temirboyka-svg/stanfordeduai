@@ -111,6 +111,17 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertContains(response, 'alt="Profil rasmi"')
 
+    def test_admin_users_list_shows_profile_images(self):
+        profile = self.student.userprofile
+        profile.profile_image.name = 'profiles/student-avatar.jpg'
+        profile.save(update_fields=['profile_image'])
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('users_list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'src="{profile.profile_image.url}"')
+
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
 

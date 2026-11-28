@@ -8,6 +8,8 @@
 
 <tr>
 
+<th>Rasm</th>
+
 <th>F.I.SH</th>
 
 <th>Username</th>
@@ -21,6 +23,20 @@
 {% for p in profiles %}
 
 <tr>
+
+<td>
+
+<div class="user-list-avatar">
+{% if p.profile_image %}
+    <img
+        src="{{ p.profile_image.url }}"
+        alt="{{ p.user.get_full_name|default:p.user.username }} profil rasmi">
+{% else %}
+    {{ p.user.username|first|upper }}
+{% endif %}
+</div>
+
+</td>
 
 <td>
 
