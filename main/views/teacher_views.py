@@ -1,4 +1,5 @@
 from .common import *
+from django.db import transaction
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
 from main.services.statistics_service import teacher_dashboard_statistics
 from quiz.forms import AnswerOptionForm, QuestionForm, QuizForm
@@ -373,18 +374,84 @@ def teacher_question_add(request, quiz_id):
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,
     )
+    option_texts = (
+        request.POST.getlist("option_text")
+        if request.method == "POST"
+        else ["", ""]
+    )
+    correct_options = set(
+        request.POST.getlist("correct_options")
+        if request.method == "POST"
+        else []
+    )
+    correct_option = request.POST.get("correct_option") if request.method == "POST" else None
+    selected_options = correct_options or ({correct_option} if correct_option is not None else set())
+    option_rows = [
+        {
+            "text": text,
+            "index": index,
+            "is_correct": str(index) in selected_options,
+        }
+        for index, text in enumerate(option_texts)
+    ]
+    while len(option_rows) < 2:
+        option_rows.append(
+            {
+                "text": "",
+                "index": len(option_rows),
+                "is_correct": False,
+            }
+        )
 
     if request.method == "POST" and form.is_valid():
-        question = QuestionService.create(form, quiz)
-        messages.success(request, "Savol muvaffaqiyatli yaratildi.")
-        if question.question_type in ("single", "multiple", "true_false"):
-            return redirect("teacher_question_options", question.id)
-        return redirect("teacher_quiz_questions", quiz.id)
+        question_type = form.cleaned_data["question_type"]
+        choice_types = {"single", "multiple", "true_false"}
+        valid_options = [
+            (index, text.strip())
+            for index, text in enumerate(option_texts)
+            if text.strip()
+        ]
+        if question_type not in choice_types:
+            valid_options = []
+            selected_options = set()
+
+        correct_count = sum(
+            str(index) in selected_options
+            for index, _ in valid_options
+        )
+
+        if question_type in choice_types and len(valid_options) < 2:
+            form.add_error(None, "Tanlovli savol uchun kamida 2 ta javob varianti kiriting.")
+        elif question_type == "true_false" and len(valid_options) != 2:
+            form.add_error(None, "To'g'ri / Noto'g'ri savolida aynan 2 ta variant bo'lishi kerak.")
+        elif question_type in {"single", "true_false"} and correct_count != 1:
+            form.add_error(None, "Bitta to'g'ri javobni belgilang.")
+        elif question_type == "multiple" and correct_count < 1:
+            form.add_error(None, "Kamida bitta to'g'ri javobni belgilang.")
+
+        if form.is_valid():
+            with transaction.atomic():
+                question = QuestionService.create(form, quiz)
+                for order, (index, text) in enumerate(valid_options, start=1):
+                    AnswerOption.objects.create(
+                        question=question,
+                        text=text,
+                        is_correct=str(index) in selected_options,
+                        order=order,
+                    )
+
+            messages.success(request, "Savol muvaffaqiyatli yaratildi.")
+            return redirect("teacher_quiz_questions", quiz.id)
 
     return render(
         request,
         "teacher_panel/question_add.html",
-        {"quiz": quiz, "form": form}
+        {
+            "quiz": quiz,
+            "form": form,
+            "option_rows": option_rows,
+            "selected_question_type": form["question_type"].value() or "single",
+        }
     )
 
 

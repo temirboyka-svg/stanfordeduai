@@ -69,17 +69,17 @@ class Question(models.Model):
 
     QUESTION_TYPES = [
 
-        ("single", "Single Choice"),
+        ("single", "Bitta to'g'ri javob"),
 
-        ("multiple", "Multiple Choice"),
+        ("multiple", "Bir nechta to'g'ri javob"),
 
-        ("true_false", "True False"),
+        ("true_false", "To'g'ri / Noto'g'ri"),
 
-        ("short_text", "Short Text"),
+        ("short_text", "Qisqa matnli javob"),
 
-        ("essay", "Essay"),
+        ("essay", "Yozma javob (insho)"),
 
-        ("code", "Code"),
+        ("code", "Dasturlash kodi"),
 
     ]
 
@@ -128,9 +128,9 @@ class Question(models.Model):
     )
 
     DIFFICULTY_CHOICES = [
-        ("easy", "Easy"),
-        ("medium", "Medium"),
-        ("hard", "Hard"),
+        ("easy", "Oson"),
+        ("medium", "O'rtacha"),
+        ("hard", "Qiyin"),
     ]
 
     difficulty = models.CharField(

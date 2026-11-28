@@ -45,37 +45,89 @@
                         {{ form.time_limit.errors }}
                     </div>
                 </div>
-                <p class="quiz-form-hint">Tanlovli savol bo'lsa, saqlagandan keyin javob variantlarini ham kiriting.</p>
+            </section>
+
+            <section class="quiz-form-section quiz-type-dependent"
+                     data-question-types="single,multiple,true_false"
+                     id="choice-options-section">
+                <h2>Javob variantlari</h2>
+                <p class="quiz-form-hint">Variantlarni kiriting va to'g'ri javob(lar)ni belgilang.</p>
+                <div class="quiz-option-list" id="quiz-option-list">
+                    {% for option in option_rows %}
+                    <div class="quiz-option-row">
+                        <span class="quiz-option-number">{{ forloop.counter }}</span>
+                        <input type="text"
+                               class="quiz-option-input"
+                               name="option_text"
+                               value="{{ option.text }}"
+                               placeholder="Javob varianti {{ forloop.counter }}">
+                        <label class="quiz-option-correct">
+                            {% if selected_question_type == "multiple" %}
+                            <input class="quiz-option-correct-input"
+                                   type="checkbox"
+                                   name="correct_options"
+                                   value="{{ option.index }}"
+                                   {% if option.is_correct %}checked{% endif %}>
+                            {% else %}
+                            <input class="quiz-option-correct-input"
+                                   type="radio"
+                                   name="correct_option"
+                                   value="{{ option.index }}"
+                                   {% if option.is_correct %}checked{% endif %}>
+                            {% endif %}
+                            <span>To'g'ri javob</span>
+                        </label>
+                        <button type="button" class="quiz-option-remove" aria-label="Variantni olib tashlash" title="Olib tashlash">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="quiz-option-add" id="quiz-option-add">
+                    <i class="fas fa-plus"></i> Variant qo'shish
+                </button>
+            </section>
+
+            <section class="quiz-form-section quiz-type-dependent"
+                     data-question-types="short_text,essay"
+                     id="expected-answer-section"
+                     hidden>
+                <h2>Kutilgan javob</h2>
+                <div class="quiz-field">
+                    <label for="{{ form.expected_answer.id_for_label }}">Javob yoki baholash mezoni</label>
+                    {{ form.expected_answer }}
+                    {{ form.expected_answer.errors }}
+                </div>
+            </section>
+
+            <section class="quiz-form-section quiz-type-dependent"
+                     data-question-types="code"
+                     id="code-answer-section"
+                     hidden>
+                <h2>Kod topshirig'i</h2>
+                <div class="quiz-field">
+                    <label for="{{ form.code.id_for_label }}">Boshlang'ich kod yoki namuna</label>
+                    {{ form.code }}
+                    {{ form.code.errors }}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.expected_code.id_for_label }}">Kutilgan kod (ixtiyoriy)</label>
+                    {{ form.expected_code }}
+                    {{ form.expected_code.errors }}
+                </div>
             </section>
 
             <section class="quiz-form-section">
                 <h2>Qo'shimcha ma'lumot <span>(ixtiyoriy)</span></h2>
-                <div class="quiz-field-grid">
-                    <div class="quiz-field quiz-field-full">
-                        <label for="{{ form.image.id_for_label }}">Savol rasmi</label>
-                        {{ form.image }}
-                        {{ form.image.errors }}
-                    </div>
-                    <div class="quiz-field quiz-field-full">
-                        <label for="{{ form.code.id_for_label }}">Kod namunasi</label>
-                        {{ form.code }}
-                        {{ form.code.errors }}
-                    </div>
-                    <div class="quiz-field quiz-field-full">
-                        <label for="{{ form.explanation.id_for_label }}">Tushuntirish</label>
-                        {{ form.explanation }}
-                        {{ form.explanation.errors }}
-                    </div>
-                    <div class="quiz-field quiz-field-full">
-                        <label for="{{ form.expected_answer.id_for_label }}">Kutilgan javob</label>
-                        {{ form.expected_answer }}
-                        {{ form.expected_answer.errors }}
-                    </div>
-                    <div class="quiz-field quiz-field-full">
-                        <label for="{{ form.expected_code.id_for_label }}">Kutilgan kod</label>
-                        {{ form.expected_code }}
-                        {{ form.expected_code.errors }}
-                    </div>
+                <div class="quiz-field">
+                    <label for="{{ form.image.id_for_label }}">Savol rasmi</label>
+                    {{ form.image }}
+                    {{ form.image.errors }}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.explanation.id_for_label }}">Tushuntirish</label>
+                    {{ form.explanation }}
+                    {{ form.explanation.errors }}
                 </div>
             </section>
 
@@ -97,4 +149,75 @@
         </div>
     </form>
 </main>
+
+<template id="quiz-option-template">
+    <div class="quiz-option-row">
+        <span class="quiz-option-number"></span>
+        <input type="text" class="quiz-option-input" name="option_text" placeholder="Javob varianti">
+        <label class="quiz-option-correct">
+            <input class="quiz-option-correct-input" type="radio" name="correct_option" value="">
+            <span>To'g'ri javob</span>
+        </label>
+        <button type="button" class="quiz-option-remove" aria-label="Variantni olib tashlash" title="Olib tashlash">
+            <i class="fas fa-trash"></i>
+        </button>
+    </div>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const typeSelect = document.getElementById("id_question_type");
+    const optionList = document.getElementById("quiz-option-list");
+    const addOptionButton = document.getElementById("quiz-option-add");
+    const optionTemplate = document.getElementById("quiz-option-template");
+    const conditionalSections = document.querySelectorAll(".quiz-type-dependent");
+
+    function updateTypeFields() {
+        const selectedType = typeSelect.value;
+        conditionalSections.forEach(function (section) {
+            const types = section.dataset.questionTypes.split(",");
+            section.hidden = !types.includes(selectedType);
+        });
+
+        const multiple = selectedType === "multiple";
+        const trueFalse = selectedType === "true_false";
+        addOptionButton.hidden = trueFalse;
+        optionList.querySelectorAll(".quiz-option-row").forEach(function (row, index) {
+            row.querySelector(".quiz-option-number").textContent = index + 1;
+            const correctInput = row.querySelector(".quiz-option-correct-input");
+            correctInput.type = multiple ? "checkbox" : "radio";
+            correctInput.name = multiple ? "correct_options" : "correct_option";
+            correctInput.value = index;
+            row.querySelector(".quiz-option-input").placeholder = "Javob varianti " + (index + 1);
+            row.querySelector(".quiz-option-remove").hidden = optionList.children.length <= 2;
+        });
+
+        if (trueFalse) {
+            const inputs = optionList.querySelectorAll(".quiz-option-input");
+            if ([...inputs].every(function (input) { return !input.value.trim(); }) && inputs.length === 2) {
+                inputs[0].value = "To'g'ri";
+                inputs[1].value = "Noto'g'ri";
+            }
+        }
+    }
+
+    addOptionButton.addEventListener("click", function () {
+        const row = optionTemplate.content.firstElementChild.cloneNode(true);
+        optionList.appendChild(row);
+        updateTypeFields();
+    });
+
+    optionList.addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".quiz-option-remove");
+        if (!removeButton || optionList.children.length <= 2) {
+            return;
+        }
+        removeButton.closest(".quiz-option-row").remove();
+        updateTypeFields();
+    });
+
+    typeSelect.addEventListener("change", updateTypeFields);
+    updateTypeFields();
+});
+</script>
 {% endblock %}

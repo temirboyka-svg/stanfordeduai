@@ -105,25 +105,27 @@ class TeacherQuizCreationTests(TestCase):
                 "time_limit": 60,
                 "is_required": "on",
                 "is_active": "on",
+                "option_text": ["0.5", "0.25"],
+                "correct_option": "0",
             },
             follow=True,
         )
 
         self.assertEqual(response.status_code, 200)
         question = Question.objects.get(quiz=quiz)
-        self.assertTemplateUsed(response, "teacher_panel/options.html")
+        self.assertTemplateUsed(response, "teacher_panel/questions.html")
+        self.assertEqual(question.options.count(), 2)
+        self.assertTrue(question.options.get(text="0.5").is_correct)
 
         response = self.client.post(
             reverse("teacher_option_add", args=[question.id]),
             {
-                "text": "0.5",
-                "is_correct": "on",
+                "text": "0.75",
             },
             follow=True,
         )
 
         self.assertEqual(response.status_code, 200)
-        option = AnswerOption.objects.get(question=question)
-        self.assertEqual(option.text, "0.5")
-        self.assertTrue(option.is_correct)
+        option = AnswerOption.objects.get(question=question, text="0.75")
+        self.assertFalse(option.is_correct)
         self.assertTemplateUsed(response, "teacher_panel/options.html")
