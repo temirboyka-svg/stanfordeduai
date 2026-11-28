@@ -1,0 +1,64 @@
+{% extends "teacher_panel/teacher_base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card shadow border-0">
+        <div class="card-header bg-white">
+            <h2 class="mb-1">Yangi quiz yaratish</h2>
+            <p class="text-muted mb-0">{{ lesson.title }}</p>
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">Quiz nomi</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Tavsif</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="{{ form.passing_score.id_for_label }}">O'tish bali (%)</label>
+                        {{ form.passing_score }}
+                        {{ form.passing_score.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="{{ form.time_limit.id_for_label }}">Vaqt (daqiqa)</label>
+                        {{ form.time_limit }}
+                        {{ form.time_limit.errors }}
+                    </div>
+                </div>
+
+                <div class="form-check mb-2">
+                    {{ form.is_active }}
+                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Faol</label>
+                </div>
+                <div class="form-check mb-2">
+                    {{ form.random_questions }}
+                    <label class="form-check-label" for="{{ form.random_questions.id_for_label }}">Savollarni tasodifiy tartiblash</label>
+                </div>
+                <div class="form-check mb-2">
+                    {{ form.show_result }}
+                    <label class="form-check-label" for="{{ form.show_result.id_for_label }}">Natijani ko'rsatish</label>
+                </div>
+                <div class="form-check mb-4">
+                    {{ form.show_correct_answers }}
+                    <label class="form-check-label" for="{{ form.show_correct_answers.id_for_label }}">To'g'ri javoblarni ko'rsatish</label>
+                </div>
+
+                <button type="submit" class="btn btn-success">Saqlash</button>
+                <a href="{% url 'teacher_quizzes' lesson.id %}" class="btn btn-secondary">Bekor qilish</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

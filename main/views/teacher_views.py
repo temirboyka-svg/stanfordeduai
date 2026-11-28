@@ -1,6 +1,8 @@
 from .common import *
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
 from main.services.statistics_service import teacher_dashboard_statistics
+from quiz.forms import QuizForm
+from quiz.services.quiz_service import QuizService
 
 
 @teacher_or_superuser_required
@@ -246,12 +248,21 @@ def teacher_quizzes(request, lesson_id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
-    quizzes = Quiz.objects.filter(lesson=lesson)
+    quizzes = Quiz.objects.filter(
+        lesson=lesson
+    ).prefetch_related("questions")
 
     return render(
         request,
-        "teacher_panel/quizzes.html",
-        {"lesson": lesson, "quizzes": quizzes}
+        "teacher_panel/tests.html",
+        {
+            "lesson": lesson,
+            "quizzes": quizzes,
+            "total_questions": Question.objects.filter(
+                quiz__lesson=lesson
+            ).count(),
+            "active_quizzes": quizzes.filter(is_active=True).count(),
+        }
     )
 
 
@@ -262,20 +273,20 @@ def teacher_quiz_add(request, lesson_id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
-    if request.method == "POST":
-        Quiz.objects.create(
-            lesson=lesson,
-            title=request.POST.get("title"),
-            description=request.POST.get("description", ""),
-            passing_score=request.POST.get("passing_score", 60) or 60,
-            time_limit=request.POST.get("time_limit", 30) or 30,
-        )
+    form = QuizForm(
+        request.POST if request.method == "POST" else None,
+        lesson=lesson,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        QuizService.create(form, lesson=lesson)
+        messages.success(request, "Quiz muvaffaqiyatli yaratildi.")
         return redirect("teacher_quizzes", lesson.id)
 
     return render(
         request,
         "teacher_panel/quiz_add.html",
-        {"lesson": lesson}
+        {"lesson": lesson, "form": form}
     )
 
 
