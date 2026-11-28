@@ -60,6 +60,10 @@ def chat_updates(request, lesson_id):
             user=request.user
         ).order_by('-id')
 
+    questions = questions.prefetch_related(
+        "answers__mentor__userprofile"
+    )
+
     data = []
 
     for q in questions:
@@ -67,10 +71,24 @@ def chat_updates(request, lesson_id):
         answers = []
 
         for a in q.answers.all():
+            profile = getattr(a.mentor, "userprofile", None)
+            role_labels = {
+                "teacher": "O'qituvchi",
+                "mentor": "Mentor",
+                "admin": "Administrator",
+            }
+            author_role = role_labels.get(
+                profile.role if profile else "",
+                "Javob bergan",
+            )
 
             answers.append({
 
                 'answer': a.answer,
+
+                'author_name': a.mentor.get_full_name().strip() or a.mentor.username,
+
+                'author_role': author_role,
 
                 'created_at': timezone.localtime(
                     a.created_at

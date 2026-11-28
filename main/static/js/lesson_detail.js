@@ -284,6 +284,8 @@ onclick="event.stopPropagation(); replyToQuestion(this.dataset.questionId, this.
             q.answers.forEach(a => {
 
                 const safeAnswer = escapeHtml(a.answer);
+                const safeAuthorName = escapeHtml(a.author_name);
+                const safeAuthorRole = escapeHtml(a.author_role || "Javob bergan");
                 const safeAnswerAttachment = a.attachment ? escapeHtml(a.attachment) : null;
                 const safeAnswerDate = escapeHtml(a.created_at);
 
@@ -297,6 +299,10 @@ onclick="event.stopPropagation(); replyToQuestion(this.dataset.questionId, this.
 
                     <div class="bubble mentor-bubble">
 
+                        <div class="answer-author">
+                            ${safeAuthorRole}: ${safeAuthorName}
+                        </div>
+
                         ${safeAnswer}
 
                         ${
@@ -308,7 +314,7 @@ onclick="event.stopPropagation(); replyToQuestion(this.dataset.questionId, this.
                             <a href="${safeAnswerAttachment}"
                                target="_blank">
 
-                               📎 Mentor fayli
+                               📎 Biriktirilgan faylni ochish
 
                             </a>
                             `

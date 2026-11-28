@@ -779,6 +779,13 @@ border:1px solid #ddd;
     line-height:1.6;
 }
 
+.answer-author{
+   margin-bottom:8px;
+   color:#176b36;
+   font-size:13px;
+   font-weight:700;
+}
+
 .message-date{
     margin-top:8px;
     color:#888;

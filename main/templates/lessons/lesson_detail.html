@@ -363,6 +363,19 @@ Savol-javob
 
 <div class="bubble mentor-bubble">
 
+    <div class="answer-author">
+        {% if answer.mentor.userprofile.role == "teacher" %}
+            O'qituvchi
+        {% elif answer.mentor.userprofile.role == "mentor" %}
+            Mentor
+        {% elif answer.mentor.userprofile.role == "admin" %}
+            Administrator
+        {% else %}
+            Javob bergan
+        {% endif %}:
+        {{ answer.mentor.get_full_name|default:answer.mentor.username }}
+    </div>
+
     <div class="message-text">
 
         {{ answer.answer }}
@@ -373,9 +386,10 @@ Savol-javob
 
                <a href="{{ answer.attachment.url }}"
                    target="_blank"
-                   class="mentor-file-link">
+                   class="mentor-file-link"
+                   rel="noopener">
 
-                   📎 Mentor faylini ochish
+                   📎 Biriktirilgan faylni ochish
 
                 </a>
 

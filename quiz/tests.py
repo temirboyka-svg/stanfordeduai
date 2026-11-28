@@ -17,6 +17,8 @@ class TeacherQuizCreationTests(TestCase):
         self.teacher = User.objects.create_user(
             username="quiz-teacher",
             password="test-password",
+            first_name="O'qituvchi",
+            last_name="Testov",
         )
         profile, _ = UserProfile.objects.get_or_create(
             user=self.teacher
@@ -96,7 +98,11 @@ class TeacherQuizCreationTests(TestCase):
         self.assertEqual(quiz.description, "Updated description")
 
     def test_teacher_can_view_and_answer_student_question(self):
-        student = User.objects.create_user(username="question-student")
+        student = User.objects.create_user(
+            username="question-student",
+            first_name="Ali",
+            last_name="Valiyev",
+        )
         question = LessonQuestion.objects.create(
             lesson=self.lesson,
             user=student,
@@ -122,6 +128,14 @@ class TeacherQuizCreationTests(TestCase):
             answer.answer,
             "Start by applying the first rule from the lesson.",
         )
+
+        self.client.force_login(student)
+        response = self.client.get(
+            reverse("chat_updates", args=[self.lesson.id])
+        )
+        answer_payload = response.json()["questions"][0]["answers"][0]
+        self.assertEqual(answer_payload["author_name"], "O'qituvchi Testov")
+        self.assertEqual(answer_payload["author_role"], "O'qituvchi")
 
     def test_teacher_cannot_view_or_answer_question_from_another_course(self):
         other_teacher = User.objects.create_user(
