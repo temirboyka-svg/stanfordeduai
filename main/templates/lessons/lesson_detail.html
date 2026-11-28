@@ -638,7 +638,7 @@ style="display:none;"
 <a
 href="/compiler/?lesson={{ lesson.id }}"
 target="_blank"
-class="lab-btn"
+class="lab-btn compiler-launch-link"
 onclick="setCurrentAssignment('{{ task.id }}')">
 
 🧪 Kodni sinab ko'rish
@@ -657,7 +657,7 @@ onclick="setCurrentAssignment('{{ task.id }}')">
 <a
 href="/html-compiler/?lesson={{ lesson.id }}"
 target="_blank"
-class="lab-btn">
+class="lab-btn compiler-launch-link">
 
 🌐 HTML/CSS/JS ni sinab ko'rish
 
@@ -673,7 +673,7 @@ class="lab-btn">
 href="{% url 'online_compiler' 'cpp' %}?lesson={{ lesson.id }}"
 target="_blank"
 rel="noopener noreferrer"
-class="lab-btn">
+class="lab-btn compiler-launch-link">
 ⚙️ C++ Compiler
 </a>
 {% endif %}
@@ -685,7 +685,7 @@ class="lab-btn">
 href="{% url 'online_compiler' 'java' %}?lesson={{ lesson.id }}"
 target="_blank"
 rel="noopener noreferrer"
-class="lab-btn">
+class="lab-btn compiler-launch-link">
 ☕ Java Compiler
 </a>
 {% endif %}

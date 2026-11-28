@@ -82,12 +82,47 @@ function clearUnsubmittedCode(){
     });
 }
 
+let compilerTabSwitchPending = false;
+let compilerTabSwitchTimeout;
+
+function expectCompilerTabSwitch(){
+    compilerTabSwitchPending = true;
+    window.clearTimeout(compilerTabSwitchTimeout);
+    compilerTabSwitchTimeout = window.setTimeout(function(){
+        if(!document.hidden){
+            compilerTabSwitchPending = false;
+        }
+    }, 3000);
+}
+
+function clearCodeWhenLeaving(){
+    if(!compilerTabSwitchPending){
+        clearUnsubmittedCode();
+    }
+}
+
+function resetCompilerTabSwitch(){
+    compilerTabSwitchPending = false;
+    window.clearTimeout(compilerTabSwitchTimeout);
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+    document
+    .querySelectorAll('.compiler-launch-link')
+    .forEach(function(link){
+        link.addEventListener('click', expectCompilerTabSwitch);
+    });
+});
+
 window.addEventListener('pagehide', clearUnsubmittedCode);
 window.addEventListener('pageshow', clearUnsubmittedCode);
-window.addEventListener('blur', clearUnsubmittedCode);
+window.addEventListener('blur', clearCodeWhenLeaving);
+window.addEventListener('focus', resetCompilerTabSwitch);
 document.addEventListener('visibilitychange', function(){
     if(document.hidden){
-        clearUnsubmittedCode();
+        clearCodeWhenLeaving();
+    }else{
+        resetCompilerTabSwitch();
     }
 });
 
