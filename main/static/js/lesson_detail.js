@@ -86,6 +86,26 @@ let compilerLaunchPending = false;
 let compilerWindowFocused = false;
 let compilerSessionToken = null;
 let compilerFocusStorageKey = null;
+let pendingCodeClearTimer = null;
+const compilerActivityStorageKey = 'stanford-compiler-tab-active';
+
+function cancelPendingCodeClear(){
+    window.clearTimeout(pendingCodeClearTimer);
+    pendingCodeClearTimer = null;
+}
+
+function scheduleCodeClear(){
+    cancelPendingCodeClear();
+    pendingCodeClearTimer = window.setTimeout(function(){
+        if(
+            (document.hidden || !document.hasFocus())
+            && !compilerLaunchPending
+            && !compilerWindowFocused
+        ){
+            clearUnsubmittedCode();
+        }
+    }, 1000);
+}
 
 function openCompilerWindow(event){
     const link = event.currentTarget;
@@ -109,30 +129,33 @@ function openCompilerWindow(event){
 
 function clearCodeWhenLeaving(){
     if(compilerLaunchPending || compilerWindowFocused){
+        cancelPendingCodeClear();
         return;
     }
 
-    clearUnsubmittedCode();
+    scheduleCodeClear();
 }
 
 window.addEventListener('storage', function(event){
     if(
-        !compilerFocusStorageKey
-        || event.key !== compilerFocusStorageKey
+        event.key !== compilerActivityStorageKey
+        && (
+            !compilerFocusStorageKey
+            || event.key !== compilerFocusStorageKey
+        )
     ){
         return;
     }
 
-    compilerLaunchPending = false;
     compilerWindowFocused = event.newValue === '1';
-
-    if(!compilerWindowFocused && document.hidden){
-        window.setTimeout(function(){
-            if(document.hidden && !compilerWindowFocused){
-                clearUnsubmittedCode();
-            }
-        }, 600);
+    if(compilerWindowFocused){
+        compilerLaunchPending = false;
+        cancelPendingCodeClear();
+    }else if(document.hidden || !document.hasFocus()){
+        compilerLaunchPending = false;
+        scheduleCodeClear();
     }
+
 });
 
 document.addEventListener('DOMContentLoaded', function(){
@@ -151,6 +174,7 @@ window.addEventListener('pagehide', function(){
 window.addEventListener('pageshow', function(){
     compilerLaunchPending = false;
     compilerWindowFocused = false;
+    cancelPendingCodeClear();
 });
 window.addEventListener('blur', clearCodeWhenLeaving);
 document.addEventListener('visibilitychange', function(){
@@ -159,6 +183,7 @@ document.addEventListener('visibilitychange', function(){
     }else{
         compilerLaunchPending = false;
         compilerWindowFocused = false;
+        cancelPendingCodeClear();
     }
 });
 

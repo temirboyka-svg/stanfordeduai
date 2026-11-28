@@ -2,6 +2,7 @@
     let pasteWarningTimer;
     let blurReportTimer;
     let compilerTabHasBeenFocused = false;
+    const compilerActivityStorageKey = 'stanford-compiler-tab-active';
     const compilerSessionToken = new URLSearchParams(
         window.location.search
     ).get('compiler_session');
@@ -20,11 +21,18 @@
             compilerTabHasBeenFocused = true;
         }
 
-        if(compilerFocusStorageKey && compilerTabHasBeenFocused){
+        if(compilerTabHasBeenFocused){
+            const focusValue = hasFocus ? '1' : '0';
             window.localStorage.setItem(
-                compilerFocusStorageKey,
-                hasFocus ? '1' : '0'
+                compilerActivityStorageKey,
+                focusValue
             );
+            if(compilerFocusStorageKey){
+                window.localStorage.setItem(
+                    compilerFocusStorageKey,
+                    focusValue
+                );
+            }
         }
     }
 
