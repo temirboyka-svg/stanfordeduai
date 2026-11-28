@@ -863,7 +863,11 @@ class="lab-btn">
 <textarea
 name="message"
 placeholder="Kodingizni shu yerga yozing..."
+class="code-assignment-input"
 required></textarea>
+<p class="code-paste-notice" role="status" aria-live="polite" hidden>
+    Bu maydonga nusxa ko'chirib joylash o'chirilgan. Kodni qo'lda yozing.
+</p>
 
 {% elif task.assignment_type == 'text' %}
 

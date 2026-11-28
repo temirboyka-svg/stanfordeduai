@@ -36,6 +36,45 @@ document.querySelectorAll("form").forEach(form => {
 
 });
 
+document.addEventListener('DOMContentLoaded', function(){
+    document
+    .querySelectorAll('.code-assignment-input')
+    .forEach(function(input){
+        const notice = input.parentElement.querySelector(
+            '.code-paste-notice'
+        );
+
+        function blockPaste(event){
+            event.preventDefault();
+            if(notice){
+                notice.hidden = false;
+            }
+        }
+
+        input.addEventListener('paste', blockPaste);
+        input.addEventListener('drop', blockPaste);
+        input.addEventListener('beforeinput', function(event){
+            if(
+                event.inputType === 'insertFromPaste'
+                || event.inputType === 'insertFromDrop'
+            ){
+                blockPaste(event);
+            }
+        });
+        input.addEventListener('keydown', function(event){
+            const isPasteShortcut =
+                (event.ctrlKey || event.metaKey)
+                && event.key.toLowerCase() === 'v';
+            const isShiftInsert = event.shiftKey && event.key === 'Insert';
+
+            if(isPasteShortcut || isShiftInsert){
+                blockPaste(event);
+            }
+        });
+    });
+});
+
+
 
 function setCurrentAssignment(id){
 
