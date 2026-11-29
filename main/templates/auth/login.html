@@ -13,79 +13,87 @@ content="width=device-width, initial-scale=1.0">
 <title>Tizimga kirish</title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261129-1">
 
 </head>
 
-<body>
+<body class="auth-page auth-login-page">
 
-<nav>
-
-<a href="/">Bosh sahifa</a>
-
-
+<nav class="auth-nav">
+    <a href="/" class="auth-home-link">← Bosh sahifa</a>
 </nav>
 
-<div class="card"
-style="max-width:400px;width:90%;margin:60px auto;">
+<main class="auth-layout">
+    <aside class="auth-showcase">
+        <div class="auth-brand">
+            <span class="auth-brand-mark" aria-hidden="true">S</span>
+            <span>Stanford <strong>EduAI</strong></span>
+        </div>
+        <div class="auth-showcase-copy">
+            <span class="auth-eyebrow">TA’LIM • TEXNOLOGIYA • IMKONIYAT</span>
+            <h2>Bilim sari keyingi qadamingiz shu yerdan boshlanadi.</h2>
+            <p>Kurslaringiz, darslaringiz va o‘quv natijalaringizni bir joyda davom ettiring.</p>
+        </div>
+        <div class="auth-showcase-decoration" aria-hidden="true">
+            <span></span><span></span><span></span>
+        </div>
+    </aside>
 
-<h1>Tizimga kirish</h1>
+    <section class="auth-card">
+        <div class="auth-card-heading">
+            <span class="auth-eyebrow">XUSH KELIBSIZ</span>
+            <h1>Tizimga kirish</h1>
+            <p>Akkauntingizga kirish uchun ma’lumotlaringizni kiriting.</p>
+        </div>
 
 {% if error %}
-<p style="color:#dc2626;text-align:center;margin-bottom:12px;">
+<p class="auth-error" role="alert">
     {{ error }}
 </p>
 {% endif %}
 
-<form method="POST">
+<form method="POST" class="auth-form">
 
 {% csrf_token %}
 
-<input type="text"
-name="username"
-placeholder="Foydalanuvchi nomi"
-required
-style="width:100%;padding:12px;">
+    <div class="auth-field">
+        <label for="login-username">Foydalanuvchi nomi</label>
+        <input
+            id="login-username"
+            class="auth-input"
+            type="text"
+            name="username"
+            placeholder="Foydalanuvchi nomingiz"
+            autocomplete="username"
+            required>
+    </div>
 
-<br><br>
+    <div class="auth-field">
+        <label for="login-password">Parol</label>
+        <input
+            id="login-password"
+            class="auth-input"
+            type="password"
+            name="password"
+            placeholder="Parolingiz"
+            autocomplete="current-password"
+            required>
+    </div>
 
-<input type="password"
-name="password"
-placeholder="Parolingiz"
-required
-style="width:100%;padding:12px;">
-
-<br><br>
-
-<button class="btn">
-
-Kirish
-
-</button>
+    <button class="auth-submit" type="submit">Kirish</button>
 
 </form>
 
- <p class="info-text">
+        <p class="auth-info">
+            🚀 Boshqaruv paneli va test tizimidan foydalanish uchun akkauntingizga kiring yoki yangisini yarating.
+        </p>
 
-🚀 Boshqaruv paneli va test tizimidan foydalanish uchun
-avval akkaunt yarating yoki tizimga kiring.
-
-</p>
-
-<br>
-
-<p style="text-align:center;">
-
-Akkauntingiz yo‘qmi?
-
-<a href="/register/" class="btn">
-
-Ro‘yxatdan o‘tish
-
-</a>
-
-</p>
-
-</div>
+        <p class="auth-switch">
+            Akkauntingiz yo‘qmi?
+            <a href="/register/">Ro‘yxatdan o‘tish</a>
+        </p>
+    </section>
+</main>
 
 </body>
 </html>

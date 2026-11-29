@@ -13,101 +13,120 @@ content="width=device-width, initial-scale=1.0">
 <title>Ro'yxatdan o'tish</title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261129-1">
 
 </head>
 
-<body>
+<body class="auth-page auth-register-page">
 
-<nav>
-
-<a href="/">Bosh sahifa</a>
-
-<a href="/login/">Tizimga kirish</a>
-
+<nav class="auth-nav">
+    <a href="/" class="auth-home-link">← Bosh sahifa</a>
+    <a href="/login/" class="auth-nav-login">Tizimga kirish</a>
 </nav>
 
-<div class="card"
-style="max-width:400px;width:90%;margin:60px auto;">
+<main class="auth-layout">
+    <aside class="auth-showcase">
+        <div class="auth-brand">
+            <span class="auth-brand-mark" aria-hidden="true">S</span>
+            <span>Stanford <strong>EduAI</strong></span>
+        </div>
+        <div class="auth-showcase-copy">
+            <span class="auth-eyebrow">YANGI IMKONIYATLAR</span>
+            <h2>O‘rganishni boshlash uchun akkaunt yarating.</h2>
+            <p>Ro‘yxatdan o‘ting va o‘quv materiallari hamda interaktiv imkoniyatlardan foydalaning.</p>
+        </div>
+        <div class="auth-showcase-decoration" aria-hidden="true">
+            <span></span><span></span><span></span>
+        </div>
+    </aside>
 
-<h1>Ro‘yxatdan o‘tish</h1>
+    <section class="auth-card">
+        <div class="auth-card-heading">
+            <span class="auth-eyebrow">BIR NECHA QADAMDA</span>
+            <h1>Ro‘yxatdan o‘tish</h1>
+            <p>Akkaunt yaratish uchun ma’lumotlaringizni kiriting.</p>
+        </div>
 
 {% if error %}
-
-<p style="color:red;text-align:center;">
-
-{{ error }}
-
+<p class="auth-error" role="alert">
+    {{ error }}
 </p>
-
 {% endif %}
 
-<form method="POST">
+<form method="POST" class="auth-form auth-register-form">
 
 {% csrf_token %}
 
-<input type="text"
-name="username"
-placeholder="Foydalanuvchi nomi"
-required
-style="width:100%;padding:12px;">
+    <div class="auth-field auth-field-full">
+        <label for="register-username">Foydalanuvchi nomi</label>
+        <input
+            id="register-username"
+            class="auth-input"
+            type="text"
+            name="username"
+            placeholder="Foydalanuvchi nomi"
+            autocomplete="username"
+            required>
+    </div>
 
-<br><br>
+    <div class="auth-field auth-field-full">
+        <label for="register-email">Email manzili</label>
+        <input
+            id="register-email"
+            class="auth-input"
+            type="email"
+            name="email"
+            placeholder="Email manzilingiz"
+            autocomplete="email"
+            required>
+    </div>
 
-<input type="email"
-name="email"
-placeholder="Email manzilingiz"
-required
-style="width:100%;padding:12px;">
+    <div class="auth-field">
+        <label for="register-first-name">Ism</label>
+        <input
+            id="register-first-name"
+            class="auth-input"
+            type="text"
+            name="first_name"
+            placeholder="Ismingiz"
+            autocomplete="given-name"
+            required>
+    </div>
 
-<br><br>
+    <div class="auth-field">
+        <label for="register-last-name">Familiya</label>
+        <input
+            id="register-last-name"
+            class="auth-input"
+            type="text"
+            name="last_name"
+            placeholder="Familiyangiz"
+            autocomplete="family-name"
+            required>
+    </div>
 
-<input type="text"
-name="first_name"
-placeholder="Ismingiz"
-required
-style="width:100%;padding:12px;">
+    <div class="auth-field auth-field-full">
+        <label for="register-password">Parol</label>
+        <input
+            id="register-password"
+            class="auth-input"
+            type="password"
+            name="password"
+            placeholder="Parol yarating"
+            autocomplete="new-password"
+            required>
+    </div>
 
-<br><br>
-
-<input type="text"
-name="last_name"
-placeholder="Familiyangiz"
-required
-style="width:100%;padding:12px;">
-
-<br><br>
-
-<input type="password"
-name="password"
-placeholder="Parolingiz"
-required
-style="width:100%;padding:12px;">
-
-<br><br>
-
-<button class="btn">
-
-Ro‘yxatdan o‘tish
-
-</button>
+    <button class="auth-submit auth-field-full" type="submit">Ro‘yxatdan o‘tish</button>
 
 </form>
 
-<br>
-
-<p style="text-align:center;">
-
-Akkauntingiz bormi?
-
-<a href="/login/">
-
-Tizimga kirish
-
-</a>
-
-</p>
-
-</div>
+        <p class="auth-switch">
+            Akkauntingiz bormi?
+            <a href="/login/">Tizimga kirish</a>
+        </p>
+    </section>
+</main>
 
 </body>
 </html>
