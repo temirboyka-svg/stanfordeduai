@@ -296,3 +296,25 @@ font-size:18px;
 border-radius:12px;
 
 }
+
+.lesson-notices{
+    margin:16px 0;
+    padding:12px 16px;
+    border-radius:10px;
+    background:#eff6ff;
+    color:#1e3a8a;
+}
+
+.ai-assignment-feedback{
+    margin-top:16px;
+    padding:16px;
+    border:1px solid #bfdbfe;
+    border-radius:12px;
+    background:#eff6ff;
+}
+
+.ai-assignment-feedback h4,
+.ai-assignment-feedback h5{
+    margin-top:0;
+    color:#1e40af;
+}

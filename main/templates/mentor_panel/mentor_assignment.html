@@ -12,6 +12,12 @@
 
 </h1>
 
+{% if messages %}
+{% for message in messages %}
+<p role="alert">{{ message }}</p>
+{% endfor %}
+{% endif %}
+
 <hr>
 
 <p>
@@ -62,6 +68,26 @@ class="btn btn-info">
 
 <hr>
 
+{% if submission.ai_graded_at %}
+<div class="alert alert-info">
+    <h3>AI baholashi: {{ submission.ai_score }}/5</h3>
+    <p>{{ submission.ai_feedback|linebreaksbr }}</p>
+    {% if submission.ai_resources %}
+    <h4>Tavsiya etilgan manbalar</h4>
+    <ul>
+        {% for resource in submission.ai_resources %}
+        <li>
+            <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                {{ resource.title }}
+            </a>
+            {% if resource.reason %} — {{ resource.reason }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endif %}
+
 <form method="post">
 
 {% csrf_token %}
@@ -77,6 +103,8 @@ Ball
 <input
 type="number"
 name="score"
+min="0"
+max="5"
 class="form-control"
 required>
 

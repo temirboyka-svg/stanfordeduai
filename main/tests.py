@@ -365,6 +365,139 @@ class AdminStudentCountTests(TestCase):
             ).exists()
         )
 
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("main.services.ai_assignment_grader.requests.post")
+    @patch(
+        "main.views.assignment_views.requires_video_completion",
+        return_value=False,
+    )
+    def test_assignment_submission_is_immediately_ai_graded(
+        self,
+        _requires_video_completion,
+        post,
+    ):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="",
+        )
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title="Variables",
+            description="Explain a Python variable.",
+            assignment_type="text",
+        )
+        generated_result = {
+            "score": 4,
+            "feedback": "Javobingiz asosan to‘g‘ri.",
+            "misunderstood": ["Qiymat va o‘zgaruvchi nomini farqlang."],
+            "resources": [{
+                "title": "Python tutorial",
+                "url": "https://docs.python.org/3/tutorial/",
+                "reason": "O‘zgaruvchilarni chuqurroq o‘rganish uchun.",
+            }],
+        }
+        api_response = Mock()
+        api_response.status_code = 200
+        api_response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps(generated_result),
+                },
+            }],
+        }
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse("add_assignment_submission", args=[assignment.id]),
+            {"message": "A variable stores a value."},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("lesson_detail", args=[lesson.id]),
+        )
+        submission = AssignmentSubmission.objects.get(
+            assignment=assignment,
+            student=self.student,
+        )
+        self.assertEqual(submission.ai_score, 4)
+        self.assertEqual(submission.score, 4)
+        self.assertEqual(submission.status, "checked")
+        self.assertIsNotNone(submission.ai_graded_at)
+        self.assertIn("Qiymat va o‘zgaruvchi nomini farqlang.", submission.ai_feedback)
+        self.assertEqual(
+            submission.ai_resources[0]["url"],
+            "https://docs.python.org/3/tutorial/",
+        )
+        request_payload = post.call_args.kwargs["json"]
+        self.assertEqual(request_payload["model"], "test-model")
+        self.assertIn("A variable stores a value.", request_payload["messages"][1]["content"])
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("main.services.ai_assignment_grader.requests.post")
+    @patch(
+        "main.views.assignment_views.requires_video_completion",
+        return_value=False,
+    )
+    def test_submission_is_kept_for_teacher_if_ai_service_fails(
+        self,
+        _requires_video_completion,
+        post,
+    ):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="",
+        )
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title="Variables",
+            description="Explain a Python variable.",
+            assignment_type="text",
+        )
+        api_response = Mock()
+        api_response.status_code = 402
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse("add_assignment_submission", args=[assignment.id]),
+            {"message": "A variable stores a value."},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("lesson_detail", args=[lesson.id]),
+        )
+        submission = AssignmentSubmission.objects.get(
+            assignment=assignment,
+            student=self.student,
+        )
+        self.assertEqual(submission.status, "pending")
+        self.assertIsNone(submission.ai_score)
+
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
 

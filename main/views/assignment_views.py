@@ -1,5 +1,8 @@
+import logging
+
 from .common import *
 from django.contrib import messages
+from django.utils import timezone
 from main.video_utils import (
     requires_video_completion,
     video_completion_session_key,
@@ -11,6 +14,22 @@ from main.permissions import (
     owns_course_or_superuser,
 )
 from main.telegram_utils import send_telegram_message_to_user
+from main.services.ai_assignment_grader import (
+    AIAssignmentGradingError,
+    AIAssignmentInputError,
+    grade_assignment_submission,
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+def _validated_assignment_score(value):
+    try:
+        score = int(value)
+    except (TypeError, ValueError):
+        return None
+    return score if 0 <= score <= 5 else None
 
 
 def _video_completion_redirect(request, lesson):
@@ -46,12 +65,59 @@ def add_assignment_submission(request, assignment_id):
         return redirect('lesson_detail', lesson_id=assignment.lesson.id)
 
     if request.method == "POST":
-        AssignmentService.submit_assignment(
+        message = (request.POST.get("message") or "").strip()
+        attachment = request.FILES.get("attachment")
+        if not message and not attachment:
+            messages.error(request, "Javob matnini yoki faylni yuboring.")
+            return redirect('lesson_detail', lesson_id=assignment.lesson.id)
+
+        submission = AssignmentService.submit_assignment(
             assignment=assignment,
             student=request.user,
-            message=request.POST.get("message"),
-            attachment=request.FILES.get("attachment"),
+            message=message,
+            attachment=attachment,
         )
+        try:
+            result = grade_assignment_submission(submission)
+        except AIAssignmentInputError as exc:
+            logger.info(
+                "AI could not read submission %s: %s",
+                submission.id,
+                exc,
+            )
+            messages.warning(
+                request,
+                f"Vazifa qabul qilindi. {exc} O‘qituvchi tekshiradi.",
+            )
+        except AIAssignmentGradingError as exc:
+            logger.warning(
+                "AI grading unavailable for submission %s: %s",
+                submission.id,
+                exc,
+            )
+            messages.warning(
+                request,
+                f"Vazifa saqlandi, ammo {exc} O‘qituvchi tekshiradi.",
+            )
+        else:
+            submission.ai_score = result["score"]
+            submission.score = result["score"]
+            submission.ai_feedback = result["feedback"]
+            submission.ai_resources = result["resources"]
+            submission.ai_graded_at = timezone.now()
+            submission.status = "checked"
+            submission.save(update_fields=[
+                "ai_score",
+                "score",
+                "ai_feedback",
+                "ai_resources",
+                "ai_graded_at",
+                "status",
+            ])
+            messages.success(
+                request,
+                "Vazifangiz AI tomonidan baholandi. Natija quyida ko‘rsatilgan.",
+            )
 
     return redirect('lesson_detail', lesson_id=assignment.lesson.id)
 
@@ -62,10 +128,13 @@ def add_assignment_reply(request, submission_id):
     submission = get_object_or_404(AssignmentSubmission, id=submission_id)
 
     if request.method == "POST":
-        try:
-            score = int(request.POST.get('score', 0))
-        except (TypeError, ValueError):
-            score = 0
+        score = _validated_assignment_score(request.POST.get('score'))
+        if score is None:
+            messages.error(request, "Ball 0 dan 5 gacha bo‘lishi kerak.")
+            return redirect(
+                'lesson_detail',
+                lesson_id=submission.assignment.lesson.id,
+            )
 
         AssignmentReply.objects.create(
             submission=submission,
@@ -233,10 +302,10 @@ def mentor_assignment(request, id):
             return redirect('mentor_assignments')
 
     if request.method == 'POST':
-        try:
-            score = int(request.POST.get('score', 0))
-        except (TypeError, ValueError):
-            score = 0
+        score = _validated_assignment_score(request.POST.get('score'))
+        if score is None:
+            messages.error(request, "Ball 0 dan 5 gacha bo‘lishi kerak.")
+            return redirect('mentor_assignment', submission.id)
 
         message = request.POST.get('message', '')
 
@@ -368,10 +437,11 @@ def teacher_check_submission(request, id):
         return redirect('/')
 
     if request.method == 'POST':
-        try:
-            submission.score = int(request.POST.get('score', 0))
-        except (TypeError, ValueError):
-            submission.score = 0
+        score = _validated_assignment_score(request.POST.get('score'))
+        if score is None:
+            messages.error(request, "Ball 0 dan 5 gacha bo‘lishi kerak.")
+            return redirect('teacher_check_submission', submission.id)
+        submission.score = score
         submission.status = 'checked'
         submission.save()
 

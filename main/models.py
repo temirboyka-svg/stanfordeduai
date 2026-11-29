@@ -532,6 +532,26 @@ class AssignmentSubmission(models.Model):
         default=0
     )
 
+    ai_score = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    ai_feedback = models.TextField(
+        blank=True,
+        default="",
+    )
+
+    ai_resources = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    ai_graded_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     STATUS_CHOICES = (
 
 

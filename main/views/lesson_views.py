@@ -199,7 +199,15 @@ def lesson_detail_view(request, lesson_id):
         flat=True
     )
 
-    if is_mentor(request.user):
+    if (
+        request.user.is_superuser
+        or is_admin(request.user)
+        or is_teacher(request.user)
+    ):
+        submissions = AssignmentSubmission.objects.filter(
+            assignment__lesson=lesson
+        ).order_by('created_at')
+    elif is_mentor(request.user):
 
         student_ids = MentorStudent.objects.filter(
 
@@ -228,13 +236,10 @@ def lesson_detail_view(request, lesson_id):
     else:
 
         submissions = AssignmentSubmission.objects.filter(
-
-            assignment__lesson=lesson
-
+            assignment__lesson=lesson,
+            student=request.user,
         ).order_by(
-
             'created_at'
-
         )
 
 

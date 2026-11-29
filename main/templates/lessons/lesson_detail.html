@@ -17,7 +17,7 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261129-1">
 
 </head>
 
@@ -47,6 +47,14 @@ Boshqaruv paneliga qaytish
 {{ lesson.title }}
 
 </h1>
+
+{% if messages %}
+<div class="lesson-notices" role="status" aria-live="polite">
+    {% for message in messages %}
+    <p>{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}
 
 <div class="video-box">
 
@@ -866,6 +874,31 @@ class="lab-btn compiler-launch-link">
 
     {{ s.get_status_display }}
 
+    {% if s.student_id == request.user.id %}
+        {% if s.ai_graded_at %}
+        <section class="ai-assignment-feedback" aria-live="polite">
+            <h4>🤖 AI baholashi: {{ s.ai_score }}/5</h4>
+            <p>{{ s.ai_feedback|linebreaksbr }}</p>
+            {% if s.ai_resources %}
+            <h5>Qo‘shimcha o‘rganish uchun manbalar</h5>
+            <ul>
+                {% for resource in s.ai_resources %}
+                <li>
+                    <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                        {{ resource.title }}
+                    </a>
+                    {% if resource.reason %} — {{ resource.reason }}{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <small>AI bahosi dastlabki tahlil hisoblanadi; o‘qituvchi bahoni ko‘rib chiqishi mumkin.</small>
+        </section>
+        {% elif s.status == 'pending' %}
+        <p>AI hozircha baholay olmadi. O‘qituvchi vazifani tekshiradi.</p>
+        {% endif %}
+    {% endif %}
+
 </div>
 
 
@@ -885,6 +918,11 @@ class="lab-btn compiler-launch-link">
       action="{% url 'add_assignment_submission' task.id %}">
 
 {% csrf_token %}
+
+<p>
+    Yuborilgan javob AI tomonidan tekshirilishi uchun OpenRouter xizmatiga uzatiladi.
+    Javobga maxfiy yoki shaxsiy ma’lumot kiritmang.
+</p>
 
 {% if task.assignment_type == 'code' %}
 
@@ -910,6 +948,9 @@ required></textarea>
 type="file"
 name="attachment"
 required>
+<small>
+AI rasm va matn/kod fayllarini tekshiradi; boshqa formatlarni o‘qituvchi ko‘rib chiqadi.
+</small>
 
 {% endif %}
 

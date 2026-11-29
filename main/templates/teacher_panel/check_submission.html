@@ -6,6 +6,12 @@
 
 <h1>📋 Vazifani tekshirish</h1>
 
+{% if messages %}
+{% for message in messages %}
+<p role="alert">{{ message }}</p>
+{% endfor %}
+{% endif %}
+
 <p>
 
 <b>Talaba:</b>
@@ -47,6 +53,26 @@ class="btn">
 
 <hr>
 
+{% if submission.ai_graded_at %}
+<section class="card mb-3">
+    <h2>AI baholashi: {{ submission.ai_score }}/5</h2>
+    <p>{{ submission.ai_feedback|linebreaksbr }}</p>
+    {% if submission.ai_resources %}
+    <h3>Tavsiya etilgan manbalar</h3>
+    <ul>
+        {% for resource in submission.ai_resources %}
+        <li>
+            <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                {{ resource.title }}
+            </a>
+            {% if resource.reason %} — {{ resource.reason }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% endif %}
+
 <form method="post">
 
 {% csrf_token %}
@@ -56,6 +82,8 @@ class="btn">
 <input
 type="number"
 name="score"
+min="0"
+max="5"
 value="{{ submission.score }}"
 class="form-control">
 
