@@ -104,12 +104,13 @@ def lesson_detail_view(request, lesson_id):
     video_url = lesson.video_url
 
     if video_id:
+        lock_video_seeking = video_completion_required
         embed_params = {
-            "controls": "0" if enforce_video_watch else "1",
+            "controls": "0" if lock_video_seeking else "1",
             "playsinline": "1",
             "rel": "0",
         }
-        if enforce_video_watch:
+        if lock_video_seeking:
             embed_params.update({
                 "disablekb": "1",
                 "enablejsapi": "1",
@@ -271,6 +272,7 @@ def lesson_detail_view(request, lesson_id):
             'lesson': lesson,
             'video_url': video_url,
             'is_youtube_video': is_youtube_video,
+            'video_completion_required': video_completion_required,
             'video_completed': video_completed,
             'enforce_video_watch': enforce_video_watch,
             'questions': questions,

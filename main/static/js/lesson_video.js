@@ -41,9 +41,13 @@
         }
 
         const form = document.getElementById('video-completion-form');
+        if(!form){
+            return;
+        }
+
         const status = document.getElementById('video-watch-status');
-        const csrfInput = form && form.querySelector('[name=csrfmiddlewaretoken]');
-        if(!form || !csrfInput || !form.dataset.completionUrl){
+        const csrfInput = form.querySelector('[name=csrfmiddlewaretoken]');
+        if(!csrfInput || !form.dataset.completionUrl){
             console.error('Video completion form is unavailable.');
             return;
         }

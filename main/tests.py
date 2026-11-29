@@ -271,6 +271,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertFalse(response.context['video_completed'])
         self.assertTrue(response.context['enforce_video_watch'])
+        self.assertContains(response, 'data-video-gated disabled')
 
         response = self.client.post(
             reverse('mark_lesson_video_completed', args=[lesson.id])
@@ -283,8 +284,11 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertTrue(response.context['video_completed'])
         self.assertFalse(response.context['enforce_video_watch'])
-        self.assertContains(response, 'controls=1')
-        self.assertNotContains(response, 'js/lesson_video.js')
+        self.assertNotContains(response, 'data-video-gated disabled')
+        self.assertTrue(response.context['video_completion_required'])
+        self.assertContains(response, 'controls=0')
+        self.assertContains(response, 'disablekb=1')
+        self.assertContains(response, 'js/lesson_video.js')
 
     def test_quiz_cannot_start_before_video_completion(self):
         self.client.force_login(self.student)

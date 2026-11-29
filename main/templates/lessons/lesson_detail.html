@@ -57,7 +57,7 @@ Boshqaruv paneliga qaytish
     height="500"
     src="{{ video_url }}"
     title="YouTube video player"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share"
     referrerpolicy="strict-origin-when-cross-origin"
     allowfullscreen>
 </iframe>
@@ -279,7 +279,7 @@ class="tab-btn">
     id="assignments-tab-button"
     data-tab-target="assignments"
     class="tab-btn"
-    {% if enforce_video_watch %}disabled aria-disabled="true"{% endif %}>
+    {% if enforce_video_watch %}data-video-gated disabled aria-disabled="true"{% endif %}>
 
 Vazifalar
 
@@ -1159,8 +1159,8 @@ const LESSON_ID = "{{ lesson.id }}";
 </script>
 
 <script src="{% static 'js/lesson_detail.js' %}?v=20261129-4"></script>
-{% if enforce_video_watch %}
-<script src="{% static 'js/lesson_video.js' %}?v=20261129-3"></script>
+{% if video_completion_required %}
+<script src="{% static 'js/lesson_video.js' %}?v=20261129-4"></script>
 {% endif %}
 
 
