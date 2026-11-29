@@ -551,19 +551,32 @@ function replyToQuestion(id, text){
 
 function showTab(tabId){
 
-    document
-    .querySelectorAll('.tab-content')
-    .forEach(function(tab){
+    const target = document.getElementById(tabId);
+    if(!target){
+        return;
+    }
+
+    document.querySelectorAll('.tab-content').forEach(function(tab){
+        tab.hidden = true;
         tab.style.display = 'none';
     });
 
-    const target =
-    document.getElementById(tabId);
+    target.hidden = false;
+    target.style.display = 'block';
 
-    if(target){
-        target.style.display = 'block';
-    }
+    document.querySelectorAll('.tab-btn[data-tab-target]').forEach(function(button){
+        button.setAttribute(
+            'aria-selected',
+            button.dataset.tabTarget === tabId ? 'true' : 'false'
+        );
+    });
 }
+
+document.querySelectorAll('.tab-btn[data-tab-target]').forEach(function(button){
+    button.addEventListener('click', function(){
+        showTab(button.dataset.tabTarget);
+    });
+});
 
 
 function toggleContent(){

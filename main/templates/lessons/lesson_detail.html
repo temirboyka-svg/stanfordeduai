@@ -16,7 +16,7 @@ content="width=device-width, initial-scale=1.0">
 
 </title>
 
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
 <link rel="stylesheet" href="{% static 'css/lessondetail.css' %}">
 
 </head>
@@ -242,7 +242,7 @@ Boshqaruv paneliga qaytish
 <div class="lesson-tabs">
 
 
-<button onclick="showTab('materials')"
+<button type="button" data-tab-target="materials"
 class="tab-btn">
 
 Qo'llanmalar
@@ -264,7 +264,7 @@ class="tab-btn">
 {% endif %}
 
 
-<button onclick="showTab('chatbot')"
+<button type="button" data-tab-target="chatbot"
 class="tab-btn">
 
 🤖 AI Yordamchi
@@ -275,8 +275,9 @@ class="tab-btn">
 
 
 <button
+    type="button"
     id="assignments-tab-button"
-    onclick="showTab('assignments')"
+    data-tab-target="assignments"
     class="tab-btn"
     {% if enforce_video_watch %}disabled aria-disabled="true"{% endif %}>
 
@@ -285,7 +286,7 @@ Vazifalar
 </button>
 
 
-<button onclick="showTab('questions')"
+<button type="button" data-tab-target="questions"
 class="tab-btn">
 
 Savol-javob
@@ -307,7 +308,7 @@ Savol-javob
 </div>
 
 
-<div id="questions" class="tab-content">
+<div id="questions" class="tab-content" style="display:none;">
 
 <div class="chat-container" id="chat-container">
 
@@ -1157,7 +1158,7 @@ const USER_ROLE = "{{ request.user.userprofile.role }}";
 const LESSON_ID = "{{ lesson.id }}";
 </script>
 
-<script src="{% static 'js/lesson_detail.js' %}?v=20261129-3"></script>
+<script src="{% static 'js/lesson_detail.js' %}?v=20261129-4"></script>
 {% if enforce_video_watch %}
 <script src="{% static 'js/lesson_video.js' %}?v=20261129-3"></script>
 {% endif %}

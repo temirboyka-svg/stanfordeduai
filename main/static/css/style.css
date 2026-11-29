@@ -730,6 +730,13 @@ background:#0056b3;
 
 }
 
+.tab-btn:disabled{
+
+opacity:.55;
+cursor:not-allowed;
+
+}
+
 .card-box{
 
 background:#f8f9fa;
