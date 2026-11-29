@@ -524,6 +524,11 @@ class AdminStudentCountTests(TestCase):
             reverse("generate_ai_assignment"),
         )
         self.assertContains(response, 'data-ai-level-preference')
+        self.assertContains(response, 'data-ai-question-count')
+        self.assertContains(
+            response,
+            "/static/js/ai_assignment_generator.js?v=2",
+        )
 
     @override_settings(
         OPENROUTER_API_KEY="test-key",
@@ -550,7 +555,12 @@ class AdminStudentCountTests(TestCase):
                 "message": {
                     "content": json.dumps({
                         "title": "Juft sonlar yig‘indisi",
-                        "description": "For sikli yordamida juft sonlar yig‘indisini hisoblang.",
+                        "instructions": "Har bir masala uchun Python’dan foydalaning.",
+                        "problems": [
+                            "1 dan 10 gacha juft sonlar yig‘indisini toping.",
+                            "1 dan 20 gacha toq sonlar sonini hisoblang.",
+                        ],
+                        "rubric": "Har bir masala uchun 2.5 ball.",
                         "assignment_type": "code",
                         "level": "medium",
                     }),
@@ -565,6 +575,7 @@ class AdminStudentCountTests(TestCase):
             data=json.dumps({
                 "lesson_id": lesson.id,
                 "topic": "For siklida juft sonlar",
+                "question_count": 2,
                 "level_preference": "auto",
                 "score": 5,
                 "draft_title": "Juft sonlar",
@@ -577,6 +588,10 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.json()["assignment"]["assignment_type"], "code")
         self.assertEqual(response.json()["assignment"]["level"], "medium")
         self.assertEqual(response.json()["assignment"]["score"], 5)
+        self.assertEqual(response.json()["assignment"]["question_count"], 2)
+        description = response.json()["assignment"]["description"]
+        self.assertIn("1. 1 dan 10 gacha juft sonlar", description)
+        self.assertIn("2. 1 dan 20 gacha toq sonlar", description)
         self.assertEqual(
             post.call_args.kwargs["json"]["model"],
             "test-model",
@@ -587,6 +602,14 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertIn(
             "For siklini ishlating.",
+            post.call_args.kwargs["json"]["messages"][1]["content"],
+        )
+        self.assertIn(
+            "Aynan 2 ta mustaqil masala yoki savol tuz.",
+            post.call_args.kwargs["json"]["messages"][1]["content"],
+        )
+        self.assertIn(
+            '"problems":["1-masala yoki savol","2-masala yoki savol"]',
             post.call_args.kwargs["json"]["messages"][1]["content"],
         )
 

@@ -16,6 +16,7 @@ def generate_assignment(
     topic,
     level_preference,
     score,
+    question_count=1,
     draft_title="",
     draft_description="",
 ):
@@ -31,10 +32,17 @@ def generate_assignment(
         "medium": "Topshiriqni o‘rtacha tajribadagi o‘quvchilar uchun tuz.",
         "hard": "Topshiriqni chuqur fikrlash va mustaqil yechim talab qiladigan qiyin darajada tuz.",
     }
+    problems_example = json.dumps(
+        [
+            f"{index}-masala yoki savol"
+            for index in range(1, question_count + 1)
+        ],
+        ensure_ascii=False,
+    )
     prompt = (
-        "O‘qituvchi uchun bitta aniq, amalda bajariladigan o‘zbekcha vazifa "
-        "yarat. Vazifa dars mavzusi va berilgan ko‘rsatmaga mos bo‘lsin, "
-        "noaniq umumiy topshiriq bo‘lmasin.\n"
+        "O‘qituvchi uchun aniq, amalda bajariladigan o‘zbekcha vazifa yarat. "
+        "Vazifa dars mavzusi va berilgan ko‘rsatmaga mos bo‘lsin, noaniq "
+        "umumiy topshiriq bo‘lmasin.\n"
         f"Kurs: {lesson.course.title}\n"
         f"Dars: {lesson.title}\n"
         f"Dars mazmuni: {(lesson.content or '')[:5000]}\n"
@@ -42,25 +50,31 @@ def generate_assignment(
         f"O‘qituvchi kiritgan nom uchun yo‘nalish: {draft_title or 'berilmagan'}\n"
         "O‘qituvchi kiritgan tavsif uchun yo‘nalish: "
         f"{draft_description or 'berilmagan'}\n"
+        f"Aynan {question_count} ta mustaqil masala yoki savol tuz. "
+        "Kam ham, ko‘p ham bo‘lmasin. Har bir masala alohida, aniq va "
+        "bajariladigan bo‘lsin; savollarni instructions yoki rubric ichida "
+        "takrorlama.\n"
         f"Vazifa eng ko‘pi bilan {score} ball bilan baholanadi.\n"
         f"Qiyinlik talabi: {level_instructions[level_preference]}\n\n"
         "Vazifa turini o‘zing tanla: dastur yozish yoki kodni tuzatish talab "
         "qilinsa `code`; yozma tushuntirish, hisoblash yoki savolga javob "
         "kerak bo‘lsa `text`; topshiriqning natijasi alohida hujjat/rasm/"
         "matn-kod fayli sifatida topshirilishi zarur bo‘lsagina `file` tanla. "
-        "Kod vazifasida talablar, shartlar va tekshiriladigan natijalarni "
-        "aniq yoz. Matnli vazifada savollar yoki bajariladigan bosqichlarni "
-        "aniq bandla. Tavsifda kutiladigan natija va jami ko‘rsatilgan ballga "
-        "mos, bandlari yig‘indisi aynan shu ballga teng baholash mezonini "
-        "ham yoz. Fayl turi haqiqatan zarur bo‘lgandagina `file` tanla; "
+        "instructions maydonida umumiy ko‘rsatmalarni, problems massivida "
+        "so‘ralgan sondagi masalalarni, rubric maydonida esa ballari yig‘indisi "
+        "aynan maksimal ballga teng mezonni ber. Fayl turi haqiqatan zarur "
+        "bo‘lgandagina `file` tanla; "
         "topshiriladigan fayl tarkibi va formatini aniq ko‘rsat. Avtomatik "
         "AI tekshiruvi matn/kod fayllari va JPG/PNG/WEBP rasmlarni o‘qiy oladi; "
         "boshqa fayl turlarini o‘qituvchi ko‘rib chiqadi.\n"
         "Qiyinlik qiymati `easy`, `medium` yoki `hard` bo‘lsin. Agar "
         "o‘qituvchi aniq qiyinlik tanlagan bo‘lsa, boshqa darajani qaytarma.\n\n"
-        "Faqat quyidagi JSON obyektini qaytar:\n"
+        "Faqat quyidagi JSON obyektini qaytar; problems massivida aynan "
+        f"{question_count} ta matn bo‘lsin:\n"
         '{"title":"qisqa va aniq vazifa nomi",'
-        '"description":"o‘quvchi bajarishi kerak bo‘lgan to‘liq topshiriq",'
+        '"instructions":"umumiy ko‘rsatmalar",'
+        f'"problems":{problems_example},'
+        '"rubric":"ballar bo‘yicha baholash mezoni",'
         '"assignment_type":"code","level":"medium"}'
     )
 
@@ -79,7 +93,7 @@ def generate_assignment(
                     "OPENROUTER_MODEL",
                     "google/gemini-2.5-flash",
                 ),
-                "max_tokens": 1200,
+                "max_tokens": 3000,
                 "messages": [
                     {
                         "role": "system",
@@ -158,7 +172,9 @@ def generate_assignment(
         )
 
     title = result.get("title")
-    description = result.get("description")
+    instructions = result.get("instructions")
+    problems = result.get("problems")
+    rubric = result.get("rubric")
     assignment_type = result.get("assignment_type")
     level = result.get("level")
     valid_types = {value for value, _ in Assignment.ASSIGNMENT_TYPES}
@@ -166,13 +182,26 @@ def generate_assignment(
 
     if not isinstance(title, str) or not title.strip() or len(title.strip()) > 255:
         raise AIAssignmentGenerationError("AI vazifa nomini to‘g‘ri yaratmadi.")
+    if not isinstance(instructions, str) or not instructions.strip():
+        raise AIAssignmentGenerationError(
+            "AI vazifa ko‘rsatmalarini to‘g‘ri yaratmadi."
+        )
     if (
-        not isinstance(description, str)
-        or not description.strip()
-        or len(description.strip()) > 10000
+        not isinstance(problems, list)
+        or len(problems) != question_count
+        or any(
+            not isinstance(problem, str)
+            or not problem.strip()
+            or len(problem.strip()) > 2000
+            for problem in problems
+        )
     ):
         raise AIAssignmentGenerationError(
-            "AI vazifa tavsifini to‘g‘ri yaratmadi."
+            f"AI aynan {question_count} ta masala yaratmadi. Qayta urinib ko‘ring."
+        )
+    if not isinstance(rubric, str) or not rubric.strip():
+        raise AIAssignmentGenerationError(
+            "AI baholash mezonini to‘g‘ri yaratmadi."
         )
     if not isinstance(assignment_type, str) or assignment_type not in valid_types:
         raise AIAssignmentGenerationError(
@@ -185,10 +214,24 @@ def generate_assignment(
             "AI qiyinlik darajasini to‘g‘ri tanlamadi."
         )
 
+    description = (
+        f"{instructions.strip()}\n\n"
+        + "\n".join(
+            f"{index}. {problem.strip()}"
+            for index, problem in enumerate(problems, start=1)
+        )
+        + f"\n\nBaholash mezoni: {rubric.strip()}"
+    )
+    if len(description) > 10000:
+        raise AIAssignmentGenerationError(
+            "AI yaratgan vazifa tavsifi juda uzun. Qayta urinib ko‘ring."
+        )
+
     return {
         "title": title.strip(),
-        "description": description.strip(),
+        "description": description,
         "assignment_type": assignment_type,
         "level": level,
         "score": score,
+        "question_count": question_count,
     }

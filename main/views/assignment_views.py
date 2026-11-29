@@ -74,6 +74,7 @@ def generate_ai_assignment(request):
     topic = request_data.get("topic")
     level_preference = request_data.get("level_preference")
     score = request_data.get("score")
+    question_count = request_data.get("question_count")
     draft_title = request_data.get("draft_title", "")
     draft_description = request_data.get("draft_description", "")
     if type(lesson_id) is not int:
@@ -100,6 +101,14 @@ def generate_ai_assignment(request):
     if type(score) is not int or not 1 <= score <= 5:
         return JsonResponse(
             {"success": False, "error": "Ball 1 dan 5 gacha bo‘lishi kerak."},
+            status=400,
+        )
+    if type(question_count) is not int or not 1 <= question_count <= 10:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Masalalar soni 1 dan 10 gacha bo‘lishi kerak.",
+            },
             status=400,
         )
     if (
@@ -140,6 +149,7 @@ def generate_ai_assignment(request):
             topic=topic.strip(),
             level_preference=level_preference,
             score=score,
+            question_count=question_count,
             draft_title=draft_title.strip(),
             draft_description=draft_description.strip(),
         )

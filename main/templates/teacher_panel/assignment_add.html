@@ -39,6 +39,14 @@
             maxlength="500"
             data-ai-topic
             placeholder="Masalan: Python’da for sikli orqali 1 dan 20 gacha bo‘lgan juft sonlar yig‘indisini topish"></textarea>
+        <label for="ai-assignment-question-count">Masalalar / savollar soni (1–10)</label>
+        <input
+            id="ai-assignment-question-count"
+            type="number"
+            min="1"
+            max="10"
+            value="1"
+            data-ai-question-count>
         <label for="ai-assignment-level-preference">Qiyinlikni tanlang yoki AI’ga qoldiring</label>
         <select id="ai-assignment-level-preference" data-ai-level-preference>
             <option value="auto" selected>AI mavzuga qarab tanlasin</option>
@@ -151,7 +159,7 @@
 
 </form>
 
-<script src="{% static 'main/js/ai_assignment_generator.js' %}?v=1"></script>
+<script src="{% static 'js/ai_assignment_generator.js' %}?v=2"></script>
 
 </div>
 

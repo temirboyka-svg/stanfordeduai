@@ -6,12 +6,13 @@
 
     const form = panel.closest('form');
     const topic = panel.querySelector('[data-ai-topic]');
+    const questionCount = panel.querySelector('[data-ai-question-count]');
     const levelPreference = panel.querySelector('[data-ai-level-preference]');
     const button = panel.querySelector('[data-ai-generate]');
     const status = panel.querySelector('[data-ai-status]');
     const csrfInput = form && form.querySelector('[name=csrfmiddlewaretoken]');
 
-    if(!form || !topic || !levelPreference || !button || !status){
+    if(!form || !topic || !questionCount || !levelPreference || !button || !status){
         return;
     }
 
@@ -55,6 +56,16 @@
             return;
         }
 
+        const requestedQuestionCount = Number(questionCount.value);
+        if(!Number.isInteger(requestedQuestionCount) ||
+            requestedQuestionCount < 1 ||
+            requestedQuestionCount > 10){
+            status.textContent = 'Masalalar soni 1 dan 10 gacha bo‘lishi kerak.';
+            status.dataset.state = 'error';
+            questionCount.focus();
+            return;
+        }
+
         const titleField = form.querySelector('[name=title]');
         const descriptionField = form.querySelector('[name=description]');
         const originalLabel = button.textContent;
@@ -75,6 +86,7 @@
                 body: JSON.stringify({
                     lesson_id: lessonId,
                     topic: topicText,
+                    question_count: requestedQuestionCount,
                     level_preference: levelPreference.value,
                     score: score,
                     draft_title: titleField ? titleField.value.trim() : '',
@@ -105,6 +117,8 @@
             };
             status.textContent =
                 'Vazifa tayyor: ' +
+                result.assignment.question_count +
+                ' ta masala, ' +
                 typeLabels[result.assignment.assignment_type] +
                 ' turi, ' +
                 levelLabels[result.assignment.level] +
