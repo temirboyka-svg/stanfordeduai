@@ -1,6 +1,7 @@
 from django.urls import path
 
 from quiz.views import admin,student,teacher
+from quiz.views.ai_generation import generate_ai_question
 
 app_name = "quiz"
 
@@ -49,6 +50,12 @@ urlpatterns = [
         "<int:quiz_id>/questions/add/",
         admin.question_add,
         name="question_add"
+    ),
+
+    path(
+        "<int:quiz_id>/questions/generate-ai/",
+        generate_ai_question,
+        name="generate_ai_question",
     ),
 
     path(

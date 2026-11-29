@@ -1,5 +1,8 @@
+import json
+from unittest.mock import Mock, patch
+
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from main.models import (
@@ -328,3 +331,78 @@ class TeacherQuizCreationTests(TestCase):
         option = AnswerOption.objects.get(question=question, text="0.75")
         self.assertFalse(option.is_correct)
         self.assertTemplateUsed(response, "teacher_panel/options.html")
+
+    def test_teacher_question_form_offers_ai_generation(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Fractions quiz",
+        )
+
+        response = self.client.get(
+            reverse("teacher_question_add", args=[quiz.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "AI yordamida savol yaratish")
+        self.assertContains(
+            response,
+            reverse("quiz:generate_ai_question", args=[quiz.id]),
+        )
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("quiz.services.ai_question_generator.requests.post")
+    def test_teacher_can_generate_question_for_selected_type(self, post):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Fractions quiz",
+        )
+        generated_question = {
+            "title": "1/2 ning o'nli ko'rinishi qaysi?",
+            "explanation": "1/2 = 0.5",
+            "expected_answer": "",
+            "code": "",
+            "expected_code": "",
+            "options": [
+                {"text": "0.5", "is_correct": True},
+                {"text": "0.25", "is_correct": False},
+                {"text": "0.75", "is_correct": False},
+                {"text": "1.5", "is_correct": False},
+            ],
+        }
+        api_response = Mock()
+        api_response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps(generated_question),
+                },
+            }],
+        }
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse("quiz:generate_ai_question", args=[quiz.id]),
+            data=json.dumps({
+                "question_type": "single",
+                "difficulty": "easy",
+                "topic": "Oddiy kasrlar",
+            }),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(
+            response.json()["question"]["title"],
+            generated_question["title"],
+        )
+        self.assertEqual(
+            len(response.json()["question"]["options"]),
+            4,
+        )
+        self.assertEqual(
+            post.call_args.kwargs["json"]["model"],
+            "test-model",
+        )

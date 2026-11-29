@@ -1,4 +1,5 @@
 {% extends "teacher_panel/teacher_base.html" %}
+{% load static %}
 
 {% block content %}
 <main class="quiz-form-page">
@@ -45,6 +46,25 @@
                         {{ form.time_limit.errors }}
                     </div>
                 </div>
+                <section
+                    class="ai-question-generator"
+                    data-ai-question-generator
+                    data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}">
+                    <div>
+                        <h2>AI yordamida savol yaratish</h2>
+                        <p>Mavzu yoki ko‘rsatmani yozing. Yuqorida tanlangan savol turi va qiyinlik ishlatiladi; natijani tahrirlab saqlashingiz mumkin.</p>
+                    </div>
+                    <label for="ai-question-topic">Mavzu yoki qo'shimcha ko'rsatma (ixtiyoriy)</label>
+                    <textarea
+                        id="ai-question-topic"
+                        rows="2"
+                        maxlength="500"
+                        placeholder="Masalan: Python'da sikllar va listlar"></textarea>
+                    <button type="button" class="ai-question-generate" data-ai-generate>
+                        🤖 AI bilan savol yaratish
+                    </button>
+                    <p class="ai-question-status" data-ai-status role="status" aria-live="polite"></p>
+                </section>
             </section>
 
             <section class="quiz-form-section quiz-type-dependent"
@@ -220,4 +240,5 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTypeFields();
 });
 </script>
+<script src="{% static 'quiz/js/ai_question_generator.js' %}?v=1"></script>
 {% endblock %}

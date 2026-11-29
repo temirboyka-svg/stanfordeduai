@@ -804,6 +804,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+    function loadOptions(options) {
+
+        existingOptions = [];
+
+        clearOptions();
+
+        if (
+            typeSelect.value === "essay" ||
+            typeSelect.value === "short_text" ||
+            typeSelect.value === "code"
+        ) {
+            return;
+        }
+
+        (options || []).forEach(function(option) {
+
+            createOption({
+                text: option.text,
+                correct: option.is_correct,
+            });
+
+        });
+
+        renumberOptions();
+
+    }
+
     // =====================================================
     // TRIM INPUTS
     // =====================================================
@@ -905,7 +932,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         renumber: renumberOptions,
 
-        refresh: refreshLetters
+        refresh: refreshLetters,
+
+        loadOptions: loadOptions
 
     };
 

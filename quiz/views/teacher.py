@@ -96,27 +96,11 @@ def teacher_question_list(request, quiz_id):
 
 @teacher_or_superuser_required
 def teacher_question_add(request, quiz_id):
-
-    quiz = get_object_or_404(Quiz, id=quiz_id)
-    if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect("dashboard")
-
-    if request.method == "POST":
-        form = QuestionForm(request.POST, request.FILES)
-        if form.is_valid():
-            question = form.save(commit=False)
-            question.quiz = quiz
-            question.save()
-            messages.success(request, "Savol qo'shildi.")
-            return redirect("quiz:teacher_question_list", quiz.id)
-    else:
-        form = QuestionForm()
-
-    return render(
-        request,
-        "teacher_panel/question_add.html",
-        {"quiz": quiz, "form": form},
+    from main.views.teacher_views import (
+        teacher_question_add as shared_teacher_question_add,
     )
+
+    return shared_teacher_question_add(request, quiz_id)
 
 
 @teacher_or_superuser_required

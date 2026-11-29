@@ -37,6 +37,27 @@
 
         {% csrf_token %}
 
+        <div
+            class="card shadow-sm border-primary-subtle mb-4"
+            data-ai-question-generator
+            data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}">
+            <div class="card-body">
+                <h5 class="card-title">🤖 AI yordamida savol yaratish</h5>
+                <p class="text-muted">Avval o‘ng tomondagi savol turi va qiyinlikni tanlang. AI yaratgan savolni tekshirib, tahrirlab saqlashingiz mumkin.</p>
+                <label for="ai-question-topic" class="form-label">Mavzu yoki qo'shimcha ko'rsatma (ixtiyoriy)</label>
+                <textarea
+                    id="ai-question-topic"
+                    class="form-control mb-3"
+                    rows="2"
+                    maxlength="500"
+                    placeholder="Masalan: Python'da sikllar va listlar"></textarea>
+                <button type="button" class="btn btn-primary" data-ai-generate>
+                    AI bilan savol yaratish
+                </button>
+                <p class="mb-0 mt-2" data-ai-status role="status" aria-live="polite"></p>
+            </div>
+        </div>
+
 {% if messages %}
 
     {% for message in messages %}
@@ -357,7 +378,8 @@
         <script src="{% static 'quiz/js/question_form.js' %}"></script>
         {{ options|json_script:"existing-options" }}
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
-        <script src="{% static 'quiz/js/builder.js' %}"></script>
+        <script src="{% static 'quiz/js/builder.js' %}?v=20261129-1"></script>
+        <script src="{% static 'quiz/js/ai_question_generator.js' %}?v=20261129-1"></script>
 
     {% endblock %}
 
