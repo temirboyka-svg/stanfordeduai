@@ -74,6 +74,8 @@ def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
             headers={
                 "Authorization": f"Bearer {settings.OPENROUTER_API_KEY}",
                 "Content-Type": "application/json",
+                "HTTP-Referer": "https://stanfordeduai.up.railway.app",
+                "X-Title": "Stanford EduAI",
             },
             json={
                 "model": getattr(

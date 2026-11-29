@@ -409,6 +409,14 @@ class TeacherQuizCreationTests(TestCase):
             post.call_args.kwargs["json"]["model"],
             "test-model",
         )
+        self.assertEqual(
+            post.call_args.kwargs["headers"]["HTTP-Referer"],
+            "https://stanfordeduai.up.railway.app",
+        )
+        self.assertEqual(
+            post.call_args.kwargs["headers"]["X-Title"],
+            "Stanford EduAI",
+        )
         self.assertNotIn(
             "response_format",
             post.call_args.kwargs["json"],
