@@ -266,6 +266,10 @@ class AdminStudentCountTests(TestCase):
             content='',
         )
 
+        session = self.client.session
+        session[f'lesson_video_completed_{lesson.id}'] = True
+        session.save()
+
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
         )
