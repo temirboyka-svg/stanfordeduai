@@ -1,8 +1,9 @@
 from .common import *
 from main.permissions import superuser_required
 import json
+import re
 import requests
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
 
 
 ONLINE_COMPILERS = {
@@ -79,14 +80,52 @@ def lesson_detail_view(request, lesson_id):
     )
 
     video_url = lesson.video_url
+    video_parts = urlsplit(video_url)
+    video_host = (video_parts.hostname or "").lower()
+    video_path_parts = [
+        part for part in video_parts.path.split("/") if part
+    ]
+    video_query = dict(parse_qsl(video_parts.query))
+    youtube_video_id = None
 
-    if "youtu.be/" in video_url:
-        video_id = video_url.split("youtu.be/")[1].split("?")[0]
-        video_url = f"https://www.youtube.com/embed/{video_id}"
+    if video_host == "youtu.be" and video_path_parts:
+        youtube_video_id = video_path_parts[0]
+    elif video_host in {
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com",
+        "www.youtube-nocookie.com",
+    }:
+        if video_parts.path == "/watch":
+            youtube_video_id = video_query.get("v")
+        elif (
+            len(video_path_parts) > 1
+            and video_path_parts[0] in {"embed", "shorts", "live"}
+        ):
+            youtube_video_id = video_path_parts[1]
 
-    elif "watch?v=" in video_url:
-        video_id = video_url.split("v=")[1].split("&")[0]
-        video_url = f"https://www.youtube.com/embed/{video_id}"
+    is_youtube_video = bool(
+        youtube_video_id
+        and re.fullmatch(r"[A-Za-z0-9_-]{11}", youtube_video_id)
+    )
+
+    if is_youtube_video:
+        embed_query = urlencode({
+            "controls": "0",
+            "disablekb": "1",
+            "enablejsapi": "1",
+            "playsinline": "1",
+            "rel": "0",
+            "origin": request.build_absolute_uri("/").rstrip("/"),
+        })
+        video_url = urlunsplit((
+            "https",
+            "www.youtube.com",
+            f"/embed/{youtube_video_id}",
+            embed_query,
+            "",
+        ))
 
 
     request.session['lesson_id'] = lesson.id
@@ -235,6 +274,7 @@ def lesson_detail_view(request, lesson_id):
         {
             'lesson': lesson,
             'video_url': video_url,
+            'is_youtube_video': is_youtube_video,
             'questions': questions,
             'materials': materials,
             'assignments': assignments,

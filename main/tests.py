@@ -4,7 +4,7 @@ from django.urls import reverse
 from unittest.mock import Mock, patch
 import json
 
-from main.models import Course, CourseEnrollment, UserProfile
+from main.models import Course, CourseEnrollment, Lesson, UserProfile
 
 
 class AdminStudentCountTests(TestCase):
@@ -216,6 +216,31 @@ class AdminStudentCountTests(TestCase):
         course.refresh_from_db()
         self.assertTrue(course.show_cpp_compiler)
         self.assertTrue(course.show_java_compiler)
+
+    def test_youtube_lesson_embed_disables_seeking_controls(self):
+        course = Course.objects.create(
+            title='Video course',
+            description='',
+            image='courses/video-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Video lesson',
+            video_url='https://youtu.be/dQw4w9WgXcQ',
+            content='',
+        )
+
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['is_youtube_video'])
+        self.assertContains(response, 'controls=0')
+        self.assertContains(response, 'disablekb=1')
+        self.assertContains(response, 'enablejsapi=1')
+        self.assertContains(response, 'js/lesson_video.js')
 
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
