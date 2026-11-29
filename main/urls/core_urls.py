@@ -16,7 +16,12 @@ from main.views.question_views import chat_updates, serve_media, add_question
 from main.views.mentor_views import add_answer, my_notifications
 from main.views.certificate_views import certificate
 from main.views.chatbot_views import chatbot
-from main.views.assignment_views import add_assignment_submission, add_assignment_reply, assignment_detail
+from main.views.assignment_views import (
+    add_assignment_submission,
+    add_assignment_reply,
+    assignment_detail,
+    generate_ai_assignment,
+)
 from main.views.telegram_views import generate_telegram_token, telegram_test
 
 urlpatterns = [
@@ -56,6 +61,11 @@ urlpatterns = [
     path('notifications/', my_notifications, name='notifications'),
 
     # Assignments
+    path(
+        'assignment/generate-ai/',
+        generate_ai_assignment,
+        name='generate_ai_assignment',
+    ),
     path('assignment/<int:assignment_id>/submit/', add_assignment_submission, name='add_assignment_submission'),
     path('assignment/<int:assignment_id>/', assignment_detail, name='assignment_detail'),
     path('submission/<int:submission_id>/reply/', add_assignment_reply, name='add_assignment_reply'),

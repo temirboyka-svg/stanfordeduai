@@ -1,8 +1,11 @@
+import json
 import logging
 
 from .common import *
 from django.contrib import messages
+from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from main.video_utils import (
     requires_video_completion,
     video_completion_session_key,
@@ -12,12 +15,18 @@ from main.permissions import (
     mentor_or_superuser_required,
     teacher_or_superuser_required,
     owns_course_or_superuser,
+    is_admin,
+    is_teacher,
 )
 from main.telegram_utils import send_telegram_message_to_user
 from main.services.ai_assignment_grader import (
     AIAssignmentGradingError,
     AIAssignmentInputError,
     grade_assignment_submission,
+)
+from main.services.ai_assignment_generator import (
+    AIAssignmentGenerationError,
+    generate_assignment,
 )
 
 
@@ -43,6 +52,109 @@ def _video_completion_redirect(request, lesson):
         )
         return redirect('lesson_detail', lesson_id=lesson.id)
     return None
+
+
+@login_required
+@require_POST
+def generate_ai_assignment(request):
+    try:
+        request_data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"success": False, "error": "So‘rov ma’lumotlari noto‘g‘ri."},
+            status=400,
+        )
+    if not isinstance(request_data, dict):
+        return JsonResponse(
+            {"success": False, "error": "So‘rov ma’lumotlari noto‘g‘ri."},
+            status=400,
+        )
+
+    lesson_id = request_data.get("lesson_id")
+    topic = request_data.get("topic")
+    level_preference = request_data.get("level_preference")
+    score = request_data.get("score")
+    draft_title = request_data.get("draft_title", "")
+    draft_description = request_data.get("draft_description", "")
+    if type(lesson_id) is not int:
+        return JsonResponse(
+            {"success": False, "error": "Darsni tanlang."},
+            status=400,
+        )
+    if not isinstance(topic, str) or not topic.strip() or len(topic) > 500:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Mavzu yoki ko‘rsatma 1–500 belgi bo‘lishi kerak.",
+            },
+            status=400,
+        )
+    if (
+        not isinstance(level_preference, str)
+        or level_preference not in {"auto", "easy", "medium", "hard"}
+    ):
+        return JsonResponse(
+            {"success": False, "error": "Qiyinlik darajasini tanlang."},
+            status=400,
+        )
+    if type(score) is not int or not 1 <= score <= 5:
+        return JsonResponse(
+            {"success": False, "error": "Ball 1 dan 5 gacha bo‘lishi kerak."},
+            status=400,
+        )
+    if (
+        not isinstance(draft_title, str)
+        or len(draft_title) > 255
+        or not isinstance(draft_description, str)
+        or len(draft_description) > 10000
+    ):
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Kiritilgan nom yoki tavsif hajmi me’yordan oshdi.",
+            },
+            status=400,
+        )
+
+    lesson = get_object_or_404(
+        Lesson.objects.select_related("course"),
+        pk=lesson_id,
+    )
+    can_manage_lesson = (
+        request.user.is_superuser
+        or is_admin(request.user)
+        or (
+            is_teacher(request.user)
+            and lesson.course.teacher_id == request.user.id
+        )
+    )
+    if not can_manage_lesson:
+        return JsonResponse(
+            {"success": False, "error": "Bu dars uchun ruxsatingiz yo‘q."},
+            status=403,
+        )
+
+    try:
+        assignment = generate_assignment(
+            lesson=lesson,
+            topic=topic.strip(),
+            level_preference=level_preference,
+            score=score,
+            draft_title=draft_title.strip(),
+            draft_description=draft_description.strip(),
+        )
+    except AIAssignmentGenerationError as exc:
+        logger.warning(
+            "AI assignment generation failed for lesson %s: %s",
+            lesson.id,
+            exc,
+        )
+        return JsonResponse(
+            {"success": False, "error": str(exc)},
+            status=502,
+        )
+
+    return JsonResponse({"success": True, "assignment": assignment})
 
 
 @login_required

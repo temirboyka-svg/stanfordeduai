@@ -1,4 +1,5 @@
 {% extends 'teacher_panel/teacher_base.html' %}
+{% load static %}
 
 {% block content %}
 
@@ -17,9 +18,39 @@
 
 </div>
 
-<form method="post" class="assignment-form">
+<form
+    method="post"
+    class="assignment-form"
+    data-ai-assignment-form>
 
     {% csrf_token %}
+
+    <section
+        class="ai-assignment-generator"
+        data-ai-assignment-generator
+        data-generate-url="{% url 'generate_ai_assignment' %}"
+        data-lesson-id="{{ lesson.id }}">
+        <h2>🤖 Vazifani AI bilan yaratish</h2>
+        <p>Mavzuni yozing. AI aniq topshiriq tuzib, vazifa turini va qiyinlik darajasini tanlaydi. Saqlashdan oldin natijani tahrirlashingiz mumkin.</p>
+        <label for="ai-assignment-topic">Mavzu yoki talab</label>
+        <textarea
+            id="ai-assignment-topic"
+            rows="3"
+            maxlength="500"
+            data-ai-topic
+            placeholder="Masalan: Python’da for sikli orqali 1 dan 20 gacha bo‘lgan juft sonlar yig‘indisini topish"></textarea>
+        <label for="ai-assignment-level-preference">Qiyinlikni tanlang yoki AI’ga qoldiring</label>
+        <select id="ai-assignment-level-preference" data-ai-level-preference>
+            <option value="auto" selected>AI mavzuga qarab tanlasin</option>
+            <option value="easy">Oson</option>
+            <option value="medium">O‘rta</option>
+            <option value="hard">Qiyin</option>
+        </select>
+        <button type="button" class="ai-assignment-generate" data-ai-generate>
+            🤖 AI bilan vazifa yaratish
+        </button>
+        <p class="ai-assignment-status" data-ai-status role="status" aria-live="polite"></p>
+    </section>
 
     <div class="form-group">
 
@@ -28,6 +59,7 @@
         <input
         type="text"
         name="title"
+        id="assignment-title"
         placeholder="Masalan: Hello World dasturini yozing"
         required>
 
@@ -39,8 +71,10 @@
 
         <textarea
         name="description"
+        id="assignment-description"
         rows="8"
-        placeholder="Vazifa matnini kiriting..."></textarea>
+        placeholder="Vazifa matnini kiriting..."
+        required></textarea>
 
     </div>
 
@@ -53,7 +87,11 @@
             <input
             type="number"
             name="score"
-            value="5">
+            id="assignment-score"
+            value="5"
+            min="1"
+            max="5"
+            required>
 
         </div>
 
@@ -61,7 +99,7 @@
 
             <label>Vazifa turi</label>
 
-            <select name="assignment_type">
+            <select name="assignment_type" id="assignment-type">
 
                 <option value="text">
                     📝 Matnli javob
@@ -83,7 +121,7 @@
 
             <label>Qiyinlik darajasi</label>
 
-            <select name="level">
+            <select name="level" id="assignment-level">
 
                 <option value="easy">
                     🟢 Oson
@@ -113,6 +151,7 @@
 
 </form>
 
+<script src="{% static 'main/js/ai_assignment_generator.js' %}?v=1"></script>
 
 </div>
 

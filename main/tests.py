@@ -498,6 +498,98 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(submission.status, "pending")
         self.assertIsNone(submission.ai_score)
 
+    def test_teacher_assignment_form_offers_ai_generation(self):
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="For sikli",
+        )
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse("teacher_assignment_add", args=[lesson.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Vazifani AI bilan yaratish")
+        self.assertContains(
+            response,
+            reverse("generate_ai_assignment"),
+        )
+        self.assertContains(response, 'data-ai-level-preference')
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("main.services.ai_assignment_generator.requests.post")
+    def test_teacher_can_generate_assignment_type_and_difficulty(self, post):
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="For sikli",
+        )
+        api_response = Mock()
+        api_response.status_code = 200
+        api_response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "title": "Juft sonlar yig‘indisi",
+                        "description": "For sikli yordamida juft sonlar yig‘indisini hisoblang.",
+                        "assignment_type": "code",
+                        "level": "medium",
+                    }),
+                },
+            }],
+        }
+        post.return_value = api_response
+        self.client.force_login(self.teacher)
+
+        response = self.client.post(
+            reverse("generate_ai_assignment"),
+            data=json.dumps({
+                "lesson_id": lesson.id,
+                "topic": "For siklida juft sonlar",
+                "level_preference": "auto",
+                "score": 5,
+                "draft_title": "Juft sonlar",
+                "draft_description": "For siklini ishlating.",
+            }),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["assignment"]["assignment_type"], "code")
+        self.assertEqual(response.json()["assignment"]["level"], "medium")
+        self.assertEqual(response.json()["assignment"]["score"], 5)
+        self.assertEqual(
+            post.call_args.kwargs["json"]["model"],
+            "test-model",
+        )
+        self.assertIn(
+            "For siklida juft sonlar",
+            post.call_args.kwargs["json"]["messages"][1]["content"],
+        )
+        self.assertIn(
+            "For siklini ishlating.",
+            post.call_args.kwargs["json"]["messages"][1]["content"],
+        )
+
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))
 

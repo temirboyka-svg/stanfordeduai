@@ -710,6 +710,63 @@ table th{
     color:#137333;
 }
 
+.ai-assignment-generator{
+    display:grid;
+    gap:12px;
+    margin-bottom:24px;
+    padding:20px;
+    background:#f3f7ff;
+    border:1px solid #dce7ff;
+    border-radius:14px;
+}
+
+.ai-assignment-generator h2{
+    margin:0;
+    color:#25324a;
+    font-size:18px;
+}
+
+.ai-assignment-generator p{
+    margin:0;
+    color:#65728a;
+}
+
+.ai-assignment-generator label{
+    color:#34415a;
+    font-weight:600;
+}
+
+.ai-assignment-generator textarea,
+.ai-assignment-generator select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #d8e0ee;
+    border-radius:8px;
+}
+
+.ai-assignment-generate{
+    justify-self:start;
+    padding:10px 16px;
+    color:#fff;
+    background:#2864d7;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.ai-assignment-generate:disabled{
+    opacity:.65;
+    cursor:wait;
+}
+
+.ai-assignment-status[data-state="error"]{
+    color:#b42318;
+}
+
+.ai-assignment-status[data-state="success"]{
+    color:#137333;
+}
+
 .quiz-form-section{
     margin-bottom:28px;
     padding-bottom:26px;
