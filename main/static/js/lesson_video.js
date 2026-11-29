@@ -10,6 +10,30 @@
     let lastObservedTime = 0;
     let lastSampleAt = 0;
     let correctionUntil = 0;
+    let pauseWhenReady = false;
+
+    function pauseVideoWhenLeaving(){
+        if(!player){
+            pauseWhenReady = true;
+            return;
+        }
+
+        const state = player.getPlayerState();
+        if(
+            state === YT.PlayerState.PLAYING
+            || state === YT.PlayerState.BUFFERING
+        ){
+            player.pauseVideo();
+        }
+    }
+
+    document.addEventListener('visibilitychange', function(){
+        if(document.hidden){
+            pauseVideoWhenLeaving();
+        }
+    });
+
+    window.addEventListener('pagehide', pauseVideoWhenLeaving);
 
     function returnToWatchedPosition(){
         player.seekTo(furthestWatched, true);
@@ -77,6 +101,10 @@
 
         if(player.getCurrentTime() > seekTolerance){
             player.seekTo(0, true);
+        }
+
+        if(pauseWhenReady || document.hidden){
+            player.pauseVideo();
         }
 
         lastObservedTime = 0;
