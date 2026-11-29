@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse
@@ -8,6 +9,10 @@ from django.shortcuts import (
 )
 from django.urls import reverse
 from django.utils import timezone
+from main.video_utils import (
+    requires_video_completion,
+    video_completion_session_key,
+)
 
 from quiz.models import (
     Quiz,
@@ -17,6 +22,19 @@ from quiz.models import (
 
 from quiz.services.answer_service import AnswerService
 from quiz.services.result_service import ResultService
+
+
+def _video_completion_redirect(request, lesson):
+    if (
+        requires_video_completion(request.user, lesson)
+        and not request.session.get(video_completion_session_key(lesson.id), False)
+    ):
+        messages.warning(
+            request,
+            "Testni ishlashdan oldin dars videosini oxirigacha ko‘ring.",
+        )
+        return redirect("lesson_detail", lesson_id=lesson.id)
+    return None
 
 
 # ==========================================================
@@ -36,6 +54,10 @@ def quiz_start(request, quiz_id):
         is_active=True,
 
     )
+
+    blocked_response = _video_completion_redirect(request, quiz.lesson)
+    if blocked_response:
+        return blocked_response
 
     # --------------------------------------------------
     # Continue active attempt
@@ -145,6 +167,10 @@ def quiz_play(request, attempt_id):
         )
 
     quiz = attempt.quiz
+
+    blocked_response = _video_completion_redirect(request, quiz.lesson)
+    if blocked_response:
+        return blocked_response
 
     questions = (
 
@@ -395,6 +421,13 @@ def quiz_finish(request, attempt_id):
         user=request.user,
     )
 
+    blocked_response = _video_completion_redirect(
+        request,
+        attempt.quiz.lesson,
+    )
+    if blocked_response:
+        return blocked_response
+
     # Agar hali tugallanmagan bo'lsa
     if attempt.status != "submitted":
 
@@ -441,6 +474,13 @@ def quiz_review(request, attempt_id):
         user=request.user,
 
     )
+
+    blocked_response = _video_completion_redirect(
+        request,
+        attempt.quiz.lesson,
+    )
+    if blocked_response:
+        return blocked_response
 
     answers = (
 
@@ -544,6 +584,21 @@ def save_answer_api(request):
         user=request.user,
 
     )
+
+    if (
+        requires_video_completion(request.user, attempt.quiz.lesson)
+        and not request.session.get(
+            video_completion_session_key(attempt.quiz.lesson.id),
+            False,
+        )
+    ):
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Dars videosini oxirigacha ko‘ring.",
+            },
+            status=403,
+        )
 
     # ------------------------------------
     # Quiz already finished

@@ -1,4 +1,9 @@
 from .common import *
+from django.contrib import messages
+from main.video_utils import (
+    requires_video_completion,
+    video_completion_session_key,
+)
 from main.permissions import (
     superuser_required,
     mentor_or_superuser_required,
@@ -8,10 +13,29 @@ from main.permissions import (
 from main.telegram_utils import send_telegram_message_to_user
 
 
+def _video_completion_redirect(request, lesson):
+    if (
+        requires_video_completion(request.user, lesson)
+        and not request.session.get(video_completion_session_key(lesson.id), False)
+    ):
+        messages.warning(
+            request,
+            "Vazifani ishlashdan oldin dars videosini oxirigacha ko‘ring.",
+        )
+        return redirect('lesson_detail', lesson_id=lesson.id)
+    return None
+
+
 @login_required
 def add_assignment_submission(request, assignment_id):
 
     assignment = get_object_or_404(Assignment, id=assignment_id)
+    blocked_response = _video_completion_redirect(
+        request,
+        assignment.lesson,
+    )
+    if blocked_response:
+        return blocked_response
 
     existing_submission = AssignmentSubmission.objects.filter(
         assignment=assignment,
@@ -148,6 +172,12 @@ def assignment_delete(request, id):
 def assignment_detail(request, assignment_id):
 
     assignment = get_object_or_404(Assignment, id=assignment_id)
+    blocked_response = _video_completion_redirect(
+        request,
+        assignment.lesson,
+    )
+    if blocked_response:
+        return blocked_response
 
     return render(
         request,

@@ -11,6 +11,75 @@
     let lastSampleAt = 0;
     let correctionUntil = 0;
     let pauseWhenReady = false;
+    let completionSaved = false;
+    let completionInProgress = false;
+    let completionAttempted = false;
+
+    function unlockLessonActivities(){
+        document.querySelectorAll('[data-video-gated]').forEach(function(element){
+            element.hidden = false;
+            if(element.disabled){
+                element.disabled = false;
+                element.removeAttribute('aria-disabled');
+            }
+        });
+
+        [
+            'quiz-video-lock-note',
+            'assignments-video-lock-note'
+        ].forEach(function(id){
+            const note = document.getElementById(id);
+            if(note){
+                note.hidden = true;
+            }
+        });
+    }
+
+    async function saveVideoCompletion(){
+        if(completionSaved || completionInProgress || completionAttempted){
+            return;
+        }
+
+        const form = document.getElementById('video-completion-form');
+        const status = document.getElementById('video-watch-status');
+        const csrfInput = form && form.querySelector('[name=csrfmiddlewaretoken]');
+        if(!form || !csrfInput || !form.dataset.completionUrl){
+            console.error('Video completion form is unavailable.');
+            return;
+        }
+
+        completionInProgress = true;
+        completionAttempted = true;
+        try{
+            const response = await fetch(form.dataset.completionUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRFToken': csrfInput.value,
+                    'Accept': 'application/json'
+                }
+            });
+            const result = await response.json();
+            if(!response.ok || !result.success){
+                throw new Error(result.error || 'Could not save video completion.');
+            }
+
+            completionSaved = true;
+            unlockLessonActivities();
+            if(status){
+                status.textContent = 'Video tugadi. Endi test va vazifalardan foydalanishingiz mumkin.';
+                status.classList.add('alert', 'alert-success');
+            }
+        }catch(error){
+            console.error('Could not save video completion:', error);
+            if(status){
+                status.textContent = 'Video tugadi, lekin ruxsatni saqlab bo‘lmadi. Sahifani yangilab videoni qayta oxirigacha ko‘ring.';
+                status.classList.add('alert', 'alert-danger');
+            }
+        }finally{
+            completionInProgress = false;
+        }
+    }
 
     function pauseVideoWhenLeaving(){
         if(!player){
@@ -74,6 +143,7 @@
                 furthestWatched = duration;
                 lastObservedTime = currentTime;
                 lastSampleAt = now;
+                saveVideoCompletion();
             }
             return;
         }

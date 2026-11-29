@@ -1,9 +1,15 @@
 from .common import *
 from main.permissions import superuser_required
 import json
-import re
 import requests
-from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from urllib.parse import urlencode, urlparse, urlunsplit
+from main.video_utils import (
+    requires_video_completion,
+    video_completion_session_key,
+    youtube_video_id,
+)
 
 
 ONLINE_COMPILERS = {
@@ -79,51 +85,41 @@ def lesson_detail_view(request, lesson_id):
         id=lesson_id
     )
 
-    video_url = lesson.video_url
-    video_parts = urlsplit(video_url)
-    video_host = (video_parts.hostname or "").lower()
-    video_path_parts = [
-        part for part in video_parts.path.split("/") if part
-    ]
-    video_query = dict(parse_qsl(video_parts.query))
-    youtube_video_id = None
-
-    if video_host == "youtu.be" and video_path_parts:
-        youtube_video_id = video_path_parts[0]
-    elif video_host in {
-        "youtube.com",
-        "www.youtube.com",
-        "m.youtube.com",
-        "youtube-nocookie.com",
-        "www.youtube-nocookie.com",
-    }:
-        if video_parts.path == "/watch":
-            youtube_video_id = video_query.get("v")
-        elif (
-            len(video_path_parts) > 1
-            and video_path_parts[0] in {"embed", "shorts", "live"}
-        ):
-            youtube_video_id = video_path_parts[1]
-
-    is_youtube_video = bool(
-        youtube_video_id
-        and re.fullmatch(r"[A-Za-z0-9_-]{11}", youtube_video_id)
+    video_id = youtube_video_id(lesson.video_url)
+    is_youtube_video = bool(video_id)
+    video_completion_required = requires_video_completion(
+        request.user,
+        lesson,
     )
+    video_completed = (
+        not video_completion_required
+        or request.session.get(
+            video_completion_session_key(lesson.id),
+            False,
+        )
+    )
+    enforce_video_watch = (
+        video_completion_required and not video_completed
+    )
+    video_url = lesson.video_url
 
-    if is_youtube_video:
-        embed_query = urlencode({
-            "controls": "0",
-            "disablekb": "1",
-            "enablejsapi": "1",
+    if video_id:
+        embed_params = {
+            "controls": "0" if enforce_video_watch else "1",
             "playsinline": "1",
             "rel": "0",
-            "origin": request.build_absolute_uri("/").rstrip("/"),
-        })
+        }
+        if enforce_video_watch:
+            embed_params.update({
+                "disablekb": "1",
+                "enablejsapi": "1",
+                "origin": request.build_absolute_uri("/").rstrip("/"),
+            })
         video_url = urlunsplit((
             "https",
             "www.youtube.com",
-            f"/embed/{youtube_video_id}",
-            embed_query,
+            f"/embed/{video_id}",
+            urlencode(embed_params),
             "",
         ))
 
@@ -275,6 +271,8 @@ def lesson_detail_view(request, lesson_id):
             'lesson': lesson,
             'video_url': video_url,
             'is_youtube_video': is_youtube_video,
+            'video_completed': video_completed,
+            'enforce_video_watch': enforce_video_watch,
             'questions': questions,
             'materials': materials,
             'assignments': assignments,
@@ -296,6 +294,20 @@ def lesson_detail_view(request, lesson_id):
             ),
         }
     )
+
+
+@login_required(login_url='/login/')
+@require_POST
+def mark_lesson_video_completed(request, lesson_id):
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    if not requires_video_completion(request.user, lesson):
+        return JsonResponse(
+            {'success': False, 'error': 'Video completion is not required.'},
+            status=400,
+        )
+
+    request.session[video_completion_session_key(lesson.id)] = True
+    return JsonResponse({'success': True})
 
 
 @login_required(login_url='/login/')

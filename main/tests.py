@@ -4,7 +4,15 @@ from django.urls import reverse
 from unittest.mock import Mock, patch
 import json
 
-from main.models import Course, CourseEnrollment, Lesson, UserProfile
+from main.models import (
+    Assignment,
+    AssignmentSubmission,
+    Course,
+    CourseEnrollment,
+    Lesson,
+    UserProfile,
+)
+from quiz.models import Quiz, QuizAttempt
 
 
 class AdminStudentCountTests(TestCase):
@@ -218,6 +226,7 @@ class AdminStudentCountTests(TestCase):
         self.assertTrue(course.show_java_compiler)
 
     def test_youtube_lesson_embed_disables_seeking_controls(self):
+        self.client.force_login(self.student)
         course = Course.objects.create(
             title='Video course',
             description='',
@@ -241,6 +250,112 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'disablekb=1')
         self.assertContains(response, 'enablejsapi=1')
         self.assertContains(response, 'js/lesson_video.js')
+
+    def test_video_completion_endpoint_unlocks_youtube_lesson(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Video course',
+            description='',
+            image='courses/video-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Video lesson',
+            video_url='https://youtu.be/dQw4w9WgXcQ',
+            content='',
+        )
+
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+        self.assertFalse(response.context['video_completed'])
+        self.assertTrue(response.context['enforce_video_watch'])
+
+        response = self.client.post(
+            reverse('mark_lesson_video_completed', args=[lesson.id])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['success'])
+
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+        self.assertTrue(response.context['video_completed'])
+        self.assertFalse(response.context['enforce_video_watch'])
+        self.assertContains(response, 'controls=1')
+        self.assertNotContains(response, 'js/lesson_video.js')
+
+    def test_quiz_cannot_start_before_video_completion(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Video course',
+            description='',
+            image='courses/video-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Video lesson',
+            video_url='https://youtu.be/dQw4w9WgXcQ',
+            content='',
+        )
+        quiz = Quiz.objects.create(
+            lesson=lesson,
+            title='Lesson quiz',
+        )
+
+        response = self.client.get(
+            reverse('quiz:quiz_start', args=[quiz.id])
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('lesson_detail', args=[lesson.id]),
+        )
+        self.assertFalse(
+            QuizAttempt.objects.filter(
+                user=self.student,
+                quiz=quiz,
+            ).exists()
+        )
+
+    def test_assignment_cannot_be_submitted_before_video_completion(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Video course',
+            description='',
+            image='courses/video-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Video lesson',
+            video_url='https://youtu.be/dQw4w9WgXcQ',
+            content='',
+        )
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title='Lesson task',
+            description='',
+            assignment_type='text',
+        )
+
+        response = self.client.post(
+            reverse('add_assignment_submission', args=[assignment.id]),
+            {'message': 'My answer'},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('lesson_detail', args=[lesson.id]),
+        )
+        self.assertFalse(
+            AssignmentSubmission.objects.filter(
+                assignment=assignment,
+                student=self.student,
+            ).exists()
+        )
 
     def test_ai_statistics_counts_only_students(self):
         response = self.client.get(reverse('ai_statistics'))

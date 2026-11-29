@@ -62,6 +62,17 @@ Boshqaruv paneliga qaytish
     allowfullscreen>
 </iframe>
 
+{% if enforce_video_watch %}
+<p id="video-watch-status" class="video-watch-status" role="status">
+    Test va vazifalar ochilishi uchun videoni oxirigacha ko‘ring.
+</p>
+<form
+    id="video-completion-form"
+    data-completion-url="{% url 'mark_lesson_video_completed' lesson.id %}"
+    hidden>
+    {% csrf_token %}
+</form>
+{% endif %}
 
 
 <div id="contentBox" class="collapsed">
@@ -128,6 +139,15 @@ Boshqaruv paneliga qaytish
 
     <div class="quiz-right">
 
+        {% if enforce_video_watch %}
+        <p class="video-watch-status" id="quiz-video-lock-note">
+            Testni boshlashdan oldin videoni oxirigacha ko‘ring.
+        </p>
+        {% endif %}
+
+        <div
+            id="quiz-actions"
+            {% if enforce_video_watch %}data-video-gated hidden{% endif %}>
         {% if quiz_attempt %}
 
             {% if quiz_attempt.status == "started" %}
@@ -207,6 +227,7 @@ Boshqaruv paneliga qaytish
             </a>
 
         {% endif %}
+        </div>
 
     </div>
 
@@ -253,8 +274,11 @@ class="tab-btn">
 
 
 
-<button onclick="showTab('assignments')"
-class="tab-btn">
+<button
+    id="assignments-tab-button"
+    onclick="showTab('assignments')"
+    class="tab-btn"
+    {% if enforce_video_watch %}disabled aria-disabled="true"{% endif %}>
 
 Vazifalar
 
@@ -522,6 +546,16 @@ style="display:none;">
 
 <h3>📌 Vazifalar</h3>
 
+{% if enforce_video_watch %}
+<p id="assignments-video-lock-note" class="video-watch-status">
+    Vazifalarni ishlashdan oldin videoni oxirigacha ko‘ring.
+</p>
+{% endif %}
+
+<div
+    id="assignment-gated-content"
+    {% if enforce_video_watch %}data-video-gated hidden{% endif %}>
+
 <div class="progress-box">
 
     <div class="progress-title">
@@ -596,6 +630,8 @@ setCurrentAssignment('{{ task.id }}')">
 🟡
 
 {% endif %}
+
+</div>
 
 </div>
 
@@ -921,6 +957,7 @@ Vazifalar mavjud emas
 
 </div>
 
+</div>
 
 
 
@@ -1121,8 +1158,8 @@ const LESSON_ID = "{{ lesson.id }}";
 </script>
 
 <script src="{% static 'js/lesson_detail.js' %}?v=20261129-3"></script>
-{% if is_youtube_video %}
-<script src="{% static 'js/lesson_video.js' %}?v=20261129-2"></script>
+{% if enforce_video_watch %}
+<script src="{% static 'js/lesson_video.js' %}?v=20261129-3"></script>
 {% endif %}
 
 
