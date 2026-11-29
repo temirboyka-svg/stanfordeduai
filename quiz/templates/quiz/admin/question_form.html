@@ -40,10 +40,21 @@
         <div
             class="card shadow-sm border-primary-subtle mb-4"
             data-ai-question-generator
-            data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}">
+            data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}"
+            data-questions-url="{% url 'quiz:question_list' quiz.id %}">
             <div class="card-body">
                 <h5 class="card-title">🤖 AI yordamida savol yaratish</h5>
-                <p class="text-muted">Avval o‘ng tomondagi savol turi va qiyinlikni tanlang. AI yaratgan savolni tekshirib, tahrirlab saqlashingiz mumkin.</p>
+                <p class="text-muted">Avval savol turi va qiyinlikni tanlang. Bitta savol formaga yuklanadi; bir nechta savol quizga qo‘shiladi.</p>
+                <label for="ai-question-count" class="form-label">Savollar soni (1–10, ixtiyoriy)</label>
+                <input
+                    id="ai-question-count"
+                    class="form-control mb-3"
+                    type="number"
+                    min="1"
+                    max="10"
+                    step="1"
+                    placeholder="1"
+                    data-ai-count>
                 <label for="ai-question-topic" class="form-label">Mavzu yoki qo'shimcha ko'rsatma (ixtiyoriy)</label>
                 <textarea
                     id="ai-question-topic"
@@ -379,7 +390,7 @@
         {{ options|json_script:"existing-options" }}
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
         <script src="{% static 'quiz/js/builder.js' %}?v=20261129-1"></script>
-        <script src="{% static 'quiz/js/ai_question_generator.js' %}?v=20261129-1"></script>
+        <script src="{% static 'quiz/js/ai_question_generator.js' %}?v=20261129-2"></script>
 
     {% endblock %}
 

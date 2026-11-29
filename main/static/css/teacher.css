@@ -675,11 +675,15 @@ table th{
     font-weight:600;
 }
 
-.ai-question-generator textarea{
+.ai-question-generator textarea,
+.ai-question-generator input[type="number"]{
     width:100%;
     padding:10px 12px;
     border:1px solid #d8e0ee;
     border-radius:8px;
+}
+
+.ai-question-generator textarea{
     resize:vertical;
 }
 

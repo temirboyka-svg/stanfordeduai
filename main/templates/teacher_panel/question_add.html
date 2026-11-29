@@ -49,11 +49,21 @@
                 <section
                     class="ai-question-generator"
                     data-ai-question-generator
-                    data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}">
+                    data-generate-url="{% url 'quiz:generate_ai_question' quiz.id %}"
+                    data-questions-url="{% url 'quiz:teacher_question_list' quiz.id %}">
                     <div>
                         <h2>AI yordamida savol yaratish</h2>
-                        <p>Mavzu yoki ko‘rsatmani yozing. Yuqorida tanlangan savol turi va qiyinlik ishlatiladi; natijani tahrirlab saqlashingiz mumkin.</p>
+                        <p>Mavzu, savollar soni, yuqoridagi savol turi va qiyinlik ishlatiladi. Bitta savol tahrirlash uchun formaga yuklanadi; bir nechta savol quizga qo‘shiladi.</p>
                     </div>
+                    <label for="ai-question-count">Savollar soni (1–10, ixtiyoriy)</label>
+                    <input
+                        id="ai-question-count"
+                        type="number"
+                        min="1"
+                        max="10"
+                        step="1"
+                        placeholder="1"
+                        data-ai-count>
                     <label for="ai-question-topic">Mavzu yoki qo'shimcha ko'rsatma (ixtiyoriy)</label>
                     <textarea
                         id="ai-question-topic"
@@ -240,5 +250,5 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTypeFields();
 });
 </script>
-<script src="{% static 'quiz/js/ai_question_generator.js' %}?v=1"></script>
+<script src="{% static 'quiz/js/ai_question_generator.js' %}?v=2"></script>
 {% endblock %}

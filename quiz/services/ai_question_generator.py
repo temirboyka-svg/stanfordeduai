@@ -18,15 +18,21 @@ class AIQuestionConfigurationError(AIQuestionGenerationError):
 CHOICE_TYPES = {"single", "multiple", "true_false"}
 
 
-def generate_quiz_question(quiz, question_type, difficulty, topic):
+def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
     if not settings.OPENROUTER_API_KEY:
         raise AIQuestionConfigurationError
+
+    if not 1 <= count <= 10:
+        raise AIQuestionGenerationError(
+            "Bir martada 1 tadan 10 tagacha savol yaratish mumkin."
+        )
 
     question_type_label = dict(Question.QUESTION_TYPES)[question_type]
     difficulty_label = dict(Question.DIFFICULTY_CHOICES)[difficulty]
     lesson = quiz.lesson
     prompt = (
-        "Quyidagi ma'lumotlar asosida bitta o'zbek tilidagi quiz savolini yarat.\n"
+        f"Quyidagi ma'lumotlar asosida aynan {count} ta o'zbek tilidagi "
+        "quiz savolini yarat.\n"
         f"Quiz: {quiz.title}\n"
         f"Quiz tavsifi: {quiz.description or 'Ko‘rsatilmagan'}\n"
         f"Dars: {lesson.title}\n"
@@ -34,12 +40,13 @@ def generate_quiz_question(quiz, question_type, difficulty, topic):
         f"O‘qituvchi ko‘rsatmasi yoki mavzu: {topic or 'Dars mazmunidan tanla'}\n"
         f"Savol turi: {question_type_label} ({question_type})\n"
         f"Qiyinlik: {difficulty_label} ({difficulty})\n\n"
-        "Faqat quyidagi JSON obyektini qaytar, markdown yoki qo‘shimcha izohsiz:\n"
-        '{"title":"savol matni","explanation":"izoh",'
+        "Savollar bir-biridan farqli bo'lsin. Faqat quyidagi shakldagi JSON "
+        "obyektini qaytar, markdown yoki qo‘shimcha izohsiz:\n"
+        '{"questions":[{"title":"savol matni","explanation":"izoh",'
         '"expected_answer":"kutilgan javob yoki baholash mezoni",'
         '"code":"kod savoli uchun boshlang‘ich kod, aks holda bo‘sh",'
         '"expected_code":"kod savoli uchun namunaviy yechim, aks holda bo‘sh",'
-        '"options":[{"text":"variant","is_correct":true}]}\n'
+        '"options":[{"text":"variant","is_correct":true}]}]}\n'
         "single turi uchun 4 ta variant va aynan 1 ta to‘g‘ri javob yarat. "
         "multiple uchun 4 ta variant va kamida 1 ta to‘g‘ri javob yarat. "
         "true_false uchun aynan To‘g‘ri va Noto‘g‘ri variantlarini, ulardan "
@@ -74,25 +81,47 @@ def generate_quiz_question(quiz, question_type, difficulty, topic):
                     "OPENROUTER_MODEL",
                     "google/gemini-2.5-flash",
                 ),
-                "max_tokens": 1800,
-                "response_format": {"type": "json_object"},
+                "max_tokens": min(1000 * count + 800, 8192),
                 "messages": messages,
             },
-            timeout=45,
+            timeout=60,
         )
-        response.raise_for_status()
+        status_code = getattr(response, "status_code", 200)
+        if isinstance(status_code, int) and status_code >= 400:
+            if status_code in {401, 403}:
+                message = "OpenRouter API kaliti yaroqsiz yoki ruxsati yo‘q."
+            elif status_code == 402:
+                message = "OpenRouter hisobidagi mablag‘ yoki limitni tekshiring."
+            elif status_code == 429:
+                message = "AI so‘rovlari limiti tugadi. Birozdan so‘ng urinib ko‘ring."
+            elif status_code == 400:
+                message = "AI modeli so‘rovni qabul qilmadi. Model sozlamasini tekshiring."
+            else:
+                message = f"AI xizmatida xatolik yuz berdi (HTTP {status_code})."
+            raise AIQuestionGenerationError(message)
         response_data = response.json()
-    except requests.RequestException as exc:
-        raise AIQuestionGenerationError(
-            "AI xizmatiga ulanib bo‘lmadi."
-        ) from exc
     except ValueError as exc:
         raise AIQuestionGenerationError(
             "AI xizmati yaroqsiz javob qaytardi."
         ) from exc
+    except requests.RequestException as exc:
+        raise AIQuestionGenerationError(
+            "AI xizmatiga ulanib bo‘lmadi."
+        ) from exc
+
+    if isinstance(response_data, dict) and response_data.get("error"):
+        raise AIQuestionGenerationError(
+            "OpenRouter AI so‘rovini bajara olmadi. Model va hisob sozlamalarini tekshiring."
+        )
 
     try:
         content = response_data["choices"][0]["message"]["content"]
+        if isinstance(content, list):
+            content = "".join(
+                item.get("text", "")
+                for item in content
+                if isinstance(item, dict) and item.get("type") == "text"
+            )
         if not isinstance(content, str):
             raise TypeError("AI response content must be text.")
 
@@ -105,13 +134,38 @@ def generate_quiz_question(quiz, question_type, difficulty, topic):
         if fenced_json:
             content = fenced_json.group(1)
 
-        generated = json.loads(content)
+        try:
+            generated = json.loads(content)
+        except json.JSONDecodeError:
+            start = content.find("{")
+            end = content.rfind("}")
+            if start < 0 or end <= start:
+                raise
+            generated = json.loads(content[start:end + 1])
     except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
         raise AIQuestionGenerationError(
-            "AI savolni kerakli formatda yarata olmadi."
+            "AI javobi JSON formatida emas. Qayta urinib ko‘ring."
         ) from exc
 
-    return _validate_generated_question(generated, question_type)
+    if isinstance(generated, dict) and isinstance(generated.get("questions"), list):
+        generated_questions = generated["questions"]
+    elif count == 1 and isinstance(generated, dict):
+        generated_questions = [generated]
+    else:
+        raise AIQuestionGenerationError(
+            "AI savollar ro‘yxatini kerakli formatda qaytarmadi."
+        )
+
+    if len(generated_questions) != count:
+        raise AIQuestionGenerationError(
+            f"AI {count} ta o‘rniga {len(generated_questions)} ta savol yaratdi. "
+            "Kamroq savol sonini tanlab qayta urinib ko‘ring."
+        )
+
+    return [
+        _validate_generated_question(question, question_type)
+        for question in generated_questions
+    ]
 
 
 def _validate_generated_question(generated, question_type):

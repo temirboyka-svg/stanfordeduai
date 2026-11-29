@@ -344,6 +344,7 @@ class TeacherQuizCreationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "AI yordamida savol yaratish")
+        self.assertContains(response, "Savollar soni")
         self.assertContains(
             response,
             reverse("quiz:generate_ai_question", args=[quiz.id]),
@@ -376,7 +377,9 @@ class TeacherQuizCreationTests(TestCase):
         api_response.json.return_value = {
             "choices": [{
                 "message": {
-                    "content": json.dumps(generated_question),
+                    "content": json.dumps({
+                        "questions": [generated_question],
+                    }),
                 },
             }],
         }
@@ -406,3 +409,97 @@ class TeacherQuizCreationTests(TestCase):
             post.call_args.kwargs["json"]["model"],
             "test-model",
         )
+        self.assertNotIn(
+            "response_format",
+            post.call_args.kwargs["json"],
+        )
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("quiz.services.ai_question_generator.requests.post")
+    def test_teacher_can_generate_and_save_multiple_questions(self, post):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Python quiz",
+        )
+        generated_questions = [
+            {
+                "title": f"Python savoli {index}",
+                "explanation": "Izoh",
+                "expected_answer": "",
+                "code": "",
+                "expected_code": "",
+                "options": [
+                    {"text": "To‘g‘ri javob", "is_correct": True},
+                    {"text": "Noto‘g‘ri javob", "is_correct": False},
+                ],
+            }
+            for index in range(1, 4)
+        ]
+        api_response = Mock()
+        api_response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "questions": generated_questions,
+                    }),
+                },
+            }],
+        }
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse("quiz:generate_ai_question", args=[quiz.id]),
+            data=json.dumps({
+                "question_type": "single",
+                "difficulty": "medium",
+                "topic": "Python asoslari",
+                "count": 3,
+            }),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["saved_count"], 3)
+        self.assertEqual(Question.objects.filter(quiz=quiz).count(), 3)
+        self.assertEqual(AnswerOption.objects.filter(
+            question__quiz=quiz,
+        ).count(), 6)
+        self.assertEqual(
+            list(
+                Question.objects.filter(quiz=quiz)
+                .order_by("order")
+                .values_list("order", flat=True)
+            ),
+            [1, 2, 3],
+        )
+
+    @override_settings(
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("quiz.services.ai_question_generator.requests.post")
+    def test_provider_error_is_reported_instead_of_generic_failure(self, post):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Python quiz",
+        )
+        api_response = Mock()
+        api_response.status_code = 402
+        api_response.json.return_value = {"error": {"message": "Payment required"}}
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse("quiz:generate_ai_question", args=[quiz.id]),
+            data=json.dumps({
+                "question_type": "single",
+                "difficulty": "easy",
+                "topic": "Python",
+            }),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("mablag‘ yoki limit", response.json()["error"])

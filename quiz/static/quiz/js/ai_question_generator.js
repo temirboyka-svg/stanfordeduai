@@ -8,6 +8,7 @@
     const button = panel.querySelector('[data-ai-generate]');
     const status = panel.querySelector('[data-ai-status]');
     const topicInput = panel.querySelector('#ai-question-topic');
+    const countInput = panel.querySelector('[data-ai-count]');
     const questionType = document.getElementById('id_question_type');
     const difficulty = document.getElementById('id_difficulty');
     const csrfInput = form && form.querySelector('[name=csrfmiddlewaretoken]');
@@ -49,6 +50,15 @@
         questionType.dispatchEvent(new Event('change', {bubbles: true}));
     }
 
+    function requestedQuestionCount(){
+        if(countInput && countInput.value.trim()){
+            return Number(countInput.value);
+        }
+        const topic = topicInput ? topicInput.value : '';
+        const match = topic.match(/(?:^|\D)(\d{1,2})\s*(?:ta\s*)?(?:savol|test)\b/i);
+        return match ? Number(match[1]) : 1;
+    }
+
     button.addEventListener('click', async function(){
         if(!csrfInput){
             status.textContent = 'Xavfsizlik tokeni topilmadi. Sahifani yangilang.';
@@ -56,9 +66,18 @@
             return;
         }
 
+        const count = requestedQuestionCount();
+        if(!Number.isInteger(count) || count < 1 || count > 10){
+            status.textContent = '1 tadan 10 tagacha savol sonini kiriting.';
+            status.dataset.state = 'error';
+            return;
+        }
+
         const oldButtonText = button.textContent;
         button.disabled = true;
-        button.textContent = 'Savol yaratilmoqda...';
+        button.textContent = count > 1
+            ? count + ' ta savol yaratilmoqda...'
+            : 'Savol yaratilmoqda...';
         status.textContent = '';
         status.dataset.state = '';
 
@@ -74,12 +93,23 @@
                 body: JSON.stringify({
                     question_type: questionType.value,
                     difficulty: difficulty.value,
-                    topic: topicInput ? topicInput.value.trim() : ''
+                    topic: topicInput ? topicInput.value.trim() : '',
+                    count: count
                 })
             });
             const result = await response.json();
             if(!response.ok || !result.success){
                 throw new Error(result.error || 'AI savol yaratolmadi.');
+            }
+
+            if(result.saved_count){
+                status.textContent = result.saved_count + ' ta savol quizga qo‘shildi. ';
+                const link = document.createElement('a');
+                link.href = panel.dataset.questionsUrl;
+                link.textContent = 'Savollar ro‘yxatiga o‘tish';
+                status.appendChild(link);
+                status.dataset.state = 'success';
+                return;
             }
 
             const generated = result.question;
