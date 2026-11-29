@@ -2,34 +2,34 @@
 
 {% block content %}
 
-<h1 class="title">🎓 Student Dashboard</h1>
+<main class="student-dashboard">
 
-<div class="stats-grid">
+    <h1 class="title">🎓 Student Dashboard</h1>
 
-    <div class="card">
-        <h2>{{ courses_count }}</h2>
-        <p>Mening Kurslarim</p>
+    <div class="stats-grid">
+
+        <div class="card">
+            <h2>{{ courses_count }}</h2>
+            <p>Mening Kurslarim</p>
+        </div>
+        <div class="card">
+            <h2>{{ total_assignments }}</h2>
+            <p>Jami Vazifalar</p>
+        </div>
+        <div class="card">
+            <h2>{{ submitted_assignments }}</h2>
+            <p>Topshirilgan vazifalar</p>
+        </div>
+        <div class="card">
+            <h2>{{ certificates_count }}</h2>
+            <p>Sertifikatlar</p>
+        </div>
+        <div class="card">
+            <h2>{{ completed_percent }}%</h2>
+            <p>Progress</p>
+        </div>
     </div>
-<div class="card">
-    <h2>{{ total_assignments }}</h2>
-    <p>Jami Vazifalar</p>
-</div>
-    <div class="card">
-    <h2>{{ submitted_assignments }}</h2>
-    <p>Topshirilgan vazifalar</p>
- </div>
-    <div class="card">
-        <h2>{{ certificates_count }}</h2>
-        <p>Sertifikatlar</p>
-    </div>
 
-    <div class="card">
-        <h2>{{ completed_percent }}%</h2>
-        <p>Progress</p>
-    </div>
-
-</div>
-
-
+ </main>
 
 {% endblock %}

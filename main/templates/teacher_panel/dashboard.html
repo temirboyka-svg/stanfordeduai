@@ -2,43 +2,40 @@
 
 {% block content %}
 
-<h1>📊 Teacher Dashboard</h1>
+<main class="teacher-dashboard">
 
-<br>
+    <h1 class="teacher-dashboard-title">📊 Teacher Dashboard</h1>
 
-<div style="
-display:grid;
-grid-template-columns:repeat(4,1fr);
-gap:20px;
-">
+    <div class="teacher-dashboard-grid">
 
-<div class="card">
-<h2>{{ courses_count }}</h2>
-<p>Kurslar</p>
-</div>
+        <div class="card teacher-dashboard-card">
+            <h2>{{ courses_count }}</h2>
+            <p>Kurslar</p>
+        </div>
 
-<div class="card">
-<h2>{{ lessons_count }}</h2>
-<p>Darslar</p>
-</div>
+        <div class="card teacher-dashboard-card">
+            <h2>{{ lessons_count }}</h2>
+            <p>Darslar</p>
+        </div>
 
-<div class="card">
-<h2>{{ tests_count }}</h2>
-<p>Testlar</p>
-</div>
+        <div class="card teacher-dashboard-card">
+            <h2>{{ tests_count }}</h2>
+            <p>Testlar</p>
+        </div>
 
-<div class="card">
-<h2>{{ assignments_count }}</h2>
-<p>Vazifalar</p>
-</div>
+        <div class="card teacher-dashboard-card">
+            <h2>{{ assignments_count }}</h2>
+            <p>Vazifalar</p>
+        </div>
 
 
-<a href="{% url 'user_profile_edit' %}">
-    👤 Profilni tahrirlash
-</a>
+        <a class="teacher-dashboard-profile" href="{% url 'user_profile_edit' %}">
+            <span aria-hidden="true">👤</span>
+            <span>Profilni tahrirlash</span>
+            <span aria-hidden="true">→</span>
+        </a>
 
-
-
-</div>
+    </div>
+</main>
 
 {% endblock %}
