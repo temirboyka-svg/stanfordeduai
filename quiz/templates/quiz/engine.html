@@ -70,6 +70,13 @@
 
         {% csrf_token %}
 
+        <input
+            type="hidden"
+            id="leave_finish_action"
+            name="action"
+            value="finish"
+            disabled>
+
        <input
         type="hidden"
         id="remaining_seconds"
@@ -409,7 +416,7 @@ style="width:22px;height:22px;">
 
     {% block extra_js %}
 
-<script src="{% static 'quiz/js/timer.js' %}"></script>
+<script src="{% static 'quiz/js/timer.js' %}?v=20261129-1"></script>
 
 {% endblock %}
 

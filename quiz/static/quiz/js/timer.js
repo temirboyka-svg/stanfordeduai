@@ -2,6 +2,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const timer = document.getElementById("timer");
     const hidden = document.getElementById("remaining_seconds");
+    const form = document.querySelector("form");
+    const leaveFinishAction = document.getElementById(
+        "leave_finish_action"
+    );
+
+    if (!form || !leaveFinishAction) return;
+
+    let finishRequested = false;
+    let formSubmitting = false;
+
+    form.addEventListener("submit", function () {
+        formSubmitting = true;
+    });
+
+    function finishWhenLeaving() {
+        if (finishRequested || formSubmitting) return;
+
+        finishRequested = true;
+        leaveFinishAction.disabled = false;
+        form.submit();
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            finishWhenLeaving();
+        }
+    });
+
+    window.addEventListener("pagehide", finishWhenLeaving);
 
     if (!timer || !hidden) return;
 
