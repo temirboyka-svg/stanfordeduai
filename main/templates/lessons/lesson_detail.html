@@ -607,6 +607,11 @@ setCurrentAssignment('{{ task.id }}')">
 {{ task.get_level_display }}
 
 </div>
+{% if task.deadline %}
+<div class="assignment-level">
+    ⏰ {{ task.deadline|date:"d.m.Y H:i" }}
+</div>
+{% endif %}
 
 <div class="assignment-number">
 

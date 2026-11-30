@@ -485,8 +485,64 @@ def student_dashboard(request):
 
 @teacher_required
 def teacher_statistics(request):
+    from main.models import CourseEnrollment
+    from main.services.discipline_service import recompute_student_discipline_penalties
+    from main.services.deadline_service import recompute_student_assignment_penalties
+
+    if request.user.is_superuser:
+        enrollments = CourseEnrollment.objects.filter(
+            status='approved'
+        ).select_related('student', 'course')
+    else:
+        enrollments = CourseEnrollment.objects.filter(
+            status='approved',
+            course__teacher=request.user,
+        ).select_related('student', 'course')
+
+    rows = {}
+    deadline_rows = []
+    for enrollment in enrollments:
+        student = enrollment.student
+        penalties = recompute_student_discipline_penalties(student)
+        deadline_penalties = recompute_student_assignment_penalties(student)
+        course_penalties = [
+            penalty
+            for penalty in penalties
+            if penalty.lesson.course_id == enrollment.course_id
+        ]
+        course_deadline_penalties = [
+            penalty
+            for penalty in deadline_penalties
+            if penalty.assignment.lesson.course_id == enrollment.course_id
+        ]
+        if not course_penalties and not course_deadline_penalties:
+            continue
+        key = (student.id, enrollment.course_id)
+        rows[key] = {
+            'student': student,
+            'course': enrollment.course,
+            'penalties': course_penalties,
+            'deadline_penalties': course_deadline_penalties,
+            'penalty_total': sum(
+                penalty.penalty_points
+                for penalty in course_penalties
+            ) + sum(
+                penalty.penalty_points
+                for penalty in course_deadline_penalties
+            ),
+        }
+        for penalty in course_deadline_penalties:
+            deadline_rows.append({
+                'student': student,
+                'course': enrollment.course,
+                'penalty': penalty,
+            })
 
     return render(
         request,
-        'teacher_panel/statistics.html'
+        'teacher_panel/statistics.html',
+        {
+            'discipline_rows': list(rows.values()),
+            'deadline_rows': deadline_rows,
+        },
     )

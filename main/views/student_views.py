@@ -1,4 +1,5 @@
 from .common import *
+from django.db.models import Q
 
 from main.services.statistics_service import (
     student_dashboard_statistics,
@@ -50,7 +51,21 @@ def student_assignments(request):
     assignments = Assignment.objects.filter(
         lesson__course__courseenrollment__student=request.user,
         lesson__course__courseenrollment__status='approved'
+    ).filter(
+        Q(target_class_name='')
+        | Q(
+            target_class_name__iexact=getattr(
+                getattr(request.user, 'userprofile', None),
+                'class_name',
+                '',
+            )
+        )
+    ).filter(
+        Q(available_at__isnull=True)
+        | Q(available_at__lte=timezone.now())
     ).distinct()
+    from main.services.deadline_service import recompute_student_assignment_penalties
+    recompute_student_assignment_penalties(request.user)
 
     return render(
         request,

@@ -343,10 +343,11 @@ grid-template-columns:repeat(2,1fr);
     </a>
     {% else %}
     <p class="course-notice" style="margin-top:14px;">
-        Sertifikat uchun barcha darslar, quizlar va topshiriqlarni yakunlang.
+        Sertifikat uchun barcha darslar, quizlar va topshiriqlarni yakunlang hamda umumiy natija kamida 80% bo‘lsin.
         Hozir: {{ certificate_status.completed_lesson_count }}/{{ certificate_status.lesson_count }} dars,
         {{ certificate_status.passed_quiz_count }}/{{ certificate_status.quiz_count }} quiz,
-        {{ certificate_status.checked_assignment_count }}/{{ certificate_status.assignment_count }} topshiriq.
+        {{ certificate_status.checked_assignment_count }}/{{ certificate_status.assignment_count }} topshiriq;
+        umumiy natija: {{ certificate_status.score|floatformat:1 }}%.
     </p>
     {% endif %}
 

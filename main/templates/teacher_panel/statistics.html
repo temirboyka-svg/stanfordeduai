@@ -4,6 +4,68 @@
 
 <h1>📊 Statistika</h1>
 
-<p>Bu bo'lim hali ishlab chiqilmoqda.</p>
+<section>
+    <h2>⚠️ Akademik mas’uliyatsizlik natijalari</h2>
+    {% if deadline_rows %}
+    <table class="table table-striped" style="width:100%;">
+        <thead>
+            <tr>
+                <th>O‘quvchi</th>
+                <th>Kurs</th>
+                <th>Dars</th>
+                <th>Ayirish</th>
+                <th>Sabab</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in discipline_rows %}
+                {% for penalty in row.penalties %}
+                <tr>
+                    {% if forloop.first %}
+                    <td rowspan="{{ row.penalties|length }}">{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td rowspan="{{ row.penalties|length }}">{{ row.course.title }}</td>
+                    {% endif %}
+                    <td>{{ penalty.lesson.title }}</td>
+                    <td>-{{ penalty.penalty_points }} ball</td>
+                    <td>{{ penalty.reason }}</td>
+                </tr>
+                {% endfor %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Hozircha akademik mas’uliyatsizlik jazosi yo‘q.</p>
+    {% endif %}
+
+        <h2 style="margin-top:32px;">⏰ Muddat o‘tgan vazifalar</h2>
+        {% if deadline_rows %}
+        <table class="table table-striped" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>O‘quvchi</th>
+                    <th>Kurs</th>
+                    <th>Vazifa</th>
+                    <th>Oxirgi muddat</th>
+                    <th>Ayirish</th>
+                    <th>Sabab</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in deadline_rows %}
+                    <tr>
+                            <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                            <td>{{ row.course.title }}</td>
+                            <td>{{ row.penalty.assignment.title }}</td>
+                            <td>{{ row.penalty.assignment.deadline|date:"d.m.Y H:i" }}</td>
+                            <td>-{{ row.penalty.penalty_points }} ball</td>
+                            <td>{{ row.penalty.reason }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>Hozircha muddat o‘tgan vazifa yo‘q.</p>
+        {% endif %}
+</section>
 
 {% endblock %}

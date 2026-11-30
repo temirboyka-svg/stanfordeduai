@@ -17,4 +17,18 @@ Daraja:
 {{ assignment.get_level_display }}
 </p>
 
+{% if assignment.available_at %}
+<p>
+Boshlanish vaqti:
+{{ assignment.available_at|date:"d.m.Y H:i" }}
+</p>
+{% endif %}
+
+{% if assignment.deadline %}
+<p>
+Oxirgi topshirish muddati:
+{{ assignment.deadline|date:"d.m.Y H:i" }}
+</p>
+{% endif %}
+
 {% endblock %}

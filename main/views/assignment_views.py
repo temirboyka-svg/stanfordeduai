@@ -29,6 +29,11 @@ from main.services.ai_assignment_generator import (
     AIAssignmentGenerationError,
     generate_assignment,
 )
+from main.services.deadline_service import (
+    parse_assignment_datetime,
+    recompute_assignment_deadline_penalty,
+    student_matches_assignment,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -179,6 +184,17 @@ def generate_ai_assignment(request):
 def add_assignment_submission(request, assignment_id):
 
     assignment = get_object_or_404(Assignment, id=assignment_id)
+    if not (
+        request.user.is_superuser
+        or is_admin(request.user)
+        or is_teacher(request.user)
+    ):
+        if not student_matches_assignment(request.user, assignment):
+            messages.error(request, "Bu vazifa sizning sinfingizga belgilanmagan.")
+            return redirect('student_assignments')
+        if assignment.available_at and timezone.now() < assignment.available_at:
+            messages.error(request, "Bu vazifa hali boshlanmagan.")
+            return redirect('student_assignments')
     blocked_response = _video_completion_redirect(
         request,
         assignment.lesson,
@@ -206,6 +222,10 @@ def add_assignment_submission(request, assignment_id):
             student=request.user,
             message=message,
             attachment=attachment,
+        )
+        recompute_assignment_deadline_penalty(
+            request.user,
+            assignment,
         )
         try:
             result = grade_assignment_submission(submission)
@@ -315,6 +335,15 @@ def assignment_add(request, lesson_id=None):
         else:
             lesson_pk = request.POST.get("lesson")
             selected_lesson = get_object_or_404(Lesson, pk=lesson_pk)
+        available_at = parse_assignment_datetime(
+            request.POST.get("available_at")
+        )
+        deadline = parse_assignment_datetime(
+            request.POST.get("deadline")
+        )
+        if available_at and deadline and deadline <= available_at:
+            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
+            return redirect("admin_lesson_assignments", selected_lesson.id)
 
         Assignment.objects.create(
             lesson=selected_lesson,
@@ -323,6 +352,9 @@ def assignment_add(request, lesson_id=None):
             assignment_type=request.POST.get("assignment_type"),
             score=request.POST.get("score") or 5,
             level=request.POST.get("level"),
+            target_class_name=request.POST.get("target_class_name", "").strip(),
+            available_at=available_at,
+            deadline=deadline,
         )
 
         return redirect("admin_lesson_assignments", selected_lesson.id)
@@ -349,6 +381,21 @@ def assignment_edit(request, id):
         assignment.score = request.POST.get('score') or 5
         assignment.level = request.POST.get('level')
         assignment.assignment_type = request.POST.get('assignment_type')
+        available_at = parse_assignment_datetime(
+            request.POST.get("available_at")
+        )
+        deadline = parse_assignment_datetime(
+            request.POST.get("deadline")
+        )
+        if available_at and deadline and deadline <= available_at:
+            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
+            return redirect('assignment_edit', assignment.id)
+        assignment.target_class_name = request.POST.get(
+            "target_class_name",
+            "",
+        ).strip()
+        assignment.available_at = available_at
+        assignment.deadline = deadline
         assignment.save()
 
         return redirect('assignments_list')
@@ -371,6 +418,20 @@ def assignment_delete(request, id):
 def assignment_detail(request, assignment_id):
 
     assignment = get_object_or_404(Assignment, id=assignment_id)
+    if not (
+        request.user.is_superuser
+        or is_admin(request.user)
+        or is_teacher(request.user)
+    ):
+        if not student_matches_assignment(request.user, assignment):
+            messages.error(request, "Bu vazifa sizning sinfingizga belgilanmagan.")
+            return redirect('student_assignments')
+        if (
+            assignment.available_at
+            and timezone.now() < assignment.available_at
+        ):
+            messages.error(request, "Bu vazifa hali boshlanmagan.")
+            return redirect('student_assignments')
     blocked_response = _video_completion_redirect(
         request,
         assignment.lesson,
@@ -490,21 +551,45 @@ def teacher_assignment_add(request, lesson_id):
         return redirect('/')
 
     if request.method == 'POST':
+        available_at = parse_assignment_datetime(
+            request.POST.get("available_at")
+        )
+        deadline = parse_assignment_datetime(
+            request.POST.get("deadline")
+        )
+        if available_at and deadline and deadline <= available_at:
+            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
+            return redirect("teacher_assignment_add", lesson.id)
         Assignment.objects.create(
             lesson=lesson,
             title=request.POST.get('title'),
             description=request.POST.get('description'),
             assignment_type=request.POST.get('assignment_type'),
             score=request.POST.get('score') or 5,
-            level=request.POST.get('level')
+            level=request.POST.get('level'),
+            target_class_name=request.POST.get(
+                "target_class_name",
+                "",
+            ).strip(),
+            available_at=available_at,
+            deadline=deadline,
         )
 
         return redirect('teacher_lesson_assignments', lesson.id)
 
+    class_names = UserProfile.objects.filter(
+        class_name__isnull=False,
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
+
     return render(
         request,
         'teacher_panel/assignment_add.html',
-        {'lesson': lesson}
+        {'lesson': lesson, 'class_names': class_names}
     )
 
 
@@ -521,14 +606,37 @@ def teacher_assignment_edit(request, id):
         assignment.score = request.POST.get('score') or 5
         assignment.level = request.POST.get('level')
         assignment.assignment_type = request.POST.get('assignment_type')
+        available_at = parse_assignment_datetime(
+            request.POST.get("available_at")
+        )
+        deadline = parse_assignment_datetime(
+            request.POST.get("deadline")
+        )
+        if available_at and deadline and deadline <= available_at:
+            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
+            return redirect("teacher_assignment_edit", assignment.id)
+        assignment.target_class_name = request.POST.get(
+            "target_class_name",
+            "",
+        ).strip()
+        assignment.available_at = available_at
+        assignment.deadline = deadline
         assignment.save()
 
         return redirect('teacher_lesson_assignments', assignment.lesson.id)
 
+    class_names = UserProfile.objects.filter(
+        class_name__isnull=False,
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
     return render(
         request,
         'teacher_panel/assignment_edit.html',
-        {'assignment': assignment}
+        {'assignment': assignment, 'class_names': class_names}
     )
 
 

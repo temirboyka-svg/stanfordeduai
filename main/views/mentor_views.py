@@ -108,6 +108,22 @@ def student_profile(request, user_id):
     student_rank = AssignmentSubmission.objects.filter(
         student=student
     ).count()
+    from main.services.discipline_service import recompute_student_discipline_penalties
+    discipline_penalties = recompute_student_discipline_penalties(student)
+    from main.services.deadline_service import recompute_student_assignment_penalties
+    deadline_penalties = recompute_student_assignment_penalties(student)
+    penalty_total = sum(
+        penalty.penalty_points
+        for penalty in discipline_penalties
+    )
+    deadline_penalty_total = sum(
+        penalty.penalty_points
+        for penalty in deadline_penalties
+    )
+    discipline_penalty_total = sum(
+        penalty.penalty_points
+        for penalty in discipline_penalties
+    )
 
     return render(
         request,
@@ -118,6 +134,10 @@ def student_profile(request, user_id):
             'questions': questions,
             'avg_score': round(avg_score, 1),
             'student_rank': student_rank,
+            'discipline_penalties': discipline_penalties,
+            'deadline_penalties': deadline_penalties,
+            'discipline_penalty_total': discipline_penalty_total,
+            'deadline_penalty_total': deadline_penalty_total,
         }
     )
 

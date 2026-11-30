@@ -29,6 +29,64 @@
 
 </div>
 
+<div class="card shadow p-4 mt-4">
+    <h3>⚠️ Akademik mas’uliyatsizlik</h3>
+    <h2 style="color:#dc2626;">-{{ discipline_penalty_total }} ball</h2>
+    <p>Test va masala bajarilish natijasiga ko‘ra jami ayrilgan ball.</p>
+
+    {% if discipline_penalties %}
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Yo‘nalish</th>
+                <th>Dars</th>
+                <th>Ayrim</th>
+                <th>Sabab</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for penalty in discipline_penalties %}
+            <tr>
+                <td>{{ penalty.lesson.course.title }}</td>
+                <td>{{ penalty.lesson.title }}</td>
+                <td>-{{ penalty.penalty_points }}</td>
+                <td>{{ penalty.reason }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-success">Akademik mas’uliyatsizlik jazosi yo‘q.</p>
+    {% endif %}
+</div>
+
+{% if deadline_penalties %}
+<div class="card shadow p-4 mt-4">
+    <h3>⏰ Muddat o‘tgan vazifalar</h3>
+    <h2 style="color:#dc2626;">-{{ deadline_penalty_total }} ball</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Vazifa</th>
+                <th>Oxirgi muddat</th>
+                <th>Ayirish</th>
+                <th>Sabab</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for penalty in deadline_penalties %}
+            <tr>
+                <td>{{ penalty.assignment.title }}</td>
+                <td>{{ penalty.assignment.deadline|date:"d.m.Y H:i" }}</td>
+                <td>-{{ penalty.penalty_points }}</td>
+                <td>{{ penalty.reason }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
 <br>
 
 

@@ -110,6 +110,7 @@ def get_course_certificate_status(user, course):
         and lessons_completed
         and quizzes_passed
         and assignments_completed
+        and score >= 80
     )
 
     return {

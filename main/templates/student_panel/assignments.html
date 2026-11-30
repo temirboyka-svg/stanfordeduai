@@ -23,6 +23,12 @@
         <strong>Daraja:</strong>
         {{ assignment.get_level_display }}
     </p>
+    {% if assignment.deadline %}
+    <p>
+        <strong>Oxirgi muddat:</strong>
+        {{ assignment.deadline|date:"d.m.Y H:i" }}
+    </p>
+    {% endif %}
 
     <a
         href="{% url 'assignment_detail' assignment.id %}"

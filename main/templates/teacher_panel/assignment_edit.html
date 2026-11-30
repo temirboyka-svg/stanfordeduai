@@ -61,6 +61,34 @@ selected
 
 <br><br>
 
+<label>Sinf</label>
+<select name="target_class_name">
+    <option value="">Barcha sinflar</option>
+    {% for class_name in class_names %}
+    <option value="{{ class_name }}" {% if assignment.target_class_name == class_name %}selected{% endif %}>
+        {{ class_name }}
+    </option>
+    {% endfor %}
+</select>
+
+<br><br>
+
+<label>Boshlanish vaqti</label>
+<input
+type="datetime-local"
+name="available_at"
+value="{{ assignment.available_at|date:'Y-m-d\\TH:i' }}">
+
+<br><br>
+
+<label>Vazifa muddati</label>
+<input
+type="datetime-local"
+name="deadline"
+value="{{ assignment.deadline|date:'Y-m-d\\TH:i' }}">
+
+<br><br>
+
 
 <select name="level">
 

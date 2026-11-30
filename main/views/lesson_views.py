@@ -1,4 +1,5 @@
 from .common import *
+from django.db.models import Q
 from main.permissions import can_access_course, superuser_required
 import json
 import requests
@@ -198,6 +199,27 @@ def lesson_detail_view(request, lesson_id):
     assignments = Assignment.objects.filter(
         lesson=lesson
     )
+    if not (
+        request.user.is_superuser
+        or is_admin(request.user)
+        or is_teacher(request.user)
+    ):
+        student_profile = getattr(request.user, "userprofile", None)
+        student_class = (
+            student_profile.class_name.strip()
+            if student_profile and student_profile.class_name
+            else ""
+        )
+        assignments = assignments.filter(
+            Q(target_class_name='')
+            | Q(target_class_name__iexact=student_class)
+        )
+        assignments = assignments.filter(
+            Q(available_at__isnull=True)
+            | Q(available_at__lte=timezone.now())
+        )
+        from main.services.deadline_service import recompute_student_assignment_penalties
+        recompute_student_assignment_penalties(request.user)
 
     submitted_assignments = AssignmentSubmission.objects.filter(
         student=request.user

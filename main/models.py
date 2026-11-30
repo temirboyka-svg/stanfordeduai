@@ -500,6 +500,23 @@ class Assignment(models.Model):
         default='easy'
     )
 
+    target_class_name = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        help_text='Bo‘sh bo‘lsa barcha sinflarga beriladi.',
+    )
+
+    available_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    deadline = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     def __str__(self):
         return self.title
 
@@ -778,6 +795,80 @@ class Certificate(models.Model):
             'user',
             'course',
         )
+
+
+class AcademicDisciplinePenalty(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='academic_discipline_penalties',
+    )
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name='discipline_penalties',
+    )
+    penalty_points = models.PositiveSmallIntegerField(
+        default=3,
+    )
+    reason = models.TextField(
+        default='',
+    )
+    is_active = models.BooleanField(
+        default=True,
+    )
+    first_detected_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        unique_together = (
+            'user',
+            'lesson',
+        )
+
+    def __str__(self):
+        return f"{self.user.username} - {self.lesson.title}: -{self.penalty_points}"
+
+
+class AssignmentDeadlinePenalty(models.Model):
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='assignment_deadline_penalties',
+    )
+    assignment = models.ForeignKey(
+        Assignment,
+        on_delete=models.CASCADE,
+        related_name='deadline_penalties',
+    )
+    penalty_points = models.PositiveSmallIntegerField(
+        default=3,
+    )
+    reason = models.TextField(
+        default='Vazifa belgilangan muddatdan kech topshirildi.',
+    )
+    is_active = models.BooleanField(
+        default=True,
+    )
+    detected_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        unique_together = (
+            'student',
+            'assignment',
+        )
+
+    def __str__(self):
+        return f"{self.student.username} - {self.assignment.title}: -{self.penalty_points}"
 
 
 
