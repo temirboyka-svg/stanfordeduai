@@ -61,9 +61,19 @@ Talabalar
 
 </label>
 
+<div class="mb-3">
+    <label for="student-class-filter" class="form-label">Sinf bo‘yicha filtrlash</label>
+    <select id="student-class-filter" class="form-select">
+        <option value="">Barcha sinflar</option>
+        {% for class_name in student_classes %}
+            <option value="{{ class_name }}">{{ class_name }}</option>
+        {% endfor %}
+    </select>
+</div>
+
 {% for student in students %}
 
-<div class="form-check">
+<div class="form-check student-option" data-student-class="{{ student.class_name }}">
 
 <input
 
@@ -104,6 +114,20 @@ class="btn btn-success">
 </button>
 
 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const classFilter = document.getElementById('student-class-filter');
+    const studentOptions = document.querySelectorAll('.student-option');
+
+    classFilter.addEventListener('change', function () {
+        studentOptions.forEach(function (option) {
+            option.hidden = classFilter.value !== ''
+                && option.dataset.studentClass !== classFilter.value;
+        });
+    });
+});
+</script>
 
 <hr>
 

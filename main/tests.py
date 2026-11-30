@@ -82,6 +82,24 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['students']), [profile])
 
+    def test_mentor_student_assignment_lists_class_filter_options(self):
+        self.student.userprofile.class_name = '10-A'
+        self.student.userprofile.save()
+
+        other_student = User.objects.create_user(username='other-student')
+        other_profile, _ = UserProfile.objects.get_or_create(user=other_student)
+        other_profile.role = 'student'
+        other_profile.class_name = '9-B'
+        other_profile.save()
+
+        response = self.client.get(reverse('mentor_students'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['student_classes'], ['10-A', '9-B'])
+        self.assertContains(response, 'id="student-class-filter"')
+        self.assertContains(response, 'data-student-class="10-A"')
+        self.assertContains(response, 'data-student-class="9-B"')
+
     def test_homepage_start_actions_open_login(self):
         response = self.client.get(reverse('home'))
 

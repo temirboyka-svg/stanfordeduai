@@ -20,6 +20,12 @@ def mentor_students(request):
     students = UserProfile.objects.filter(
         role='student'
     ).select_related('user')
+    student_classes = list(
+        students.exclude(class_name='')
+        .values_list('class_name', flat=True)
+        .distinct()
+        .order_by('class_name')
+    )
 
     if request.method == 'POST':
 
@@ -52,6 +58,7 @@ def mentor_students(request):
         {
             'mentors': mentors,
             'students': students,
+            'student_classes': student_classes,
             'relations': relations
         }
     )
