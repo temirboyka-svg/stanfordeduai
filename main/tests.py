@@ -113,6 +113,36 @@ class AdminStudentCountTests(TestCase):
         profile.refresh_from_db()
         self.assertEqual(profile.class_name, '8-C')
 
+    def test_student_add_uses_admin_layout_and_clear_form_labels(self):
+        response = self.client.get(reverse('student_add'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'StanfordEduAI Admin')
+        self.assertContains(response, 'Yangi talaba qo‘shish')
+        self.assertContains(response, 'name="profile_image"')
+
+    def test_students_export_returns_filtered_xlsx(self):
+        profile = self.student.userprofile
+        profile.class_name = '7-A'
+        profile.save()
+        self.student.first_name = 'Ali'
+        self.student.save()
+
+        response = self.client.get(
+            reverse('students_export'),
+            {'class_name': '7-A'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response['Content-Type'],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        with zipfile.ZipFile(io.BytesIO(response.content)) as workbook:
+            worksheet = workbook.read('xl/worksheets/sheet1.xml')
+        self.assertIn(b'7-A', worksheet)
+        self.assertIn(b'Ali', worksheet)
+
     def test_student_import_creates_accounts_from_xlsx(self):
         workbook = io.BytesIO()
         with zipfile.ZipFile(workbook, 'w') as archive:

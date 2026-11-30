@@ -5,8 +5,26 @@
 <div class="card p-4">
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h3 class="mb-0">👨‍🎓 Talabalar</h3>
-    <a href="{% url 'student_add' %}" class="btn btn-success">➕ Talaba qo'shish</a>
+    <div>
+        <h3 class="mb-1">👨‍🎓 Talabalar</h3>
+        <p class="text-muted mb-0">O‘quvchilar ro‘yxati va ma’lumotlarini boshqaring.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" action="{% url 'students_export' %}">
+            <input type="hidden" name="id" value="{{ filters.id }}">
+            <input type="hidden" name="first_name" value="{{ filters.first_name }}">
+            <input type="hidden" name="last_name" value="{{ filters.last_name }}">
+            <input type="hidden" name="username" value="{{ filters.username }}">
+            <input type="hidden" name="email" value="{{ filters.email }}">
+            <input type="hidden" name="class_name" value="{{ filters.class_name }}">
+            <button type="submit" class="btn btn-outline-success">
+                <i class="fas fa-file-excel me-1"></i> Excelga eksport
+            </button>
+        </form>
+        <a href="{% url 'student_add' %}" class="btn btn-success">
+            <i class="fas fa-user-plus me-1"></i> Talaba qo‘shish
+        </a>
+    </div>
 </div>
 
 {% if messages %}
@@ -103,10 +121,18 @@
 
 <td>
     {% if student.profile_image %}
-        <img src="{{ student.profile_image.url }}" alt="Profil rasmi"
-             class="rounded-circle" width="40" height="40" style="object-fit:cover">
+        <button type="button" class="student-photo-button" data-student-photo
+                data-image-url="{{ student.profile_image.url }}"
+                data-image-alt="{{ student.user.get_full_name|default:student.user.username }}"
+                aria-label="{{ student.user.username }} profil rasmini kattalashtirish">
+            <img src="{{ student.profile_image.url }}" alt=""
+                 class="rounded-circle" width="42" height="42" style="object-fit:cover">
+        </button>
     {% else %}
-        <span class="text-muted">—</span>
+        <span class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center text-secondary"
+              style="width:42px;height:42px" aria-label="Profil rasmi mavjud emas">
+            <i class="fas fa-user"></i>
+        </span>
     {% endif %}
 </td>
 <td>
@@ -172,4 +198,80 @@ class="btn btn-danger btn-sm">
 
 </div>
 
+<dialog id="student-photo-dialog" class="student-photo-dialog">
+    <div class="d-flex justify-content-between align-items-center gap-3 p-3 border-bottom">
+        <strong id="student-photo-title">Talaba rasmi</strong>
+        <button type="button" class="btn-close" data-close-photo aria-label="Yopish"></button>
+    </div>
+    <div class="p-3 text-center">
+        <img id="student-photo-large" src="" alt="" class="img-fluid">
+    </div>
+</dialog>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<style>
+    .student-photo-button {
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        cursor: zoom-in;
+    }
+
+    .student-photo-button img {
+        transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .student-photo-button:hover img,
+    .student-photo-button:focus-visible img {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 3px rgba(25, 135, 84, .25);
+    }
+
+    .student-photo-dialog {
+        width: min(92vw, 760px);
+        max-width: 92vw;
+        max-height: 92vh;
+        padding: 0;
+        overflow: auto;
+        border: 0;
+        border-radius: 1rem;
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, .3);
+    }
+
+    .student-photo-dialog::backdrop {
+        background: rgba(15, 23, 42, .72);
+        backdrop-filter: blur(3px);
+    }
+
+    #student-photo-large {
+        max-height: 75vh;
+        object-fit: contain;
+    }
+</style>
+<script>
+    const photoDialog = document.getElementById('student-photo-dialog');
+    const largePhoto = document.getElementById('student-photo-large');
+    const photoTitle = document.getElementById('student-photo-title');
+
+    document.querySelectorAll('[data-student-photo]').forEach((button) => {
+        button.addEventListener('click', () => {
+            largePhoto.src = button.dataset.imageUrl;
+            largePhoto.alt = button.dataset.imageAlt;
+            photoTitle.textContent = button.dataset.imageAlt || 'Talaba rasmi';
+            photoDialog.showModal();
+        });
+    });
+
+    document.querySelector('[data-close-photo]').addEventListener('click', () => {
+        photoDialog.close();
+    });
+
+    photoDialog.addEventListener('click', (event) => {
+        if (event.target === photoDialog) photoDialog.close();
+    });
+</script>
 {% endblock %}

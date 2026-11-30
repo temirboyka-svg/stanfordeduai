@@ -4,7 +4,40 @@ from .common import *
 from main.permissions import superuser_required
 from django.db import IntegrityError, transaction
 from main.telegram_utils import send_telegram_message_to_user
+from main.services.student_export import build_students_workbook
 from main.services.student_import import read_student_rows
+
+
+def _student_filters(request):
+    return {
+        'id': request.GET.get('id', '').strip(),
+        'first_name': request.GET.get('first_name', '').strip(),
+        'last_name': request.GET.get('last_name', '').strip(),
+        'username': request.GET.get('username', '').strip(),
+        'email': request.GET.get('email', '').strip(),
+        'class_name': request.GET.get('class_name', '').strip(),
+    }
+
+
+def _filtered_students(filters):
+    students = UserProfile.objects.filter(
+        role='student'
+    ).select_related('user')
+
+    if filters['id'].isdigit():
+        students = students.filter(id=filters['id'])
+    elif filters['id']:
+        students = students.none()
+    for field in ('first_name', 'last_name', 'username', 'email'):
+        if filters[field]:
+            students = students.filter(**{
+                f'user__{field}__icontains': filters[field]
+            })
+    if filters['class_name']:
+        students = students.filter(
+            class_name__icontains=filters['class_name']
+        )
+    return students
 
 
 @superuser_required
@@ -38,37 +71,36 @@ def admin_dashboard(request):
 
 @superuser_required
 def students_list(request):
-    students = UserProfile.objects.filter(
-        role='student'
-    ).select_related('user')
-
-    filters = {
-        'id': request.GET.get('id', '').strip(),
-        'first_name': request.GET.get('first_name', '').strip(),
-        'last_name': request.GET.get('last_name', '').strip(),
-        'username': request.GET.get('username', '').strip(),
-        'email': request.GET.get('email', '').strip(),
-        'class_name': request.GET.get('class_name', '').strip(),
-    }
-    if filters['id'].isdigit():
-        students = students.filter(id=filters['id'])
-    elif filters['id']:
-        students = students.none()
-    for field in ('first_name', 'last_name', 'username', 'email'):
-        if filters[field]:
-            students = students.filter(**{
-                f'user__{field}__icontains': filters[field]
-            })
-    if filters['class_name']:
-        students = students.filter(
-            class_name__icontains=filters['class_name']
-        )
-
+    filters = _student_filters(request)
     return render(
         request,
         'admin_panel/students.html',
-        {'students': students, 'filters': filters}
+        {'students': _filtered_students(filters), 'filters': filters}
     )
+
+
+@superuser_required
+def students_export(request):
+    filters = _student_filters(request)
+    students = _filtered_students(filters)
+    rows = [
+        (
+            student.id,
+            student.user.first_name,
+            student.user.last_name,
+            student.user.username,
+            student.user.email,
+            student.class_name,
+        )
+        for student in students
+    ]
+    response = HttpResponse(
+        build_students_workbook(rows),
+        content_type='application/vnd.openxmlformats-officedocument.'
+        'spreadsheetml.sheet',
+    )
+    response['Content-Disposition'] = 'attachment; filename="talabalar.xlsx"'
+    return response
 
 
 @superuser_required
@@ -80,9 +112,16 @@ def student_add(request):
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
 
-        if not username or not password:
-            messages.error(request, 'Username va parol majburiy.')
-            return render(request, 'admin_panel/student_add.html')
+        if not username or not password or not first_name or not last_name:
+            messages.error(
+                request,
+                'Ism, familiya, username va parolni to‘ldiring.'
+            )
+            return render(
+                request,
+                'admin_panel/student_add.html',
+                {'form_data': request.POST},
+            )
 
         try:
             with transaction.atomic():
@@ -102,7 +141,11 @@ def student_add(request):
                 profile.save()
         except IntegrityError:
             messages.error(request, 'Bu username allaqachon band.')
-            return render(request, 'admin_panel/student_add.html')
+            return render(
+                request,
+                'admin_panel/student_add.html',
+                {'form_data': request.POST},
+            )
         return redirect('students_list')
 
     return render(request, 'admin_panel/student_add.html')

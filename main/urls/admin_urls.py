@@ -2,7 +2,7 @@ from django.urls import path
 from main.views.admin_views import (
     admin_dashboard,
     students_list, student_add, student_edit, student_delete,
-    student_profile, student_import,
+    student_profile, student_import, students_export,
     mentors_list, mentor_add, mentor_edit, mentor_delete,
     users_list, user_role_edit,
     settings_view, toggle_theme,
@@ -32,6 +32,7 @@ urlpatterns = [
 
     # Students
     path('admin-dashboard/students/', students_list, name='students_list'),
+    path('admin-dashboard/students/export/', students_export, name='students_export'),
     path('admin-dashboard/students/add/', student_add, name='student_add'),
     path('admin-dashboard/students/edit/<int:id>/', student_edit, name='student_edit'),
     path('admin-dashboard/students/delete/<int:id>/', student_delete, name='student_delete'),
