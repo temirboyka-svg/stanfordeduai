@@ -37,7 +37,7 @@ urlpatterns = [
     path('admin-dashboard/students/edit/<int:id>/', student_edit, name='student_edit'),
     path('admin-dashboard/students/delete/<int:id>/', student_delete, name='student_delete'),
     path('admin-dashboard/students/<int:id>/password/', student_password_reset, name='student_password_reset'),
-    path('admin-dashboard/students/<int:id>/', student_profile, name='student_profile'),
+    path('admin-dashboard/students/<int:id>/', student_profile, name='admin_student_profile'),
     path('admin-dashboard/students/import/', student_import, name='student_import'),
 
     # Mentors

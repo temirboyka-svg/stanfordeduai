@@ -103,8 +103,14 @@ class AdminStudentCountTests(TestCase):
         profile.class_name = '10-B'
         profile.save()
 
+        list_response = self.client.get(reverse('students_list'))
+        self.assertContains(
+            list_response,
+            f'href="{reverse("admin_student_profile", args=[profile.id])}"',
+        )
+
         response = self.client.get(
-            reverse('student_profile', args=[profile.id])
+            reverse('admin_student_profile', args=[profile.id])
         )
 
         self.assertEqual(response.status_code, 200)
