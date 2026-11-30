@@ -1,6 +1,7 @@
 import zipfile
 
 from .common import *
+from django.contrib.auth.forms import SetPasswordForm
 from main.permissions import superuser_required
 from django.db import IntegrityError, transaction
 from main.telegram_utils import send_telegram_message_to_user
@@ -197,6 +198,44 @@ def student_profile(request, id):
         request,
         'admin_panel/student_profile.html',
         {'profile': profile}
+    )
+
+
+@superuser_required
+def student_password_reset(request, id):
+    profile = get_object_or_404(
+        UserProfile.objects.select_related('user'),
+        id=id,
+        role='student'
+    )
+    form = SetPasswordForm(
+        profile.user,
+        request.POST if request.method == 'POST' else None,
+    )
+    for field_name, label in (
+        ('new_password1', 'Yangi parol'),
+        ('new_password2', 'Yangi parolni tasdiqlang'),
+    ):
+        field = form.fields[field_name]
+        field.label = label
+        field.widget.attrs.update({
+            'class': 'form-control',
+            'autocomplete': 'new-password',
+        })
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            f"{profile.user.get_full_name() or profile.user.username} "
+            'talabaning paroli yangilandi.'
+        )
+        return redirect('students_list')
+
+    return render(
+        request,
+        'admin_panel/student_password_reset.html',
+        {'profile': profile, 'form': form}
     )
 
 

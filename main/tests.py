@@ -113,6 +113,41 @@ class AdminStudentCountTests(TestCase):
         profile.refresh_from_db()
         self.assertEqual(profile.class_name, '8-C')
 
+    def test_student_password_can_be_reset_with_validated_new_password(self):
+        reset_url = reverse(
+            'student_password_reset',
+            args=[self.student.userprofile.id],
+        )
+        response = self.client.post(
+            reset_url,
+            {
+                'new_password1': 'A-Strong-Student-Access-9482!',
+                'new_password2': 'A-Strong-Student-Access-9482!',
+            },
+        )
+
+        self.assertRedirects(response, reverse('students_list'))
+        self.student.refresh_from_db()
+        self.assertTrue(
+            self.student.check_password('A-Strong-Student-Access-9482!')
+        )
+
+    def test_student_password_reset_rejects_mismatched_values(self):
+        response = self.client.post(
+            reverse(
+                'student_password_reset',
+                args=[self.student.userprofile.id],
+            ),
+            {
+                'new_password1': 'A-Strong-Student-Access-9482!',
+                'new_password2': 'Different-Value-9482!',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.student.refresh_from_db()
+        self.assertFalse(self.student.has_usable_password())
+
     def test_student_add_uses_admin_layout_and_clear_form_labels(self):
         response = self.client.get(reverse('student_add'))
 
