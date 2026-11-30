@@ -5,6 +5,7 @@ from django.urls import reverse
 from unittest.mock import Mock, patch
 import io
 import json
+import tempfile
 import zipfile
 
 from main.models import (
@@ -273,16 +274,57 @@ class AdminStudentCountTests(TestCase):
                     response,
                     f'href="{reverse("dashboard")}"',
                 )
+                if user.userprofile.role == 'student':
+                    self.assertContains(
+                        response,
+                        'Profil ma’lumotlarini tahrirlash',
+                    )
+                    self.assertNotContains(
+                        response,
+                        "Profil rasmini o'zgartirish",
+                    )
+                else:
+                    self.assertContains(
+                        response,
+                        "Profil rasmini o'zgartirish",
+                    )
 
-    def test_profile_edit_exposes_image_upload_for_each_role(self):
+    def test_profile_edit_only_allows_non_students_to_upload_image(self):
         for user in (self.admin, self.teacher, self.mentor, self.student):
             with self.subTest(role=user.userprofile.role):
                 self.client.force_login(user)
                 response = self.client.get(reverse('user_profile_edit'))
 
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, 'name="profile_image"')
-                self.assertContains(response, 'accept="image/*"')
+                if user.userprofile.role == 'student':
+                    self.assertNotContains(response, 'name="profile_image"')
+                    self.assertNotContains(response, 'Profil rasmi')
+                else:
+                    self.assertContains(response, 'name="profile_image"')
+                    self.assertContains(response, 'accept="image/*"')
+
+    def test_student_cannot_upload_profile_image_directly(self):
+        self.client.force_login(self.student)
+        image = SimpleUploadedFile(
+            'student-photo.jpg',
+            b'not-an-image',
+            content_type='image/jpeg',
+        )
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse('user_profile_edit'),
+                    {
+                        'first_name': 'Student',
+                        'last_name': 'User',
+                        'email': 'student@example.com',
+                        'profile_image': image,
+                    },
+                )
+
+        self.assertRedirects(response, reverse('user_profile_edit'))
+        self.student.userprofile.refresh_from_db()
+        self.assertFalse(self.student.userprofile.profile_image)
 
     def test_student_panel_has_link_back_to_general_dashboard(self):
         self.client.force_login(self.student)

@@ -77,7 +77,11 @@ alt="Profil rasmi">
         {% endif %}
 
         <a class="profile-edit-button" href="{% url 'user_profile_edit' %}">
-            🖼️ Profil rasmini o'zgartirish
+            {% if profile.role == 'student' %}
+                📝 Profil ma’lumotlarini tahrirlash
+            {% else %}
+                🖼️ Profil rasmini o'zgartirish
+            {% endif %}
         </a>
 
         <a class="profile-dashboard-button" href="{% url 'dashboard' %}">

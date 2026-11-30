@@ -9,7 +9,7 @@
 
     <h1>👤 Profilni tahrirlash</h1>
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="post">
 
         {% csrf_token %}
 
@@ -48,29 +48,6 @@
                 required>
 
         </div>
-
-        <div class="form-group">
-
-            <label>Profil rasmi</label>
-
-            <input
-                type="file"
-                name="profile_image"
-                accept="image/*">
-
-        </div>
-
-        {% if request.user.userprofile.profile_image %}
-
-        <div class="preview-box">
-
-            <img
-                src="{{ request.user.userprofile.profile_image.url }}"
-                class="profile-image">
-
-        </div>
-
-        {% endif %}
 
         <button
             type="submit"

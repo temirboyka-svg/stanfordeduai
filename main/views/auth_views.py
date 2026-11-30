@@ -284,7 +284,7 @@ def user_profile_edit(request):
 
         request.user.save()
 
-        if request.FILES.get('profile_image'):
+        if profile.role != 'student' and request.FILES.get('profile_image'):
             profile.profile_image = request.FILES.get(
                 'profile_image'
             )
