@@ -1,17 +1,59 @@
 from io import BytesIO
 from reportlab.lib.utils import ImageReader
 from .common import *
+from main.services.certificate_service import get_course_certificate_status
+from main.models import Certificate, Course
+
+
+def _build_certificate_id(user, course):
+    today = datetime.date.today()
+    unique_token = uuid.uuid4().hex[:8].upper()
+    return f"SFAI-{today:%Y%m%d}-{user.id:04d}-{course.id:04d}-{unique_token}"
 
 
 @login_required
-def certificate(request):
+def certificate(request, course_id=None):
+    if course_id is None:
+        eligible_enrollment = CourseEnrollment.objects.filter(
+            student=request.user,
+            status='approved',
+        ).select_related('course').first()
+        if eligible_enrollment:
+            course_id = eligible_enrollment.course_id
+        else:
+            messages.error(
+                request,
+                "Sertifikat olish uchun avval kursga yoziling va tasdiqlanishini kuting.",
+            )
+            return redirect('student_certificates')
+
+    course = get_object_or_404(Course, id=course_id)
+    status = get_course_certificate_status(request.user, course)
+    if not status["eligible"]:
+        messages.error(
+            request,
+            "Sertifikat hali berish shartlariga mos kelmadi.",
+        )
+        return redirect('course_detail', course_id=course.id)
+
+    certificate_record, _ = Certificate.objects.get_or_create(
+        user=request.user,
+        course=course,
+        defaults={
+            "certificate_id": _build_certificate_id(request.user, course),
+            "score": status["score"],
+        },
+    )
+    if certificate_record.score != status["score"]:
+        certificate_record.score = status["score"]
+        certificate_record.save(update_fields=["score"])
 
     response = HttpResponse(
         content_type='application/pdf'
     )
 
     response['Content-Disposition'] = (
-        'inline; filename="certificate.pdf"'
+        f'inline; filename="Stanford-School-{certificate_record.certificate_id}.pdf"'
     )
 
     p = canvas.Canvas(response, pagesize=A4)
@@ -50,7 +92,9 @@ def certificate(request):
     # SUBTITLE
     p.setFont("Helvetica-Bold", 20)
     p.setFillColor(colors.gold)
-    p.drawCentredString(width / 2, 620, "MUVAFFAQIYAT SERTIFIKATI")
+    p.drawCentredString(width / 2, 620, "STANFORD SCHOOL")
+    p.setFont("Helvetica", 15)
+    p.drawCentredString(width / 2, 592, "MUVAFFAQIYATLI KURSNI YAKUNLASH SERTIFIKATI")
 
     # TEXT
     p.setFont("Helvetica", 18)
@@ -58,7 +102,7 @@ def certificate(request):
     p.drawCentredString(
         width / 2,
         560,
-        "Ushbu sertifikat quyidagi o'quvchiga taqdim etiladi"
+        "Ushbu sertifikat quyidagi o'quvchiga berildi"
     )
 
     # USER FULL NAME
@@ -76,18 +120,24 @@ def certificate(request):
     p.drawCentredString(
         width / 2,
         450,
-        "Online testni muvaffaqiyatli yakunlagani uchun"
+        f"Yo'nalish: {course.title}"
     )
     p.drawCentredString(
         width / 2,
         420,
-        "hamda yuqori bilim va faollik ko'rsatgani uchun"
+        f"Fan: {(course.description or 'Umumiy ta’lim')[:90]}"
+    )
+    p.setFont("Helvetica-Bold", 18)
+    p.drawCentredString(
+        width / 2,
+        390,
+        f"Umumiy natija: {status['score']:.1f}%"
     )
 
     # MOTIVATION
     p.setFont("Helvetica-Oblique", 20)
     p.setFillColor(colors.darkblue)
-    p.drawCentredString(width / 2, 360, "Bilim olishdan to'xtamang!")
+    p.drawCentredString(width / 2, 360,     "Stanford School a'zosi")
 
     p.setFont("Helvetica", 16)
     p.drawCentredString(
@@ -120,7 +170,9 @@ def certificate(request):
     p.drawString(440, 100, "Direktor imzosi")
 
     # QR CODE (in-memory, concurrency-safe)
-    qr_url = request.build_absolute_uri("/")
+    qr_url = request.build_absolute_uri(
+        f"/certificate/verify/{certificate_record.certificate_id}/"
+    )
     qr = qrcode.make(qr_url)
     qr_buffer = BytesIO()
     qr.save(qr_buffer, format="PNG")
@@ -134,9 +186,12 @@ def certificate(request):
     )
 
     # CERTIFICATE ID
-    cert_id = f"SFAI-{today}-{request.user.id:04d}"
     p.setFont("Helvetica", 12)
-    p.drawString(60, 25, f"Sertifikat ID: {cert_id}")
+    p.drawString(
+        60,
+        25,
+        f"Sertifikat ID: {certificate_record.certificate_id}",
+    )
 
     # FOOTER
     p.setFont("Helvetica-Bold", 14)
@@ -146,6 +201,20 @@ def certificate(request):
     p.save()
 
     return response
+
+
+def certificate_verify(request, certificate_id):
+    certificate_record = get_object_or_404(
+        Certificate,
+        certificate_id=certificate_id,
+    )
+    return render(
+        request,
+        'core/certificate_verify.html',
+        {
+            'certificate': certificate_record,
+        },
+    )
 
 
 @login_required

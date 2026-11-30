@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sertifikatni tekshirish</title>
+</head>
+<body style="font-family:Segoe UI,sans-serif;background:#f8fafc;padding:40px;color:#0f172a;">
+    <main style="max-width:680px;margin:auto;background:white;border-radius:20px;padding:40px;box-shadow:0 12px 35px rgba(15,23,42,.12);">
+        <p style="color:#16a34a;font-weight:700;">✓ Rasmiy sertifikat tasdiqlandi</p>
+        <h1>Stanford School</h1>
+        <p><strong>Egasi:</strong>
+            {% if certificate.user.get_full_name %}
+                {{ certificate.user.get_full_name }}
+            {% else %}
+                {{ certificate.user.username }}
+            {% endif %}
+        </p>
+        <p><strong>Yo‘nalish:</strong> {{ certificate.course.title }}</p>
+        <p><strong>Fan / kurs mavzusi:</strong> {{ certificate.course.description }}</p>
+        <p><strong>Natija:</strong> {{ certificate.score|floatformat:1 }}%</p>
+        <p><strong>Sertifikat ID:</strong> {{ certificate.certificate_id }}</p>
+        <p><strong>Berilgan sana:</strong> {{ certificate.issued_at|date:"d.m.Y" }}</p>
+    </main>
+</body>
+</html>

@@ -6,6 +6,24 @@ from main.models import (
 )
 
 
+def normalize_assignment_score(submission):
+    max_score = submission.assignment.score
+    if max_score <= 0:
+        return 0
+    score = submission.score
+    return round(min(max(score * 100 / max_score, 0), 100), 1)
+
+
+def average_assignment_percentage(submissions):
+    scores = [
+        normalize_assignment_score(submission)
+        for submission in submissions
+    ]
+    if not scores:
+        return 0
+    return round(sum(scores) / len(scores), 1)
+
+
 def build_results_ranking():
 
     results = Result.objects.select_related(
@@ -58,7 +76,7 @@ def build_results_ranking():
             }
 
         students[user_id]["assignment_scores"].append(
-            submission.score
+            normalize_assignment_score(submission)
         )
 
     ranking = []

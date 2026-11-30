@@ -14,10 +14,135 @@ from main.models import (
     Course,
     CourseEnrollment,
     Lesson,
+    LessonProgress,
     UserProfile,
 )
 from main.services.ai_provider import get_ai_provider_config
+from main.services.statistics_service import (
+    average_assignment_percentage,
+    normalize_assignment_score,
+)
+from main.services.certificate_service import get_course_certificate_status
 from quiz.models import Quiz, QuizAttempt
+
+
+class AssignmentScorePercentageTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='percentage_teacher',
+            password='password',
+        )
+        self.student = User.objects.create_user(
+            username='percentage_student',
+            password='password',
+        )
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='Percentage course',
+            description='',
+            image='courses/percentage.png',
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            title='Percentage lesson',
+            video_url='https://example.com/video',
+            content='',
+        )
+
+    def test_assignment_score_is_normalized_to_percentage(self):
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Quizme topshirig‘i',
+            description='',
+            score=5,
+        )
+        submission = AssignmentSubmission.objects.create(
+            assignment=assignment,
+            student=self.student,
+            score=4,
+            status='checked',
+        )
+
+        self.assertEqual(normalize_assignment_score(submission), 80)
+
+    def test_average_assignment_percentage_supports_different_max_scores(self):
+        first = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Besh ballik',
+            description='',
+            score=5,
+        )
+        second = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Besh ballik emas',
+            description='',
+            score=10,
+        )
+        submissions = [
+            AssignmentSubmission(
+                assignment=first,
+                student=self.student,
+                score=5,
+                status='checked',
+            ),
+            AssignmentSubmission(
+                assignment=second,
+                student=self.student,
+                score=5,
+                status='checked',
+            ),
+        ]
+
+        self.assertEqual(
+            average_assignment_percentage(submissions),
+            75,
+        )
+
+
+class CertificateEligibilityTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='certificate_teacher',
+            password='password',
+        )
+        self.student = User.objects.create_user(
+            username='certificate_student',
+            password='password',
+        )
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='Python Dasturlash',
+            description='Python asoslari',
+            image='courses/python.png',
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            title='O‘zgaruvchilar',
+            video_url='https://example.com/video',
+            content='',
+        )
+
+    def test_completed_course_is_eligible_for_certificate(self):
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        LessonProgress.objects.create(
+            user=self.student,
+            lesson=self.lesson,
+            completed=True,
+            score=100,
+        )
+
+        status = get_course_certificate_status(
+            self.student,
+            self.course,
+        )
+
+        self.assertTrue(status["eligible"])
+        self.assertEqual(status["lesson_count"], 1)
+        self.assertEqual(status["completed_lesson_count"], 1)
 
 
 class AdminStudentCountTests(TestCase):

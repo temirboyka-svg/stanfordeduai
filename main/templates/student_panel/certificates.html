@@ -2,4 +2,28 @@
 
 {% block content %}
 <h1>🏆 Sertifikatlarim</h1>
+
+{% if certificates %}
+<div style="display:grid;gap:16px;margin-top:24px;">
+    {% for certificate in certificates %}
+    <article style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(15,23,42,.08);">
+        <h2 style="margin:0 0 8px;">{{ certificate.course.title }}</h2>
+        <p><strong>Fan / kurs mavzusi:</strong> {{ certificate.course.description }}</p>
+        <p><strong>Umumiy natija:</strong> {{ certificate.score|floatformat:1 }}%</p>
+        <p><strong>Sertifikat ID:</strong> {{ certificate.certificate_id }}</p>
+        <p><strong>Berilgan sana:</strong> {{ certificate.issued_at|date:"d.m.Y" }}</p>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="{% url 'course_certificate' certificate.course.id %}">
+                Sertifikatni yuklab olish
+            </a>
+            <a class="btn btn-outline-primary" href="{% url 'certificate_verify' certificate.certificate_id %}">
+                Sertifikatni tekshirish
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p style="margin-top:20px;">Hozircha sertifikatlar yo‘q. Kursni to‘liq yakunlaganingizdan keyin sertifikat oling.</p>
+{% endif %}
 {% endblock %}

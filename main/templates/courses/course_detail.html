@@ -332,6 +332,24 @@ grid-template-columns:repeat(2,1fr);
 
     {% endif %}
 
+    {% if certificate_status.eligible %}
+    <a
+    href="{% url 'course_certificate' course.id %}"
+    class="btn"
+    style="background:#16a34a;margin-top:12px;">
+
+    🏆 Sertifikatni yuklab olish
+
+    </a>
+    {% else %}
+    <p class="course-notice" style="margin-top:14px;">
+        Sertifikat uchun barcha darslar, quizlar va topshiriqlarni yakunlang.
+        Hozir: {{ certificate_status.completed_lesson_count }}/{{ certificate_status.lesson_count }} dars,
+        {{ certificate_status.passed_quiz_count }}/{{ certificate_status.quiz_count }} quiz,
+        {{ certificate_status.checked_assignment_count }}/{{ certificate_status.assignment_count }} topshiriq.
+    </p>
+    {% endif %}
+
 {% elif enrollment.status == 'rejected' %}
 
     <button

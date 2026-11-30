@@ -103,8 +103,7 @@ def dashboard_view(request):
 
 
 def leaderboard(request):
-
-    leaders = Result.objects.order_by('-score')[:10]
+    leaders = Result.objects.order_by('-percentage')[:10]
 
     return render(request, 'core/leaderboard.html', {
 
@@ -222,9 +221,7 @@ def course_ratings(request):
             status='checked'
         )
 
-        avg_assignment = submissions.aggregate(
-            Avg('score')
-        )['score__avg'] or 0
+        avg_assignment = average_assignment_percentage(submissions)
 
         overall = (
             avg_test * 0.6
@@ -282,12 +279,13 @@ def lesson_ratings(request):
             Avg('percentage')
         )['percentage__avg'] or 0
 
-        assignment_avg = AssignmentSubmission.objects.filter(
+        assignment_submissions = AssignmentSubmission.objects.filter(
             assignment__lesson=lesson,
             status='checked'
-        ).aggregate(
-            Avg('score')
-        )['score__avg'] or 0
+        ).select_related('assignment')
+        assignment_avg = average_assignment_percentage(
+            assignment_submissions
+        )
 
         questions_count = LessonQuestion.objects.filter(
             lesson=lesson

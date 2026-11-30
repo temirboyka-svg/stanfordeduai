@@ -14,7 +14,7 @@ from main.views.lesson_views import (
 )
 from main.views.question_views import chat_updates, serve_media, add_question
 from main.views.mentor_views import add_answer, my_notifications
-from main.views.certificate_views import certificate
+from main.views.certificate_views import certificate, certificate_verify
 from main.views.chatbot_views import chatbot
 from main.views.assignment_views import (
     add_assignment_submission,
@@ -31,6 +31,12 @@ urlpatterns = [
     path('leaderboard/', leaderboard, name='leaderboard'),
     path('contact/', contact_view, name='contact'),
     path('certificate/', certificate, name='certificate'),
+    path('certificate/<int:course_id>/', certificate, name='course_certificate'),
+    path(
+        'certificate/verify/<str:certificate_id>/',
+        certificate_verify,
+        name='certificate_verify',
+    ),
     path('chatbot/', chatbot, name='chatbot'),
 
     # Courses

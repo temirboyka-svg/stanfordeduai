@@ -8,10 +8,7 @@ from main.views.teacher_views import (
     teacher_lesson_add,
     teacher_lesson_edit,
     teacher_lesson_delete,
-    teacher_lesson_tests,
-    teacher_test_add,
-    teacher_test_edit,
-    teacher_test_delete,
+    teacher_lesson_quizzes,
     teacher_enrollments,
     teacher_students,
     approve_enrollment,
@@ -54,13 +51,9 @@ urlpatterns = [
     path('teacher-dashboard/course/<int:course_id>/lesson/add/', teacher_lesson_add, name='teacher_lesson_add'),
     path('teacher-dashboard/lesson/<int:id>/edit/', teacher_lesson_edit, name='teacher_lesson_edit'),
     path('teacher-dashboard/lesson/<int:id>/delete/', teacher_lesson_delete, name='teacher_lesson_delete'),
-    path('teacher-dashboard/lesson/<int:id>/tests/', teacher_lesson_tests, name='teacher_lesson_tests'),
+    path('teacher-dashboard/lesson/<int:id>/quizzes/', teacher_lesson_quizzes, name='teacher_lesson_quizzes'),
     path('teacher-dashboard/lesson/<int:id>/assignments/', teacher_lesson_assignments, name='teacher_lesson_assignments'),
 
-    # Tests (legacy)
-    path('teacher-dashboard/lesson/<int:lesson_id>/test/add/', teacher_test_add, name='teacher_test_add'),
-    path('teacher-dashboard/test/<int:id>/edit/', teacher_test_edit, name='teacher_test_edit'),
-    path('teacher-dashboard/test/<int:id>/delete/', teacher_test_delete, name='teacher_test_delete'),
 
     # Assignments
     path('teacher-dashboard/lesson/<int:lesson_id>/assignment/add/', teacher_assignment_add, name='teacher_assignment_add'),

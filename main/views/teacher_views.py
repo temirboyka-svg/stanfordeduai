@@ -170,7 +170,7 @@ def teacher_lesson_delete(request, id):
 
 
 @teacher_or_superuser_required
-def teacher_lesson_tests(request, id):
+def teacher_lesson_quizzes(request, id):
 
     lesson = get_object_or_404(Lesson, id=id)
     if not owns_course_or_superuser(request.user, lesson.course):
@@ -191,71 +191,6 @@ def teacher_lesson_tests(request, id):
         }
     )
 
-
-@teacher_or_superuser_required
-def teacher_test_add(request, lesson_id):
-
-    lesson = get_object_or_404(Lesson, id=lesson_id)
-    if not owns_course_or_superuser(request.user, lesson.course):
-        return redirect('/')
-
-    if request.method == "POST":
-        Quiz.objects.create(
-            lesson=lesson,
-            title=request.POST.get("title"),
-            description=request.POST.get("description", ""),
-            passing_score=request.POST.get("passing_score", 60) or 60,
-            time_limit=request.POST.get("time_limit", 30) or 30,
-            random_questions=request.POST.get("random_questions") == "on",
-            show_result=True,
-            show_correct_answers=True,
-            is_active=True,
-        )
-        return redirect("teacher_lesson_tests", lesson.id)
-
-    return render(
-        request,
-        "teacher_panel/test_add.html",
-        {"lesson": lesson}
-    )
-
-
-@teacher_or_superuser_required
-def teacher_test_edit(request, id):
-
-    quiz = get_object_or_404(Quiz, id=id)
-    if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect('/')
-
-    if request.method == "POST":
-        quiz.title = request.POST.get("title")
-        quiz.description = request.POST.get("description", "")
-        quiz.time_limit = request.POST.get("time_limit") or quiz.time_limit
-        quiz.passing_score = request.POST.get("passing_score") or quiz.passing_score
-        quiz.random_questions = request.POST.get("random_questions") == "on"
-        quiz.is_active = request.POST.get("is_active") == "on"
-        quiz.save()
-
-        return redirect("teacher_lesson_tests", quiz.lesson.id)
-
-    return render(
-        request,
-        "teacher_panel/test_edit.html",
-        {"quiz": quiz}
-    )
-
-
-@teacher_or_superuser_required
-def teacher_test_delete(request, id):
-
-    quiz = get_object_or_404(Quiz, id=id)
-    if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect('/')
-
-    lesson_id = quiz.lesson.id
-    quiz.delete()
-
-    return redirect("teacher_lesson_tests", lesson_id)
 
 
 @teacher_or_superuser_required

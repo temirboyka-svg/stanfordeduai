@@ -1,5 +1,6 @@
 from .common import *
 from main.permissions import can_access_course, superuser_required
+from main.services.certificate_service import get_course_certificate_status
 
 
 def courses(request):
@@ -43,6 +44,10 @@ def course_detail(request, course_id):
         course,
         enrollment,
     )
+    certificate_status = get_course_certificate_status(
+        request.user,
+        course,
+    )
 
     return render(
         request,
@@ -53,6 +58,7 @@ def course_detail(request, course_id):
             'enrollment': enrollment,
             'is_course_teacher': is_course_teacher,
             'can_open_lessons': can_open_lessons,
+            'certificate_status': certificate_status,
         }
     )
 

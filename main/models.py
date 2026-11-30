@@ -773,6 +773,12 @@ class Certificate(models.Model):
     def __str__(self):
         return self.certificate_id
 
+    class Meta:
+        unique_together = (
+            'user',
+            'course',
+        )
+
 
 
 class CourseEnrollment(models.Model):
