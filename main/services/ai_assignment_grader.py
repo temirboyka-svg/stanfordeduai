@@ -6,7 +6,11 @@ import re
 from urllib.parse import urlparse
 
 import requests
-from django.conf import settings
+
+from main.services.ai_provider import (
+    AIProviderConfigurationError,
+    get_ai_provider_config,
+)
 
 
 class AIAssignmentGradingError(Exception):
@@ -43,10 +47,13 @@ MAX_ANSWER_CHARACTERS = 40_000
 
 
 def grade_assignment_submission(submission):
-    api_key = settings.OPENROUTER_API_KEY
-    if not api_key:
+    try:
+        ai_config = get_ai_provider_config()
+    except AIProviderConfigurationError as exc:
+        raise AIAssignmentGradingError(str(exc)) from exc
+    if not ai_config.api_key:
         raise AIAssignmentGradingError(
-            "AI baholash xizmati sozlanmagan."
+            "AI API kaliti sozlanmagan. GROQ_API_KEY yoki OPENROUTER_API_KEY ni tekshiring."
         )
 
     answer_text, image_data_url = _get_submission_content(submission)
@@ -96,20 +103,11 @@ def grade_assignment_submission(submission):
 
     try:
         response = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://stanfordeduai.up.railway.app",
-                "X-Title": "Stanford EduAI",
-            },
+            ai_config.url,
+            headers=ai_config.headers,
             json={
-                "model": getattr(
-                    settings,
-                    "OPENROUTER_MODEL",
-                    "google/gemini-2.5-flash",
-                ),
-                "max_tokens": 1800,
+                "model": ai_config.model,
+                ai_config.max_tokens_parameter: 1800,
                 "messages": [
                     {
                         "role": "system",
@@ -127,9 +125,9 @@ def grade_assignment_submission(submission):
         status_code = getattr(response, "status_code", 200)
         if isinstance(status_code, int) and status_code >= 400:
             if status_code in {401, 403}:
-                message = "OpenRouter API kaliti yoki model ruxsatini tekshiring."
+                message = "AI API kaliti yoki model ruxsatini tekshiring."
             elif status_code == 402:
-                message = "OpenRouter hisobidagi mablag‘ yoki limitni tekshiring."
+                message = "AI hisobidagi mablag‘ yoki limitni tekshiring."
             elif status_code == 429:
                 message = "AI so‘rovlari limiti tugadi."
             else:
@@ -147,7 +145,7 @@ def grade_assignment_submission(submission):
 
     if isinstance(response_data, dict) and response_data.get("error"):
         raise AIAssignmentGradingError(
-            "OpenRouter AI baholash so‘rovini bajara olmadi."
+            "AI baholash so‘rovini bajara olmadi."
         )
 
     try:

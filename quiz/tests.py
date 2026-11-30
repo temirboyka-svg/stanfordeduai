@@ -351,6 +351,7 @@ class TeacherQuizCreationTests(TestCase):
         )
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )
@@ -423,6 +424,7 @@ class TeacherQuizCreationTests(TestCase):
         )
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )
@@ -485,6 +487,7 @@ class TeacherQuizCreationTests(TestCase):
         )
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )

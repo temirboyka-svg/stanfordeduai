@@ -2,9 +2,12 @@ import json
 import re
 
 import requests
-from django.conf import settings
 
 from quiz.models import Question
+from main.services.ai_provider import (
+    AIProviderConfigurationError,
+    get_ai_provider_config,
+)
 
 
 class AIQuestionGenerationError(Exception):
@@ -19,8 +22,14 @@ CHOICE_TYPES = {"single", "multiple", "true_false"}
 
 
 def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
-    if not settings.OPENROUTER_API_KEY:
-        raise AIQuestionConfigurationError
+    try:
+        ai_config = get_ai_provider_config()
+    except AIProviderConfigurationError as exc:
+        raise AIQuestionConfigurationError(str(exc)) from exc
+    if not ai_config.api_key:
+        raise AIQuestionConfigurationError(
+            "AI API kaliti sozlanmagan. GROQ_API_KEY yoki OPENROUTER_API_KEY ni tekshiring."
+        )
 
     if not 1 <= count <= 10:
         raise AIQuestionGenerationError(
@@ -70,20 +79,11 @@ def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
 
     try:
         response = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {settings.OPENROUTER_API_KEY}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://stanfordeduai.up.railway.app",
-                "X-Title": "Stanford EduAI",
-            },
+            ai_config.url,
+            headers=ai_config.headers,
             json={
-                "model": getattr(
-                    settings,
-                    "OPENROUTER_MODEL",
-                    "google/gemini-2.5-flash",
-                ),
-                "max_tokens": min(1000 * count + 800, 8192),
+                "model": ai_config.model,
+                ai_config.max_tokens_parameter: min(1000 * count + 800, 8192),
                 "messages": messages,
             },
             timeout=60,
@@ -91,9 +91,9 @@ def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
         status_code = getattr(response, "status_code", 200)
         if isinstance(status_code, int) and status_code >= 400:
             if status_code in {401, 403}:
-                message = "OpenRouter API kaliti yaroqsiz yoki ruxsati yo‘q."
+                message = "AI API kaliti yaroqsiz yoki ruxsati yo‘q."
             elif status_code == 402:
-                message = "OpenRouter hisobidagi mablag‘ yoki limitni tekshiring."
+                message = "AI hisobidagi mablag‘ yoki limitni tekshiring."
             elif status_code == 429:
                 message = "AI so‘rovlari limiti tugadi. Birozdan so‘ng urinib ko‘ring."
             elif status_code == 400:
@@ -113,7 +113,7 @@ def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
 
     if isinstance(response_data, dict) and response_data.get("error"):
         raise AIQuestionGenerationError(
-            "OpenRouter AI so‘rovini bajara olmadi. Model va hisob sozlamalarini tekshiring."
+            "AI so‘rovini bajara olmadi. Model va hisob sozlamalarini tekshiring."
         )
 
     try:

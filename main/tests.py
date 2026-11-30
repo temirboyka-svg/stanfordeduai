@@ -16,6 +16,7 @@ from main.models import (
     Lesson,
     UserProfile,
 )
+from main.services.ai_provider import get_ai_provider_config
 from quiz.models import Quiz, QuizAttempt
 
 
@@ -81,6 +82,67 @@ class AdminStudentCountTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['students']), [profile])
+
+    @override_settings(
+        AI_PROVIDER='auto',
+        GROQ_API_KEY='',
+        OPENROUTER_API_KEY='gsk_test-key',
+        GROQ_MODEL='meta-llama/llama-4-scout-17b-16e-instruct',
+    )
+    def test_ai_provider_detects_groq_key_in_legacy_setting(self):
+        config = get_ai_provider_config()
+
+        self.assertEqual(config.provider, 'groq')
+        self.assertEqual(config.api_key, 'gsk_test-key')
+        self.assertEqual(
+            config.url,
+            'https://api.groq.com/openai/v1/chat/completions',
+        )
+        self.assertEqual(
+            config.model,
+            'meta-llama/llama-4-scout-17b-16e-instruct',
+        )
+        self.assertEqual(config.max_tokens_parameter, 'max_completion_tokens')
+        self.assertNotIn('HTTP-Referer', config.headers)
+
+    @override_settings(
+        AI_PROVIDER='auto',
+        GROQ_API_KEY='',
+        OPENROUTER_API_KEY='gsk_test-key',
+        GROQ_MODEL='meta-llama/llama-4-scout-17b-16e-instruct',
+    )
+    @patch('main.views.chatbot_views.requests.post')
+    def test_chatbot_sends_groq_key_to_groq_endpoint(self, post):
+        self.client.force_login(self.student)
+        api_response = Mock()
+        api_response.json.return_value = {
+            'choices': [{'message': {'content': 'Groq javobi'}}],
+        }
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse('chatbot'),
+            {'question': 'Salom'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Groq javobi')
+        self.assertEqual(
+            post.call_args.args[0],
+            'https://api.groq.com/openai/v1/chat/completions',
+        )
+        self.assertEqual(
+            post.call_args.kwargs['headers']['Authorization'],
+            'Bearer gsk_test-key',
+        )
+        self.assertEqual(
+            post.call_args.kwargs['json']['model'],
+            'meta-llama/llama-4-scout-17b-16e-instruct',
+        )
+        self.assertEqual(
+            post.call_args.kwargs['json']['max_completion_tokens'],
+            1200,
+        )
 
     def test_mentor_student_assignment_lists_class_filter_options(self):
         self.student.userprofile.class_name = '10-A'
@@ -781,6 +843,7 @@ class AdminStudentCountTests(TestCase):
         )
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )
@@ -862,6 +925,7 @@ class AdminStudentCountTests(TestCase):
         self.assertIn("A variable stores a value.", request_payload["messages"][1]["content"])
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )
@@ -948,6 +1012,7 @@ class AdminStudentCountTests(TestCase):
         )
 
     @override_settings(
+        AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
         OPENROUTER_MODEL="test-model",
     )

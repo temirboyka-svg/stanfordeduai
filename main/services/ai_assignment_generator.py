@@ -2,9 +2,12 @@ import json
 import re
 
 import requests
-from django.conf import settings
 
 from main.models import Assignment
+from main.services.ai_provider import (
+    AIProviderConfigurationError,
+    get_ai_provider_config,
+)
 
 
 class AIAssignmentGenerationError(Exception):
@@ -20,10 +23,13 @@ def generate_assignment(
     draft_title="",
     draft_description="",
 ):
-    api_key = settings.OPENROUTER_API_KEY
-    if not api_key:
+    try:
+        ai_config = get_ai_provider_config()
+    except AIProviderConfigurationError as exc:
+        raise AIAssignmentGenerationError(str(exc)) from exc
+    if not ai_config.api_key:
         raise AIAssignmentGenerationError(
-            "AI sozlanmagan. OPENROUTER_API_KEY ni tekshiring."
+            "AI API kaliti sozlanmagan. GROQ_API_KEY yoki OPENROUTER_API_KEY ni tekshiring."
         )
 
     level_instructions = {
@@ -80,20 +86,11 @@ def generate_assignment(
 
     try:
         response = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://stanfordeduai.up.railway.app",
-                "X-Title": "Stanford EduAI",
-            },
+            ai_config.url,
+            headers=ai_config.headers,
             json={
-                "model": getattr(
-                    settings,
-                    "OPENROUTER_MODEL",
-                    "google/gemini-2.5-flash",
-                ),
-                "max_tokens": 3000,
+                "model": ai_config.model,
+                ai_config.max_tokens_parameter: 3000,
                 "messages": [
                     {
                         "role": "system",
@@ -111,9 +108,9 @@ def generate_assignment(
         status_code = getattr(response, "status_code", 200)
         if isinstance(status_code, int) and status_code >= 400:
             if status_code in {401, 403}:
-                message = "OpenRouter API kaliti yoki model ruxsatini tekshiring."
+                message = "AI API kaliti yoki model ruxsatini tekshiring."
             elif status_code == 402:
-                message = "OpenRouter hisobidagi mablag‘ yoki limitni tekshiring."
+                message = "AI hisobidagi mablag‘ yoki limitni tekshiring."
             elif status_code == 429:
                 message = "AI so‘rovlari limiti tugadi."
             else:
@@ -131,7 +128,7 @@ def generate_assignment(
 
     if isinstance(response_data, dict) and response_data.get("error"):
         raise AIAssignmentGenerationError(
-            "OpenRouter AI vazifa yaratish so‘rovini bajara olmadi."
+            "AI vazifa yaratish so‘rovini bajara olmadi."
         )
 
     try:

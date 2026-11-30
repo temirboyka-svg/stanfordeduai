@@ -1,5 +1,9 @@
 import mimetypes
 from .common import *
+from main.services.ai_provider import (
+    AIProviderConfigurationError,
+    get_ai_provider_config,
+)
 
 
 @login_required
@@ -15,8 +19,13 @@ def chatbot(request):
 
         if not question and not attachment:
             response_text = "Iltimos, savol kiriting yoki fayl yuklang."
-        elif not settings.OPENROUTER_API_KEY:
-            response_text = "AI xizmati sozlanmagan (OPENROUTER_API_KEY mavjud emas)."
+        elif not (
+            settings.GROQ_API_KEY or settings.OPENROUTER_API_KEY
+        ):
+            response_text = (
+                "AI API kaliti sozlanmagan. GROQ_API_KEY yoki "
+                "OPENROUTER_API_KEY ni tekshiring."
+            )
         else:
             user_content = question
 
@@ -52,49 +61,73 @@ def chatbot(request):
                     file_text = attachment.read(20000).decode("utf-8", errors="replace")
                     user_content = f"{question}\n\n[Biriktirilgan fayl: {attachment.name}]\n{file_text}"
 
-            url = "https://openrouter.ai/api/v1/chat/completions"
-
-            headers = {
-                "Authorization": f"Bearer {settings.OPENROUTER_API_KEY}",
-                "Content-Type": "application/json"
-            }
-
-            data = {
-                "model": getattr(settings, "OPENROUTER_MODEL", "google/gemini-2.5-flash"),
-                "max_tokens": 1200,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "Sen informatika, Python, Django va dasturlash "
-                            "bo‘yicha professional o‘qituvchisan. "
-                            "Savollarga o‘zbek tilida tushunarli va batafsil javob ber."
-                        )
-                    },
-                    {
-                        "role": "user",
-                        "content": user_content
-                    }
-                ]
-            }
-
             try:
+                ai_config = get_ai_provider_config()
+                if not ai_config.api_key:
+                    raise AIProviderConfigurationError(
+                        "AI API kaliti sozlanmagan. GROQ_API_KEY yoki "
+                        "OPENROUTER_API_KEY ni tekshiring."
+                    )
+                data = {
+                    "model": ai_config.model,
+                    ai_config.max_tokens_parameter: 1200,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": (
+                                "Sen informatika, Python, Django va dasturlash "
+                                "bo‘yicha professional o‘qituvchisan. "
+                                "Savollarga o‘zbek tilida tushunarli va batafsil javob ber."
+                            )
+                        },
+                        {
+                            "role": "user",
+                            "content": user_content
+                        }
+                    ]
+                }
                 response = requests.post(
-                    url,
-                    headers=headers,
+                    ai_config.url,
+                    headers=ai_config.headers,
                     json=data,
                     timeout=60
                 )
+                response.raise_for_status()
                 result = response.json()
 
-                if "choices" in result and result["choices"]:
-                    response_text = result["choices"][0]["message"]["content"]
-                else:
-                    error_msg = result.get("error", {}).get("message", "Noma'lum xatolik")
-                    response_text = f"AI javob qaytara olmadi: {error_msg}"
+                choices = result.get("choices") if isinstance(result, dict) else None
+                if not isinstance(choices, list) or not choices:
+                    raise ValueError("AI response has no choices.")
+                message = choices[0].get("message", {})
+                content = message.get("content") if isinstance(message, dict) else None
+                if isinstance(content, list):
+                    content = "".join(
+                        item.get("text", "")
+                        for item in content
+                        if isinstance(item, dict) and item.get("type") == "text"
+                    )
+                if not isinstance(content, str) or not content.strip():
+                    raise ValueError("AI response content is empty.")
+                response_text = content.strip()
 
-            except Exception as e:
-                response_text = f"Xatolik yuz berdi: {str(e)}"
+            except AIProviderConfigurationError as exc:
+                response_text = str(exc)
+            except requests.HTTPError as exc:
+                status_code = exc.response.status_code if exc.response else 0
+                if status_code in {401, 403}:
+                    response_text = "AI API kaliti yoki model ruxsatini tekshiring."
+                elif status_code == 402:
+                    response_text = "AI hisobidagi mablag‘ yoki limitni tekshiring."
+                elif status_code == 429:
+                    response_text = "AI so‘rovlari limiti tugadi. Birozdan so‘ng urinib ko‘ring."
+                else:
+                    response_text = (
+                        f"AI xizmatida xatolik yuz berdi (HTTP {status_code})."
+                    )
+            except requests.RequestException:
+                response_text = "AI xizmatiga ulanib bo‘lmadi."
+            except (ValueError, KeyError, IndexError, TypeError):
+                response_text = "AI yaroqsiz javob qaytardi. Qayta urinib ko‘ring."
 
     return render(
         request,

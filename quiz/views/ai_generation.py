@@ -101,7 +101,10 @@ def generate_ai_question(request, quiz_id):
         return JsonResponse(
             {
                 "success": False,
-                "error": "AI sozlanmagan. OPENROUTER_API_KEY ni tekshiring.",
+                "error": (
+                    "AI API kaliti sozlanmagan. GROQ_API_KEY yoki "
+                    "OPENROUTER_API_KEY ni tekshiring."
+                ),
             },
             status=503,
         )

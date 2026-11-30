@@ -44,7 +44,9 @@ DATABASE_URL
 
 BOT_TOKEN
 
-OPENROUTER_API_KEY
+AI_PROVIDER (optional: auto, groq, or openrouter)
+
+GROQ_API_KEY or OPENROUTER_API_KEY
 
 ALLOWED_HOSTS
 
@@ -81,7 +83,7 @@ Before deployment:
 ✓ DEBUG=False
 ✓ SECRET_KEY in ENV
 ✓ BOT_TOKEN in ENV
-✓ OPENROUTER_API_KEY in ENV
+✓ GROQ_API_KEY or OPENROUTER_API_KEY in ENV
 ✓ ALLOWED_HOSTS configured
 ✓ collectstatic works
 ✓ database migrations applied

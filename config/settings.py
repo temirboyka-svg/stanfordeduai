@@ -181,8 +181,17 @@ BOT_USERNAME = os.getenv('BOT_USERNAME', 'stanfordeduai_bot')
 BOT_ADMIN_CHAT_ID = os.getenv('BOT_ADMIN_CHAT_ID')
 
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+AI_PROVIDER = os.getenv("AI_PROVIDER", "auto").strip().lower()
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv(
+    "GROQ_MODEL",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+).strip()
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_MODEL = os.getenv(
+    "OPENROUTER_MODEL",
+    "google/gemini-2.5-flash",
+).strip()
 
 JUDGE0_API_URL = os.getenv("JUDGE0_API_URL", "").strip().rstrip("/")
 JUDGE0_API_KEY = os.getenv("JUDGE0_API_KEY", "").strip()
