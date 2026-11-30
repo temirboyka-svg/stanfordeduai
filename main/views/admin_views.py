@@ -4,6 +4,7 @@ from .common import *
 from django.contrib.auth.forms import SetPasswordForm
 from main.permissions import superuser_required
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from main.telegram_utils import send_telegram_message_to_user
 from main.services.student_export import build_students_workbook
 from main.services.student_import import read_student_rows
@@ -409,11 +410,37 @@ def mentor_delete(request, id):
 @superuser_required
 def users_list(request):
     profiles = UserProfile.objects.select_related('user')
+    filters = {
+        'search': request.GET.get('search', '').strip(),
+        'role': request.GET.get('role', '').strip(),
+        'class_name': request.GET.get('class_name', '').strip(),
+    }
+
+    if filters['search']:
+        profiles = profiles.filter(
+            Q(user__first_name__icontains=filters['search'])
+            | Q(user__last_name__icontains=filters['search'])
+            | Q(user__username__icontains=filters['search'])
+            | Q(user__email__icontains=filters['search'])
+        )
+    if filters['role']:
+        profiles = profiles.filter(role=filters['role'])
+    if filters['class_name']:
+        profiles = profiles.filter(
+            class_name__icontains=filters['class_name']
+        )
 
     return render(
         request,
         'admin_panel/users_list.html',
-        {'profiles': profiles}
+        {
+            'profiles': profiles,
+            'filters': filters,
+            'role_options': UserProfile.ROLE_CHOICES,
+            'class_names': UserProfile.objects.exclude(
+                class_name=''
+            ).values_list('class_name', flat=True).distinct().order_by('class_name'),
+        }
     )
 
 

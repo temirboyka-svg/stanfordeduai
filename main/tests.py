@@ -464,6 +464,30 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'src="{profile.profile_image.url}"')
 
+    def test_admin_users_list_filters_by_search_role_and_class(self):
+        profile = self.student.userprofile
+        profile.class_name = '9-A'
+        profile.save()
+        self.student.first_name = 'Dilnoza'
+        self.student.save()
+
+        other_user = User.objects.create_user(
+            username='another-student',
+            first_name='Dilshod',
+        )
+        other_profile, _ = UserProfile.objects.get_or_create(user=other_user)
+        other_profile.role = 'student'
+        other_profile.class_name = '9-B'
+        other_profile.save()
+
+        response = self.client.get(
+            reverse('users_list'),
+            {'search': 'dil', 'role': 'student', 'class_name': '9-A'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['profiles']), [profile])
+
     def test_online_compiler_pages_use_local_editors(self):
         for language in ('cpp', 'java'):
             with self.subTest(language=language):

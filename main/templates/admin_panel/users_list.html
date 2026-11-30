@@ -4,6 +4,45 @@
 
 <h2>👥 Foydalanuvchilar</h2>
 
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label for="user-search" class="form-label">Qidirish</label>
+        <input
+            id="user-search"
+            type="search"
+            name="search"
+            value="{{ filters.search }}"
+            class="form-control"
+            placeholder="Ism, familiya, username yoki email">
+    </div>
+    <div class="col-md-3">
+        <label for="user-role-filter" class="form-label">Rol</label>
+        <select id="user-role-filter" name="role" class="form-select">
+            <option value="">Barcha rollar</option>
+            {% for role_value, role_label in role_options %}
+                <option value="{{ role_value }}" {% if filters.role == role_value %}selected{% endif %}>
+                    {{ role_label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="user-class-filter" class="form-label">Sinf</label>
+        <select id="user-class-filter" name="class_name" class="form-select">
+            <option value="">Barcha sinflar</option>
+            {% for class_name in class_names %}
+                <option value="{{ class_name }}" {% if filters.class_name == class_name %}selected{% endif %}>
+                    {{ class_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filtrlash</button>
+        <a href="{% url 'users_list' %}" class="btn btn-outline-secondary">Tozalash</a>
+    </div>
+</form>
+
 <table class="table">
 
 <tr>
