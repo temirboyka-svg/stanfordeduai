@@ -82,6 +82,15 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['students']), [profile])
 
+    def test_homepage_start_actions_open_login(self):
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        login_url = reverse('login')
+        self.assertContains(response, f'href="{login_url}"')
+        self.assertNotContains(response, 'href="/register/"')
+        self.assertContains(response, 'Tizimga kirish')
+
     def test_login_page_prompts_students_to_contact_admin(self):
         response = self.client.get(reverse('login'))
 
