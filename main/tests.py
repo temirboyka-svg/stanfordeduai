@@ -100,7 +100,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertEqual(
             config.model,
-            'meta-llama/llama-4-scout-17b-16e-instruct',
+            'openai/gpt-oss-120b',
         )
         self.assertEqual(config.max_tokens_parameter, 'max_completion_tokens')
         self.assertNotIn('HTTP-Referer', config.headers)
@@ -109,7 +109,7 @@ class AdminStudentCountTests(TestCase):
         AI_PROVIDER='auto',
         GROQ_API_KEY='',
         OPENROUTER_API_KEY='gsk_test-key',
-        GROQ_MODEL='meta-llama/llama-4-scout-17b-16e-instruct',
+        GROQ_MODEL='openai/gpt-oss-120b',
     )
     @patch('main.views.chatbot_views.requests.post')
     def test_chatbot_sends_groq_key_to_groq_endpoint(self, post):
@@ -137,7 +137,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertEqual(
             post.call_args.kwargs['json']['model'],
-            'meta-llama/llama-4-scout-17b-16e-instruct',
+            'openai/gpt-oss-120b',
         )
         self.assertEqual(
             post.call_args.kwargs['json']['max_completion_tokens'],
@@ -1012,9 +1012,9 @@ class AdminStudentCountTests(TestCase):
         )
 
     @override_settings(
-        AI_PROVIDER="openrouter",
-        OPENROUTER_API_KEY="test-key",
-        OPENROUTER_MODEL="test-model",
+        AI_PROVIDER="groq",
+        GROQ_API_KEY="gsk_test-key",
+        GROQ_MODEL="openai/gpt-oss-120b",
     )
     @patch("main.services.ai_assignment_generator.requests.post")
     def test_teacher_can_generate_assignment_type_and_difficulty(self, post):
@@ -1074,10 +1074,6 @@ class AdminStudentCountTests(TestCase):
         description = response.json()["assignment"]["description"]
         self.assertIn("1. 1 dan 10 gacha juft sonlar", description)
         self.assertIn("2. 1 dan 20 gacha toq sonlar", description)
-        self.assertEqual(
-            post.call_args.kwargs["json"]["model"],
-            "test-model",
-        )
         self.assertIn(
             "For siklida juft sonlar",
             post.call_args.kwargs["json"]["messages"][1]["content"],
@@ -1093,6 +1089,19 @@ class AdminStudentCountTests(TestCase):
         self.assertIn(
             '"problems":["1-masala yoki savol","2-masala yoki savol"]',
             post.call_args.kwargs["json"]["messages"][1]["content"],
+        )
+        self.assertEqual(
+            post.call_args.args[0],
+            "https://api.groq.com/openai/v1/chat/completions",
+        )
+        self.assertEqual(
+            post.call_args.kwargs["headers"]["Authorization"],
+            "Bearer gsk_test-key",
+        )
+        self.assertEqual(post.call_args.kwargs["json"]["model"], "openai/gpt-oss-120b")
+        self.assertEqual(
+            post.call_args.kwargs["json"]["max_completion_tokens"],
+            3000,
         )
 
     def test_ai_statistics_counts_only_students(self):

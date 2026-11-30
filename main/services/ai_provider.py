@@ -45,10 +45,12 @@ def get_ai_provider_config():
             getattr(
                 settings,
                 "GROQ_MODEL",
-                "meta-llama/llama-4-scout-17b-16e-instruct",
+                "openai/gpt-oss-120b",
             )
-            or "meta-llama/llama-4-scout-17b-16e-instruct"
+            or "openai/gpt-oss-120b"
         ).strip()
+        if model == "meta-llama/llama-4-scout-17b-16e-instruct":
+            model = "openai/gpt-oss-120b"
         return AIProviderConfig(
             provider="groq",
             api_key=api_key,

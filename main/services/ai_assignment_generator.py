@@ -113,6 +113,11 @@ def generate_assignment(
                 message = "AI hisobidagi mablag‘ yoki limitni tekshiring."
             elif status_code == 429:
                 message = "AI so‘rovlari limiti tugadi."
+            elif status_code == 404 and ai_config.provider == "groq":
+                message = (
+                    "Groq modeli topilmadi. GROQ_MODEL sozlamasida faol "
+                    "model ID sini kiriting."
+                )
             else:
                 message = f"AI xizmatida xatolik yuz berdi (HTTP {status_code})."
             raise AIAssignmentGenerationError(message)

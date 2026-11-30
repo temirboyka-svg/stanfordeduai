@@ -120,6 +120,11 @@ def chatbot(request):
                     response_text = "AI hisobidagi mablag‘ yoki limitni tekshiring."
                 elif status_code == 429:
                     response_text = "AI so‘rovlari limiti tugadi. Birozdan so‘ng urinib ko‘ring."
+                elif status_code == 404 and ai_config.provider == "groq":
+                    response_text = (
+                        "Groq modeli topilmadi. GROQ_MODEL sozlamasida faol "
+                        "model ID sini kiriting."
+                    )
                 else:
                     response_text = (
                         f"AI xizmatida xatolik yuz berdi (HTTP {status_code})."

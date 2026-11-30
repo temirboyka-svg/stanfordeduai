@@ -96,6 +96,11 @@ def generate_quiz_questions(quiz, question_type, difficulty, topic, count=1):
                 message = "AI hisobidagi mablag‘ yoki limitni tekshiring."
             elif status_code == 429:
                 message = "AI so‘rovlari limiti tugadi. Birozdan so‘ng urinib ko‘ring."
+            elif status_code == 404 and ai_config.provider == "groq":
+                message = (
+                    "Groq modeli topilmadi. GROQ_MODEL sozlamasida faol "
+                    "model ID sini kiriting."
+                )
             elif status_code == 400:
                 message = "AI modeli so‘rovni qabul qilmadi. Model sozlamasini tekshiring."
             else:
