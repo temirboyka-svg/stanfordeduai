@@ -1,5 +1,5 @@
 from .common import *
-from main.permissions import superuser_required
+from main.permissions import can_access_course, superuser_required
 import json
 import requests
 from django.http import JsonResponse
@@ -84,6 +84,13 @@ def lesson_detail_view(request, lesson_id):
         Lesson,
         id=lesson_id
     )
+    if not can_access_course(request.user, lesson.course):
+        messages.warning(
+            request,
+            'Kurs darslariga kirish uchun administrator so‘rovingizni '
+            'tasdiqlashi kerak.',
+        )
+        return redirect('course_detail', course_id=lesson.course_id)
 
     video_id = youtube_video_id(lesson.video_url)
     is_youtube_video = bool(video_id)
@@ -307,6 +314,11 @@ def lesson_detail_view(request, lesson_id):
 @require_POST
 def mark_lesson_video_completed(request, lesson_id):
     lesson = get_object_or_404(Lesson, id=lesson_id)
+    if not can_access_course(request.user, lesson.course):
+        return JsonResponse(
+            {'success': False, 'error': 'Course enrollment is not approved.'},
+            status=403,
+        )
     if not requires_video_completion(request.user, lesson):
         return JsonResponse(
             {'success': False, 'error': 'Video completion is not required.'},

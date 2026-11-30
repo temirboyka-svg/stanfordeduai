@@ -1,5 +1,5 @@
 from .common import *
-from main.permissions import superuser_required
+from main.permissions import can_access_course, superuser_required
 
 
 def courses(request):
@@ -38,6 +38,11 @@ def course_detail(request, course_id):
         request.user.is_superuser
         or course.teacher_id == request.user.id
     )
+    can_open_lessons = can_access_course(
+        request.user,
+        course,
+        enrollment,
+    )
 
     return render(
         request,
@@ -47,6 +52,7 @@ def course_detail(request, course_id):
             'lessons': lessons,
             'enrollment': enrollment,
             'is_course_teacher': is_course_teacher,
+            'can_open_lessons': can_open_lessons,
         }
     )
 

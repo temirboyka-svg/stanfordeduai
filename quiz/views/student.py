@@ -9,6 +9,7 @@ from django.shortcuts import (
 )
 from django.urls import reverse
 from django.utils import timezone
+from main.permissions import can_access_course
 from main.video_utils import (
     requires_video_completion,
     video_completion_session_key,
@@ -25,6 +26,13 @@ from quiz.services.result_service import ResultService
 
 
 def _video_completion_redirect(request, lesson):
+    if not can_access_course(request.user, lesson.course):
+        messages.warning(
+            request,
+            "Kurs darslariga kirish uchun administrator so‘rovingizni "
+            "tasdiqlashi kerak.",
+        )
+        return redirect("course_detail", course_id=lesson.course_id)
     if (
         requires_video_completion(request.user, lesson)
         and not request.session.get(video_completion_session_key(lesson.id), False)
@@ -582,8 +590,16 @@ def save_answer_api(request):
         pk=request.POST.get("attempt"),
 
         user=request.user,
-
     )
+
+    if not can_access_course(request.user, attempt.quiz.lesson.course):
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Course enrollment is not approved.",
+            },
+            status=403,
+        )
 
     if (
         requires_video_completion(request.user, attempt.quiz.lesson)

@@ -1,6 +1,7 @@
 from functools import wraps
 from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required
+from main.models import CourseEnrollment
 
 
 # --- Role check helpers ---
@@ -31,6 +32,25 @@ def is_admin(user):
         hasattr(user, "userprofile")
         and user.userprofile.role == "admin"
     )
+
+
+def can_access_course(user, course, enrollment=None):
+    if (
+        user.is_superuser
+        or course.teacher_id == user.id
+        or is_admin(user)
+        or is_mentor(user)
+    ):
+        return True
+
+    if enrollment is not None:
+        return enrollment.status == 'approved'
+
+    return CourseEnrollment.objects.filter(
+        student=user,
+        course=course,
+        status='approved',
+    ).exists()
 
 
 # --- Role decorators ---

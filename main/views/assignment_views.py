@@ -11,6 +11,7 @@ from main.video_utils import (
     video_completion_session_key,
 )
 from main.permissions import (
+    can_access_course,
     superuser_required,
     mentor_or_superuser_required,
     teacher_or_superuser_required,
@@ -42,6 +43,13 @@ def _validated_assignment_score(value):
 
 
 def _video_completion_redirect(request, lesson):
+    if not can_access_course(request.user, lesson.course):
+        messages.warning(
+            request,
+            'Kurs darslariga kirish uchun administrator so‘rovingizni '
+            'tasdiqlashi kerak.',
+        )
+        return redirect('course_detail', course_id=lesson.course_id)
     if (
         requires_video_completion(request.user, lesson)
         and not request.session.get(video_completion_session_key(lesson.id), False)

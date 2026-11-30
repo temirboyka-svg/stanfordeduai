@@ -55,6 +55,13 @@ class AdminStudentCountTests(TestCase):
 
         self.client.login(username='admin', password='test-password')
 
+    def approve_student_course(self, course):
+        return CourseEnrollment.objects.create(
+            student=self.student,
+            course=course,
+            status='approved',
+        )
+
     def test_student_list_filters_by_profile_and_user_fields(self):
         profile = self.student.userprofile
         profile.class_name = '9-A'
@@ -163,6 +170,67 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'StanfordEduAI Admin')
         self.assertContains(response, 'Yangi talaba qo‘shish')
         self.assertContains(response, 'name="profile_image"')
+
+    def test_pending_student_cannot_open_course_lesson(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Pending course',
+            description='',
+            image='courses/pending-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Locked lesson',
+            video_url='https://example.com/video',
+            content='Locked content',
+        )
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=course,
+            status='pending',
+        )
+        lesson_url = reverse('lesson_detail', args=[lesson.id])
+
+        course_response = self.client.get(
+            reverse('course_detail', args=[course.id])
+        )
+        self.assertEqual(course_response.status_code, 200)
+        self.assertNotContains(course_response, f'href="{lesson_url}"')
+        self.assertContains(course_response, 'Admin tasdiqlagandan keyin ochiladi')
+
+        lesson_response = self.client.get(lesson_url)
+        self.assertRedirects(
+            lesson_response,
+            reverse('course_detail', args=[course.id]),
+        )
+        video_response = self.client.post(
+            reverse('mark_lesson_video_completed', args=[lesson.id])
+        )
+        self.assertEqual(video_response.status_code, 403)
+
+    def test_approved_student_can_open_course_lesson(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Approved course',
+            description='',
+            image='courses/approved-course.jpg',
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Unlocked lesson',
+            video_url='https://example.com/video',
+            content='Lesson content',
+        )
+        self.approve_student_course(course)
+        lesson_url = reverse('lesson_detail', args=[lesson.id])
+
+        course_response = self.client.get(
+            reverse('course_detail', args=[course.id])
+        )
+        self.assertContains(course_response, f'href="{lesson_url}"')
+        self.assertEqual(self.client.get(lesson_url).status_code, 200)
 
     def test_students_export_returns_filtered_xlsx(self):
         profile = self.student.userprofile
@@ -471,6 +539,7 @@ class AdminStudentCountTests(TestCase):
             video_url='https://youtu.be/dQw4w9WgXcQ',
             content='',
         )
+        self.approve_student_course(course)
 
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
@@ -497,6 +566,7 @@ class AdminStudentCountTests(TestCase):
             video_url='https://youtu.be/dQw4w9WgXcQ',
             content='',
         )
+        self.approve_student_course(course)
 
         session = self.client.session
         session[f'lesson_video_completed_{lesson.id}'] = True
@@ -540,6 +610,7 @@ class AdminStudentCountTests(TestCase):
             video_url='https://youtu.be/dQw4w9WgXcQ',
             content='',
         )
+        self.approve_student_course(course)
         quiz = Quiz.objects.create(
             lesson=lesson,
             title='Lesson quiz',
@@ -574,6 +645,7 @@ class AdminStudentCountTests(TestCase):
             video_url='https://youtu.be/dQw4w9WgXcQ',
             content='',
         )
+        self.approve_student_course(course)
         assignment = Assignment.objects.create(
             lesson=lesson,
             title='Lesson task',
@@ -624,6 +696,7 @@ class AdminStudentCountTests(TestCase):
             video_url="https://example.com/video",
             content="",
         )
+        self.approve_student_course(course)
         assignment = Assignment.objects.create(
             lesson=lesson,
             title="Variables",
@@ -704,6 +777,7 @@ class AdminStudentCountTests(TestCase):
             video_url="https://example.com/video",
             content="",
         )
+        self.approve_student_course(course)
         assignment = Assignment.objects.create(
             lesson=lesson,
             title="Variables",
