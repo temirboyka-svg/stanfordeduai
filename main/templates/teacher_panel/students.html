@@ -4,39 +4,84 @@
 
 <h1>👨‍🎓 Talabalarim</h1>
 
+<form method="get" class="teacher-student-filters">
+    <div>
+        <label for="student-class-filter">Sinf</label>
+        <select id="student-class-filter" name="class_name">
+            <option value="">Barcha sinflar</option>
+            {% for class_name in class_names %}
+                <option value="{{ class_name }}" {% if filters.class_name == class_name %}selected{% endif %}>
+                    {{ class_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="student-course-filter">Kurs</label>
+        <select id="student-course-filter" name="course_id">
+            <option value="">Barcha kurslar</option>
+            {% for course in courses %}
+                <option value="{{ course.id }}" {% if filters.course_id == course.id|stringformat:"s" %}selected{% endif %}>
+                    {{ course.title }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit">Filtrlash</button>
+    <a href="{% url 'teacher_students' %}">Tozalash</a>
+</form>
+
 <table class="table">
 
     <tr>
         <th>Ism</th>
+        <th>Sinf</th>
+        <th>Kurs</th>
         <th>Username</th>
         <th>Email</th>
     </tr>
 
-    {% for student in students %}
+    {% for enrollment in enrollments %}
 
     <tr>
 
         <td>
 
-            {{ student.first_name }}
-            {{ student.last_name }}
+            {{ enrollment.student.first_name }}
+            {{ enrollment.student.last_name }}
 
         </td>
 
         <td>
 
-            {{ student.username }}
+            {{ enrollment.student.userprofile.class_name|default:"—" }}
 
         </td>
 
         <td>
 
-            {{ student.email }}
+            {{ enrollment.course.title }}
+
+        </td>
+
+        <td>
+
+            {{ enrollment.student.username }}
+
+        </td>
+
+        <td>
+
+            {{ enrollment.student.email }}
 
         </td>
 
     </tr>
 
+    {% empty %}
+    <tr>
+        <td colspan="5" class="text-center">Talabalar topilmadi.</td>
+    </tr>
     {% endfor %}
 
 </table>

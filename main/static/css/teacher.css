@@ -11,7 +11,7 @@ body:has(.teacher-dashboard){
     background:#f4f6fb;
 }
 
-body:has(.teacher-dashboard) .sidebar{
+.sidebar{
 
     width:280px;
 
@@ -29,7 +29,7 @@ body:has(.teacher-dashboard) .sidebar{
 
 }
 
-body:has(.teacher-dashboard) .logo{
+.logo{
 
     color:white;
 
@@ -41,7 +41,7 @@ body:has(.teacher-dashboard) .logo{
 
 }
 
-body:has(.teacher-dashboard) .sidebar a{
+.sidebar a{
 
     display:block;
 
@@ -1881,25 +1881,81 @@ body{
     transition:background .18s ease, color .18s ease, border-color .18s ease;
 }
 
-body:has(.teacher-dashboard) .sidebar a:hover,
-body:has(.teacher-dashboard) .sidebar a:focus-visible{
+.sidebar a:hover,
+.sidebar a:focus-visible{
     border-color:rgba(147,197,253,.15);
     background:rgba(96,165,250,.16);
     color:#fff;
     outline:none;
 }
 
-body:has(.teacher-dashboard) .sidebar i{
+.sidebar i{
     width:22px;
     color:#94b8ff;
     text-align:center;
 }
 
-body:has(.teacher-dashboard) .content{
+.content{
     width:calc(100% - 260px);
     min-width:0;
     margin-left:260px;
     padding:clamp(22px, 4vw, 48px);
+}
+
+.teacher-student-filters{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:12px;
+    margin-bottom:20px;
+    padding:16px;
+    border:1px solid #e3eaf4;
+    border-radius:14px;
+    background:#fff;
+}
+
+.teacher-student-filters > div{
+    display:flex;
+    min-width:190px;
+    flex-direction:column;
+    gap:6px;
+}
+
+.teacher-student-filters label{
+    color:#52627a;
+    font-size:13px;
+    font-weight:700;
+}
+
+.teacher-student-filters select{
+    min-height:40px;
+    padding:8px 10px;
+    border:1px solid #d5deeb;
+    border-radius:8px;
+    background:#fff;
+    color:#172033;
+}
+
+.teacher-student-filters button,
+.teacher-student-filters a{
+    min-height:40px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 14px;
+    border:0;
+    border-radius:8px;
+    background:#2f64e0;
+    color:#fff;
+    font:inherit;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.teacher-student-filters a{
+    border:1px solid #d5deeb;
+    background:#f7f9fc;
+    color:#34435a;
 }
 
 .teacher-dashboard{
@@ -2013,7 +2069,7 @@ body:has(.teacher-dashboard) .content{
 }
 
 @media(max-width:800px){
-    body:has(.teacher-dashboard) .sidebar{
+    .sidebar{
         position:relative;
         width:100%;
         height:auto;
@@ -2026,13 +2082,13 @@ body:has(.teacher-dashboard) .content{
         overflow-y:auto;
     }
 
-    body:has(.teacher-dashboard) .logo{
+    .logo{
         flex:1 0 100%;
         padding:16px 12px 12px;
         font-size:17px;
     }
 
-    body:has(.teacher-dashboard) .sidebar a{
+    .sidebar a{
         flex:0 1 auto;
         min-height:38px;
         margin:2px;
@@ -2040,7 +2096,7 @@ body:has(.teacher-dashboard) .content{
         font-size:12px;
     }
 
-    body:has(.teacher-dashboard) .content{
+    .content{
         width:100%;
         margin:0;
         padding:24px 18px;
@@ -2058,7 +2114,7 @@ body:has(.teacher-dashboard) .content{
         padding:21px;
     }
 
-    body:has(.teacher-dashboard) .content{
+    .content{
         padding:20px 14px;
     }
 }

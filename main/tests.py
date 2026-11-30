@@ -100,6 +100,60 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'data-student-class="10-A"')
         self.assertContains(response, 'data-student-class="9-B"')
 
+    def test_teacher_students_can_filter_by_class_and_course(self):
+        self.client.force_login(self.teacher)
+        self.student.userprofile.class_name = '10-A'
+        self.student.userprofile.save()
+        course = Course.objects.create(
+            title='Python asoslari',
+            description='',
+            image='courses/python-asoslari.jpg',
+            teacher=self.teacher,
+        )
+        another_course = Course.objects.create(
+            title='Java asoslari',
+            description='',
+            image='courses/java-asoslari.jpg',
+            teacher=self.teacher,
+        )
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=course,
+            status='approved',
+        )
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=another_course,
+            status='approved',
+        )
+        other_student = User.objects.create_user(username='other-student')
+        other_student.userprofile.class_name = '9-B'
+        other_student.userprofile.save()
+        CourseEnrollment.objects.create(
+            student=other_student,
+            course=course,
+            status='approved',
+        )
+
+        response = self.client.get(
+            reverse('teacher_students'),
+            {'class_name': '10-A', 'course_id': str(course.id)},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context['enrollments']),
+            [
+                CourseEnrollment.objects.get(
+                    student=self.student,
+                    course=course,
+                    status='approved',
+                )
+            ],
+        )
+        self.assertContains(response, 'Sinf')
+        self.assertContains(response, 'Python asoslari')
+
     def test_homepage_start_actions_open_login(self):
         response = self.client.get(reverse('home'))
 

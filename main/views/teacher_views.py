@@ -301,16 +301,61 @@ def reject_enrollment(request, id):
 
 @teacher_or_superuser_required
 def teacher_students(request):
+    enrollments = CourseEnrollment.objects.filter(
+        course__teacher=request.user,
+        status='approved',
+    ).select_related(
+        'student',
+        'student__userprofile',
+        'course',
+    ).order_by(
+        'student__first_name',
+        'student__last_name',
+        'course__title',
+    )
+    filters = {
+        'class_name': request.GET.get('class_name', '').strip(),
+        'course_id': request.GET.get('course_id', '').strip(),
+    }
 
-    students = User.objects.filter(
-        courseenrollment__course__teacher=request.user,
-        courseenrollment__status='approved'
-    ).distinct()
+    if filters['class_name']:
+        enrollments = enrollments.filter(
+            student__userprofile__class_name=filters['class_name']
+        )
+    if filters['course_id']:
+        if filters['course_id'].isdigit():
+            enrollments = enrollments.filter(
+                course_id=filters['course_id']
+            )
+        else:
+            enrollments = enrollments.none()
+
+    teacher_enrollments = CourseEnrollment.objects.filter(
+        course__teacher=request.user,
+        status='approved',
+    )
+    class_names = UserProfile.objects.filter(
+        user_id__in=teacher_enrollments.values('student_id'),
+    ).exclude(
+        class_name=''
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
+    courses = Course.objects.filter(
+        teacher=request.user,
+        courseenrollment__status='approved',
+    ).distinct().order_by('title')
 
     return render(
         request,
         'teacher_panel/students.html',
-        {'students': students}
+        {
+            'enrollments': enrollments,
+            'filters': filters,
+            'class_names': class_names,
+            'courses': courses,
+        }
     )
 
 
