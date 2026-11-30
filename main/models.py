@@ -787,6 +787,10 @@ class Certificate(models.Model):
         auto_now_add=True
     )
 
+    reward_points = models.PositiveSmallIntegerField(
+        default=10,
+    )
+
     def __str__(self):
         return self.certificate_id
 
@@ -869,6 +873,79 @@ class AssignmentDeadlinePenalty(models.Model):
 
     def __str__(self):
         return f"{self.student.username} - {self.assignment.title}: -{self.penalty_points}"
+
+
+class RankingRewardCampaign(models.Model):
+    STATUS_CHOICES = (
+        ('scheduled', 'Rejada'),
+        ('active', 'Faol'),
+        ('completed', 'Yakunlangan'),
+        ('cancelled', 'Bekor qilingan'),
+    )
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='ranking_reward_campaigns',
+    )
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='ranking_reward_campaigns',
+    )
+    target_class_name = models.CharField(
+        max_length=100,
+    )
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField()
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='scheduled',
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.course.title} - {self.target_class_name}"
+
+
+class RankingRewardAward(models.Model):
+    campaign = models.ForeignKey(
+        RankingRewardCampaign,
+        on_delete=models.CASCADE,
+        related_name='awards',
+    )
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='ranking_rewards',
+    )
+    rank = models.PositiveSmallIntegerField()
+    score = models.FloatField()
+    reward_points = models.PositiveSmallIntegerField(
+        default=2,
+    )
+    reason = models.TextField(
+        default='Ustoz e’tirofi uchun 1 haftalik kurs reytingida TOP 5.',
+    )
+    awarded_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        unique_together = (
+            'campaign',
+            'student',
+        )
 
 
 

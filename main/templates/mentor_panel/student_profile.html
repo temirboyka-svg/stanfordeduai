@@ -87,6 +87,60 @@
 </div>
 {% endif %}
 
+{% if reward_awards %}
+<div class="card shadow p-4 mt-4">
+    <h3>🏆 Ustoz e’tirofi rag‘bat ballari</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Kurs</th>
+                <th>Sinf</th>
+                <th>O‘rin</th>
+                <th>Rag‘bat</th>
+                <th>Izoh</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for award in reward_awards %}
+            <tr>
+                <td>{{ award.campaign.course.title }}</td>
+                <td>{{ award.campaign.target_class_name }}</td>
+                <td>#{{ award.rank }}</td>
+                <td>+{{ award.reward_points }}</td>
+                <td>{{ award.reason }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if certificate_awards %}
+<div class="card shadow p-4 mt-4">
+    <h3>🎓 Kurs sertifikat rag‘batlari</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Kurs</th>
+                <th>Natija</th>
+                <th>Rag‘bat</th>
+                <th>Izoh</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for certificate in certificate_awards %}
+            <tr>
+                <td>{{ certificate.course.title }}</td>
+                <td>{{ certificate.score|floatformat:1 }}%</td>
+                <td>+{{ certificate.reward_points }} ball</td>
+                <td>{{ certificate.course.title }} kursi bo‘yicha sertifikat olgani uchun avtomatik +10 ball.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
 <br>
 
 

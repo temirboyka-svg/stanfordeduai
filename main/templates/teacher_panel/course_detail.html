@@ -122,4 +122,61 @@ Dars topilmadi
 
 </div>
 
+<div class="card" style="margin-top:24px;">
+    <h2>🏆 Haftalik kurs reytingi — ustoz e’tirofi</h2>
+    <p>Sinfdagi kurs reytingining eng yuqori 5 o‘quvchisiga kampaniya yakunlanganda +2 rag‘bat balli beriladi.</p>
+
+    <form method="post" action="{% url 'start_ranking_reward_campaign' course.id %}">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+            <div>
+                <label for="reward-class">Sinf</label>
+                <select id="reward-class" name="target_class_name" required>
+                    <option value="">Sinfni tanlang</option>
+                    {% for class_name in reward_class_names %}
+                    <option value="{{ class_name }}">{{ class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="reward-start">Boshlanish muddati</label>
+                <input id="reward-start" type="datetime-local" name="start_at" required>
+            </div>
+            <div>
+                <label for="reward-end">Tugash muddati</label>
+                <input id="reward-end" type="datetime-local" name="end_at" required>
+            </div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:16px;">▶ Rag‘batni boshlash</button>
+    </form>
+
+    {% if ranking_campaigns %}
+    <h3 style="margin-top:24px;">Boshlangan kampaniyalar</h3>
+    <table>
+        <tr>
+            <th>Sinf</th>
+            <th>Boshlandi</th>
+            <th>Tugaydi</th>
+            <th>Holat</th>
+            <th>TOP 5</th>
+        </tr>
+        {% for campaign in ranking_campaigns %}
+        <tr>
+            <td>{{ campaign.target_class_name }}</td>
+            <td>{{ campaign.start_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ campaign.end_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ campaign.get_status_display }}</td>
+            <td>
+                {% for award in campaign.awards.all %}
+                    {{ forloop.counter }}. {{ award.student.get_full_name|default:award.student.username }} (+{{ award.reward_points }})<br>
+                {% empty %}
+                    {% if campaign.status == 'completed' %}Natija hali hisoblanmadi{% else %}Tugashdan keyin e’lon qilinadi{% endif %}
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+
 {% endblock %}

@@ -42,11 +42,15 @@ def certificate(request, course_id=None):
         defaults={
             "certificate_id": _build_certificate_id(request.user, course),
             "score": status["score"],
+            "reward_points": 10,
         },
     )
     if certificate_record.score != status["score"]:
         certificate_record.score = status["score"]
         certificate_record.save(update_fields=["score"])
+    if certificate_record.reward_points != 10:
+        certificate_record.reward_points = 10
+        certificate_record.save(update_fields=["reward_points"])
 
     response = HttpResponse(
         content_type='application/pdf'
@@ -132,6 +136,12 @@ def certificate(request, course_id=None):
         width / 2,
         390,
         f"Umumiy natija: {status['score']:.1f}%"
+    )
+    p.setFont("Helvetica", 14)
+    p.drawCentredString(
+        width / 2,
+        365,
+        "Sertifikat rag‘bat balli: +10"
     )
 
     # MOTIVATION

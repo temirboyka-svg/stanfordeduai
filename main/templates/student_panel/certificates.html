@@ -10,6 +10,7 @@
         <h2 style="margin:0 0 8px;">{{ certificate.course.title }}</h2>
         <p><strong>Fan / kurs mavzusi:</strong> {{ certificate.course.description }}</p>
         <p><strong>Umumiy natija:</strong> {{ certificate.score|floatformat:1 }}%</p>
+        <p><strong>Rag‘bat bali:</strong> +{{ certificate.reward_points }} ball</p>
         <p><strong>Sertifikat ID:</strong> {{ certificate.certificate_id }}</p>
         <p><strong>Berilgan sana:</strong> {{ certificate.issued_at|date:"d.m.Y" }}</p>
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">

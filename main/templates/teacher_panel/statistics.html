@@ -66,6 +66,64 @@
         {% else %}
         <p>Hozircha muddat o‘tgan vazifa yo‘q.</p>
         {% endif %}
+
+        <h2 style="margin-top:32px;">🏆 Ustoz e’tirofi rag‘batlari</h2>
+        {% if reward_rows %}
+        <table class="table table-striped" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>O‘quvchi</th>
+                    <th>Kurs</th>
+                    <th>Sinf</th>
+                    <th>O‘rin</th>
+                    <th>Rag‘bat</th>
+                    <th>Izoh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in reward_rows %}
+                <tr>
+                    <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td>{{ row.course.title }}</td>
+                    <td>{{ row.award.campaign.target_class_name }}</td>
+                    <td>#{{ row.award.rank }}</td>
+                    <td>+{{ row.award.reward_points }} ball</td>
+                    <td>{{ row.award.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>Hozircha rag‘bat berilmagan.</p>
+        {% endif %}
+
+        <h2 style="margin-top:32px;">🎓 Kurs sertifikat rag‘batlari</h2>
+        {% if certificate_rows %}
+        <table class="table table-striped" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>O‘quvchi</th>
+                    <th>Kurs</th>
+                    <th>Sertifikat natijasi</th>
+                    <th>Rag‘bat</th>
+                    <th>Izoh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in certificate_rows %}
+                <tr>
+                    <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                    <td>{{ row.course.title }}</td>
+                    <td>{{ row.certificate.score|floatformat:1 }}%</td>
+                    <td>+{{ row.certificate.reward_points }} ball</td>
+                    <td>{{ row.course.title }} kursi bo‘yicha sertifikat olgani uchun avtomatik +10 ball.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>Hozircha sertifikat rag‘bat balli berilmagan.</p>
+        {% endif %}
 </section>
 
 {% endblock %}

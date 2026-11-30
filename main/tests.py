@@ -18,6 +18,8 @@ from main.models import (
     Lesson,
     LessonProgress,
     UserProfile,
+    RankingRewardCampaign,
+    Certificate,
 )
 from main.services.ai_provider import get_ai_provider_config
 from main.services.statistics_service import (
@@ -28,6 +30,10 @@ from main.services.certificate_service import get_course_certificate_status
 from main.services.discipline_service import get_lesson_discipline_status
 from main.services.deadline_service import (
     recompute_assignment_deadline_penalty,
+)
+from main.services.ranking_reward_service import (
+    calculate_course_ranking,
+    process_ranking_reward_campaign,
 )
 from quiz.models import Quiz, QuizAttempt
 
@@ -336,6 +342,79 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertTrue(status["penalty_applied"])
         self.assertEqual(status["penalty_points"], 2)
+
+
+class RankingRewardCampaignTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='reward_teacher',
+            password='password',
+        )
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='Reyting kursi',
+            description='',
+            image='courses/reward.png',
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            title='Reyting darsi',
+            video_url='https://example.com/video',
+            content='',
+        )
+        self.students = []
+        for number in range(1, 7):
+            student = User.objects.create_user(
+                username=f'reward_student_{number}',
+                password='password',
+            )
+            profile = student.userprofile
+            profile.class_name = '10-A'
+            profile.save()
+            CourseEnrollment.objects.create(
+                student=student,
+                course=self.course,
+                status='approved',
+            )
+            self.students.append(student)
+
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title='Reyting testi',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        for index, student in enumerate(self.students):
+            percentage = 100 - index * 10
+            QuizAttempt.objects.create(
+                user=student,
+                quiz=quiz,
+                status='submitted',
+                is_passed=percentage >= 50,
+                percentage=percentage,
+                score=percentage,
+                finished_at=timezone.now() - timedelta(days=1),
+            )
+
+    def test_completed_campaign_rewards_exactly_top_five(self):
+        campaign = RankingRewardCampaign.objects.create(
+            course=self.course,
+            teacher=self.teacher,
+            target_class_name='10-A',
+            start_at=timezone.now() - timedelta(days=7),
+            end_at=timezone.now() - timedelta(hours=1),
+            status='active',
+        )
+
+        ranking = process_ranking_reward_campaign(campaign)
+
+        self.assertEqual(len(ranking), 5)
+        self.assertEqual(ranking[0]['student'], self.students[0])
+        self.assertEqual(campaign.awards.count(), 5)
+        self.assertTrue(
+            all(award.reward_points == 2 for award in campaign.awards.all())
+        )
 
 
 class AssignmentDeadlinePenaltyTests(TestCase):

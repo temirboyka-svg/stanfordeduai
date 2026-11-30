@@ -5,6 +5,12 @@ from main.services.statistics_service import teacher_dashboard_statistics
 from quiz.forms import AnswerOptionForm, QuestionForm, QuizForm
 from quiz.services.question_service import QuestionService
 from quiz.services.quiz_service import QuizService
+from django.utils import timezone
+from django.db.models import Q
+from main.services.deadline_service import parse_assignment_datetime
+from main.services.ranking_reward_service import (
+    process_ranking_reward_campaign,
+)
 
 
 @teacher_or_superuser_required
@@ -99,12 +105,70 @@ def teacher_course_detail(request, id):
         return redirect('/')
 
     lessons = Lesson.objects.filter(course=course).order_by('order')
+    campaigns = RankingRewardCampaign.objects.filter(
+        course=course,
+    ).select_related('teacher').prefetch_related('awards')
+    for campaign in campaigns:
+        process_ranking_reward_campaign(campaign)
+    class_names = UserProfile.objects.filter(
+        user__courseenrollment__course=course,
+        user__courseenrollment__status='approved',
+        class_name__isnull=False,
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
 
     return render(
         request,
         'teacher_panel/course_detail.html',
-        {'course': course, 'lessons': lessons}
+        {
+            'course': course,
+            'lessons': lessons,
+            'ranking_campaigns': campaigns,
+            'reward_class_names': class_names,
+        }
     )
+
+
+@teacher_or_superuser_required
+def start_ranking_reward_campaign(request, course_id):
+    course = get_object_or_404(Course, id=course_id)
+    if not owns_course_or_superuser(request.user, course):
+        return redirect('/')
+
+    if request.method != 'POST':
+        return redirect('teacher_course_detail', course.id)
+
+    class_name = request.POST.get('target_class_name', '').strip()
+    start_at = parse_assignment_datetime(request.POST.get('start_at'))
+    end_at = parse_assignment_datetime(request.POST.get('end_at'))
+
+    if not class_name:
+        messages.error(request, "Rag‘bat uchun sinfni tanlang.")
+        return redirect('teacher_course_detail', course.id)
+    if not start_at or not end_at:
+        messages.error(request, "Boshlanish va tugash vaqtini to‘liq kiriting.")
+        return redirect('teacher_course_detail', course.id)
+    if end_at <= start_at:
+        messages.error(request, "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak.")
+        return redirect('teacher_course_detail', course.id)
+
+    campaign = RankingRewardCampaign.objects.create(
+        course=course,
+        teacher=request.user,
+        target_class_name=class_name,
+        start_at=start_at,
+        end_at=end_at,
+        status='active' if timezone.now() >= start_at else 'scheduled',
+    )
+    messages.success(
+        request,
+        f"{class_name} sinfi uchun rag‘bat bosqichi boshlandi.",
+    )
+    return redirect('teacher_course_detail', course.id)
 
 
 @teacher_or_superuser_required

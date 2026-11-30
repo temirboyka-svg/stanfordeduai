@@ -2,6 +2,7 @@ from .common import *
 from main.permissions import superuser_required, mentor_required, mentor_or_superuser_required
 from main.services.statistics_service import mentor_dashboard_statistics
 from main.telegram_utils import send_telegram_message_to_user
+from main.models import RankingRewardAward, RankingRewardCampaign
 
 
 @mentor_required
@@ -124,6 +125,21 @@ def student_profile(request, user_id):
         penalty.penalty_points
         for penalty in discipline_penalties
     )
+    from main.services.ranking_reward_service import process_ranking_reward_campaign
+    for campaign in RankingRewardCampaign.objects.filter(
+        course__courseenrollment__student=student,
+        course__courseenrollment__status='approved',
+    ).distinct():
+        process_ranking_reward_campaign(campaign)
+    reward_awards = RankingRewardAward.objects.filter(
+        student=student,
+    ).select_related(
+        'campaign',
+        'campaign__course',
+    ).order_by('-awarded_at')
+    certificate_awards = Certificate.objects.filter(
+        user=student,
+    ).select_related('course').order_by('-issued_at')
 
     return render(
         request,
@@ -138,6 +154,8 @@ def student_profile(request, user_id):
             'deadline_penalties': deadline_penalties,
             'discipline_penalty_total': discipline_penalty_total,
             'deadline_penalty_total': deadline_penalty_total,
+            'reward_awards': reward_awards,
+            'certificate_awards': certificate_awards,
         }
     )
 

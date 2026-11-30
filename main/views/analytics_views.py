@@ -1,6 +1,8 @@
 from .common import *
 from main.permissions import superuser_required, teacher_required
 from main.services.statistics_service import build_results_ranking
+from main.models import Certificate, RankingRewardAward, RankingRewardCampaign
+from main.services.ranking_reward_service import process_ranking_reward_campaign
 
 
 @login_required(login_url='/login/')
@@ -501,6 +503,8 @@ def teacher_statistics(request):
 
     rows = {}
     deadline_rows = []
+    reward_rows = []
+    certificate_rows = []
     for enrollment in enrollments:
         student = enrollment.student
         penalties = recompute_student_discipline_penalties(student)
@@ -515,7 +519,24 @@ def teacher_statistics(request):
             for penalty in deadline_penalties
             if penalty.assignment.lesson.course_id == enrollment.course_id
         ]
-        if not course_penalties and not course_deadline_penalties:
+        for campaign in RankingRewardCampaign.objects.filter(
+            course=enrollment.course,
+        ):
+            process_ranking_reward_campaign(campaign)
+        reward_awards = RankingRewardAward.objects.filter(
+            student=student,
+            campaign__course=enrollment.course,
+        ).select_related('campaign').order_by('-awarded_at')
+        certificate_awards = Certificate.objects.filter(
+            user=student,
+            course=enrollment.course,
+        )
+        if (
+            not course_penalties
+            and not course_deadline_penalties
+            and not reward_awards
+            and not certificate_awards
+        ):
             continue
         key = (student.id, enrollment.course_id)
         rows[key] = {
@@ -537,6 +558,18 @@ def teacher_statistics(request):
                 'course': enrollment.course,
                 'penalty': penalty,
             })
+        for award in reward_awards:
+            reward_rows.append({
+                'student': student,
+                'course': enrollment.course,
+                'award': award,
+            })
+        for certificate in certificate_awards:
+            certificate_rows.append({
+                'student': student,
+                'course': enrollment.course,
+                'certificate': certificate,
+            })
 
     return render(
         request,
@@ -544,5 +577,7 @@ def teacher_statistics(request):
         {
             'discipline_rows': list(rows.values()),
             'deadline_rows': deadline_rows,
+            'reward_rows': reward_rows,
+            'certificate_rows': certificate_rows,
         },
     )
