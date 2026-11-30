@@ -10,10 +10,26 @@
 
 </h2>
 
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
 
 {% csrf_token %}
 
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="mb-3">
+    <label class="form-label">Profil rasmi</label>
+    {% if profile.profile_image %}
+        <div class="mb-2">
+            <img src="{{ profile.profile_image.url }}" alt="Profil rasmi"
+                 class="rounded-circle" width="80" height="80" style="object-fit:cover">
+        </div>
+    {% endif %}
+    <input type="file" name="profile_image" accept="image/*" class="form-control">
+</div>
 
 <div class="mb-3">
 
@@ -62,6 +78,12 @@ name="email"
 value="{{ profile.user.email }}"
 class="form-control">
 
+</div>
+
+<div class="mb-3">
+    <label for="class-name">Sinf</label>
+    <input id="class-name" type="text" name="class_name"
+           value="{{ profile.class_name }}" class="form-control">
 </div>
 
 <button

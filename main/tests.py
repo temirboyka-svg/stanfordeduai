@@ -1,8 +1,11 @@
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from unittest.mock import Mock, patch
+import io
 import json
+import zipfile
 
 from main.models import (
     Assignment,
@@ -50,6 +53,121 @@ class AdminStudentCountTests(TestCase):
         teacher_profile.save()
 
         self.client.login(username='admin', password='test-password')
+
+    def test_student_list_filters_by_profile_and_user_fields(self):
+        profile = self.student.userprofile
+        profile.class_name = '9-A'
+        profile.save()
+        self.student.first_name = 'Dilnoza'
+        self.student.email = 'dilnoza@example.com'
+        self.student.save()
+
+        response = self.client.get(
+            reverse('students_list'),
+            {
+                'first_name': 'dil',
+                'email': 'example',
+                'class_name': '9-a',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['students']), [profile])
+
+    def test_student_profile_displays_class_and_edit_action(self):
+        profile = self.student.userprofile
+        profile.class_name = '10-B'
+        profile.save()
+
+        response = self.client.get(
+            reverse('student_profile', args=[profile.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '10-B')
+        self.assertContains(
+            response,
+            f'href="{reverse("student_edit", args=[profile.id])}"',
+        )
+
+        edit_response = self.client.get(
+            reverse('student_edit', args=[profile.id])
+        )
+        self.assertContains(edit_response, 'enctype="multipart/form-data"')
+        self.assertContains(edit_response, 'name="profile_image"')
+
+    def test_student_edit_updates_class(self):
+        profile = self.student.userprofile
+        response = self.client.post(
+            reverse('student_edit', args=[profile.id]),
+            {
+                'username': self.student.username,
+                'first_name': self.student.first_name,
+                'last_name': self.student.last_name,
+                'email': self.student.email,
+                'class_name': '8-C',
+            },
+        )
+
+        self.assertRedirects(response, reverse('students_list'))
+        profile.refresh_from_db()
+        self.assertEqual(profile.class_name, '8-C')
+
+    def test_student_import_creates_accounts_from_xlsx(self):
+        workbook = io.BytesIO()
+        with zipfile.ZipFile(workbook, 'w') as archive:
+            archive.writestr(
+                'xl/workbook.xml',
+                '<workbook xmlns="http://schemas.openxmlformats.org/'
+                'spreadsheetml/2006/main" xmlns:r="http://schemas.openxml'
+                'formats.org/officeDocument/2006/relationships">'
+                '<sheets><sheet name="Talabalar" sheetId="1" r:id="rId1"/>'
+                '</sheets></workbook>',
+            )
+            archive.writestr(
+                'xl/_rels/workbook.xml.rels',
+                '<Relationships xmlns="http://schemas.openxmlformats.org/'
+                'package/2006/relationships"><Relationship Id="rId1" '
+                'Target="worksheets/sheet1.xml" '
+                'Type="http://schemas.openxmlformats.org/officeDocument/'
+                '2006/relationships/worksheet"/></Relationships>',
+            )
+            archive.writestr(
+                'xl/worksheets/sheet1.xml',
+                '<worksheet xmlns="http://schemas.openxmlformats.org/'
+                'spreadsheetml/2006/main"><sheetData>'
+                '<row r="1">'
+                '<c r="A1" t="inlineStr"><is><t>Username</t></is></c>'
+                '<c r="B1" t="inlineStr"><is><t>Ism</t></is></c>'
+                '<c r="C1" t="inlineStr"><is><t>Familiya</t></is></c>'
+                '<c r="D1" t="inlineStr"><is><t>Email</t></is></c>'
+                '<c r="E1" t="inlineStr"><is><t>Sinf</t></is></c>'
+                '</row><row r="2">'
+                '<c r="A2" t="inlineStr"><is><t>imported-student</t></is></c>'
+                '<c r="B2" t="inlineStr"><is><t>Ali</t></is></c>'
+                '<c r="C2" t="inlineStr"><is><t>Valiyev</t></is></c>'
+                '<c r="D2" t="inlineStr"><is><t>ali@example.com</t></is></c>'
+                '<c r="E2" t="inlineStr"><is><t>7-A</t></is></c>'
+                '</row></sheetData></worksheet>',
+            )
+        workbook.seek(0)
+        upload = SimpleUploadedFile(
+            'students.xlsx',
+            workbook.read(),
+            content_type='application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet',
+        )
+
+        response = self.client.post(
+            reverse('student_import'),
+            {'excel_file': upload},
+        )
+
+        self.assertRedirects(response, reverse('students_list'))
+        imported = User.objects.get(username='imported-student')
+        self.assertEqual(imported.userprofile.class_name, '7-A')
+        self.assertEqual(imported.userprofile.role, 'student')
+        self.assertFalse(imported.has_usable_password())
 
     def test_dashboard_counts_only_students(self):
         response = self.client.get(reverse('admin_dashboard'))

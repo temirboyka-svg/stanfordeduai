@@ -1,7 +1,10 @@
+import zipfile
+
 from .common import *
 from main.permissions import superuser_required
 from django.db import IntegrityError, transaction
 from main.telegram_utils import send_telegram_message_to_user
+from main.services.student_import import read_student_rows
 
 
 @superuser_required
@@ -39,34 +42,67 @@ def students_list(request):
         role='student'
     ).select_related('user')
 
+    filters = {
+        'id': request.GET.get('id', '').strip(),
+        'first_name': request.GET.get('first_name', '').strip(),
+        'last_name': request.GET.get('last_name', '').strip(),
+        'username': request.GET.get('username', '').strip(),
+        'email': request.GET.get('email', '').strip(),
+        'class_name': request.GET.get('class_name', '').strip(),
+    }
+    if filters['id'].isdigit():
+        students = students.filter(id=filters['id'])
+    elif filters['id']:
+        students = students.none()
+    for field in ('first_name', 'last_name', 'username', 'email'):
+        if filters[field]:
+            students = students.filter(**{
+                f'user__{field}__icontains': filters[field]
+            })
+    if filters['class_name']:
+        students = students.filter(
+            class_name__icontains=filters['class_name']
+        )
+
     return render(
         request,
         'admin_panel/students.html',
-        {'students': students}
+        {'students': students, 'filters': filters}
     )
 
 
 @superuser_required
 def student_add(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
         password = request.POST.get('password')
-        first_name = request.POST.get('first_name')
-        last_name = request.POST.get('last_name')
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
 
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            first_name=first_name,
-            last_name=last_name
-        )
+        if not username or not password:
+            messages.error(request, 'Username va parol majburiy.')
+            return render(request, 'admin_panel/student_add.html')
 
-        profile, _ = UserProfile.objects.get_or_create(user=user)
-        profile.role = 'student'
-        profile.save()
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                    first_name=first_name,
+                    last_name=last_name
+                )
 
+                profile, _ = UserProfile.objects.get_or_create(user=user)
+                profile.role = 'student'
+                profile.class_name = request.POST.get('class_name', '').strip()
+                if request.FILES.get('profile_image'):
+                    profile.profile_image = request.FILES['profile_image']
+                profile.save()
+        except IntegrityError:
+            messages.error(request, 'Bu username allaqachon band.')
+            return render(request, 'admin_panel/student_add.html')
         return redirect('students_list')
 
     return render(request, 'admin_panel/student_add.html')
@@ -74,14 +110,29 @@ def student_add(request):
 
 @superuser_required
 def student_edit(request, id):
-    profile = UserProfile.objects.get(id=id)
+    profile = get_object_or_404(UserProfile, id=id, role='student')
 
     if request.method == 'POST':
-        profile.user.first_name = request.POST.get('first_name')
-        profile.user.last_name = request.POST.get('last_name')
-        profile.user.username = request.POST.get('username')
-        profile.user.email = request.POST.get('email')
-        profile.user.save()
+        user = profile.user
+        user.first_name = request.POST.get('first_name', '').strip()
+        user.last_name = request.POST.get('last_name', '').strip()
+        user.username = request.POST.get('username', '').strip()
+        user.email = request.POST.get('email', '').strip()
+        profile.class_name = request.POST.get('class_name', '').strip()
+        if request.FILES.get('profile_image'):
+            profile.profile_image = request.FILES['profile_image']
+
+        try:
+            with transaction.atomic():
+                user.save()
+                profile.save()
+        except IntegrityError:
+            messages.error(request, 'Bu username allaqachon band.')
+            return render(
+                request,
+                'admin_panel/student_edit.html',
+                {'profile': profile}
+            )
 
         return redirect('students_list')
 
@@ -93,8 +144,78 @@ def student_edit(request, id):
 
 
 @superuser_required
+def student_profile(request, id):
+    profile = get_object_or_404(
+        UserProfile.objects.select_related('user'),
+        id=id,
+        role='student'
+    )
+    return render(
+        request,
+        'admin_panel/student_profile.html',
+        {'profile': profile}
+    )
+
+
+@superuser_required
+def student_import(request):
+    if request.method != 'POST':
+        return redirect('students_list')
+
+    upload = request.FILES.get('excel_file')
+    if not upload:
+        messages.error(request, 'Import qilish uchun .xlsx fayl tanlang.')
+        return redirect('students_list')
+
+    try:
+        rows = read_student_rows(upload)
+        if not rows:
+            raise ValueError('Excel faylida import qilinadigan qator topilmadi.')
+
+        usernames = [row['username'].casefold() for row in rows]
+        if len(usernames) != len(set(usernames)):
+            raise ValueError('Excel faylida takrorlangan username bor.')
+
+        with transaction.atomic():
+            for row in rows:
+                username = row['username']
+                if User.objects.filter(username__iexact=username).exists():
+                    raise ValueError(
+                        f"{row['row_number']}-qatordagi username "
+                        f"'{username}' allaqachon mavjud."
+                    )
+
+                user = User.objects.create_user(
+                    username=username,
+                    email=row.get('email', ''),
+                    first_name=row.get('first_name', ''),
+                    last_name=row.get('last_name', ''),
+                    password=row.get('password') or None,
+                )
+                if not row.get('password'):
+                    user.set_unusable_password()
+                    user.save(update_fields=['password'])
+                profile, _ = UserProfile.objects.get_or_create(user=user)
+                profile.role = 'student'
+                profile.class_name = row.get('class_name', '')
+                profile.save()
+    except (ValueError, zipfile.BadZipFile) as error:
+        messages.error(request, str(error))
+        return redirect('students_list')
+    except IntegrityError:
+        messages.error(
+            request,
+            'Import vaqtida username takrorlandi. Faylni tekshirib qayta urinib ko‘ring.'
+        )
+        return redirect('students_list')
+
+    messages.success(request, f'{len(rows)} ta talaba import qilindi.')
+    return redirect('students_list')
+
+
+@superuser_required
 def student_delete(request, id):
-    profile = UserProfile.objects.get(id=id)
+    profile = get_object_or_404(UserProfile, id=id, role='student')
     profile.user.delete()
     return redirect('students_list')
 

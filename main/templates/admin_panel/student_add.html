@@ -1,7 +1,12 @@
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
 
 {% csrf_token %}
 
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 <input
 type="text"
 name="username"
@@ -24,6 +29,20 @@ class="form-control mb-3">
 type="email"
 name="email"
 placeholder="Email"
+class="form-control mb-3">
+
+<input
+type="text"
+name="class_name"
+placeholder="Sinf (masalan, 9-A)"
+class="form-control mb-3">
+
+<label for="profile-image" class="form-label">Profil rasmi (ixtiyoriy)</label>
+<input
+type="file"
+id="profile-image"
+name="profile_image"
+accept="image/*"
 class="form-control mb-3">
 
 <input

@@ -4,26 +4,79 @@
 
 <div class="card p-4">
 
-<h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="mb-0">👨‍🎓 Talabalar</h3>
+    <a href="{% url 'student_add' %}" class="btn btn-success">➕ Talaba qo'shish</a>
+</div>
 
-👨‍🎓 Talabalar
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
 
-</h3>
+<form method="post" action="{% url 'student_import' %}" enctype="multipart/form-data"
+      class="row g-2 align-items-end mb-3">
+    {% csrf_token %}
+    <div class="col-md-5">
+        <label for="excel-file" class="form-label">Excel fayldan import (.xlsx)</label>
+        <input id="excel-file" type="file" name="excel_file" accept=".xlsx"
+               class="form-control" required>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success">📥 Import qilish</button>
+    </div>
+    <div class="col-12">
+        <small class="text-muted">
+            Birinchi qatorda Username, Ism va Familiya ustunlari bo‘lishi kerak.
+            Email, Sinf va Parol ixtiyoriy; parol berilmasa akkauntga parol o‘rnatilmaydi.
+        </small>
+    </div>
+</form>
 
-<a
-href="{% url 'student_add' %}"
-class="btn btn-success mb-3">
+<form method="get">
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-id">ID</label>
+        <input id="filter-id" name="id" value="{{ filters.id }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-first-name">Ismi</label>
+        <input id="filter-first-name" name="first_name" value="{{ filters.first_name }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-last-name">Familiyasi</label>
+        <input id="filter-last-name" name="last_name" value="{{ filters.last_name }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-username">Username</label>
+        <input id="filter-username" name="username" value="{{ filters.username }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-email">Email</label>
+        <input id="filter-email" name="email" value="{{ filters.email }}" class="form-control">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-class">Sinf</label>
+        <input id="filter-class" name="class_name" value="{{ filters.class_name }}" class="form-control">
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">🔎 Filtrlash</button>
+        <a href="{% url 'students_list' %}" class="btn btn-outline-secondary">Tozalash</a>
+    </div>
+</div>
+</form>
 
-➕ Talaba qo'shish
-
-</a>
-
-<table class="table table-hover">
+<div class="table-responsive">
+<table class="table table-hover align-middle">
 
 <thead>
 
 <tr>
 
+<th>Rasm</th>
 <th>ID</th>
 
 <th>Ismi</th>
@@ -33,6 +86,8 @@ class="btn btn-success mb-3">
 <th>Username</th>
 
 <th>Email</th>
+
+<th>Sinf</th>
 
 <th>Amallar</th>
 
@@ -46,6 +101,14 @@ class="btn btn-success mb-3">
 
 <tr>
 
+<td>
+    {% if student.profile_image %}
+        <img src="{{ student.profile_image.url }}" alt="Profil rasmi"
+             class="rounded-circle" width="40" height="40" style="object-fit:cover">
+    {% else %}
+        <span class="text-muted">—</span>
+    {% endif %}
+</td>
 <td>
 
 {{ student.id }}
@@ -69,8 +132,12 @@ class="btn btn-success mb-3">
 
 </td>
 
+<td>{{ student.class_name|default:"—" }}</td>
+
 <td>
 
+<a href="{% url 'student_profile' student.id %}" class="btn btn-info btn-sm"
+   title="Profilni ko‘rish">👁️</a>
 <a
 href="{% url 'student_edit' student.id %}"
 class="btn btn-warning btn-sm">
@@ -91,11 +158,17 @@ class="btn btn-danger btn-sm">
 
 </tr>
 
+{% empty %}
+<tr>
+    <td colspan="8" class="text-center text-muted py-4">Talabalar topilmadi.</td>
+</tr>
+
 {% endfor %}
 
 </tbody>
 
 </table>
+</div>
 
 </div>
 
