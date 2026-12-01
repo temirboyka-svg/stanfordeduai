@@ -270,12 +270,64 @@ box-shadow:
 /* Admin dashboard refresh */
 .main{
     width:calc(100% - 280px);
+    min-width:0;
     min-height:100vh;
     margin-left:280px;
     padding:clamp(20px, 3vw, 38px);
     background:
         radial-gradient(ellipse at 90% 0, rgba(219,234,254,.72), transparent 30%),
         #f4f7fc;
+}
+
+.main > *,
+.main .container,
+.main .row,
+.main .card,
+.main form,
+.main .table-responsive{
+    min-width:0;
+    max-width:100%;
+}
+
+.main .container{
+    width:100%;
+}
+
+.main .table-responsive{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.main table{
+    display:block;
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+}
+
+.main img,
+.main canvas,
+.main video,
+.main iframe{
+    max-width:100%;
+}
+
+.main img{
+    height:auto;
+}
+
+.main pre,
+.main code,
+.main td,
+.main th,
+.main h1,
+.main h2,
+.main h3,
+.main h4,
+.main p{
+    overflow-wrap:anywhere;
 }
 
 .admin-dashboard{
@@ -417,11 +469,11 @@ box-shadow:
 }
 
 @media(max-width:900px){
-    body:has(.admin-dashboard) .sidebar{
+    .sidebar{
         width:235px;
     }
 
-    body:has(.admin-dashboard) .main{
+    .main{
         width:calc(100% - 235px);
         margin-left:235px;
     }
@@ -502,10 +554,6 @@ box-shadow:
 
     .table-box{
         overflow-x:auto;
-    }
-
-    .main table{
-        min-width:720px;
     }
 
     .main input,
