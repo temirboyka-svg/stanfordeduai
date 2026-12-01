@@ -28,7 +28,11 @@ ALLOWED_HOSTS = _csv_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
 RAILWAY_PUBLIC_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
 RAILWAY_PRIVATE_DOMAIN = os.getenv("RAILWAY_PRIVATE_DOMAIN", "").strip()
-for _domain in (RAILWAY_PUBLIC_DOMAIN, RAILWAY_PRIVATE_DOMAIN):
+CUSTOM_DOMAINS = _csv_env(
+    "CUSTOM_DOMAINS",
+    "stanfordeduai.uz,www.stanfordeduai.uz",
+)
+for _domain in (RAILWAY_PUBLIC_DOMAIN, RAILWAY_PRIVATE_DOMAIN, *CUSTOM_DOMAINS):
     if _domain and _domain not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(_domain)
 
@@ -201,6 +205,11 @@ CSRF_TRUSTED_ORIGINS = _csv_env(
     'CSRF_TRUSTED_ORIGINS',
     'http://localhost,http://127.0.0.1'
 )
+for _custom_domain in CUSTOM_DOMAINS:
+    if _custom_domain:
+        _custom_origin = f"https://{_custom_domain}"
+        if _custom_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_custom_origin)
 if RAILWAY_PUBLIC_DOMAIN:
     _railway_origin = f"https://{RAILWAY_PUBLIC_DOMAIN}"
     if _railway_origin not in CSRF_TRUSTED_ORIGINS:

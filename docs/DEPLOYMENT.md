@@ -87,6 +87,22 @@ Before deployment:
 ✓ ALLOWED_HOSTS configured
 ✓ collectstatic works
 ✓ database migrations applied
+✓ Custom domain added in Railway
+✓ Eskiz DNS records point to Railway
+
+## Custom domain
+
+Use these Railway variables for `stanfordeduai.uz`:
+
+- `ALLOWED_HOSTS=localhost,127.0.0.1,.up.railway.app,stanfordeduai.uz,www.stanfordeduai.uz`
+- `CSRF_TRUSTED_ORIGINS=https://stanfordeduai.uz,https://www.stanfordeduai.uz`
+- `CUSTOM_DOMAINS=stanfordeduai.uz,www.stanfordeduai.uz`
+
+Recommended Eskiz DNS records:
+
+- `www` — CNAME — Railway target shown in Railway Networking
+- `_railway-verify.www` — TXT — Railway verification value
+- Root domain — configure the method Eskiz supports for Railway (ALIAS/ANAME or CNAME flattening). If Eskiz does not provide flattening, use the A record target Railway provides.
 
 ---
 
