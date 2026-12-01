@@ -68,6 +68,12 @@ Install dependencies:
 
 pip install -r requirements.txt
 
+Build the self-hosted CKEditor assets:
+
+npm install
+
+npm run build
+
 Run:
 
 python manage.py migrate
@@ -86,6 +92,7 @@ Before deployment:
 ✓ GROQ_API_KEY or OPENROUTER_API_KEY in ENV
 ✓ ALLOWED_HOSTS configured
 ✓ collectstatic works
+✓ Self-hosted CKEditor assets are built
 ✓ database migrations applied
 ✓ Custom domain added in Railway
 ✓ Eskiz DNS records point to Railway

@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css" crossorigin>
+<link rel="stylesheet" href="{% static 'vendor/ckeditor5/ckeditor5.css' %}?v=49.1.0">
 <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
 {% endblock %}
 
@@ -192,6 +192,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js" crossorigin></script>
+<script src="{% static 'vendor/ckeditor5/ckeditor5.umd.js' %}?v=49.1.0"></script>
 <script src="{% static 'js/assignment_editor.js' %}?v=6"></script>
 {% endblock %}

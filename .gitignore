@@ -19,6 +19,8 @@ local_settings.py
 db.sqlite3
 staticfiles/
 media/
+node_modules/
+main/static/vendor/ckeditor5/
 
 # IDE
 .idea/
