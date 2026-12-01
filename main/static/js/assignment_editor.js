@@ -24,35 +24,71 @@
 
     const {
         ClassicEditor,
-        Essentials,
-        Paragraph,
-        Heading,
-        Bold,
-        Italic,
-        Underline,
-        Strikethrough,
-        Link,
-        List,
+        Alignment,
+        AutoImage,
+        Autoformat,
+        AutoLink,
+        BalloonToolbar,
         BlockQuote,
+        Bold,
         Code,
         CodeBlock,
+        Emoji,
+        Essentials,
+        FindAndReplace,
+        FontBackgroundColor,
+        FontColor,
+        FontFamily,
+        FontSize,
+        Fullscreen,
+        Heading,
+        Highlight,
+        HorizontalLine,
+        ImageBlock,
         SpecialCharacters,
+        SpecialCharactersArrows,
+        SpecialCharactersCurrency,
         SpecialCharactersEssentials,
-        PasteFromOffice,
-        Font,
-        Alignment,
-        Table,
-        TableToolbar,
-        Image,
+        SpecialCharactersLatin,
+        SpecialCharactersMathematical,
+        SpecialCharactersText,
         ImageCaption,
+        ImageEditing,
+        ImageInline,
+        ImageInsert,
+        ImageInsertViaUrl,
         ImageResize,
         ImageStyle,
+        ImageTextAlternative,
         ImageToolbar,
-        ImageInsert,
-        ImageUpload
+        ImageUpload,
+        ImageUtils,
+        Indent,
+        IndentBlock,
+        Italic,
+        Link,
+        LinkImage,
+        List,
+        Paragraph,
+        PasteFromOffice,
+        RemoveFormat,
+        Strikethrough,
+        Subscript,
+        Superscript,
+        Table,
+        TableCaption,
+        TableCellProperties,
+        TableColumnResize,
+        TableProperties,
+        TableToolbar,
+        TextTransformation,
+        Underline,
+        WordCount,
+        ShowBlocks
     } = window.CKEDITOR;
     if(!ClassicEditor || !SpecialCharacters || !SpecialCharactersEssentials ||
-        !Image || !ImageInsert || !ImageUpload || !PasteFromOffice || !Table){
+        !ImageBlock || !ImageInline || !ImageInsert || !ImageUpload ||
+        !PasteFromOffice || !Table || !WordCount){
         showError('CKEditor muharriri to‘liq yuklanmadi. Sahifani yangilang.');
         return;
     }
@@ -219,49 +255,100 @@
         attachTo: element,
         licenseKey: 'GPL',
         plugins: [
-            Essentials,
-            Paragraph,
-            Heading,
-            Bold,
-            Italic,
-            Underline,
-            Strikethrough,
-            Link,
-            List,
+            Alignment,
+            AutoImage,
+            Autoformat,
+            AutoLink,
+            BalloonToolbar,
             BlockQuote,
+            Bold,
             Code,
             CodeBlock,
-            SpecialCharacters,
-            SpecialCharactersEssentials,
-            PasteFromOffice,
-            Font,
-            Alignment,
-            Table,
-            TableToolbar,
-            Image,
+            Emoji,
+            Essentials,
+            FindAndReplace,
+            FontBackgroundColor,
+            FontColor,
+            FontFamily,
+            FontSize,
+            Fullscreen,
+            Heading,
+            Highlight,
+            HorizontalLine,
+            ImageBlock,
             ImageCaption,
+            ImageEditing,
+            ImageInline,
+            ImageInsert,
+            ImageInsertViaUrl,
             ImageResize,
             ImageStyle,
+            ImageTextAlternative,
             ImageToolbar,
-            ImageInsert,
+            ImageUtils,
             ImageUpload,
+            Indent,
+            IndentBlock,
+            Italic,
+            Link,
+            LinkImage,
+            List,
+            Paragraph,
+            PasteFromOffice,
+            RemoveFormat,
+            SpecialCharacters,
+            SpecialCharactersArrows,
+            SpecialCharactersCurrency,
+            SpecialCharactersEssentials,
+            SpecialCharactersLatin,
+            SpecialCharactersMathematical,
+            SpecialCharactersText,
+            Strikethrough,
+            Subscript,
+            Superscript,
+            Table,
+            TableCaption,
+            TableCellProperties,
+            TableColumnResize,
+            TableProperties,
+            TableToolbar,
+            TextTransformation,
+            Underline,
+            WordCount,
+            ShowBlocks,
             AssignmentImageUploadPlugin,
             ProgrammingSpecialCharacters
         ],
         toolbar: [
             'undo', 'redo', '|',
             'heading', '|',
-            'bold', 'italic', 'underline', 'strikethrough', '|',
-            'fontFamily', 'fontSize', 'fontColor', 'fontBackgroundColor', '|',
-            'bulletedList', 'numberedList', 'blockQuote', '|',
-            'alignment', 'link', 'code', 'codeBlock', '|',
-            'insertTable', 'insertImage', 'specialCharacters'
+            'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', '|',
+            'bold', 'italic', 'underline', 'strikethrough',
+            'subscript', 'superscript', 'code', 'removeFormat', '|',
+            'emoji', 'specialCharacters', 'horizontalLine', 'link',
+            'insertImage', 'insertImageViaUrl', 'insertTable', '|',
+            'highlight', 'blockQuote', 'codeBlock', '|',
+            'alignment', 'bulletedList', 'numberedList',
+            'findAndReplace', 'showBlocks', 'fullscreen'
         ],
+        balloonToolbar: [
+            'bold', 'italic', '|', 'link', 'insertImage',
+            '|', 'bulletedList', 'numberedList'
+        ],
+        fontFamily: {
+            supportAllValues: true
+        },
+        fontSize: {
+            options: [10, 12, 14, 'default', 18, 20, 22],
+            supportAllValues: true
+        },
         heading: {
             options: [
                 {model: 'paragraph', title: 'Oddiy matn', class: 'ck-heading_paragraph'},
-                {model: 'heading2', view: 'h2', title: 'Vazifa nomi', class: 'ck-heading_heading2'},
-                {model: 'heading3', view: 'h3', title: 'Sarlavha', class: 'ck-heading_heading3'}
+                {model: 'heading1', view: 'h1', title: 'Vazifa nomi', class: 'ck-heading_heading1'},
+                {model: 'heading2', view: 'h2', title: 'Sarlavha 2', class: 'ck-heading_heading2'},
+                {model: 'heading3', view: 'h3', title: 'Sarlavha 3', class: 'ck-heading_heading3'},
+                {model: 'heading4', view: 'h4', title: 'Sarlavha 4', class: 'ck-heading_heading4'}
             ]
         },
         codeBlock: {
@@ -287,9 +374,8 @@
                 'toggleImageCaption',
                 'imageTextAlternative',
                 '|',
-                'imageStyle:inline',
-                'imageStyle:block',
-                'imageStyle:side',
+                'imageStyle:wrapText',
+                'imageStyle:breakText',
                 '|',
                 'resizeImage'
             ]
@@ -298,14 +384,22 @@
             contentToolbar: [
                 'tableColumn',
                 'tableRow',
-                'mergeTableCells'
+                'mergeTableCells',
+                'tableProperties',
+                'tableCellProperties'
             ]
         },
-        root: {
-            placeholder: 'Birinchi sarlavha/paragraf — vazifa nomi. Keyingi qism — vazifa sharti.'
-        }
+        placeholder: 'Birinchi sarlavha yoki paragraf — vazifa nomi. Keyingi qism — vazifa sharti.'
     }).then(function(editor){
         window.assignmentEditor = editor;
+        const wordCountElement = document.querySelector(
+            '[data-assignment-word-count]'
+        );
+        if(wordCountElement){
+            wordCountElement.appendChild(
+                editor.plugins.get('WordCount').wordCountContainer
+            );
+        }
         editor.model.document.on('change:data', function(){
             contentField.value = editor.getData();
             if(status){

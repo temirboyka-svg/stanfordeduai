@@ -109,6 +109,22 @@ class AssignmentEditorTests(TestCase):
         self.assertEqual(title, "Chizma")
         self.assertIn("<img", description)
 
+    def test_preserves_sample_editor_headings_highlights_and_table_formatting(self):
+        title, description = split_assignment_editor_content(
+            '<h1>Jadval</h1><p><mark class="marker-yellow">Muhim</mark></p>'
+            '<figure class="table"><table style="width: 80%; '
+            'border-style: solid; border-width: 1px; '
+            'border-color: hsl(0, 0%, 0%)"><tbody><tr>'
+            '<td style="background-color: #fff; vertical-align: middle">'
+            'Qiymat</td></tr></tbody></table></figure>'
+        )
+
+        self.assertEqual(title, "Jadval")
+        self.assertIn('<mark class="marker-yellow">', description)
+        self.assertIn("width: 80%", description)
+        self.assertIn("border-color: hsl(0, 0%, 0%)", description)
+        self.assertIn("background-color: #fff", description)
+
     def test_rejects_embedded_data_image(self):
         cleaned = sanitize_assignment_html(
             '<img src="data:image/svg+xml,<svg onload=alert(1)>">'

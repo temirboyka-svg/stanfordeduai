@@ -17,6 +17,9 @@
         aria-labelledby="assignment-editor-label"
         data-upload-url="{% url 'assignment_image_upload' %}"
         data-assignment-editor>{{ editor_content|safe }}</div>
+    <div
+        class="assignment-editor-word-count"
+        data-assignment-word-count></div>
     <input
         type="hidden"
         name="combined_html"

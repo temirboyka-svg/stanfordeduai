@@ -7,19 +7,19 @@ from django.utils.html import strip_tags
 
 
 ALLOWED_TAGS = {
-    "a", "blockquote", "br", "code", "em", "figcaption", "figure", "h2",
-    "h3", "h4", "hr", "img", "li", "ol", "p", "pre", "s", "span",
-    "strong", "sub", "sup", "table", "tbody", "td", "th", "thead", "tr",
-    "u", "ul",
+    "a", "blockquote", "br", "caption", "code", "col", "colgroup", "em",
+    "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6", "hr",
+    "img", "li", "mark", "ol", "p", "pre", "s", "span", "strong", "sub",
+    "sup", "table", "tbody", "td", "th", "thead", "tr", "u", "ul",
 }
-VOID_TAGS = {"br", "hr", "img"}
+VOID_TAGS = {"br", "col", "hr", "img"}
 DANGEROUS_TAGS = {"iframe", "object", "script", "style", "svg"}
 ALLOWED_PROTOCOLS = {"http", "https", "mailto"}
 MAX_EDITOR_LENGTH = 250000
 SAFE_COLOR_NAMES = {
     "aqua", "black", "blue", "fuchsia", "gray", "green", "lime", "maroon",
-    "navy", "olive", "orange", "purple", "red", "silver", "teal", "white",
-    "yellow",
+    "navy", "olive", "orange", "purple", "red", "silver", "teal",
+    "transparent", "white", "yellow",
 }
 
 
@@ -35,7 +35,24 @@ def _safe_css_color(value):
         value,
     )
     if not match or any(int(channel) > 255 for channel in match.groups()[:3]):
-        return None
+        hsl_match = re.fullmatch(
+            r"hsla?\(\s*(\d{1,3})\s*,\s*(\d{1,3}(?:\.\d{1,2})?)%"
+            r"\s*,\s*(\d{1,3}(?:\.\d{1,2})?)%"
+            r"(?:\s*,\s*(0|1|0?\.\d+))?\s*\)",
+            value,
+        )
+        if (
+            not hsl_match
+            or int(hsl_match.group(1)) > 360
+            or float(hsl_match.group(2)) > 100
+            or float(hsl_match.group(3)) > 100
+            or (
+                hsl_match.group(4) is not None
+                and float(hsl_match.group(4)) > 1
+            )
+        ):
+            return None
+        return value
     if match.group(4) is not None and float(match.group(4)) > 1:
         return None
     return value
@@ -83,6 +100,17 @@ def _sanitize_inline_style(tag, style):
                 if value.lower() in {"normal", "italic", "oblique"}
                 else None
             )
+        elif property_name == "list-style-type" and tag in {"ol", "ul", "li"}:
+            safe_value = (
+                value.lower()
+                if value.lower() in {
+                    "circle", "decimal", "decimal-leading-zero", "disc",
+                    "lower-alpha", "lower-greek", "lower-latin",
+                    "lower-roman", "none", "square", "upper-alpha",
+                    "upper-latin", "upper-roman",
+                }
+                else None
+            )
         elif property_name == "text-decoration":
             safe_value = (
                 value.lower()
@@ -92,7 +120,8 @@ def _sanitize_inline_style(tag, style):
                 else None
             )
         elif property_name == "text-align" and tag in {
-            "h2", "h3", "h4", "p", "li", "td", "th"
+            "caption", "h1", "h2", "h3", "h4", "h5", "h6",
+            "p", "li", "td", "th"
         }:
             safe_value = (
                 value.lower()
@@ -122,6 +151,42 @@ def _sanitize_inline_style(tag, style):
                 )
                 else None
             )
+        elif property_name in {"width", "height"} and tag in {
+            "col", "table", "td", "th"
+        }:
+            match = re.fullmatch(r"(\d{1,4}(?:\.\d{1,2})?)(px|%)", value.lower())
+            safe_value = (
+                value.lower()
+                if match and (
+                    (match.group(2) == "%" and float(match.group(1)) <= 100)
+                    or (match.group(2) == "px" and float(match.group(1)) <= 2000)
+                )
+                else None
+            )
+        elif property_name == "border-style" and tag in {
+            "table", "td", "th"
+        }:
+            safe_value = (
+                value.lower()
+                if value.lower() in {
+                    "dashed", "dotted", "double", "groove", "hidden",
+                    "inset", "none", "outset", "ridge", "solid",
+                }
+                else None
+            )
+        elif property_name == "border-width" and tag in {
+            "table", "td", "th"
+        }:
+            match = re.fullmatch(r"(\d{1,2})(px)?", value.lower())
+            safe_value = (
+                value.lower()
+                if match and int(match.group(1)) <= 10
+                else None
+            )
+        elif property_name == "border-color" and tag in {
+            "table", "td", "th"
+        }:
+            safe_value = _safe_css_color(value)
         else:
             safe_value = None
 
@@ -210,14 +275,32 @@ class _AssignmentHTMLSanitizer(HTMLParser):
                     "image-style-side",
                     "image-style-align-left",
                     "image-style-align-right",
+                    "image-style-break-text",
+                    "image-style-wrap-text",
                     "table",
                 }
                 if classes and all(
                     class_name in allowed_classes for class_name in classes
                 ):
                     safe_attrs.append(("class", " ".join(classes)))
+            elif tag == "mark" and name == "class":
+                classes = value.split()
+                allowed_classes = {
+                    "marker-blue",
+                    "marker-green",
+                    "marker-pink",
+                    "marker-yellow",
+                    "pen-green",
+                    "pen-red",
+                }
+                if classes and all(
+                    class_name in allowed_classes for class_name in classes
+                ):
+                    safe_attrs.append(("class", " ".join(classes)))
             elif name == "style" and tag in {
-                "figure", "h2", "h3", "h4", "li", "p", "span", "td", "th"
+                "caption", "col", "figure", "h1", "h2", "h3", "h4",
+                "h5", "h6", "li", "ol", "p", "span", "table", "td",
+                "th", "ul"
             }:
                 safe_style = _sanitize_inline_style(tag, value)
                 if safe_style:

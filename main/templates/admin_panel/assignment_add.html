@@ -2,8 +2,8 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css">
-<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=3">
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css" crossorigin>
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
@@ -229,7 +229,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js"></script>
-<script src="{% static 'js/assignment_editor.js' %}?v=5"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js" crossorigin></script>
+<script src="{% static 'js/assignment_editor.js' %}?v=6"></script>
 <script src="{% static 'js/ai_assignment_generator.js' %}?v=3"></script>
 {% endblock %}
