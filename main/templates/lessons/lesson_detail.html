@@ -17,7 +17,7 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261129-2">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261201-1">
 
 </head>
 
@@ -593,37 +593,39 @@ style="display:none;">
 <button
 type="button"
 class="assignment-btn"
+data-assignment-target="{{ task.id }}"
+aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
 onclick="showAssignment('{{ task.id }}');
 setCurrentAssignment('{{ task.id }}')">
 
-<div class="assignment-score">
+<span class="assignment-score">
 
 ⭐ {{ task.score }}
 
-</div>
+</span>
 
-<div class="assignment-level">
+<span class="assignment-level">
 
 {{ task.get_level_display }}
 
-</div>
+</span>
 {% if task.deadline %}
-<div class="assignment-level">
+<span class="assignment-level assignment-deadline">
     ⏰ {{ task.deadline|date:"d.m.Y H:i" }}
-</div>
+</span>
 {% endif %}
 
-<div class="assignment-number">
+<span class="assignment-number">
 
 {{ forloop.counter }}
 
-</div>
+</span>
 
 {% for s in submissions %}
 
 {% if s.assignment.id == task.id %}
 
-<div class="assignment-status">
+<span class="assignment-status">
 
 {% if s.status == 'checked' %}
 
@@ -635,9 +637,7 @@ setCurrentAssignment('{{ task.id }}')">
 
 {% endif %}
 
-</div>
-
-</div>
+</span>
 
 {% endif %}
 
@@ -1173,7 +1173,7 @@ const USER_ROLE = "{{ request.user.userprofile.role }}";
 const LESSON_ID = "{{ lesson.id }}";
 </script>
 
-<script src="{% static 'js/lesson_detail.js' %}?v=20261129-4"></script>
+<script src="{% static 'js/lesson_detail.js' %}?v=20261201-1"></script>
 {% if video_completion_required %}
 <script src="{% static 'js/lesson_video.js' %}?v=20261129-4"></script>
 {% endif %}

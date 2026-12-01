@@ -572,6 +572,10 @@ body:has(.student-dashboard) .main{
 }
 
 @media(max-width:480px){
+    body:has(.sidebar) .main{
+        padding:20px 14px;
+    }
+
     .student-dashboard .stats-grid{
         grid-template-columns:1fr;
         gap:12px;
@@ -589,6 +593,34 @@ body:has(.student-dashboard) .main{
 
 /* Responsive student layouts */
 @media(max-width:800px){
+    body:has(.sidebar) .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+        max-height:240px;
+        flex-direction:row;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:3px;
+        padding:0 10px 10px;
+        overflow-y:auto;
+    }
+
+    body:has(.sidebar) .logo{
+        flex:1 0 100%;
+        margin:0;
+        padding:16px 12px 12px;
+        font-size:17px;
+    }
+
+    body:has(.sidebar) .sidebar a{
+        flex:0 1 auto;
+        min-height:38px;
+        margin:2px;
+        padding:8px 10px;
+        font-size:12px;
+    }
+
     body:has(.sidebar) .main,
     body:has(.sidebar) .profile-container,
     body:has(.sidebar) .profile-card,
@@ -600,7 +632,10 @@ body:has(.student-dashboard) .main{
     }
 
     body:has(.sidebar) .main{
+        width:100%;
         overflow-x:hidden;
+        margin:0;
+        padding:24px 18px;
     }
 
     body:has(.sidebar) .sidebar a{

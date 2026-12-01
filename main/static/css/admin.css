@@ -428,7 +428,7 @@ box-shadow:
 }
 
 @media(max-width:680px){
-    body:has(.admin-dashboard) .sidebar{
+    .sidebar{
         position:relative;
         width:100%;
         height:auto;
@@ -438,31 +438,47 @@ box-shadow:
         align-content:flex-start;
         gap:3px;
         padding:0 10px 10px;
+        overflow-x:hidden;
+        overflow-y:auto;
     }
 
-    body:has(.admin-dashboard) .logo{
+    .logo{
         flex:1 0 100%;
         margin:0;
         padding:15px 10px 10px;
         font-size:21px;
     }
 
-    body:has(.admin-dashboard) .sidebar a{
+    .sidebar a{
+        display:flex;
+        align-items:center;
         width:auto;
+        max-width:100%;
         margin:1px;
         padding:8px 10px;
         border-radius:9px;
         font-size:12px;
+        line-height:1.25;
+        white-space:normal;
+        overflow-wrap:anywhere;
     }
 
-    body:has(.admin-dashboard) .sidebar a:hover{
+    .sidebar a:hover{
         padding-left:10px;
     }
 
-    body:has(.admin-dashboard) .main{
+    .sidebar i{
+        flex:0 0 auto;
+        margin-right:6px;
+    }
+
+    .main{
         width:100%;
+        min-width:0;
+        max-width:100%;
         margin:0;
         padding:18px 14px;
+        overflow-x:hidden;
     }
 
     .admin-dashboard .stat-card{
@@ -473,65 +489,45 @@ box-shadow:
     .admin-dashboard .table-box{
         padding:17px;
     }
-}
 
-/* Responsive admin layouts */
-@media(max-width:680px){
-    body:has(.sidebar) .main,
-    body:has(.sidebar) .admin-dashboard,
-    body:has(.sidebar) .table-box,
-    body:has(.sidebar) .topbar{
-        min-width:0;
-    }
-
-    body:has(.sidebar) .sidebar a{
+    .main > *,
+    .main .card,
+    .main .table-box,
+    .main form,
+    .main .row,
+    .main [class*="col-"]{
         min-width:0;
         max-width:100%;
-        white-space:normal;
-        overflow-wrap:anywhere;
-        word-break:normal;
-        text-align:left;
-        line-height:1.25;
     }
 
-    body:has(.sidebar) .sidebar i{
-        flex:0 0 auto;
-        margin-right:6px;
-    }
-
-    body:has(.sidebar) .main{
-        overflow-x:hidden;
-    }
-
-    body:has(.sidebar) .table-box{
+    .table-box{
         overflow-x:auto;
     }
 
-    body:has(.sidebar) table{
+    .main table{
         min-width:720px;
     }
 
-    body:has(.sidebar) input,
-    body:has(.sidebar) textarea,
-    body:has(.sidebar) select,
-    body:has(.sidebar) button,
-    body:has(.sidebar) .form-control{
+    .main input,
+    .main textarea,
+    .main select,
+    .main button,
+    .main .form-control{
         max-width:100%;
     }
 
-    body:has(.sidebar) .row{
+    .main .row{
         --bs-gutter-x:.75rem;
         --bs-gutter-y:.75rem;
     }
 
-    body:has(.sidebar) .topbar h3,
-    body:has(.sidebar) h1,
-    body:has(.sidebar) h2,
-    body:has(.sidebar) h3,
-    body:has(.sidebar) h4,
-    body:has(.sidebar) p,
-    body:has(.sidebar) td,
-    body:has(.sidebar) th{
+    .main h1,
+    .main h2,
+    .main h3,
+    .main h4,
+    .main p,
+    .main td,
+    .main th{
         overflow-wrap:anywhere;
     }
 }

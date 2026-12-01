@@ -279,6 +279,15 @@ function showAssignment(id){
 
     }
 
+    document
+    .querySelectorAll('.assignment-btn[data-assignment-target]')
+    .forEach(function(button){
+        button.setAttribute(
+            'aria-pressed',
+            button.dataset.assignmentTarget === String(id) ? 'true' : 'false'
+        );
+    });
+
 }
 
 
