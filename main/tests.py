@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import Mock, patch
@@ -21,6 +22,7 @@ from main.models import (
     RankingRewardCampaign,
     Certificate,
 )
+from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
 from main.services.statistics_service import (
     average_assignment_percentage,
@@ -36,6 +38,42 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from quiz.models import Quiz, QuizAttempt
+
+
+@override_settings(
+    ALLOWED_HOSTS=["stanfordeduai.uz", "www.stanfordeduai.uz"]
+)
+class CanonicalDomainMiddlewareTests(TestCase):
+    def setUp(self):
+        self.factory = RequestFactory()
+        self.get_response = Mock(return_value=HttpResponse("ok"))
+        self.middleware = CanonicalDomainMiddleware(self.get_response)
+
+    def test_root_domain_redirects_to_https_www_preserving_path_and_query(self):
+        request = self.factory.get(
+            "/courses/?search=python",
+            HTTP_HOST="stanfordeduai.uz",
+        )
+
+        response = self.middleware(request)
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"],
+            "https://www.stanfordeduai.uz/courses/?search=python",
+        )
+        self.get_response.assert_not_called()
+
+    def test_www_domain_is_not_redirected(self):
+        request = self.factory.get(
+            "/courses/",
+            HTTP_HOST="www.stanfordeduai.uz",
+        )
+
+        response = self.middleware(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.get_response.assert_called_once_with(request)
 
 
 class AssignmentScorePercentageTests(TestCase):

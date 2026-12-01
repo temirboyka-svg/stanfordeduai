@@ -104,6 +104,10 @@ Recommended Eskiz DNS records:
 - `_railway-verify.www` — TXT — Railway verification value
 - Root domain — configure the method Eskiz supports for Railway (ALIAS/ANAME or CNAME flattening). If Eskiz does not provide flattening, use the A record target Railway provides.
 
+The application permanently redirects requests for `stanfordeduai.uz` to
+`https://www.stanfordeduai.uz`, preserving the requested path and query string.
+This only works after the root domain DNS record routes requests to Railway.
+
 ---
 
 # Database
