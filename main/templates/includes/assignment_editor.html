@@ -5,7 +5,8 @@
     <p class="form-text">
         Bitta muharrirda yozing. Birinchi sarlavha yoki paragraf vazifa nomi
         bo‘ladi, qolgan qismi tavsif sifatida saqlanadi. Kod va matematik
-        belgilar uchun asboblar panelidan foydalaning.
+        belgilar uchun asboblar panelidan foydalaning. Oq maydonga bosib
+        yozing; nusxalangan matn, jadval yoki rasmni Ctrl+V bilan joylang.
     </p>
     {% if editor_error %}
     <div class="alert alert-danger" role="alert">{{ editor_error }}</div>
@@ -14,6 +15,7 @@
         id="assignment-editor"
         class="assignment-rich-editor"
         aria-labelledby="assignment-editor-label"
+        data-upload-url="{% url 'assignment_image_upload' %}"
         data-assignment-editor>{{ editor_content|safe }}</div>
     <input
         type="hidden"

@@ -3,7 +3,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css">
-<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -26,6 +26,7 @@
 <form
     method="post"
     class="assignment-form"
+    data-lesson-id="{{ lesson.id }}"
     data-ai-assignment-form>
 
     {% csrf_token %}
@@ -168,6 +169,6 @@
 
 {% block extra_js %}
 <script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js"></script>
-<script src="{% static 'js/assignment_editor.js' %}?v=1"></script>
+<script src="{% static 'js/assignment_editor.js' %}?v=5"></script>
 <script src="{% static 'js/ai_assignment_generator.js' %}?v=3"></script>
 {% endblock %}

@@ -20,6 +20,7 @@ from main.views.assignment_views import (
     add_assignment_submission,
     add_assignment_reply,
     assignment_detail,
+    assignment_image_upload,
     generate_ai_assignment,
 )
 from main.views.telegram_views import generate_telegram_token, telegram_test
@@ -71,6 +72,11 @@ urlpatterns = [
         'assignment/generate-ai/',
         generate_ai_assignment,
         name='generate_ai_assignment',
+    ),
+    path(
+        'assignment/upload-image/',
+        assignment_image_upload,
+        name='assignment_image_upload',
     ),
     path('assignment/<int:assignment_id>/submit/', add_assignment_submission, name='add_assignment_submission'),
     path('assignment/<int:assignment_id>/', assignment_detail, name='assignment_detail'),

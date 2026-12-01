@@ -11,6 +11,8 @@ import tempfile
 import zipfile
 from datetime import timedelta
 
+from PIL import Image
+
 from main.models import (
     Assignment,
     AssignmentSubmission,
@@ -26,6 +28,7 @@ from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
 from main.services.assignment_editor import (
     AssignmentEditorError,
+    sanitize_assignment_html,
     split_assignment_editor_content,
 )
 from main.services.statistics_service import (
@@ -78,6 +81,98 @@ class AssignmentEditorTests(TestCase):
         )
         with self.assertRaises(AssignmentEditorError):
             split_assignment_editor_content("<h2>Nomi</h2>")
+
+    def test_preserves_pasted_images_and_safe_formatting(self):
+        title, description = split_assignment_editor_content(
+            "<h2>Chizma</h2>"
+            "<figure class=\"image\">"
+            "<img src=\"/media/assignment_images/chizma.png\" "
+            "alt=\"Diagramma\" width=\"320\">"
+            "</figure>"
+            "<p style=\"color: rgb(255, 0, 0); "
+            "background-image: url(javascript:alert(1))\">Matn</p>"
+        )
+
+        self.assertEqual(title, "Chizma")
+        self.assertIn('src="/media/assignment_images/chizma.png"', description)
+        self.assertIn('alt="Diagramma"', description)
+        self.assertIn("color: rgb(255, 0, 0)", description)
+        self.assertNotIn("background-image", description)
+
+    def test_accepts_an_image_as_the_entire_assignment_description(self):
+        title, description = split_assignment_editor_content(
+            '<h2>Chizma</h2><figure class="image">'
+            '<img src="/media/assignment_images/chizma.png" alt="Chizma">'
+            "</figure>"
+        )
+
+        self.assertEqual(title, "Chizma")
+        self.assertIn("<img", description)
+
+    def test_rejects_embedded_data_image(self):
+        cleaned = sanitize_assignment_html(
+            '<img src="data:image/svg+xml,<svg onload=alert(1)>">'
+        )
+
+        self.assertNotIn("<img", cleaned)
+
+    def test_discards_malformed_link_and_image_urls(self):
+        cleaned = sanitize_assignment_html(
+            '<a href="http://[">havola</a><img src="http://[">'
+        )
+
+        self.assertIn("havola", cleaned)
+        self.assertNotIn("href=", cleaned)
+        self.assertNotIn("<img", cleaned)
+
+
+class AssignmentImageUploadTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="assignment_image_admin",
+            email="assignment-image-admin@example.com",
+            password="password",
+        )
+        self.client.force_login(self.admin)
+
+    def test_uploads_a_valid_png_to_assignment_media(self):
+        image_bytes = io.BytesIO()
+        Image.new("RGB", (4, 4), color="red").save(image_bytes, format="PNG")
+        image_bytes.seek(0)
+        upload = SimpleUploadedFile(
+            "diagram.png",
+            image_bytes.read(),
+            content_type="image/png",
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse("assignment_image_upload"),
+                    {"upload": upload},
+                )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            response.json()["url"].startswith(
+                "/media/assignment_images/"
+            )
+        )
+
+    def test_rejects_non_image_upload(self):
+        upload = SimpleUploadedFile(
+            "not-an-image.txt",
+            b"not an image",
+            content_type="text/plain",
+        )
+
+        response = self.client.post(
+            reverse("assignment_image_upload"),
+            {"upload": upload},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.json())
 
 
 @override_settings(

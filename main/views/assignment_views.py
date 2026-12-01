@@ -1,11 +1,14 @@
 import json
 import logging
+from uuid import uuid4
 
 from .common import *
 from django.contrib import messages
+from django.core.files.storage import default_storage
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from PIL import Image, UnidentifiedImageError
 from main.video_utils import (
     requires_video_completion,
     video_completion_session_key,
@@ -44,6 +47,16 @@ from main.services.assignment_editor import (
 
 logger = logging.getLogger(__name__)
 
+ASSIGNMENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+ASSIGNMENT_IMAGE_MAX_PIXELS = 25_000_000
+ASSIGNMENT_IMAGE_EXTENSIONS = {
+    "PNG": "png",
+    "JPEG": "jpg",
+    "GIF": "gif",
+    "WEBP": "webp",
+    "BMP": "bmp",
+}
+
 
 def _validated_assignment_score(value):
     try:
@@ -71,6 +84,88 @@ def _video_completion_redirect(request, lesson):
         )
         return redirect('lesson_detail', lesson_id=lesson.id)
     return None
+
+
+@login_required
+@require_POST
+def assignment_image_upload(request):
+    lesson_id = request.POST.get("lesson_id")
+    if not (request.user.is_superuser or is_admin(request.user)):
+        if not is_teacher(request.user) or not lesson_id:
+            return JsonResponse(
+                {"error": {"message": "Rasm yuklashga ruxsatingiz yo‘q."}},
+                status=403,
+            )
+        try:
+            lesson = Lesson.objects.select_related("course").get(pk=lesson_id)
+        except (Lesson.DoesNotExist, ValueError, TypeError):
+            return JsonResponse(
+                {"error": {"message": "Dars topilmadi."}},
+                status=400,
+            )
+        if not owns_course_or_superuser(request.user, lesson.course):
+            return JsonResponse(
+                {"error": {"message": "Bu dars uchun ruxsatingiz yo‘q."}},
+                status=403,
+            )
+
+    upload = request.FILES.get("upload")
+    if upload is None:
+        return JsonResponse(
+            {"error": {"message": "Yuklash uchun rasm tanlang."}},
+            status=400,
+        )
+    if upload.size > ASSIGNMENT_IMAGE_MAX_BYTES:
+        return JsonResponse(
+            {"error": {"message": "Rasm hajmi 5 MB dan oshmasligi kerak."}},
+            status=400,
+        )
+
+    try:
+        with Image.open(upload) as image:
+            image_format = image.format
+            width, height = image.size
+            if (
+                image_format in ASSIGNMENT_IMAGE_EXTENSIONS
+                and width * height <= ASSIGNMENT_IMAGE_MAX_PIXELS
+            ):
+                image.verify()
+    except (
+        Image.DecompressionBombError,
+        OSError,
+        UnidentifiedImageError,
+    ):
+        return JsonResponse(
+            {"error": {"message": "Rasm fayli buzilgan yoki yaroqsiz."}},
+            status=400,
+        )
+
+    if image_format not in ASSIGNMENT_IMAGE_EXTENSIONS:
+        return JsonResponse(
+            {
+                "error": {
+                    "message": (
+                        "PNG, JPEG, GIF, WebP yoki BMP rasm yuklang."
+                    )
+                }
+            },
+            status=400,
+        )
+    if width * height > ASSIGNMENT_IMAGE_MAX_PIXELS:
+        return JsonResponse(
+            {"error": {"message": "Rasm o‘lchami juda katta."}},
+            status=400,
+        )
+
+    upload.seek(0)
+    file_name = default_storage.save(
+        "assignment_images/{}.{}".format(
+            uuid4().hex,
+            ASSIGNMENT_IMAGE_EXTENSIONS[image_format],
+        ),
+        upload,
+    )
+    return JsonResponse({"url": default_storage.url(file_name)})
 
 
 @login_required

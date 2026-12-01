@@ -3,7 +3,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css">
-<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -12,7 +12,7 @@
 
 <h1>✏️ Vazifani tahrirlash</h1>
 
-<form method="post">
+<form method="post" data-lesson-id="{{ assignment.lesson_id }}">
 
 {% csrf_token %}
 
@@ -119,5 +119,5 @@ value="{{ assignment.deadline|date:'Y-m-d\\TH:i' }}">
 
 {% block extra_js %}
 <script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js"></script>
-<script src="{% static 'js/assignment_editor.js' %}?v=1"></script>
+<script src="{% static 'js/assignment_editor.js' %}?v=5"></script>
 {% endblock %}

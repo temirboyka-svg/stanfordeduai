@@ -12,6 +12,7 @@
 .ck-editor__editable_inline {
     min-height: 220px;
     overflow-wrap: anywhere;
+    cursor: text;
 }
 
 .assignment-rich-content {
@@ -23,4 +24,20 @@
 .assignment-rich-content figure.table {
     max-width: 100%;
     overflow-x: auto;
+}
+
+.assignment-rich-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.assignment-rich-content figure.image {
+    max-width: 100%;
+    margin: 1rem auto;
+    text-align: center;
+}
+
+.assignment-rich-content figure.image figcaption {
+    font-size: 0.9em;
+    color: #555;
 }
