@@ -1,4 +1,10 @@
 {% extends 'student_panel/student_base.html' %}
+{% load assignment_tags %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+{% endblock %}
 
 {% block content %}
 
@@ -12,7 +18,7 @@
 
     <h3>{{ assignment.title }}</h3>
 
-    <p>{{ assignment.description|truncatechars:120 }}</p>
+    <p>{{ assignment.description|assignment_rich_text_preview:120 }}</p>
 
     <p>
         <strong>Ball:</strong>

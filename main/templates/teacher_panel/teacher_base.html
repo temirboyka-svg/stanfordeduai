@@ -17,6 +17,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
 <link rel="stylesheet" href="{% static 'css/teacher.css' %}?v=20261201-3">
 
+{% block extra_head %}{% endblock %}
 
 
 </head>
@@ -103,6 +104,8 @@ Chiqish
 {% endblock %}
 
 </div>
+
+{% block extra_js %}{% endblock %}
 
 </body>
 

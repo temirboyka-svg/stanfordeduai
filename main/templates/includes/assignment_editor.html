@@ -1,0 +1,27 @@
+<div class="mb-3">
+    <label class="form-label" id="assignment-editor-label">
+        Vazifa nomi va sharti
+    </label>
+    <p class="form-text">
+        Bitta muharrirda yozing. Birinchi sarlavha yoki paragraf vazifa nomi
+        bo‘ladi, qolgan qismi tavsif sifatida saqlanadi. Kod va matematik
+        belgilar uchun asboblar panelidan foydalaning.
+    </p>
+    {% if editor_error %}
+    <div class="alert alert-danger" role="alert">{{ editor_error }}</div>
+    {% endif %}
+    <div
+        id="assignment-editor"
+        class="assignment-rich-editor"
+        aria-labelledby="assignment-editor-label"
+        data-assignment-editor>{{ editor_content|safe }}</div>
+    <input
+        type="hidden"
+        name="combined_html"
+        data-assignment-content>
+    <p
+        class="form-text text-danger"
+        data-assignment-editor-status
+        role="alert"
+        hidden></p>
+</div>

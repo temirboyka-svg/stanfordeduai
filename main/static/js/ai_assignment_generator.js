@@ -26,6 +26,13 @@
         field.dispatchEvent(new Event('change', {bubbles: true}));
     }
 
+    function getEditor(){
+        if(window.assignmentEditor){
+            return Promise.resolve(window.assignmentEditor);
+        }
+        return window.assignmentEditorReady || Promise.resolve(null);
+    }
+
     button.addEventListener('click', async function(){
         const topicText = topic.value.trim();
         if(!topicText){
@@ -66,8 +73,13 @@
             return;
         }
 
-        const titleField = form.querySelector('[name=title]');
-        const descriptionField = form.querySelector('[name=description]');
+        const editor = await getEditor();
+        if(!editor || typeof window.getAssignmentEditorParts !== 'function'){
+            status.textContent = 'Vazifa muharriri yuklanmadi. Sahifani yangilang.';
+            status.dataset.state = 'error';
+            return;
+        }
+        const draft = window.getAssignmentEditorParts();
         const originalLabel = button.textContent;
         button.disabled = true;
         button.textContent = 'AI vazifa tuzmoqda...';
@@ -89,10 +101,8 @@
                     question_count: requestedQuestionCount,
                     level_preference: levelPreference.value,
                     score: score,
-                    draft_title: titleField ? titleField.value.trim() : '',
-                    draft_description: descriptionField
-                        ? descriptionField.value.trim()
-                        : ''
+                    draft_title: draft.title,
+                    draft_description: draft.description
                 })
             });
             const result = await response.json();
@@ -100,8 +110,10 @@
                 throw new Error(result.error || 'AI vazifa yarata olmadi.');
             }
 
-            setFormValue('title', result.assignment.title);
-            setFormValue('description', result.assignment.description);
+            window.setAssignmentEditorContent(
+                result.assignment.title,
+                result.assignment.description
+            );
             setFormValue('assignment_type', result.assignment.assignment_type);
             setFormValue('level', result.assignment.level);
 

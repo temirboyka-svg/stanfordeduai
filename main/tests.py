@@ -24,6 +24,10 @@ from main.models import (
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
+from main.services.assignment_editor import (
+    AssignmentEditorError,
+    split_assignment_editor_content,
+)
 from main.services.statistics_service import (
     average_assignment_percentage,
     normalize_assignment_score,
@@ -38,6 +42,42 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from quiz.models import Quiz, QuizAttempt
+
+
+class AssignmentEditorTests(TestCase):
+    def test_splits_title_and_preserves_safe_code_and_math_content(self):
+        title, description = split_assignment_editor_content(
+            "<h2>Hisoblang: ∑</h2>"
+            "<p><strong>x² + y²</strong> ni toping.</p>"
+            "<pre><code class=\"language-python\">print(1 + 1)</code></pre>"
+        )
+
+        self.assertEqual(title, "Hisoblang: ∑")
+        self.assertIn("<strong>x² + y²</strong>", description)
+        self.assertIn('class="language-python"', description)
+
+    def test_removes_unsafe_markup_and_javascript_links(self):
+        title, description = split_assignment_editor_content(
+            "<h2>Vazifa</h2>"
+            "<p onclick=\"alert(1)\">Xavfsiz matn</p>"
+            "<script>alert(2)</script>"
+            "<a href=\"javascript:alert(3)\">havola</a>"
+        )
+
+        self.assertEqual(title, "Vazifa")
+        self.assertIn("Xavfsiz matn", description)
+        self.assertNotIn("onclick", description)
+        self.assertNotIn("<script", description)
+        self.assertNotIn("alert(2)", description)
+        self.assertNotIn("javascript:", description)
+
+    def test_accepts_first_paragraph_as_title_and_requires_description(self):
+        self.assertEqual(
+            split_assignment_editor_content("<p>Nomi</p><p>Sharti</p>"),
+            ("Nomi", "<p>Sharti</p>"),
+        )
+        with self.assertRaises(AssignmentEditorError):
+            split_assignment_editor_content("<h2>Nomi</h2>")
 
 
 @override_settings(

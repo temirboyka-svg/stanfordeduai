@@ -34,6 +34,12 @@ from main.services.deadline_service import (
     recompute_assignment_deadline_penalty,
     student_matches_assignment,
 )
+from main.services.assignment_editor import (
+    AssignmentEditorError,
+    build_assignment_editor_content,
+    sanitize_assignment_html,
+    split_assignment_editor_content,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -329,7 +335,29 @@ def assignment_add(request, lesson_id=None):
     if lesson_id:
         lesson = get_object_or_404(Lesson, pk=lesson_id)
 
+    lessons = Lesson.objects.all()
     if request.method == "POST":
+        raw_editor_content = request.POST.get("combined_html", "")
+        try:
+            title, description = split_assignment_editor_content(
+                raw_editor_content
+            )
+        except AssignmentEditorError as exc:
+            return render(
+                request,
+                "admin_panel/assignment_add.html",
+                {
+                    "lesson": lesson,
+                    "lessons": lessons,
+                    "selected_lesson_id": (
+                        lesson.id if lesson else request.POST.get("lesson")
+                    ),
+                    "editor_content": sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    "editor_error": str(exc),
+                },
+            )
         if lesson:
             selected_lesson = lesson
         else:
@@ -342,13 +370,27 @@ def assignment_add(request, lesson_id=None):
             request.POST.get("deadline")
         )
         if available_at and deadline and deadline <= available_at:
-            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
-            return redirect("admin_lesson_assignments", selected_lesson.id)
+            return render(
+                request,
+                "admin_panel/assignment_add.html",
+                {
+                    "lesson": lesson,
+                    "lessons": lessons,
+                    "selected_lesson_id": selected_lesson.id,
+                    "editor_content": sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    "editor_error": (
+                        "Topshirish muddati boshlanish vaqtidan keyin "
+                        "bo‘lishi kerak."
+                    ),
+                },
+            )
 
         Assignment.objects.create(
             lesson=selected_lesson,
-            title=request.POST.get("title"),
-            description=request.POST.get("description"),
+            title=title,
+            description=description,
             assignment_type=request.POST.get("assignment_type"),
             score=request.POST.get("score") or 5,
             level=request.POST.get("level"),
@@ -359,12 +401,15 @@ def assignment_add(request, lesson_id=None):
 
         return redirect("admin_lesson_assignments", selected_lesson.id)
 
-    lessons = Lesson.objects.all()
-
     return render(
         request,
         "admin_panel/assignment_add.html",
-        {"lesson": lesson, "lessons": lessons},
+        {
+            "lesson": lesson,
+            "lessons": lessons,
+            "selected_lesson_id": lesson.id if lesson else "",
+            "editor_content": "",
+        },
     )
 
 
@@ -373,11 +418,33 @@ def assignment_edit(request, id):
 
     assignment = get_object_or_404(Assignment, id=id)
     lessons = Lesson.objects.all()
+    editor_content = build_assignment_editor_content(
+        assignment.title,
+        assignment.description,
+    )
 
     if request.method == 'POST':
+        raw_editor_content = request.POST.get("combined_html", "")
+        try:
+            title, description = split_assignment_editor_content(
+                raw_editor_content
+            )
+        except AssignmentEditorError as exc:
+            return render(
+                request,
+                'admin_panel/assignment_edit.html',
+                {
+                    'assignment': assignment,
+                    'lessons': lessons,
+                    'editor_content': sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    'editor_error': str(exc),
+                },
+            )
         assignment.lesson_id = request.POST.get('lesson')
-        assignment.title = request.POST.get('title')
-        assignment.description = request.POST.get('description')
+        assignment.title = title
+        assignment.description = description
         assignment.score = request.POST.get('score') or 5
         assignment.level = request.POST.get('level')
         assignment.assignment_type = request.POST.get('assignment_type')
@@ -388,8 +455,21 @@ def assignment_edit(request, id):
             request.POST.get("deadline")
         )
         if available_at and deadline and deadline <= available_at:
-            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
-            return redirect('assignment_edit', assignment.id)
+            return render(
+                request,
+                'admin_panel/assignment_edit.html',
+                {
+                    'assignment': assignment,
+                    'lessons': lessons,
+                    'editor_content': sanitize_assignment_html(
+                        request.POST.get("combined_html", "")
+                    ),
+                    'editor_error': (
+                        "Topshirish muddati boshlanish vaqtidan keyin "
+                        "bo‘lishi kerak."
+                    ),
+                },
+            )
         assignment.target_class_name = request.POST.get(
             "target_class_name",
             "",
@@ -403,7 +483,11 @@ def assignment_edit(request, id):
     return render(
         request,
         'admin_panel/assignment_edit.html',
-        {'assignment': assignment, 'lessons': lessons}
+        {
+            'assignment': assignment,
+            'lessons': lessons,
+            'editor_content': editor_content,
+        }
     )
 
 
@@ -550,7 +634,34 @@ def teacher_assignment_add(request, lesson_id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
+    class_names = UserProfile.objects.filter(
+        class_name__isnull=False,
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
+
     if request.method == 'POST':
+        raw_editor_content = request.POST.get("combined_html", "")
+        try:
+            title, description = split_assignment_editor_content(
+                raw_editor_content
+            )
+        except AssignmentEditorError as exc:
+            return render(
+                request,
+                'teacher_panel/assignment_add.html',
+                {
+                    'lesson': lesson,
+                    'class_names': class_names,
+                    'editor_content': sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    'editor_error': str(exc),
+                },
+            )
         available_at = parse_assignment_datetime(
             request.POST.get("available_at")
         )
@@ -558,12 +669,25 @@ def teacher_assignment_add(request, lesson_id):
             request.POST.get("deadline")
         )
         if available_at and deadline and deadline <= available_at:
-            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
-            return redirect("teacher_assignment_add", lesson.id)
+            return render(
+                request,
+                'teacher_panel/assignment_add.html',
+                {
+                    'lesson': lesson,
+                    'class_names': class_names,
+                    'editor_content': sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    'editor_error': (
+                        "Topshirish muddati boshlanish vaqtidan keyin "
+                        "bo‘lishi kerak."
+                    ),
+                },
+            )
         Assignment.objects.create(
             lesson=lesson,
-            title=request.POST.get('title'),
-            description=request.POST.get('description'),
+            title=title,
+            description=description,
             assignment_type=request.POST.get('assignment_type'),
             score=request.POST.get('score') or 5,
             level=request.POST.get('level'),
@@ -577,19 +701,14 @@ def teacher_assignment_add(request, lesson_id):
 
         return redirect('teacher_lesson_assignments', lesson.id)
 
-    class_names = UserProfile.objects.filter(
-        class_name__isnull=False,
-    ).exclude(
-        class_name='',
-    ).values_list(
-        'class_name',
-        flat=True,
-    ).distinct().order_by('class_name')
-
     return render(
         request,
         'teacher_panel/assignment_add.html',
-        {'lesson': lesson, 'class_names': class_names}
+        {
+            'lesson': lesson,
+            'class_names': class_names,
+            'editor_content': '',
+        }
     )
 
 
@@ -600,9 +719,40 @@ def teacher_assignment_edit(request, id):
     if not owns_course_or_superuser(request.user, assignment.lesson.course):
         return redirect('/')
 
+    class_names = UserProfile.objects.filter(
+        class_name__isnull=False,
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
+    editor_content = build_assignment_editor_content(
+        assignment.title,
+        assignment.description,
+    )
+
     if request.method == 'POST':
-        assignment.title = request.POST.get('title')
-        assignment.description = request.POST.get('description')
+        raw_editor_content = request.POST.get("combined_html", "")
+        try:
+            title, description = split_assignment_editor_content(
+                raw_editor_content
+            )
+        except AssignmentEditorError as exc:
+            return render(
+                request,
+                'teacher_panel/assignment_edit.html',
+                {
+                    'assignment': assignment,
+                    'class_names': class_names,
+                    'editor_content': sanitize_assignment_html(
+                        raw_editor_content
+                    ),
+                    'editor_error': str(exc),
+                },
+            )
+        assignment.title = title
+        assignment.description = description
         assignment.score = request.POST.get('score') or 5
         assignment.level = request.POST.get('level')
         assignment.assignment_type = request.POST.get('assignment_type')
@@ -613,8 +763,21 @@ def teacher_assignment_edit(request, id):
             request.POST.get("deadline")
         )
         if available_at and deadline and deadline <= available_at:
-            messages.error(request, "Topshirish muddati boshlanish vaqtidan keyin bo‘lishi kerak.")
-            return redirect("teacher_assignment_edit", assignment.id)
+            return render(
+                request,
+                'teacher_panel/assignment_edit.html',
+                {
+                    'assignment': assignment,
+                    'class_names': class_names,
+                    'editor_content': sanitize_assignment_html(
+                        request.POST.get("combined_html", "")
+                    ),
+                    'editor_error': (
+                        "Topshirish muddati boshlanish vaqtidan keyin "
+                        "bo‘lishi kerak."
+                    ),
+                },
+            )
         assignment.target_class_name = request.POST.get(
             "target_class_name",
             "",
@@ -625,18 +788,14 @@ def teacher_assignment_edit(request, id):
 
         return redirect('teacher_lesson_assignments', assignment.lesson.id)
 
-    class_names = UserProfile.objects.filter(
-        class_name__isnull=False,
-    ).exclude(
-        class_name='',
-    ).values_list(
-        'class_name',
-        flat=True,
-    ).distinct().order_by('class_name')
     return render(
         request,
         'teacher_panel/assignment_edit.html',
-        {'assignment': assignment, 'class_names': class_names}
+        {
+            'assignment': assignment,
+            'class_names': class_names,
+            'editor_content': editor_content,
+        }
     )
 
 

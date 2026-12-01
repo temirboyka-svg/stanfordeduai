@@ -1,6 +1,11 @@
 {% extends 'teacher_panel/teacher_base.html' %}
 {% load static %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css">
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+{% endblock %}
+
 {% block content %}
 
 <div class="assignment-card">
@@ -60,31 +65,7 @@
         <p class="ai-assignment-status" data-ai-status role="status" aria-live="polite"></p>
     </section>
 
-    <div class="form-group">
-
-        <label>Vazifa nomi</label>
-
-        <input
-        type="text"
-        name="title"
-        id="assignment-title"
-        placeholder="Masalan: Hello World dasturini yozing"
-        required>
-
-    </div>
-
-    <div class="form-group">
-
-        <label>Vazifa tavsifi</label>
-
-        <textarea
-        name="description"
-        id="assignment-description"
-        rows="8"
-        placeholder="Vazifa matnini kiriting..."
-        required></textarea>
-
-    </div>
+    {% include 'includes/assignment_editor.html' %}
 
     <div class="form-grid">
 
@@ -181,8 +162,12 @@
 
 </form>
 
-<script src="{% static 'js/ai_assignment_generator.js' %}?v=2"></script>
-
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js"></script>
+<script src="{% static 'js/assignment_editor.js' %}?v=1"></script>
+<script src="{% static 'js/ai_assignment_generator.js' %}?v=3"></script>
 {% endblock %}

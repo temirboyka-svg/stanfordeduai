@@ -1,4 +1,10 @@
 {% extends 'teacher_panel/teacher_base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.css">
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+{% endblock %}
 
 {% block content %}
 
@@ -10,19 +16,7 @@
 
 {% csrf_token %}
 
-<input
-type="text"
-name="title"
-value="{{ assignment.title }}"
-required>
-
-<br><br>
-
-<textarea
-name="description"
-rows="8">{{ assignment.description }}</textarea>
-
-<br><br>
+{% include 'includes/assignment_editor.html' %}
 
 <input
 type="number"
@@ -121,4 +115,9 @@ value="{{ assignment.deadline|date:'Y-m-d\\TH:i' }}">
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.ckeditor.com/ckeditor5/49.1.0/ckeditor5.umd.js"></script>
+<script src="{% static 'js/assignment_editor.js' %}?v=1"></script>
 {% endblock %}

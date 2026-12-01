@@ -1,4 +1,5 @@
 {% extends "admin_panel/dashboard.html" %}
+{% load assignment_tags %}
 
 {% block title %}
 Lesson Assignments
@@ -141,7 +142,7 @@ Lesson Assignments
 
                             <small class="text-muted">
 
-                                {{ assignment.description|truncatechars:70 }}
+                                {{ assignment.description|assignment_rich_text_preview:70 }}
 
                             </small>
 

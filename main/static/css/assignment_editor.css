@@ -1,0 +1,26 @@
+.assignment-rich-editor,
+.ck-editor {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.ck-toolbar {
+    flex-wrap: wrap;
+}
+
+.ck-editor__editable_inline {
+    min-height: 220px;
+    overflow-wrap: anywhere;
+}
+
+.assignment-rich-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.assignment-rich-content pre,
+.assignment-rich-content figure.table {
+    max-width: 100%;
+    overflow-x: auto;
+}

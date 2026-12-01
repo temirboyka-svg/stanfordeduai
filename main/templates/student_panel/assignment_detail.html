@@ -1,12 +1,18 @@
 {% extends 'student_panel/student_base.html' %}
+{% load assignment_tags %}
+
+{% block extra_head %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=1">
+{% endblock %}
 
 {% block content %}
 
 <h1>{{ assignment.title }}</h1>
 
-<p>
-{{ assignment.description }}
-</p>
+<div class="assignment-rich-content">
+{{ assignment.description|assignment_rich_text }}
+</div>
 
 <p>
 Ball: {{ assignment.score }}
