@@ -474,3 +474,64 @@ box-shadow:
         padding:17px;
     }
 }
+
+/* Responsive admin layouts */
+@media(max-width:680px){
+    body:has(.sidebar) .main,
+    body:has(.sidebar) .admin-dashboard,
+    body:has(.sidebar) .table-box,
+    body:has(.sidebar) .topbar{
+        min-width:0;
+    }
+
+    body:has(.sidebar) .sidebar a{
+        min-width:0;
+        max-width:100%;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        word-break:normal;
+        text-align:left;
+        line-height:1.25;
+    }
+
+    body:has(.sidebar) .sidebar i{
+        flex:0 0 auto;
+        margin-right:6px;
+    }
+
+    body:has(.sidebar) .main{
+        overflow-x:hidden;
+    }
+
+    body:has(.sidebar) .table-box{
+        overflow-x:auto;
+    }
+
+    body:has(.sidebar) table{
+        min-width:720px;
+    }
+
+    body:has(.sidebar) input,
+    body:has(.sidebar) textarea,
+    body:has(.sidebar) select,
+    body:has(.sidebar) button,
+    body:has(.sidebar) .form-control{
+        max-width:100%;
+    }
+
+    body:has(.sidebar) .row{
+        --bs-gutter-x:.75rem;
+        --bs-gutter-y:.75rem;
+    }
+
+    body:has(.sidebar) .topbar h3,
+    body:has(.sidebar) h1,
+    body:has(.sidebar) h2,
+    body:has(.sidebar) h3,
+    body:has(.sidebar) h4,
+    body:has(.sidebar) p,
+    body:has(.sidebar) td,
+    body:has(.sidebar) th{
+        overflow-wrap:anywhere;
+    }
+}

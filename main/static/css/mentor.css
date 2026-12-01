@@ -153,6 +153,117 @@ body{
 
 /* Mentor profil_edit */
 
+/* Responsive mentor layouts */
+@media(max-width:800px){
+    body{
+        min-width:0;
+        overflow-x:hidden;
+    }
+
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+        max-height:240px;
+        display:flex;
+        flex-wrap:wrap;
+        align-items:flex-start;
+        gap:3px;
+        padding:0 10px 10px;
+        overflow-y:auto;
+    }
+
+    .logo{
+        flex:1 0 100%;
+        margin:0;
+        padding:16px 12px 12px;
+        font-size:17px;
+    }
+
+    .sidebar a{
+        flex:0 1 auto;
+        min-height:38px;
+        max-width:100%;
+        margin:2px;
+        padding:8px 10px;
+        border-radius:9px;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        font-size:12px;
+        line-height:1.25;
+    }
+
+    .sidebar i{
+        margin-right:6px;
+    }
+
+    .main{
+        width:100%;
+        min-width:0;
+        margin:0;
+        padding:24px 14px;
+        overflow-x:hidden;
+    }
+
+    .main > *,
+    .topbar,
+    .dashboard-grid,
+    .top-students,
+    .chart-box,
+    .profile-container,
+    .profile-card,
+    form{
+        min-width:0;
+        max-width:100%;
+    }
+
+    .dashboard-grid{
+        grid-template-columns:1fr;
+        gap:12px;
+    }
+
+    table{
+        display:block;
+        width:100%;
+        overflow-x:auto;
+        white-space:nowrap;
+        -webkit-overflow-scrolling:touch;
+    }
+
+    input,
+    textarea,
+    select,
+    button,
+    .form-control{
+        max-width:100%;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    td,
+    th,
+    label{
+        overflow-wrap:anywhere;
+    }
+}
+
+@media(max-width:480px){
+    .main{
+        padding:20px 12px;
+    }
+
+    .topbar,
+    .profile-card,
+    .stat-box,
+    .top-students,
+    .chart-box{
+        padding:20px 16px;
+    }
+}
+
 .profile-container{
 
     max-width:900px;

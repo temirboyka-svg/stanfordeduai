@@ -2118,3 +2118,62 @@ body{
         padding:20px 14px;
     }
 }
+
+/* Responsive teacher layouts */
+@media(max-width:800px){
+    body .sidebar a{
+        max-width:100%;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        text-align:left;
+        line-height:1.25;
+    }
+
+    body .sidebar i{
+        flex:0 0 auto;
+        margin-right:6px;
+    }
+
+    body .content{
+        min-width:0;
+        max-width:100%;
+        overflow-x:hidden;
+    }
+
+    body .content > *,
+    body .content .card,
+    body .content .page-header,
+    body .content .table-box,
+    body .content form{
+        min-width:0;
+        max-width:100%;
+    }
+
+    body .content table,
+    body table{
+        display:block;
+        width:100%;
+        overflow-x:auto;
+        white-space:nowrap;
+        -webkit-overflow-scrolling:touch;
+    }
+
+    body input,
+    body textarea,
+    body select,
+    body button,
+    body .form-control{
+        max-width:100%;
+    }
+
+    body h1,
+    body h2,
+    body h3,
+    body h4,
+    body p,
+    body td,
+    body th,
+    body label{
+        overflow-wrap:anywhere;
+    }
+}

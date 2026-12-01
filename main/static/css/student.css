@@ -586,3 +586,72 @@ body:has(.student-dashboard) .main{
         padding:20px 14px;
     }
 }
+
+/* Responsive student layouts */
+@media(max-width:800px){
+    body:has(.sidebar) .main,
+    body:has(.sidebar) .profile-container,
+    body:has(.sidebar) .profile-card,
+    body:has(.sidebar) .courses-grid,
+    body:has(.sidebar) .assignment-grid,
+    body:has(.sidebar) form{
+        min-width:0;
+        max-width:100%;
+    }
+
+    body:has(.sidebar) .main{
+        overflow-x:hidden;
+    }
+
+    body:has(.sidebar) .sidebar a{
+        max-width:100%;
+        white-space:normal;
+        overflow-wrap:anywhere;
+        text-align:left;
+        line-height:1.25;
+    }
+
+    body:has(.sidebar) .sidebar i{
+        flex:0 0 auto;
+        margin-right:6px;
+    }
+
+    body:has(.sidebar) .courses-grid,
+    body:has(.sidebar) .assignment-grid,
+    body:has(.sidebar) .stats-grid{
+        grid-template-columns:1fr;
+    }
+
+    body:has(.sidebar) .course-footer{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:12px;
+    }
+
+    body:has(.sidebar) table{
+        display:block;
+        width:100%;
+        overflow-x:auto;
+        white-space:nowrap;
+        -webkit-overflow-scrolling:touch;
+    }
+
+    body:has(.sidebar) input,
+    body:has(.sidebar) textarea,
+    body:has(.sidebar) select,
+    body:has(.sidebar) button,
+    body:has(.sidebar) .form-control{
+        max-width:100%;
+    }
+
+    body:has(.sidebar) h1,
+    body:has(.sidebar) h2,
+    body:has(.sidebar) h3,
+    body:has(.sidebar) h4,
+    body:has(.sidebar) p,
+    body:has(.sidebar) td,
+    body:has(.sidebar) th,
+    body:has(.sidebar) label{
+        overflow-wrap:anywhere;
+    }
+}

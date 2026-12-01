@@ -134,6 +134,16 @@ class CertificateEligibilityTests(TestCase):
             content='',
         )
 
+    def test_certificate_reward_points_default_to_ten(self):
+        certificate = Certificate.objects.create(
+            user=self.student,
+            course=self.course,
+            certificate_id='SFAI-CERTIFICATE-REWARD-TEST',
+            score=90,
+        )
+
+        self.assertEqual(certificate.reward_points, 10)
+
     def test_completed_course_is_eligible_for_certificate(self):
         CourseEnrollment.objects.create(
             student=self.student,

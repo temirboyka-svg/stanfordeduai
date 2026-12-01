@@ -57,7 +57,7 @@ class="navbar navbar-expand-lg fixed-top">
 
 <a
 class="navbar-brand logo"
-href="/">
+href="{% url 'home' %}">
 
 <img
 src="{% static 'images/logo.png' %}">
@@ -91,7 +91,7 @@ id="menu">
 
 <a
 class="nav-link"
-href="/">
+href="{% url 'home' %}">
 
 Bosh sahifa
 
@@ -103,7 +103,7 @@ Bosh sahifa
 
 <a
 class="nav-link"
-href="/courses/">
+href="{% url 'courses' %}">
 
 Kurslar
 
@@ -116,7 +116,7 @@ Kurslar
 
 <a
 class="nav-link"
-href="/contact/">
+href="{% url 'contact' %}">
 
 Aloqa
 
@@ -128,7 +128,7 @@ Aloqa
 
 <a
 class="nav-link login-btn"
-href="/login/">
+href="{% url 'login' %}">
 
 Kirish
 
@@ -166,16 +166,12 @@ Platformasi
 
 <p>
 
-<p>
-
 Stanford EduAI —
 GPT asosidagi sun'iy intellekt,
 online kurslar, mentor tizimi,
 testlar va amaliy dasturlash
 muhitini birlashtirgan
 zamonaviy ta'lim platformasi.
-
-</p>
 
 </p>
 
@@ -188,7 +184,7 @@ class="btn-start">
 </a>
 
 <a
-href="/courses/"
+href="{% url 'courses' %}"
 class="btn-demo">
 
 ▶ Kurslar
@@ -206,6 +202,9 @@ class="btn-demo">
 src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png"
 
 class="hero-image"
+
+alt="Sun'iy intellektli ta'lim illyustratsiyasi"
+loading="eager"
 
 >
 
@@ -519,7 +518,7 @@ class="hero-image"
     </p>
 
     <a
-    href="/courses/"
+    href="{% url 'courses' %}"
     class="course-btn">
 
     Ko'rish
@@ -554,7 +553,7 @@ class="hero-image"
     </p>
 
     <a
-    href="/courses/"
+    href="{% url 'courses' %}"
     class="course-btn">
 
     Ko'rish
@@ -589,7 +588,7 @@ class="hero-image"
     </p>
 
     <a
-    href="/courses/"
+    href="{% url 'courses' %}"
     class="course-btn">
 
     Ko'rish
@@ -636,6 +635,14 @@ class="hero-image"
         javob beradi.
 
         </p>
+
+        <a
+        href="{% url 'chatbot' %}"
+        class="btn-start mt-3 d-inline-block">
+
+        AI Chatbotni ochish
+
+        </a>
 
         </div>
 
@@ -825,6 +832,14 @@ class="hero-image"
 
         </div>
 
+        <a
+        href="{% url 'compiler' %}"
+        class="btn-demo mt-4 d-inline-block">
+
+        Compilerni ochish
+
+        </a>
+
         </div>
 
         </div>
@@ -900,21 +915,21 @@ class="hero-image"
 
         </h5>
 
-        <a href="/">Bosh sahifa</a>
+        <a href="{% url 'home' %}">Bosh sahifa</a>
 
-        <a href="/courses/">
+        <a href="{% url 'courses' %}">
 
         Kurslar
 
         </a>
 
-        <a href="/chatbot/">
+        <a href="{% url 'chatbot' %}">
 
         AI Chatbot
 
         </a>
 
-        <a href="/contact/">
+        <a href="{% url 'contact' %}">
 
         Aloqa
 
@@ -930,29 +945,30 @@ class="hero-image"
 
         </h5>
 
-        <a href="#">
+        <span class="d-block text-light-emphasis mb-2">
 
         Telegram
 
-        </a>
+        </span>
 
-        <a href="#">
+        <span class="d-block text-light-emphasis mb-2">
 
         Instagram
 
-        </a>
+        </span>
 
-        <a href="#">
+        <span class="d-block text-light-emphasis mb-2">
 
         YouTube
 
-        </a>
+        </span>
 
-        <a href="#">
+        <span class="d-block text-light-emphasis mb-2">
 
         GitHub
 
-        </a>
+        </span>
+
 
         </div>
 
