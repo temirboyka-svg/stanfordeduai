@@ -20,6 +20,7 @@ from main.models import (
     CourseEnrollment,
     Lesson,
     LessonProgress,
+    Result,
     UserProfile,
     RankingRewardCampaign,
     Certificate,
@@ -755,6 +756,54 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['students']), [profile])
         self.assertContains(response, 'Robototexnika, Shaxmat')
+
+    def test_results_and_student_list_show_top_five_per_class_and_for_it(self):
+        for class_name, prefix, highest_score in (
+            ('9-A', 'class-a', 95),
+            ('IT 9-A', 'it', 100),
+        ):
+            for index in range(6):
+                user = User.objects.create_user(
+                    username=f'{prefix}-{index + 1}',
+                    first_name=f'Oquvchi {index + 1}',
+                )
+                profile, _ = UserProfile.objects.get_or_create(user=user)
+                profile.role = 'student'
+                profile.class_name = class_name
+                profile.save()
+                score = highest_score - index * 5
+                Result.objects.create(
+                    user=user,
+                    score=score,
+                    percentage=score,
+                )
+
+        results_response = self.client.get(reverse('results_list'))
+        self.assertEqual(results_response.status_code, 200)
+        self.assertContains(results_response, 'Sinflar bo‘yicha TOP-5')
+        class_rankings = results_response.context['class_top_students']
+        class_a_ranking = next(
+            group for group in class_rankings
+            if group['class_name'] == '9-A'
+        )
+        self.assertEqual(len(class_a_ranking['students']), 5)
+        self.assertEqual(
+            class_a_ranking['students'][0]['user'].username,
+            'class-a-1',
+        )
+
+        students_response = self.client.get(reverse('students_list'))
+        self.assertContains(students_response, 'IT sinfidagi TOP-5')
+        it_top_students = students_response.context['it_top_students']
+        self.assertEqual(len(it_top_students), 5)
+        self.assertEqual(
+            it_top_students[0]['user'].username,
+            'it-1',
+        )
+        self.assertNotIn(
+            'it-6',
+            [student['user'].username for student in it_top_students],
+        )
 
     @override_settings(
         AI_PROVIDER='auto',

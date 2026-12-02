@@ -1,1 +1,44 @@
-<!-- top_students.html component -->
+<section class="mb-4">
+    <h3 class="mb-3">Sinflar bo‘yicha TOP-5 o‘quvchilar</h3>
+    <div class="row g-3">
+        {% for group in class_top_students %}
+            <div class="col-12 col-xl-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-white">
+                        <strong>{{ group.class_name }} sinfi</strong>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>O‘quvchi</th>
+                                    <th>Test</th>
+                                    <th>Topshiriq</th>
+                                    <th>Umumiy natija</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in group.students %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            {{ student.user.get_full_name|default:student.user.username }}
+                                        </td>
+                                        <td>{{ student.test_avg|floatformat:1 }}%</td>
+                                        <td>{{ student.assignment_avg|floatformat:1 }}%</td>
+                                        <td><strong>{{ student.overall|floatformat:1 }}%</strong></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p class="text-muted mb-0">Hozircha sinflar bo‘yicha natijalar mavjud emas.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>

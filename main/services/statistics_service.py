@@ -3,6 +3,7 @@ from django.db.models import Avg, Count
 from main.models import (
     Result,
     AssignmentSubmission,
+    UserProfile,
 )
 
 
@@ -125,12 +126,59 @@ def build_results_ranking():
         })
 
     ranking.sort(
-
-        key=lambda x: x["overall"],
-
-        reverse=True
-
+        key=lambda item: (
+            -item["overall"],
+            item["user"].username.casefold(),
+        )
     )
+
+    ranked_user_ids = [item["user"].id for item in ranking]
+    student_profiles = {
+        profile.user_id: profile
+        for profile in UserProfile.objects.filter(
+            role="student",
+            user_id__in=ranked_user_ids,
+        )
+    }
+    students_by_class = {}
+    it_top_students = []
+
+    for student in ranking:
+        profile = student_profiles.get(student["user"].id)
+        if not profile:
+            continue
+
+        class_name = profile.class_name.strip()
+        if not class_name:
+            continue
+
+        ranked_student = {
+            **student,
+            "class_name": class_name,
+        }
+        class_key = class_name.casefold()
+        class_group = students_by_class.setdefault(
+            class_key,
+            {
+                "class_name": class_name,
+                "students": [],
+            },
+        )
+        class_group["students"].append(ranked_student)
+
+        if "it" in class_name.casefold():
+            it_top_students.append(ranked_student)
+
+    class_top_students = [
+        {
+            **group,
+            "students": group["students"][:5],
+        }
+        for group in sorted(
+            students_by_class.values(),
+            key=lambda item: item["class_name"].casefold(),
+        )
+    ]
 
     certificate_candidates = [
 
@@ -167,7 +215,8 @@ def build_results_ranking():
         "ranking": ranking,
 
         "top_students": top_students,
-
+        "class_top_students": class_top_students,
+        "it_top_students": it_top_students[:5],
         "avg_percentage": avg_percentage,
 
         "certificate_candidates": certificate_candidates,

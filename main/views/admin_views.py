@@ -8,6 +8,7 @@ from django.db.models import Q
 from main.telegram_utils import send_telegram_message_to_user
 from main.services.student_export import build_students_workbook
 from main.services.student_import import read_student_rows
+from main.services.statistics_service import build_results_ranking
 
 
 def _student_filters(request):
@@ -79,10 +80,15 @@ def admin_dashboard(request):
 @superuser_required
 def students_list(request):
     filters = _student_filters(request)
+    it_top_students = build_results_ranking()['it_top_students']
     return render(
         request,
         'admin_panel/students.html',
-        {'students': _filtered_students(filters), 'filters': filters}
+        {
+            'students': _filtered_students(filters),
+            'filters': filters,
+            'it_top_students': it_top_students,
+        }
     )
 
 
