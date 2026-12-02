@@ -278,7 +278,8 @@
     font-size:15px;
 }
 
-.inline-code-source{
+.inline-code-source,
+.inline-code-submission-source{
     display:none !important;
 }
 

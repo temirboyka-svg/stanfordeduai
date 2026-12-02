@@ -16,10 +16,18 @@ document.addEventListener('DOMContentLoaded', function(){
         const stdin = compiler.querySelector('.inline-code-stdin');
         const output = compiler.querySelector('.inline-code-output');
         const runButton = compiler.querySelector('.inline-code-run');
-        const form = compiler.closest('form');
-        const csrfToken = form.querySelector(
+        const assignment = compiler.closest('.assignment-content');
+        const form = compiler.closest('form')
+            || (
+                assignment
+                && assignment.querySelector('[data-assignment-submission]')
+            );
+        const submissionSource = form
+            && form.querySelector('.inline-code-submission-source');
+        const csrfTokenInput = compiler.querySelector(
             '[name=csrfmiddlewaretoken]'
-        ).value;
+        ) || (form && form.querySelector('[name=csrfmiddlewaretoken]'));
+        const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
         const editor = ace.edit(editorElement);
 
         editor.setTheme('ace/theme/monokai');
@@ -35,11 +43,17 @@ document.addEventListener('DOMContentLoaded', function(){
         editor.setValue(starterCode[language], -1);
         editors.push({
             editor: editor,
-            assignment: compiler.closest('.assignment-content')
+            assignment: assignment
         });
 
         function syncSource(){
-            source.value = editor.getValue();
+            const code = editor.getValue();
+            if(source){
+                source.value = code;
+            }
+            if(submissionSource){
+                submissionSource.value = code;
+            }
         }
 
         editor.session.on('change', syncSource);
@@ -94,14 +108,17 @@ document.addEventListener('DOMContentLoaded', function(){
             }
         });
 
-        form.addEventListener('submit', function(event){
-            syncSource();
-            if(!source.value.trim()){
-                event.preventDefault();
-                output.textContent = 'Topshirishdan oldin kod yozing.';
-                editor.focus();
-            }
-        });
+        const codeSubmissionSource = submissionSource || source;
+        if(form && codeSubmissionSource){
+            form.addEventListener('submit', function(event){
+                syncSource();
+                if(!codeSubmissionSource.value.trim()){
+                    event.preventDefault();
+                    output.textContent = 'Topshirishdan oldin kod yozing.';
+                    editor.focus();
+                }
+            });
+        }
     });
 
     function isInlineCompilerInput(target){

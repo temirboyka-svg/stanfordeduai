@@ -664,20 +664,31 @@ style="display:none;"
 
 
 <div class="lab-box">
-{% if lesson.course.show_compiler and task.assignment_type != 'code' %}
-
-<a
-href="{% url 'online_compiler' 'python' %}?lesson={{ lesson.id }}"
-target="_blank"
-class="lab-btn compiler-launch-link"
-onclick="setCurrentAssignment('{{ task.id }}')">
-
-🐍 Python Compiler
-
-</a>
-
+{% if lesson.course.show_compiler %}
+<div
+    class="inline-code-compiler"
+    data-language="python"
+    data-run-url="{% url 'online_compiler_run' 'python' %}">
+    <p class="inline-code-notice">
+        Python kodini ishga tushirish uchun Judge0 xizmatiga yuboriladi.
+        Shaxsiy ma’lumotlarni kiritmang.
+    </p>
+    <div class="inline-code-toolbar">
+        <strong>Python kodi</strong>
+        <button class="inline-code-run" type="button">▶ Ishga tushirish</button>
+    </div>
+    <div class="inline-code-editor" aria-label="Python kodi"></div>
+    {% csrf_token %}
+    <div class="inline-code-input">
+        <label for="python-stdin-{{ task.id }}">Kiritish ma’lumoti (stdin)</label>
+        <textarea id="python-stdin-{{ task.id }}" class="inline-code-stdin" placeholder="Dasturga beriladigan ma’lumot..."></textarea>
+    </div>
+    <pre class="inline-code-output" role="status" aria-live="polite">Kod natijasi shu yerda chiqadi.</pre>
+</div>
+<p class="code-paste-notice" role="status" aria-live="polite" hidden>
+    Bu maydonga nusxa ko'chirib joylash o'chirilgan. Kodni qo'lda yozing.
+</p>
 {% endif %}
-
 </div>
 
 
@@ -910,6 +921,7 @@ class="lab-btn compiler-launch-link">
 
 <form method="post"
       enctype="multipart/form-data"
+      data-assignment-submission
       action="{% url 'add_assignment_submission' task.id %}">
 
 {% csrf_token %}
@@ -921,20 +933,26 @@ class="lab-btn compiler-launch-link">
 
 {% if task.assignment_type == 'code' %}
 
-{% if lesson.course.show_compiler or lesson.course.show_cpp_compiler %}
+{% if lesson.course.show_compiler %}
+<textarea
+    name="message"
+    class="code-assignment-input inline-code-submission-source"
+    aria-hidden="true"
+    tabindex="-1"></textarea>
+{% elif lesson.course.show_cpp_compiler %}
 <div
     class="inline-code-compiler"
-    data-language="{% if lesson.course.show_compiler %}python{% else %}cpp{% endif %}"
-    data-run-url="{% if lesson.course.show_compiler %}{% url 'online_compiler_run' 'python' %}{% else %}{% url 'online_compiler_run' 'cpp' %}{% endif %}">
+    data-language="cpp"
+    data-run-url="{% url 'online_compiler_run' 'cpp' %}">
     <p class="inline-code-notice">
         Kodni ishga tushirish uchun Judge0 xizmatiga yuboriladi.
         Shaxsiy ma’lumotlarni kodga kiritmang.
     </p>
     <div class="inline-code-toolbar">
-        <strong>{% if lesson.course.show_compiler %}Python{% else %}C++{% endif %} kodi</strong>
+        <strong>C++ kodi</strong>
         <button class="inline-code-run" type="button">▶ Ishga tushirish</button>
     </div>
-    <div class="inline-code-editor" aria-label="{% if lesson.course.show_compiler %}Python{% else %}C++{% endif %} kodi"></div>
+    <div class="inline-code-editor" aria-label="C++ kodi"></div>
     <textarea
         name="message"
         class="code-assignment-input inline-code-source"

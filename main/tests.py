@@ -1824,7 +1824,7 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'name="message"')
         self.assertNotContains(response, '⚙️ C++ Compiler')
 
-    def test_code_assignment_embeds_python_compiler_for_python_course(self):
+    def test_python_compiler_is_rendered_for_each_assignment_type(self):
         self.client.force_login(self.student)
         course = Course.objects.create(
             title='Python course',
@@ -1841,7 +1841,13 @@ class AdminStudentCountTests(TestCase):
         )
         Assignment.objects.create(
             lesson=lesson,
-            title='Python task',
+            title='Python text task',
+            description='',
+            assignment_type='text',
+        )
+        Assignment.objects.create(
+            lesson=lesson,
+            title='Python code task',
             description='',
             assignment_type='code',
         )
@@ -1852,11 +1858,24 @@ class AdminStudentCountTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="inline-code-compiler"')
-        self.assertContains(response, 'data-language="python"')
+        self.assertContains(
+            response,
+            'class="inline-code-compiler"',
+            count=2,
+        )
+        self.assertContains(
+            response,
+            'data-language="python"',
+            count=2,
+        )
         self.assertContains(
             response,
             reverse('online_compiler_run', args=['python']),
+        )
+        self.assertContains(response, 'placeholder="Javobingizni shu yerga yozing..."')
+        self.assertContains(
+            response,
+            'class="code-assignment-input inline-code-submission-source"',
         )
         self.assertNotContains(response, '🐍 Python Compiler')
 
