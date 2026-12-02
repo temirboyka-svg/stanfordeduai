@@ -597,7 +597,11 @@ def teacher_question_delete(request, id):
         return redirect('/')
 
     quiz_id = question.quiz.id
+    if request.method != "POST":
+        return redirect("teacher_quiz_questions", quiz_id)
+
     question.delete()
+    messages.success(request, "Savol o‘chirildi.")
 
     return redirect("teacher_quiz_questions", quiz_id)
 

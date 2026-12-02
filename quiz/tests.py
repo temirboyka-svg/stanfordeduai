@@ -392,6 +392,37 @@ class TeacherQuizCreationTests(TestCase):
         self.assertEqual(question.title, "Updated question")
         self.assertEqual(question.points, 2)
 
+    def test_teacher_can_delete_question_from_question_list(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Deletable quiz",
+        )
+        question = Question.objects.create(
+            quiz=quiz,
+            title="Question to delete",
+        )
+        delete_url = reverse("teacher_question_delete", args=[question.id])
+        list_response = self.client.get(
+            reverse("teacher_quiz_questions", args=[quiz.id])
+        )
+
+        self.assertContains(list_response, f'action="{delete_url}"')
+        self.assertContains(list_response, "O‘chirish")
+
+        get_response = self.client.get(delete_url)
+        self.assertRedirects(
+            get_response,
+            reverse("teacher_quiz_questions", args=[quiz.id]),
+        )
+        self.assertTrue(Question.objects.filter(id=question.id).exists())
+
+        delete_response = self.client.post(delete_url)
+        self.assertRedirects(
+            delete_response,
+            reverse("teacher_quiz_questions", args=[quiz.id]),
+        )
+        self.assertFalse(Question.objects.filter(id=question.id).exists())
+
     def test_teacher_question_form_offers_ai_generation(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,

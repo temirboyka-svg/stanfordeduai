@@ -45,6 +45,15 @@
                             <a href="{% url 'teacher_question_edit' question.id %}" class="btn btn-sm btn-outline-secondary">
                                 Tahrirlash
                             </a>
+                            <form method="post"
+                                  action="{% url 'teacher_question_delete' question.id %}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Savolni o‘chirmoqchimisiz?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    O‘chirish
+                                </button>
+                            </form>
                         </td>
                     </tr>
                     {% empty %}
