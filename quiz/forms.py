@@ -161,7 +161,6 @@ class QuestionForm(forms.ModelForm):
             "points",
             "expected_answer",
             "expected_code",
-            "time_limit",
             "is_required",
             "is_active",
         ]
@@ -225,16 +224,6 @@ class QuestionForm(forms.ModelForm):
             ),
 
             "points": forms.NumberInput(
-
-                attrs={
-
-                    "class": "form-control"
-
-                }
-
-            ),
-
-            "time_limit": forms.NumberInput(
 
                 attrs={
 

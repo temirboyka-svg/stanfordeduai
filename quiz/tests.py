@@ -1,9 +1,11 @@
 import json
+from datetime import timedelta
 from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from main.models import (
     Course,
@@ -12,7 +14,14 @@ from main.models import (
     LessonQuestion,
     UserProfile,
 )
-from quiz.models import AnswerOption, Question, Quiz
+from quiz.models import (
+    AnswerOption,
+    Question,
+    Quiz,
+    QuizAttempt,
+    StudentAnswer,
+)
+from quiz.services.result_service import ResultService
 
 
 class TeacherQuizCreationTests(TestCase):
@@ -514,3 +523,127 @@ class TeacherQuizCreationTests(TestCase):
 
         self.assertEqual(response.status_code, 502)
         self.assertIn("mablag‘ yoki limit", response.json()["error"])
+
+
+class QuizAttemptRulesTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(username="attempt-teacher")
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title="Attempt test course",
+            description="",
+            image="courses/attempt-test.png",
+        )
+        self.lesson = Lesson.objects.create(
+            course=self.course,
+            title="Attempt test lesson",
+            video_url="https://example.com/video",
+            content="",
+        )
+        self.quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Attempt test quiz",
+            time_limit=1,
+        )
+        self.client.force_login(self.teacher)
+
+    @patch("quiz.views.student._video_completion_redirect", return_value=None)
+    def test_only_two_attempts_can_be_started(self, _video_check):
+        first_response = self.client.get(
+            reverse("quiz:quiz_start", args=[self.quiz.id])
+        )
+        first_attempt = QuizAttempt.objects.get(attempt_number=1)
+        self.assertEqual(first_response.status_code, 302)
+
+        first_attempt.status = "submitted"
+        first_attempt.save(update_fields=["status"])
+
+        second_response = self.client.get(
+            reverse("quiz:quiz_start", args=[self.quiz.id])
+        )
+        second_attempt = QuizAttempt.objects.get(attempt_number=2)
+        self.assertEqual(second_response.status_code, 302)
+
+        second_attempt.status = "submitted"
+        second_attempt.save(update_fields=["status"])
+
+        blocked_response = self.client.get(
+            reverse("quiz:quiz_start", args=[self.quiz.id])
+        )
+
+        self.assertRedirects(
+            blocked_response,
+            reverse("lesson_detail", args=[self.lesson.id]),
+        )
+        self.assertEqual(
+            QuizAttempt.objects.filter(
+                user=self.teacher,
+                quiz=self.quiz,
+            ).count(),
+            2,
+        )
+
+    @patch("quiz.views.student._video_completion_redirect", return_value=None)
+    def test_expired_quiz_finishes_even_before_last_question(self, _video_check):
+        Question.objects.create(
+            quiz=self.quiz,
+            title="First question",
+            order=1,
+        )
+        Question.objects.create(
+            quiz=self.quiz,
+            title="Last question",
+            order=2,
+        )
+        attempt = QuizAttempt.objects.create(
+            user=self.teacher,
+            quiz=self.quiz,
+            remaining_seconds=60,
+        )
+        QuizAttempt.objects.filter(pk=attempt.pk).update(
+            started_at=timezone.now() - timedelta(seconds=61),
+        )
+
+        response = self.client.get(
+            reverse("quiz:quiz_play", args=[attempt.id]),
+            {"q": 1},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("quiz:quiz_finish", args=[attempt.id]),
+        )
+        attempt.refresh_from_db()
+        self.assertEqual(attempt.status, "submitted")
+        self.assertEqual(attempt.remaining_seconds, 0)
+
+    def test_second_attempt_score_and_percentage_are_reduced_by_twenty_percent(self):
+        question = Question.objects.create(
+            quiz=self.quiz,
+            title="Correct answer",
+            points=1,
+        )
+        correct_option = AnswerOption.objects.create(
+            question=question,
+            text="Correct",
+            is_correct=True,
+        )
+        attempt = QuizAttempt.objects.create(
+            user=self.teacher,
+            quiz=self.quiz,
+            attempt_number=2,
+        )
+        answer = StudentAnswer.objects.create(
+            attempt=attempt,
+            question=question,
+            selected_option=correct_option,
+        )
+
+        result = ResultService.finish(attempt)
+
+        attempt.refresh_from_db()
+        answer.refresh_from_db()
+        self.assertEqual(result["correct"], 1)
+        self.assertEqual(answer.score, 0.8)
+        self.assertEqual(attempt.score, 0.8)
+        self.assertEqual(attempt.percentage, 80)

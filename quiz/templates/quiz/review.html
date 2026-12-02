@@ -257,15 +257,17 @@
 
     <div class="text-center mt-5">
 
-        <a
-
-            href="{% url 'quiz:quiz_start' quiz.id %}"
-
-            class="btn btn-primary btn-lg">
-
-            🔄 Try Again
-
-        </a>
+        {% if can_retry %}
+            <a
+                href="{% url 'quiz:quiz_start' quiz.id %}"
+                class="btn btn-primary btn-lg">
+                🔄 Try Again
+            </a>
+        {% else %}
+            <p class="alert alert-info d-inline-block">
+                Ikki urinishdan foydalanildi.
+            </p>
+        {% endif %}
 
     </div>
 

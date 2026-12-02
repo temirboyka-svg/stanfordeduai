@@ -141,6 +141,9 @@ Boshqaruv paneliga qaytish
                 🎯 {{ quiz.passing_score }}%
 
             </span>
+            <span>
+                🔁 {{ quiz_attempts_count }}/2 urinish
+            </span>
 
         </div>
 
@@ -211,13 +214,15 @@ Boshqaruv paneliga qaytish
 
     </a>
 
-    <a
-        href="{% url 'quiz:quiz_start' quiz.id %}"
-        class="btn btn-primary">
-
-        🔄 Try Again
-
-    </a>
+    {% if quiz_attempts_count < 2 %}
+        <a
+            href="{% url 'quiz:quiz_start' quiz.id %}"
+            class="btn btn-primary">
+            🔄 Try Again
+        </a>
+    {% else %}
+        <p class="alert alert-info mb-0">Ikki urinishdan foydalanildi.</p>
+    {% endif %}
 
 </div>
 

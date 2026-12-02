@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "leave_finish_action"
     );
 
-    if (!form || !leaveFinishAction) return;
+    if (!form || !leaveFinishAction || !timer || !hidden) return;
 
     let finishRequested = false;
     let formSubmitting = false;
@@ -16,25 +16,22 @@ document.addEventListener("DOMContentLoaded", function () {
         formSubmitting = true;
     });
 
-    function finishWhenLeaving() {
+    function finishQuiz() {
         if (finishRequested || formSubmitting) return;
 
         finishRequested = true;
         leaveFinishAction.disabled = false;
-        form.submit();
+        leaveFinishAction.value = "finish";
+
+        if (typeof form.requestSubmit === "function") {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
     }
 
-    document.addEventListener("visibilitychange", function () {
-        if (document.hidden) {
-            finishWhenLeaving();
-        }
-    });
-
-    window.addEventListener("pagehide", finishWhenLeaving);
-
-    if (!timer || !hidden) return;
-
-    let seconds = parseInt(hidden.value);
+    let seconds = Math.max(0, parseInt(hidden.value, 10) || 0);
+    const deadline = Date.now() + seconds * 1000;
 
     function formatTime(sec) {
 
@@ -51,6 +48,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateTimer() {
 
+        seconds = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
         timer.innerText = formatTime(seconds);
 
         hidden.value = seconds;
@@ -66,14 +68,14 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         // 60 soniyadan kam
-        if (seconds <= 60) {
+        if (seconds <= 60 && seconds > 30) {
 
             timer.classList.add("bg-warning");
 
         }
 
         // 30 soniyadan kam
-        if (seconds <= 30) {
+        if (seconds <= 30 && seconds > 0) {
 
             timer.classList.remove("bg-warning");
 
@@ -88,25 +90,11 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTimer();
 
     const interval = setInterval(function () {
-
-        seconds--;
-
         updateTimer();
 
-        if (seconds <= 0) {
-
+        if (seconds === 0) {
             clearInterval(interval);
-
-            const finishBtn = document.querySelector(
-                'button[value="finish"]'
-            );
-
-            if (finishBtn) {
-
-                finishBtn.click();
-
-            }
-
+            finishQuiz();
         }
 
     }, 1000);

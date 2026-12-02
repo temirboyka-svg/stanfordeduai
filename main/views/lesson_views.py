@@ -145,12 +145,15 @@ def lesson_detail_view(request, lesson_id):
     ).first()
 
     quiz_attempt = None
+    quiz_attempts_count = 0
 
     if quiz:
-        quiz_attempt = QuizAttempt.objects.filter(
+        quiz_attempts = QuizAttempt.objects.filter(
             user=request.user,
             quiz=quiz
-        ).order_by(
+        )
+        quiz_attempts_count = quiz_attempts.count()
+        quiz_attempt = quiz_attempts.order_by(
             "-attempt_number"
         ).first()
 
@@ -320,6 +323,7 @@ def lesson_detail_view(request, lesson_id):
             'submitted_assignments': submitted_assignments,
             'quiz': quiz,
             'quiz_attempt': quiz_attempt,
+            'quiz_attempts_count': quiz_attempts_count,
 
             'is_mentor': (
                     profile.role == 'mentor'

@@ -25,6 +25,11 @@ from quiz.services.answer_service import AnswerService
 from quiz.services.result_service import ResultService
 
 
+def _attempt_remaining_seconds(attempt):
+    elapsed = (timezone.now() - attempt.started_at).total_seconds()
+    return max(0, attempt.quiz.time_limit * 60 - int(elapsed))
+
+
 def _video_completion_redirect(request, lesson):
     if not can_access_course(request.user, lesson.course):
         messages.warning(
@@ -55,7 +60,7 @@ def quiz_start(request, quiz_id):
 
     quiz = get_object_or_404(
 
-        Quiz,
+        Quiz.objects.select_for_update(),
 
         pk=quiz_id,
 
@@ -99,23 +104,23 @@ def quiz_start(request, quiz_id):
 
         )
 
+    attempt_count = QuizAttempt.objects.filter(
+        user=request.user,
+        quiz=quiz,
+    ).count()
+
+    if attempt_count >= QuizAttempt.MAX_ATTEMPTS:
+        messages.warning(
+            request,
+            "Bu test uchun ikki urinishdan ham foydalandingiz.",
+        )
+        return redirect("lesson_detail", lesson_id=quiz.lesson_id)
+
     # --------------------------------------------------
     # Next attempt number
     # --------------------------------------------------
 
-    attempt_number = (
-
-        QuizAttempt.objects.filter(
-
-            user=request.user,
-
-            quiz=quiz,
-
-        ).count()
-
-        + 1
-
-    )
+    attempt_number = attempt_count + 1
 
     # --------------------------------------------------
     # Create Attempt
@@ -164,7 +169,7 @@ def quiz_play(request, attempt_id):
 
     # Already Finished
 
-    if attempt.status == "submitted":
+    if attempt.status != "started":
 
         return redirect(
 
@@ -201,6 +206,8 @@ def quiz_play(request, attempt_id):
             attempt.id,
 
         )
+
+    remaining_seconds = _attempt_remaining_seconds(attempt)
 
     total = questions.count()
 
@@ -243,32 +250,6 @@ def quiz_play(request, attempt_id):
     # ==========================================================
 
     if request.method == "POST":
-
-        # ------------------------------------------
-        # Save Remaining Timer
-        # ------------------------------------------
-
-        remaining_seconds = request.POST.get(
-            "remaining_seconds"
-        )
-
-        if remaining_seconds:
-
-            try:
-
-                attempt.remaining_seconds = int(
-                    remaining_seconds
-                )
-
-                attempt.save(
-                    update_fields=[
-                        "remaining_seconds"
-                    ]
-                )
-
-            except ValueError:
-
-                pass
 
         # ------------------------------------------
         # Get Selected Answer
@@ -314,6 +295,14 @@ def quiz_play(request, attempt_id):
 
         )
 
+        remaining_seconds = _attempt_remaining_seconds(attempt)
+        attempt.remaining_seconds = remaining_seconds
+        attempt.save(update_fields=["remaining_seconds"])
+
+        if remaining_seconds <= 0:
+            ResultService.finish(attempt)
+            return redirect("quiz:quiz_finish", attempt.id)
+
         # ------------------------------------------
         # Navigation
         # ------------------------------------------
@@ -357,9 +346,20 @@ def quiz_play(request, attempt_id):
                 attempt.id,
 
             )
-        # ==========================================================
-        # Progress
-        # ==========================================================
+
+    else:
+        if remaining_seconds <= 0:
+            attempt.remaining_seconds = 0
+            attempt.save(update_fields=["remaining_seconds"])
+            ResultService.finish(attempt)
+            return redirect("quiz:quiz_finish", attempt.id)
+
+        attempt.remaining_seconds = remaining_seconds
+        attempt.save(update_fields=["remaining_seconds"])
+
+    # ==========================================================
+    # Progress
+    # ==========================================================
 
     progress = int(
         (current / total) * 100
@@ -454,6 +454,10 @@ def quiz_finish(request, attempt_id):
         "attempt": attempt,
         "quiz": attempt.quiz,
         "lesson": attempt.quiz.lesson,
+        "can_retry": QuizAttempt.objects.filter(
+            user=request.user,
+            quiz=attempt.quiz,
+        ).count() < QuizAttempt.MAX_ATTEMPTS,
     }
 
     return render(
@@ -543,7 +547,10 @@ def quiz_review(request, attempt_id):
         "percentage": attempt.percentage,
 
         "is_passed": attempt.is_passed,
-
+        "can_retry": QuizAttempt.objects.filter(
+            user=request.user,
+            quiz=attempt.quiz,
+        ).count() < QuizAttempt.MAX_ATTEMPTS,
     }
 
     return render(
@@ -646,39 +653,15 @@ def save_answer_api(request):
 
     )
 
-    # ------------------------------------
-    # Remaining Seconds
-    # ------------------------------------
-
-    remaining = request.POST.get(
-
-        "remaining_seconds"
-
-    )
-
-    if remaining:
-
-        try:
-
-            attempt.remaining_seconds = int(
-
-                remaining
-
-            )
-
-            attempt.save(
-
-                update_fields=[
-
-                    "remaining_seconds"
-
-                ]
-
-            )
-
-        except ValueError:
-
-            pass
+    if _attempt_remaining_seconds(attempt) <= 0:
+        ResultService.finish(attempt)
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Quiz vaqti tugadi.",
+            },
+            status=400,
+        )
 
     # ------------------------------------
     # Selected Option(s)

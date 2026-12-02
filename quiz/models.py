@@ -162,12 +162,6 @@ class Question(models.Model):
         default=True
     )
 
-    time_limit = models.PositiveIntegerField(
-
-        default=60
-
-    )
-
     order = models.PositiveIntegerField(
 
         default=1
@@ -268,6 +262,8 @@ class AnswerOption(models.Model):
         return f"Option {self.id}"
 
 class QuizAttempt(models.Model):
+
+    MAX_ATTEMPTS = 2
 
     STATUS_CHOICES = [
 

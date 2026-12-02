@@ -1,13 +1,12 @@
-from django.db.models import Sum
+from django.utils import timezone
 
 from main.models import LessonProgress, Result
-from quiz.models import (
-    StudentAnswer,
-    AnswerOption,
-)
+from quiz.models import StudentAnswer
 
 
 class ResultService:
+
+    SECOND_ATTEMPT_SCORE_MULTIPLIER = 0.8
 
     @staticmethod
     def finish(attempt):
@@ -26,6 +25,11 @@ class ResultService:
         wrong = 0
         unanswered = 0
         score = 0
+        score_multiplier = (
+            ResultService.SECOND_ATTEMPT_SCORE_MULTIPLIER
+            if attempt.attempt_number == 2
+            else 1
+        )
 
         total_questions = attempt.quiz.questions.filter(
             is_active=True
@@ -121,7 +125,7 @@ class ResultService:
             answer.is_correct = result
 
             answer.score = (
-                question.points
+                round(question.points * score_multiplier, 2)
                 if result
                 else 0
             )
@@ -132,7 +136,7 @@ class ResultService:
 
                 correct += 1
 
-                score += question.points
+                score += answer.score
 
             else:
 
@@ -157,6 +161,7 @@ class ResultService:
                     unanswered += 1
 
         unanswered = max(total_questions - correct - wrong, 0)
+        score = round(score, 2)
 
         max_score = sum(
 
@@ -191,6 +196,8 @@ class ResultService:
         )
 
         attempt.status = "submitted"
+        if attempt.finished_at is None:
+            attempt.finished_at = timezone.now()
 
         attempt.save()
 

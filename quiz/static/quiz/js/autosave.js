@@ -111,23 +111,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         //--------------------------------------------------
-        // Remaining Seconds
-        //--------------------------------------------------
-
-        const remain = document.getElementById(
-            "remaining_seconds"
-        );
-
-        if (remain) {
-
-            formData.append(
-                "remaining_seconds",
-                remain.value
-            );
-
-        }
-
-        //--------------------------------------------------
         // AJAX
         //--------------------------------------------------
 
