@@ -572,28 +572,20 @@ def teacher_question_edit(request, id):
     if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
         return redirect('/')
 
-    if request.method == "POST":
-        question.title = request.POST.get("title")
-        question.question_type = request.POST.get("question_type", question.question_type)
-        question.explanation = request.POST.get("explanation", "")
-        question.expected_answer = request.POST.get("expected_answer", "")
-        question.expected_code = request.POST.get("expected_code", "")
-        question.points = request.POST.get("points") or question.points
-        question.time_limit = request.POST.get("time_limit") or question.time_limit
-        question.order = request.POST.get("order") or question.order
-        question.difficulty = request.POST.get("difficulty", question.difficulty)
-        question.code = request.POST.get("code", "")
-
-        if request.FILES.get("image"):
-            question.image = request.FILES.get("image")
-
-        question.save()
+    form = QuestionForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=question,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Savol yangilandi.")
         return redirect("teacher_quiz_questions", question.quiz.id)
 
     return render(
         request,
         "teacher_panel/question_edit.html",
-        {"question": question}
+        {"question": question, "form": form},
     )
 
 

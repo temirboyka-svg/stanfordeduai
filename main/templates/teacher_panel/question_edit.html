@@ -1,0 +1,93 @@
+{% extends "teacher_panel/teacher_base.html" %}
+
+{% block content %}
+<main class="quiz-form-page">
+    <form method="post" enctype="multipart/form-data" class="quiz-form-card">
+        {% csrf_token %}
+        <header class="quiz-form-header">
+            <span class="quiz-form-eyebrow">SAVOLNI TAHRIRLASH</span>
+            <h1>Savolni tahrirlash</h1>
+            <p><strong>{{ question.quiz.title }}</strong> quizidagi savolni yangilang.</p>
+        </header>
+
+        <div class="quiz-form-body">
+            {{ form.non_field_errors }}
+
+            <section class="quiz-form-section">
+                <h2>Savol mazmuni</h2>
+                <div class="quiz-field quiz-field-full">
+                    <label for="{{ form.title.id_for_label }}">Savol matni</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+                <div class="quiz-field-grid">
+                    <div class="quiz-field">
+                        <label for="{{ form.question_type.id_for_label }}">Savol turi</label>
+                        {{ form.question_type }}
+                        {{ form.question_type.errors }}
+                    </div>
+                    <div class="quiz-field">
+                        <label for="{{ form.difficulty.id_for_label }}">Qiyinlik darajasi</label>
+                        {{ form.difficulty }}
+                        {{ form.difficulty.errors }}
+                    </div>
+                    <div class="quiz-field">
+                        <label for="{{ form.points.id_for_label }}">Ball</label>
+                        {{ form.points }}
+                        {{ form.points.errors }}
+                    </div>
+                </div>
+            </section>
+
+            <section class="quiz-form-section">
+                <h2>Javob va qo‘shimcha ma’lumot</h2>
+                <div class="quiz-field">
+                    <label for="{{ form.expected_answer.id_for_label }}">Kutilgan javob</label>
+                    {{ form.expected_answer }}
+                    {{ form.expected_answer.errors }}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.code.id_for_label }}">Boshlang‘ich kod yoki namuna</label>
+                    {{ form.code }}
+                    {{ form.code.errors }}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.expected_code.id_for_label }}">Kutilgan kod</label>
+                    {{ form.expected_code }}
+                    {{ form.expected_code.errors }}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.image.id_for_label }}">Savol rasmi</label>
+                    {{ form.image }}
+                    {{ form.image.errors }}
+                    {% if question.image %}
+                    <img src="{{ question.image.url }}" alt="Savol rasmi" class="img-fluid rounded mt-3" style="max-height: 220px;">
+                    {% endif %}
+                </div>
+                <div class="quiz-field">
+                    <label for="{{ form.explanation.id_for_label }}">Tushuntirish</label>
+                    {{ form.explanation }}
+                    {{ form.explanation.errors }}
+                </div>
+            </section>
+
+            <section class="quiz-settings-grid">
+                <label class="quiz-setting">
+                    {{ form.is_required }}
+                    <span><strong>Majburiy savol</strong><small>Talaba javob berishi shart</small></span>
+                </label>
+                <label class="quiz-setting">
+                    {{ form.is_active }}
+                    <span><strong>Faol savol</strong><small>Quizda ko‘rsatiladi</small></span>
+                </label>
+            </section>
+
+            <footer class="quiz-form-actions">
+                <a href="{% url 'teacher_question_options' question.id %}" class="quiz-action-secondary">Variantlarni boshqarish</a>
+                <a href="{% url 'teacher_quiz_questions' question.quiz.id %}" class="quiz-action-secondary">Bekor qilish</a>
+                <button type="submit" class="quiz-action-primary">O‘zgarishlarni saqlash</button>
+            </footer>
+        </div>
+    </form>
+</main>
+{% endblock %}

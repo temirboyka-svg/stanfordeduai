@@ -42,6 +42,9 @@
                             <a href="{% url 'teacher_question_options' question.id %}" class="btn btn-sm btn-outline-primary">
                                 Variantlar
                             </a>
+                            <a href="{% url 'teacher_question_edit' question.id %}" class="btn btn-sm btn-outline-secondary">
+                                Tahrirlash
+                            </a>
                         </td>
                     </tr>
                     {% empty %}

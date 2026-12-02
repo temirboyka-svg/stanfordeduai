@@ -341,6 +341,57 @@ class TeacherQuizCreationTests(TestCase):
         self.assertFalse(option.is_correct)
         self.assertTemplateUsed(response, "teacher_panel/options.html")
 
+    def test_teacher_can_edit_question_from_question_list(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title="Editable quiz",
+        )
+        question = Question.objects.create(
+            quiz=quiz,
+            title="Original question",
+            question_type="single",
+            difficulty="easy",
+            points=1,
+        )
+
+        list_response = self.client.get(
+            reverse("teacher_quiz_questions", args=[quiz.id])
+        )
+        edit_url = reverse("teacher_question_edit", args=[question.id])
+        self.assertContains(list_response, f'href="{edit_url}"')
+        self.assertContains(list_response, "Tahrirlash")
+
+        edit_response = self.client.get(edit_url)
+        self.assertEqual(edit_response.status_code, 200)
+        self.assertTemplateUsed(
+            edit_response,
+            "teacher_panel/question_edit.html",
+        )
+        self.assertContains(edit_response, "Original question")
+
+        save_response = self.client.post(
+            edit_url,
+            {
+                "title": "Updated question",
+                "question_type": "single",
+                "difficulty": "easy",
+                "points": "2",
+                "expected_answer": "",
+                "expected_code": "",
+                "code": "",
+                "explanation": "",
+                "is_required": "on",
+                "is_active": "on",
+            },
+        )
+        self.assertRedirects(
+            save_response,
+            reverse("teacher_quiz_questions", args=[quiz.id]),
+        )
+        question.refresh_from_db()
+        self.assertEqual(question.title, "Updated question")
+        self.assertEqual(question.points, 2)
+
     def test_teacher_question_form_offers_ai_generation(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,
