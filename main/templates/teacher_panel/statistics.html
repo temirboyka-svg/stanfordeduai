@@ -8,16 +8,23 @@
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <h2 style="margin:0;">⚠️ Akademik mas’uliyatsizlik natijalari</h2>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <a href="{% url 'teacher_statistics_export' %}?class_name={{ selected_class_name|urlencode }}"
-               class="btn btn-outline-success">
-                <i class="fas fa-file-excel me-1"></i> Excelga eksport
-            </a>
+            <form method="get" action="{% url 'teacher_statistics_export' %}"
+                  style="display:inline-flex;margin:0;">
+                <input type="hidden" name="class_name" value="{{ filters.class_name }}">
+                <input type="hidden" name="course_id" value="{{ filters.course_id }}">
+                <input type="hidden" name="club_memberships" value="{{ filters.club_memberships }}">
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="fas fa-file-excel me-1"></i> Excelga eksport
+                </button>
+            </form>
             <form method="post" action="{% url 'teacher_statistics' %}"
                   style="display:inline-flex;margin:0;"
                   onsubmit="return confirm('Faol akademik mas’uliyatsizlik yozuvlarini tozalaysizmi?');">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="clear_discipline">
-                <input type="hidden" name="class_name" value="{{ selected_class_name }}">
+                <input type="hidden" name="class_name" value="{{ filters.class_name }}">
+                <input type="hidden" name="course_id" value="{{ filters.course_id }}">
+                <input type="hidden" name="club_memberships" value="{{ filters.club_memberships }}">
                 <button type="submit" class="btn btn-outline-danger">
                     <i class="fas fa-broom me-1"></i> Tozalash
                 </button>
@@ -33,11 +40,29 @@
                 <option value="">Barcha sinflar</option>
                 {% for class_name in class_names %}
                     <option value="{{ class_name }}"
-                            {% if selected_class_name == class_name %}selected{% endif %}>
+                            {% if filters.class_name == class_name %}selected{% endif %}>
                         {{ class_name }}
                     </option>
                 {% endfor %}
             </select>
+        </div>
+        <div>
+            <label for="statistics-course-filter">Kurs bo‘yicha filtrlash</label>
+            <select id="statistics-course-filter" name="course_id" class="form-select">
+                <option value="">Barcha kurslar</option>
+                {% for course_id, course_title in course_options %}
+                    <option value="{{ course_id }}"
+                            {% if filters.course_id == course_id|stringformat:"s" %}selected{% endif %}>
+                        {{ course_title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="statistics-club-filter">IT / to‘garak bo‘yicha</label>
+            <input id="statistics-club-filter" type="text" name="club_memberships"
+                   value="{{ filters.club_memberships }}" class="form-control"
+                   placeholder="IT">
         </div>
         <button type="submit" class="btn btn-primary">Filtrlash</button>
         <a href="{% url 'teacher_statistics' %}" class="btn btn-outline-secondary">

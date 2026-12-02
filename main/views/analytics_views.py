@@ -468,11 +468,20 @@ def student_dashboard(request):
     )
 
 
+def _teacher_statistics_filter_values(data):
+    return {
+        'class_name': data.get('class_name', '').strip(),
+        'course_id': data.get('course_id', '').strip(),
+        'club_memberships': data.get('club_memberships', '').strip(),
+    }
+
+
 def _teacher_statistics_context(request):
     from main.models import CourseEnrollment
     from main.services.discipline_service import recompute_student_discipline_penalties
     from main.services.deadline_service import recompute_student_assignment_penalties
 
+    filters = _teacher_statistics_filter_values(request.GET)
     if request.user.is_superuser:
         enrollments = CourseEnrollment.objects.filter(
             status='approved'
@@ -494,10 +503,26 @@ def _teacher_statistics_context(request):
         },
         key=str.casefold,
     )
-    selected_class_name = request.GET.get('class_name', '').strip()
-    if selected_class_name:
+    course_options = sorted(
+        set(enrollments.values_list('course_id', 'course__title')),
+        key=lambda item: item[1].casefold(),
+    )
+    if filters['class_name']:
         enrollments = enrollments.filter(
-            student__userprofile__class_name__iexact=selected_class_name,
+            student__userprofile__class_name__iexact=filters['class_name'],
+        )
+    if filters['course_id']:
+        if filters['course_id'].isdigit():
+            enrollments = enrollments.filter(
+                course_id=filters['course_id'],
+            )
+        else:
+            enrollments = enrollments.none()
+    if filters['club_memberships']:
+        enrollments = enrollments.filter(
+            student__userprofile__club_memberships__icontains=(
+                filters['club_memberships']
+            ),
         )
     enrollments = enrollments.select_related('student', 'course')
 
@@ -579,7 +604,8 @@ def _teacher_statistics_context(request):
         'reward_rows': reward_rows,
         'certificate_rows': certificate_rows,
         'class_names': class_names,
-        'selected_class_name': selected_class_name,
+        'course_options': course_options,
+        'filters': filters,
     }
 
 
@@ -601,10 +627,23 @@ def teacher_statistics(request):
             penalties = penalties.filter(
                 lesson__course__teacher=request.user,
             )
-        selected_class_name = request.POST.get('class_name', '').strip()
-        if selected_class_name:
+        filters = _teacher_statistics_filter_values(request.POST)
+        if filters['class_name']:
             penalties = penalties.filter(
-                user__userprofile__class_name__iexact=selected_class_name,
+                user__userprofile__class_name__iexact=filters['class_name'],
+            )
+        if filters['course_id']:
+            if filters['course_id'].isdigit():
+                penalties = penalties.filter(
+                    lesson__course_id=filters['course_id'],
+                )
+            else:
+                penalties = penalties.none()
+        if filters['club_memberships']:
+            penalties = penalties.filter(
+                user__userprofile__club_memberships__icontains=(
+                    filters['club_memberships']
+                ),
             )
         cleared_count = penalties.update(
             is_active=False,
@@ -623,11 +662,13 @@ def teacher_statistics(request):
                 'Tozalash uchun faol akademik mas’uliyatsizlik yozuvi yo‘q.',
             )
         statistics_url = reverse('teacher_statistics')
-        if selected_class_name:
-            statistics_url = (
-                f'{statistics_url}?'
-                f'{urlencode({"class_name": selected_class_name})}'
-            )
+        query = urlencode({
+            key: value
+            for key, value in filters.items()
+            if value
+        })
+        if query:
+            statistics_url = f'{statistics_url}?{query}'
         return redirect(statistics_url)
 
     return render(

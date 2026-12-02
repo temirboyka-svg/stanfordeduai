@@ -669,6 +669,9 @@ class AcademicDisciplinePenaltyTests(TestCase):
             course=self.course,
             status='approved',
         )
+        student_profile = self.student.userprofile
+        student_profile.club_memberships = 'IT'
+        student_profile.save()
         other_student = User.objects.create_user(
             username='other_discipline_student',
             password='password',
@@ -678,32 +681,69 @@ class AcademicDisciplinePenaltyTests(TestCase):
         )
         other_profile.role = 'student'
         other_profile.class_name = '11-A'
+        other_profile.club_memberships = 'Robototexnika'
         other_profile.save()
+        other_course = Course.objects.create(
+            teacher=self.teacher,
+            title='Boshqa kurs',
+            description='',
+            image='courses/other.png',
+        )
+        other_lesson = Lesson.objects.create(
+            course=other_course,
+            title='Boshqa dars',
+            video_url='https://example.com/other-video',
+            content='',
+        )
         CourseEnrollment.objects.create(
             student=other_student,
-            course=self.course,
+            course=other_course,
             status='approved',
         )
-        AcademicDisciplinePenalty.objects.create(
+        student_penalty = AcademicDisciplinePenalty.objects.create(
             user=self.student,
             lesson=self.lesson,
             penalty_points=1,
             reason='Test bajarilmadi.',
         )
-        AcademicDisciplinePenalty.objects.create(
+        other_penalty = AcademicDisciplinePenalty.objects.create(
             user=other_student,
-            lesson=self.lesson,
+            lesson=other_lesson,
             penalty_points=1,
             reason='Test bajarilmadi.',
         )
         self.client.force_login(self.teacher)
 
+        course_response = self.client.get(
+            reverse('teacher_statistics'),
+            {'course_id': str(self.course.id)},
+        )
+        self.assertEqual(len(course_response.context['discipline_rows']), 1)
+        self.assertEqual(
+            course_response.context['discipline_rows'][0]['student'],
+            self.student,
+        )
+
+        club_response = self.client.get(
+            reverse('teacher_statistics'),
+            {'club_memberships': 'IT'},
+        )
+        self.assertEqual(len(club_response.context['discipline_rows']), 1)
+        self.assertEqual(
+            club_response.context['discipline_rows'][0]['student'],
+            self.student,
+        )
+
         response = self.client.get(
             reverse('teacher_statistics'),
-            {'class_name': '10-A'},
+            {
+                'class_name': '10-A',
+                'course_id': str(self.course.id),
+                'club_memberships': 'IT',
+            },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context['selected_class_name'], '10-A')
+        self.assertEqual(response.context['filters']['class_name'], '10-A')
         self.assertEqual(len(response.context['discipline_rows']), 1)
         self.assertEqual(
             response.context['discipline_rows'][0]['student'],
@@ -713,12 +753,32 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         export_response = self.client.get(
             reverse('teacher_statistics_export'),
-            {'class_name': '10-A'},
+            {
+                'class_name': '10-A',
+                'course_id': str(self.course.id),
+                'club_memberships': 'IT',
+            },
         )
         with zipfile.ZipFile(io.BytesIO(export_response.content)) as workbook:
             worksheet = workbook.read('xl/worksheets/sheet1.xml')
         self.assertIn(b'discipline_student', worksheet)
         self.assertNotIn(b'other_discipline_student', worksheet)
+
+        clear_response = self.client.post(
+            reverse('teacher_statistics'),
+            {
+                'action': 'clear_discipline',
+                'class_name': '10-A',
+                'course_id': str(self.course.id),
+                'club_memberships': 'IT',
+            },
+        )
+        self.assertEqual(clear_response.status_code, 302)
+        self.assertIn('course_id=', clear_response.url)
+        student_penalty.refresh_from_db()
+        other_penalty.refresh_from_db()
+        self.assertFalse(student_penalty.is_active)
+        self.assertTrue(other_penalty.is_active)
 
 
 class RankingRewardCampaignTests(TestCase):
