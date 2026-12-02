@@ -2,6 +2,7 @@ from .common import *
 from django.db.models import Q
 from main.permissions import can_access_course, superuser_required
 import json
+import logging
 import requests
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
@@ -11,6 +12,8 @@ from main.video_utils import (
     requires_video_completion,
     youtube_video_id,
 )
+
+logger = logging.getLogger(__name__)
 
 
 ONLINE_COMPILERS = {
@@ -478,13 +481,49 @@ def online_compiler_run_view(request, language):
         )
         response.raise_for_status()
     except requests.Timeout:
+        logger.warning('Judge0 request timed out for %s.', language)
         return JsonResponse(
             {'error': 'Compiler javobi vaqtida kelmadi.'},
             status=504,
         )
-    except requests.RequestException:
+    except requests.HTTPError as error:
+        response_status = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+        logger.warning(
+            'Judge0 returned HTTP %s for %s.',
+            response_status,
+            language,
+        )
+        if response_status in (401, 403):
+            message = (
+                'Compiler xizmati ruxsat bermadi. '
+                'JUDGE0_API_KEY va JUDGE0_API_URL sozlamalarini tekshiring.'
+            )
+        elif response_status == 429:
+            message = 'Compiler xizmatining so‘rovlar limiti tugadi.'
+        else:
+            message = (
+                f'Compiler xizmati HTTP {response_status} xatosini qaytardi.'
+            )
+        return JsonResponse({'error': message}, status=502)
+    except requests.ConnectionError:
+        logger.exception('Could not connect to Judge0 for %s.', language)
         return JsonResponse(
-            {'error': 'Compiler xizmatiga ulanib bo‘lmadi.'},
+            {
+                'error': (
+                    'Compiler serveriga ulanib bo‘lmadi. '
+                    'JUDGE0_API_URL manzili va server internet aloqasini tekshiring.'
+                )
+            },
+            status=502,
+        )
+    except requests.RequestException:
+        logger.exception('Judge0 request failed for %s.', language)
+        return JsonResponse(
+            {'error': 'Compiler xizmatiga so‘rov yuborib bo‘lmadi.'},
             status=502,
         )
 

@@ -238,6 +238,14 @@
     color:#f8fafc;
 }
 
+.inline-cpp-notice{
+    margin:0;
+    padding:8px 12px;
+    background:#fef3c7;
+    color:#713f12;
+    font-size:13px;
+}
+
 .inline-cpp-toolbar{
     min-height:48px;
     padding:8px 12px;

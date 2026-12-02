@@ -12,6 +12,7 @@ import zipfile
 from datetime import timedelta
 
 from PIL import Image
+import requests
 
 from main.models import (
     Assignment,
@@ -1721,6 +1722,27 @@ class AdminStudentCountTests(TestCase):
             post.call_args.kwargs['headers']['X-RapidAPI-Key'],
             'test-key',
         )
+
+    @override_settings(
+        JUDGE0_API_URL='https://judge0.example',
+        JUDGE0_API_KEY='',
+    )
+    @patch(
+        'main.views.lesson_views.requests.post',
+        side_effect=requests.ConnectionError,
+    )
+    def test_compiler_run_explains_connection_errors(self, post):
+        response = self.client.post(
+            reverse('online_compiler_run', args=['cpp']),
+            data=json.dumps({
+                'source_code': 'int main() { return 0; }',
+                'stdin': '',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn('JUDGE0_API_URL', response.json()['error'])
 
     @override_settings(JUDGE0_API_URL='')
     def test_compiler_run_reports_missing_backend_configuration(self):

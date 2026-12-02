@@ -198,7 +198,10 @@ OPENROUTER_MODEL = os.getenv(
     "google/gemini-2.5-flash",
 ).strip()
 
-JUDGE0_API_URL = os.getenv("JUDGE0_API_URL", "").strip().rstrip("/")
+JUDGE0_API_URL = (
+    os.getenv("JUDGE0_API_URL", "").strip().rstrip("/")
+    or "https://ce.judge0.com"
+)
 JUDGE0_API_KEY = os.getenv("JUDGE0_API_KEY", "").strip()
 
 
