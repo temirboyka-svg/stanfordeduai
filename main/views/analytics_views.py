@@ -1,6 +1,7 @@
 from .common import *
 from main.permissions import superuser_required, teacher_required
 from main.services.statistics_service import build_results_ranking
+from main.services.student_export import build_excel_workbook
 from main.models import Certificate, RankingRewardAward, RankingRewardCampaign
 from main.services.ranking_reward_service import process_ranking_reward_campaign
 
@@ -465,8 +466,7 @@ def student_dashboard(request):
     )
 
 
-@teacher_required
-def teacher_statistics(request):
+def _teacher_statistics_context(request):
     from main.models import CourseEnrollment
     from main.services.discipline_service import recompute_student_discipline_penalties
     from main.services.deadline_service import recompute_student_assignment_penalties
@@ -551,13 +551,91 @@ def teacher_statistics(request):
                 'certificate': certificate,
             })
 
+    return {
+        'discipline_rows': [
+            row for row in rows.values() if row['penalties']
+        ],
+        'deadline_rows': deadline_rows,
+        'reward_rows': reward_rows,
+        'certificate_rows': certificate_rows,
+    }
+
+
+@teacher_required
+def teacher_statistics(request):
+    from django.utils import timezone
+    from main.models import AcademicDisciplinePenalty
+
+    if request.method == 'POST':
+        if request.POST.get('action') != 'clear_discipline':
+            messages.error(request, 'Noma’lum statistika amali.')
+            return redirect('teacher_statistics')
+
+        penalties = AcademicDisciplinePenalty.objects.filter(
+            is_active=True,
+        )
+        if not request.user.is_superuser:
+            penalties = penalties.filter(
+                lesson__course__teacher=request.user,
+            )
+        cleared_count = penalties.update(
+            is_active=False,
+            is_dismissed=True,
+            updated_at=timezone.now(),
+        )
+        if cleared_count:
+            messages.success(
+                request,
+                f'{cleared_count} ta akademik mas’uliyatsizlik yozuvi '
+                'tozalandi.',
+            )
+        else:
+            messages.info(
+                request,
+                'Tozalash uchun faol akademik mas’uliyatsizlik yozuvi yo‘q.',
+            )
+        return redirect('teacher_statistics')
+
     return render(
         request,
         'teacher_panel/statistics.html',
-        {
-            'discipline_rows': list(rows.values()),
-            'deadline_rows': deadline_rows,
-            'reward_rows': reward_rows,
-            'certificate_rows': certificate_rows,
-        },
+        _teacher_statistics_context(request),
     )
+
+
+@teacher_required
+def teacher_statistics_export(request):
+    context = _teacher_statistics_context(request)
+    rows = [
+        (
+            row['student'].get_full_name() or row['student'].username,
+            row['student'].username,
+            row['course'].title,
+            penalty.lesson.title,
+            f'-{penalty.penalty_points} ball',
+            penalty.reason,
+            penalty.first_detected_at.strftime('%d.%m.%Y %H:%M'),
+        )
+        for row in context['discipline_rows']
+        for penalty in row['penalties']
+    ]
+    headers = (
+        'O‘quvchi',
+        'Username',
+        'Kurs',
+        'Dars',
+        'Ayirish',
+        'Sabab',
+        'Aniqlangan vaqt',
+    )
+    response = HttpResponse(
+        build_excel_workbook(headers, rows, 'Akademik'),
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        ),
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="akademik_masuliyatsizlik.xlsx"'
+    )
+    return response

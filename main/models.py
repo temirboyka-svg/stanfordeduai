@@ -821,6 +821,9 @@ class AcademicDisciplinePenalty(models.Model):
     is_active = models.BooleanField(
         default=True,
     )
+    is_dismissed = models.BooleanField(
+        default=False,
+    )
     first_detected_at = models.DateTimeField(
         auto_now_add=True,
     )

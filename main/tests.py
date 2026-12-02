@@ -16,6 +16,7 @@ from PIL import Image
 from main.models import (
     Assignment,
     AssignmentSubmission,
+    AcademicDisciplinePenalty,
     Course,
     CourseEnrollment,
     Lesson,
@@ -37,7 +38,10 @@ from main.services.statistics_service import (
     normalize_assignment_score,
 )
 from main.services.certificate_service import get_course_certificate_status
-from main.services.discipline_service import get_lesson_discipline_status
+from main.services.discipline_service import (
+    get_lesson_discipline_status,
+    recompute_lesson_discipline_penalty,
+)
 from main.services.deadline_service import (
     recompute_assignment_deadline_penalty,
 )
@@ -395,6 +399,16 @@ class AcademicDisciplinePenaltyTests(TestCase):
             username='discipline_student',
             password='password',
         )
+        teacher_profile, _ = UserProfile.objects.get_or_create(
+            user=self.teacher
+        )
+        teacher_profile.role = 'teacher'
+        teacher_profile.save()
+        student_profile, _ = UserProfile.objects.get_or_create(
+            user=self.student
+        )
+        student_profile.role = 'student'
+        student_profile.save()
         self.course = Course.objects.create(
             teacher=self.teacher,
             title='Test kurs',
@@ -542,6 +556,111 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertTrue(status["penalty_applied"])
         self.assertEqual(status["penalty_points"], 2)
+
+    def test_dismissed_penalty_stays_cleared_until_requirements_are_met(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title='Quiz',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Masala',
+            description='',
+            score=5,
+        )
+        penalty = AcademicDisciplinePenalty.objects.create(
+            user=self.student,
+            lesson=self.lesson,
+            is_active=False,
+            is_dismissed=True,
+        )
+
+        self.assertIsNone(
+            recompute_lesson_discipline_penalty(self.student, self.lesson)
+        )
+        penalty.refresh_from_db()
+        self.assertTrue(penalty.is_dismissed)
+        self.assertFalse(penalty.is_active)
+
+        attempt = QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            is_passed=True,
+            percentage=50,
+            score=5,
+        )
+        AssignmentSubmission.objects.create(
+            assignment=assignment,
+            student=self.student,
+            status='checked',
+            score=5,
+        )
+        self.assertIsNone(
+            recompute_lesson_discipline_penalty(self.student, self.lesson)
+        )
+        penalty.refresh_from_db()
+        self.assertFalse(penalty.is_dismissed)
+        self.assertFalse(penalty.is_active)
+
+        attempt.delete()
+        self.assertIsNotNone(
+            recompute_lesson_discipline_penalty(self.student, self.lesson)
+        )
+        penalty.refresh_from_db()
+        self.assertTrue(penalty.is_active)
+
+    def test_teacher_can_clear_and_export_discipline_penalties(self):
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        Quiz.objects.create(
+            lesson=self.lesson,
+            title='Bajarilmagan test',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        penalty = AcademicDisciplinePenalty.objects.create(
+            user=self.student,
+            lesson=self.lesson,
+            penalty_points=1,
+            reason='Test bajarilmadi.',
+        )
+        self.client.force_login(self.teacher)
+
+        export_response = self.client.get(
+            reverse('teacher_statistics_export')
+        )
+        self.assertEqual(export_response.status_code, 200)
+        self.assertEqual(
+            export_response['Content-Type'],
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet',
+        )
+        with zipfile.ZipFile(io.BytesIO(export_response.content)) as workbook:
+            worksheet = workbook.read('xl/worksheets/sheet1.xml')
+        self.assertIn(b'discipline_student', worksheet)
+        self.assertIn(b'Test 50%', worksheet)
+
+        clear_response = self.client.post(
+            reverse('teacher_statistics'),
+            {'action': 'clear_discipline'},
+        )
+        self.assertRedirects(
+            clear_response,
+            reverse('teacher_statistics'),
+        )
+        penalty.refresh_from_db()
+        self.assertFalse(penalty.is_active)
+        self.assertTrue(penalty.is_dismissed)
+        statistics_page = self.client.get(reverse('teacher_statistics'))
+        self.assertEqual(statistics_page.context['discipline_rows'], [])
 
 
 class RankingRewardCampaignTests(TestCase):

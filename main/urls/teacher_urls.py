@@ -39,7 +39,10 @@ from main.views.assignment_views import (
     teacher_material_edit,
     teacher_material_delete,
 )
-from main.views.analytics_views import teacher_statistics
+from main.views.analytics_views import (
+    teacher_statistics,
+    teacher_statistics_export,
+)
 
 urlpatterns = [
     path('teacher-dashboard/', teacher_dashboard, name='teacher_dashboard'),
@@ -79,6 +82,11 @@ urlpatterns = [
 
     # Students & Statistics
     path('teacher-dashboard/students/', teacher_students, name='teacher_students'),
+    path(
+        'teacher-dashboard/statistics/export/',
+        teacher_statistics_export,
+        name='teacher_statistics_export',
+    ),
     path('teacher-dashboard/statistics/', teacher_statistics, name='teacher_statistics'),
 
     # Quizzes

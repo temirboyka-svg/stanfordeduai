@@ -115,7 +115,13 @@ def recompute_lesson_discipline_penalty(user, lesson):
         },
     )
     if not created:
+        if penalty.is_dismissed and status["penalty_applied"]:
+            return None
+
         changes = {}
+        if penalty.is_dismissed:
+            penalty.is_dismissed = False
+            changes["is_dismissed"] = True
         if penalty.is_active != status["penalty_applied"]:
             penalty.is_active = status["penalty_applied"]
             changes["is_active"] = True

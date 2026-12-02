@@ -33,9 +33,9 @@ def _cell(reference, value):
     )
 
 
-def build_students_workbook(rows):
+def build_excel_workbook(headers, rows, sheet_name):
     sheet_rows = []
-    for row_number, row in enumerate((_HEADERS, *rows), start=1):
+    for row_number, row in enumerate((tuple(headers), *rows), start=1):
         cells = ''.join(
             _cell(f'{_column_name(column)}{row_number}', value)
             for column, value in enumerate(row, start=1)
@@ -48,7 +48,8 @@ def build_students_workbook(rows):
     )
     workbook = (
         f'<workbook xmlns="{_MAIN_NS}" xmlns:r="{_REL_NS}">'
-        '<sheets><sheet name="Talabalar" sheetId="1" r:id="rId1"/>'
+        f'<sheets><sheet name="{escape(sheet_name)}" '
+        'sheetId="1" r:id="rId1"/>'
         '</sheets></workbook>'
     )
     content_types = (
@@ -86,3 +87,7 @@ def build_students_workbook(rows):
         )
         archive.writestr('xl/worksheets/sheet1.xml', worksheet)
     return output.getvalue()
+
+
+def build_students_workbook(rows):
+    return build_excel_workbook(_HEADERS, rows, 'Talabalar')
