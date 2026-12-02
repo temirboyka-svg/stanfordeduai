@@ -46,5 +46,10 @@ def requires_video_completion(user, lesson):
     )
 
 
-def video_completion_session_key(lesson_id):
-    return f"lesson_video_completed_v2_{lesson_id}"
+def has_completed_lesson_video(user, lesson):
+    from main.models import LessonVideoCompletion
+
+    return LessonVideoCompletion.objects.filter(
+        user=user,
+        lesson=lesson,
+    ).exists()

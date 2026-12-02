@@ -21,6 +21,7 @@ from main.models import (
     CourseEnrollment,
     Lesson,
     LessonProgress,
+    LessonVideoCompletion,
     Result,
     UserProfile,
     RankingRewardCampaign,
@@ -1802,10 +1803,6 @@ class AdminStudentCountTests(TestCase):
         )
         self.approve_student_course(course)
 
-        session = self.client.session
-        session[f'lesson_video_completed_{lesson.id}'] = True
-        session.save()
-
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
         )
@@ -1818,6 +1815,12 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['success'])
+        self.assertTrue(
+            LessonVideoCompletion.objects.filter(
+                user=self.student,
+                lesson=lesson,
+            ).exists()
+        )
 
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
@@ -1826,9 +1829,18 @@ class AdminStudentCountTests(TestCase):
         self.assertFalse(response.context['enforce_video_watch'])
         self.assertNotContains(response, 'data-video-gated disabled')
         self.assertTrue(response.context['video_completion_required'])
-        self.assertContains(response, 'controls=0')
-        self.assertContains(response, 'disablekb=1')
-        self.assertContains(response, 'js/lesson_video.js')
+        self.assertContains(response, 'controls=1')
+        self.assertNotContains(response, 'disablekb=1')
+        self.assertNotContains(response, 'js/lesson_video.js')
+
+        self.client.logout()
+        self.client.force_login(self.student)
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+        self.assertTrue(response.context['video_completed'])
+        self.assertFalse(response.context['enforce_video_watch'])
+        self.assertNotContains(response, 'data-video-gated disabled')
 
     def test_quiz_cannot_start_before_video_completion(self):
         self.client.force_login(self.student)
@@ -1863,6 +1875,22 @@ class AdminStudentCountTests(TestCase):
                 user=self.student,
                 quiz=quiz,
             ).exists()
+        )
+
+        LessonVideoCompletion.objects.create(
+            user=self.student,
+            lesson=lesson,
+        )
+        response = self.client.get(
+            reverse('quiz:quiz_start', args=[quiz.id])
+        )
+        attempt = QuizAttempt.objects.get(
+            user=self.student,
+            quiz=quiz,
+        )
+        self.assertRedirects(
+            response,
+            reverse('quiz:quiz_play', args=[attempt.id]),
         )
 
     def test_assignment_cannot_be_submitted_before_video_completion(self):
@@ -1903,6 +1931,14 @@ class AdminStudentCountTests(TestCase):
             ).exists()
         )
 
+        LessonVideoCompletion.objects.create(
+            user=self.student,
+            lesson=lesson,
+        )
+        response = self.client.get(
+            reverse('add_assignment_submission', args=[assignment.id])
+        )
+        self.assertEqual(response.status_code, 200)
     @override_settings(
         AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",

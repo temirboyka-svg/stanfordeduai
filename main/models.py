@@ -359,6 +359,28 @@ class LessonProgress(models.Model):
         return f"{self.user.username} - {self.lesson.title}"
 
 
+class LessonVideoCompletion(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='lesson_video_completions',
+    )
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name='video_completions',
+    )
+    completed_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        unique_together = (
+            'user',
+            'lesson',
+        )
+
+
 class Contact(models.Model):
 
     name = models.CharField(

@@ -1162,7 +1162,7 @@ const LESSON_ID = "{{ lesson.id }}";
 </script>
 
 <script src="{% static 'js/lesson_detail.js' %}?v=20261201-1"></script>
-{% if video_completion_required %}
+{% if enforce_video_watch %}
 <script src="{% static 'js/lesson_video.js' %}?v=20261129-4"></script>
 {% endif %}
 

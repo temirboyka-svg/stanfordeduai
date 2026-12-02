@@ -11,8 +11,8 @@ from django.urls import reverse
 from django.utils import timezone
 from main.permissions import can_access_course
 from main.video_utils import (
+    has_completed_lesson_video,
     requires_video_completion,
-    video_completion_session_key,
 )
 
 from quiz.models import (
@@ -40,7 +40,7 @@ def _video_completion_redirect(request, lesson):
         return redirect("course_detail", course_id=lesson.course_id)
     if (
         requires_video_completion(request.user, lesson)
-        and not request.session.get(video_completion_session_key(lesson.id), False)
+        and not has_completed_lesson_video(request.user, lesson)
     ):
         messages.warning(
             request,
@@ -610,9 +610,9 @@ def save_answer_api(request):
 
     if (
         requires_video_completion(request.user, attempt.quiz.lesson)
-        and not request.session.get(
-            video_completion_session_key(attempt.quiz.lesson.id),
-            False,
+        and not has_completed_lesson_video(
+            request.user,
+            attempt.quiz.lesson,
         )
     ):
         return JsonResponse(

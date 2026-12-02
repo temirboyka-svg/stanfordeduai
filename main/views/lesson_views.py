@@ -7,8 +7,8 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from urllib.parse import urlencode, urlparse, urlunsplit
 from main.video_utils import (
+    has_completed_lesson_video,
     requires_video_completion,
-    video_completion_session_key,
     youtube_video_id,
 )
 
@@ -101,10 +101,7 @@ def lesson_detail_view(request, lesson_id):
     )
     video_completed = (
         not video_completion_required
-        or request.session.get(
-            video_completion_session_key(lesson.id),
-            False,
-        )
+        or has_completed_lesson_video(request.user, lesson)
     )
     enforce_video_watch = (
         video_completion_required and not video_completed
@@ -112,7 +109,7 @@ def lesson_detail_view(request, lesson_id):
     video_url = lesson.video_url
 
     if video_id:
-        lock_video_seeking = video_completion_required
+        lock_video_seeking = enforce_video_watch
         embed_params = {
             "controls": "0" if lock_video_seeking else "1",
             "playsinline": "1",
@@ -351,7 +348,12 @@ def mark_lesson_video_completed(request, lesson_id):
             status=400,
         )
 
-    request.session[video_completion_session_key(lesson.id)] = True
+    from main.models import LessonVideoCompletion
+
+    LessonVideoCompletion.objects.get_or_create(
+        user=request.user,
+        lesson=lesson,
+    )
     return JsonResponse({'success': True})
 
 
