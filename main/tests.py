@@ -782,6 +782,13 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(results_response.status_code, 200)
         self.assertContains(results_response, 'Sinflar bo‘yicha TOP-5')
         class_rankings = results_response.context['class_top_students']
+        self.assertContains(results_response, 'TOP Talabalar')
+        self.assertContains(results_response, 'Yutuq belgisi')
+        self.assertContains(results_response, 'rounded-circle')
+        self.assertEqual(
+            len(results_response.context['top_test_students']),
+            5,
+        )
         class_a_ranking = next(
             group for group in class_rankings
             if group['class_name'] == '9-A'
@@ -1844,6 +1851,7 @@ class AdminStudentCountTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['students_count'], 1)
+        self.assertNotContains(response, 'TOP Talabalar')
 
     def test_mentor_add_creates_mentor_profile(self):
         response = self.client.post(reverse('mentor_add'), {

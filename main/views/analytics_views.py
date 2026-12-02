@@ -156,24 +156,6 @@ def ai_statistics(request):
 
 
 
-    top_students = (
-
-        Result.objects
-
-        .values(
-            'user__username'
-        )
-
-        .annotate(
-            avg_score=Avg('percentage')
-        )
-
-        .order_by(
-            '-avg_score'
-        )[:5]
-
-    )
-
     context = {
 
         'students_count': students_count,
@@ -189,8 +171,6 @@ def ai_statistics(request):
         'checked_assignments': checked_assignments,
 
         'top_lessons': top_lessons,
-
-        'top_students': top_students,
 
     }
 

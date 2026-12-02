@@ -27,6 +27,34 @@ def average_assignment_percentage(submissions):
 
 def build_results_ranking():
 
+    top_test_averages = (
+        Result.objects.filter(
+            user_id__in=UserProfile.objects.filter(
+                role="student"
+            ).values("user_id")
+        )
+        .values("user_id")
+        .annotate(avg_score=Avg("percentage"))
+        .order_by("-avg_score", "user_id")[:5]
+    )
+    top_test_profiles = {
+        profile.user_id: profile
+        for profile in UserProfile.objects.filter(
+            role="student",
+            user_id__in=[
+                item["user_id"] for item in top_test_averages
+            ],
+        ).select_related("user")
+    }
+    top_test_students = [
+        {
+            "profile": top_test_profiles[item["user_id"]],
+            "avg_score": item["avg_score"],
+        }
+        for item in top_test_averages
+        if item["user_id"] in top_test_profiles
+    ]
+
     results = Result.objects.select_related(
         "user",
         "lesson"
@@ -215,6 +243,7 @@ def build_results_ranking():
         "ranking": ranking,
 
         "top_students": top_students,
+        "top_test_students": top_test_students,
         "class_top_students": class_top_students,
         "it_top_students": it_top_students[:5],
         "avg_percentage": avg_percentage,

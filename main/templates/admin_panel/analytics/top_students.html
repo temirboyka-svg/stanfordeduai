@@ -1,3 +1,70 @@
+<section class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h3 class="h5 mb-0">🏆 TOP Talabalar</h3>
+    </div>
+    <div class="card-body">
+        {% if top_test_students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>O‘rin</th>
+                            <th>Talaba</th>
+                            <th>O‘rtacha test natijasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in top_test_students %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="position-relative d-inline-block flex-shrink-0">
+                                            {% if student.profile.profile_image %}
+                                                <img
+                                                    src="{{ student.profile.profile_image.url }}"
+                                                    alt="{{ student.profile.user.get_full_name|default:student.profile.user.username }}"
+                                                    class="rounded-circle border border-2 border-warning"
+                                                    width="54"
+                                                    height="54"
+                                                    style="object-fit:cover">
+                                            {% else %}
+                                                <span
+                                                    class="rounded-circle border border-2 border-warning bg-light text-secondary d-inline-flex align-items-center justify-content-center"
+                                                    style="width:54px;height:54px"
+                                                    aria-label="Profil rasmi mavjud emas">
+                                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                                </span>
+                                            {% endif %}
+                                            <span
+                                                class="position-absolute bottom-0 end-0 rounded-circle bg-warning border border-2 border-white d-inline-flex align-items-center justify-content-center"
+                                                style="width:23px;height:23px;font-size:12px"
+                                                title="Yutuq"
+                                                aria-label="Yutuq belgisi">🏆</span>
+                                        </span>
+                                        <span>
+                                            <strong>
+                                                {{ student.profile.user.get_full_name|default:student.profile.user.username }}
+                                            </strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ student.profile.user.username }}
+                                            </small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td><strong>{{ student.avg_score|floatformat:1 }}%</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">Hozircha test natijalari mavjud emas.</p>
+        {% endif %}
+    </div>
+</section>
+
 <section class="mb-4">
     <h3 class="mb-3">Sinflar bo‘yicha TOP-5 o‘quvchilar</h3>
     <div class="row g-3">
