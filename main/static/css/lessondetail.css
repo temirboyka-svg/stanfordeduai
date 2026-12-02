@@ -962,6 +962,17 @@ nav a:focus-visible{
     margin:8px 8px 12px 0;
 }
 
+.lab-box.inline-compiler-lab{
+    display:block;
+    width:100%;
+    max-width:none;
+    margin:12px 0;
+}
+
+.inline-compiler-lab .inline-code-compiler{
+    width:100%;
+}
+
 .lab-btn,
 .material-actions a{
     display:inline-flex;

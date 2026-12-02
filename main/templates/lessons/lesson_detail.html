@@ -17,7 +17,7 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261202-2">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261202-3">
 <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
 {% if lesson.course.show_cpp_compiler or lesson.course.show_compiler %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
@@ -663,7 +663,7 @@ style="display:none;"
 
 
 
-<div class="lab-box">
+<div class="lab-box inline-compiler-lab">
 {% if lesson.course.show_compiler %}
 <div
     class="inline-code-compiler"
