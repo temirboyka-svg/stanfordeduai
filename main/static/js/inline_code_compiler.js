@@ -1,18 +1,21 @@
 document.addEventListener('DOMContentLoaded', function(){
-    const starterCode =
-        '#include <iostream>\n\n'
-        + 'int main() {\n'
-        + '    std::cout << "Salom, dunyo!";\n'
-        + '    return 0;\n'
-        + '}';
+    const starterCode = {
+        cpp: '#include <iostream>\n\n'
+            + 'int main() {\n'
+            + '    std::cout << "Salom, dunyo!";\n'
+            + '    return 0;\n'
+            + '}',
+        python: 'print("Salom, dunyo!")'
+    };
     const editors = [];
 
-    document.querySelectorAll('.inline-cpp-compiler').forEach(function(compiler){
-        const editorElement = compiler.querySelector('.inline-cpp-editor');
-        const source = compiler.querySelector('.inline-cpp-source');
-        const stdin = compiler.querySelector('.inline-cpp-stdin');
-        const output = compiler.querySelector('.inline-cpp-output');
-        const runButton = compiler.querySelector('.inline-cpp-run');
+    document.querySelectorAll('.inline-code-compiler').forEach(function(compiler){
+        const language = compiler.dataset.language;
+        const editorElement = compiler.querySelector('.inline-code-editor');
+        const source = compiler.querySelector('.inline-code-source');
+        const stdin = compiler.querySelector('.inline-code-stdin');
+        const output = compiler.querySelector('.inline-code-output');
+        const runButton = compiler.querySelector('.inline-code-run');
         const form = compiler.closest('form');
         const csrfToken = form.querySelector(
             '[name=csrfmiddlewaretoken]'
@@ -20,14 +23,16 @@ document.addEventListener('DOMContentLoaded', function(){
         const editor = ace.edit(editorElement);
 
         editor.setTheme('ace/theme/monokai');
-        editor.session.setMode('ace/mode/c_cpp');
+        editor.session.setMode(
+            language === 'python' ? 'ace/mode/python' : 'ace/mode/c_cpp'
+        );
         editor.setOptions({
             fontSize: 15,
             showPrintMargin: false,
             useSoftTabs: true,
             tabSize: 4
         });
-        editor.setValue(starterCode, -1);
+        editor.setValue(starterCode[language], -1);
         editors.push({
             editor: editor,
             assignment: compiler.closest('.assignment-content')
@@ -104,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function(){
             target
             && target.classList
             && target.classList.contains('ace_text-input')
-            && target.closest('.inline-cpp-compiler')
+            && target.closest('.inline-code-compiler')
         );
     }
 

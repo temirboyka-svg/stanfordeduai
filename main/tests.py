@@ -1668,7 +1668,7 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(list(response.context['profiles']), [profile])
 
     def test_online_compiler_pages_use_local_editors(self):
-        for language in ('cpp', 'java'):
+        for language in ('cpp', 'java', 'python'):
             with self.subTest(language=language):
                 response = self.client.get(
                     reverse('online_compiler', args=[language])
@@ -1721,6 +1721,35 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(
             post.call_args.kwargs['headers']['X-RapidAPI-Key'],
             'test-key',
+        )
+
+    @override_settings(
+        JUDGE0_API_URL='https://judge0.example',
+        JUDGE0_API_KEY='',
+    )
+    @patch('main.views.lesson_views.requests.post')
+    def test_python_compiler_run_uses_judge0_api(self, post):
+        api_response = Mock()
+        api_response.json.return_value = {
+            'stdout': 'Salom, dunyo!',
+            'status': {'description': 'Accepted'},
+        }
+        post.return_value = api_response
+
+        response = self.client.post(
+            reverse('online_compiler_run', args=['python']),
+            data=json.dumps({
+                'source_code': 'print("Salom, dunyo!")',
+                'stdin': '',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['stdout'], 'Salom, dunyo!')
+        self.assertEqual(
+            post.call_args.kwargs['json']['language_id'],
+            92,
         )
 
     @override_settings(
@@ -1786,13 +1815,50 @@ class AdminStudentCountTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="inline-cpp-compiler"')
+        self.assertContains(response, 'class="inline-code-compiler"')
+        self.assertContains(response, 'data-language="cpp"')
         self.assertContains(
             response,
             reverse('online_compiler_run', args=['cpp']),
         )
         self.assertContains(response, 'name="message"')
         self.assertNotContains(response, '⚙️ C++ Compiler')
+
+    def test_code_assignment_embeds_python_compiler_for_python_course(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Python course',
+            description='',
+            image='courses/python-course.jpg',
+            teacher=self.teacher,
+            show_compiler=True,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Python lesson',
+            video_url='',
+            content='',
+        )
+        Assignment.objects.create(
+            lesson=lesson,
+            title='Python task',
+            description='',
+            assignment_type='code',
+        )
+        self.approve_student_course(course)
+
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="inline-code-compiler"')
+        self.assertContains(response, 'data-language="python"')
+        self.assertContains(
+            response,
+            reverse('online_compiler_run', args=['python']),
+        )
+        self.assertNotContains(response, '🐍 Python Compiler')
 
     def test_course_edit_saves_cpp_and_java_compiler_options(self):
         course = Course.objects.create(

@@ -229,7 +229,7 @@
     font-size:14px;
 }
 
-.inline-cpp-compiler{
+.inline-code-compiler{
     margin:12px 0;
     overflow:hidden;
     border:1px solid #334155;
@@ -238,7 +238,7 @@
     color:#f8fafc;
 }
 
-.inline-cpp-notice{
+.inline-code-notice{
     margin:0;
     padding:8px 12px;
     background:#fef3c7;
@@ -246,7 +246,7 @@
     font-size:13px;
 }
 
-.inline-cpp-toolbar{
+.inline-code-toolbar{
     min-height:48px;
     padding:8px 12px;
     display:flex;
@@ -256,7 +256,7 @@
     background:#111827;
 }
 
-.inline-cpp-run{
+.inline-code-run{
     min-height:36px;
     padding:7px 12px;
     border:0;
@@ -267,33 +267,33 @@
     cursor:pointer;
 }
 
-.inline-cpp-run:disabled{
+.inline-code-run:disabled{
     cursor:wait;
     opacity:.65;
 }
 
-.inline-cpp-editor{
+.inline-code-editor{
     width:100%;
     height:320px;
     font-size:15px;
 }
 
-.inline-cpp-source{
+.inline-code-source{
     display:none !important;
 }
 
-.inline-cpp-input{
+.inline-code-input{
     padding:10px 12px 0;
 }
 
-.inline-cpp-input label{
+.inline-code-input label{
     display:block;
     margin-bottom:6px;
     color:#cbd5e1;
     font-size:13px;
 }
 
-.inline-cpp-stdin{
+.inline-code-stdin{
     width:100%;
     min-height:64px;
     padding:8px;
@@ -305,7 +305,7 @@
     resize:vertical;
 }
 
-.inline-cpp-output{
+.inline-code-output{
     min-height:72px;
     max-height:220px;
     margin:10px 12px 12px;

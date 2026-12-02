@@ -17,6 +17,12 @@ logger = logging.getLogger(__name__)
 
 
 ONLINE_COMPILERS = {
+    'python': {
+        'name': 'Python',
+        'mode': 'python',
+        'language_id': 92,
+        'initial_code': 'print("Salom, dunyo!")',
+    },
     'cpp': {
         'name': 'C++',
         'mode': 'c_cpp',
