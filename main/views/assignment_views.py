@@ -32,6 +32,7 @@ from main.services.ai_assignment_generator import (
     AIAssignmentGenerationError,
     generate_assignment,
 )
+from main.services.lesson_progression import can_access_lesson_by_progress
 from main.services.deadline_service import (
     parse_assignment_datetime,
     recompute_assignment_deadline_penalty,
@@ -72,6 +73,12 @@ def _video_completion_redirect(request, lesson):
             request,
             'Kurs darslariga kirish uchun administrator so‘rovingizni '
             'tasdiqlashi kerak.',
+        )
+        return redirect('course_detail', course_id=lesson.course_id)
+    if not can_access_lesson_by_progress(request.user, lesson):
+        messages.warning(
+            request,
+            "Oldingi darsni o‘zlashtirmasdan bu vazifani bajarib bo‘lmaydi.",
         )
         return redirect('course_detail', course_id=lesson.course_id)
     if (

@@ -10,6 +10,7 @@ from django.shortcuts import (
 from django.urls import reverse
 from django.utils import timezone
 from main.permissions import can_access_course
+from main.services.lesson_progression import can_access_lesson_by_progress
 from main.video_utils import (
     has_completed_lesson_video,
     requires_video_completion,
@@ -36,6 +37,12 @@ def _video_completion_redirect(request, lesson):
             request,
             "Kurs darslariga kirish uchun administrator so‘rovingizni "
             "tasdiqlashi kerak.",
+        )
+        return redirect("course_detail", course_id=lesson.course_id)
+    if not can_access_lesson_by_progress(request.user, lesson):
+        messages.warning(
+            request,
+            "Oldingi darsni o‘zlashtirmasdan bu testni bajarib bo‘lmaydi.",
         )
         return redirect("course_detail", course_id=lesson.course_id)
     if (

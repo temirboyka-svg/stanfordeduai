@@ -1437,6 +1437,153 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(course_response, f'href="{lesson_url}"')
         self.assertEqual(self.client.get(lesson_url).status_code, 200)
 
+    def test_next_lesson_requires_quiz_and_half_of_assignments(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Sequential course',
+            description='',
+            image='courses/sequential-course.jpg',
+            teacher=self.teacher,
+        )
+        first_lesson = Lesson.objects.create(
+            course=course,
+            title='First lesson',
+            video_url='https://example.com/first',
+            content='First lesson content',
+            order=1,
+        )
+        next_lesson = Lesson.objects.create(
+            course=course,
+            title='Next lesson',
+            video_url='https://example.com/next',
+            content='Next lesson content',
+            order=2,
+        )
+        quiz = Quiz.objects.create(
+            title='First lesson quiz',
+            lesson=first_lesson,
+        )
+        next_quiz = Quiz.objects.create(
+            title='Next lesson quiz',
+            lesson=next_lesson,
+        )
+        next_assignment = Assignment.objects.create(
+            lesson=next_lesson,
+            title='Next lesson assignment',
+            description='Solve the problem.',
+        )
+        assignments = [
+            Assignment.objects.create(
+                lesson=first_lesson,
+                title=f'Assignment {index}',
+                description='Solve the problem.',
+                assignment_type='code',
+            )
+            for index in range(2)
+        ]
+        self.approve_student_course(course)
+        course_url = reverse('course_detail', args=[course.id])
+        next_lesson_url = reverse('lesson_detail', args=[next_lesson.id])
+        self.assertRedirects(self.client.get(next_lesson_url), course_url)
+        self.assertRedirects(
+            self.client.get(
+                reverse('quiz:quiz_start', args=[next_quiz.id])
+            ),
+            course_url,
+        )
+        self.assertRedirects(
+            self.client.post(
+                reverse(
+                    'add_assignment_submission',
+                    args=[next_assignment.id],
+                ),
+                {'message': 'My answer'},
+            ),
+            course_url,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse(
+                    'mark_lesson_video_completed',
+                    args=[next_lesson.id],
+                )
+            ).status_code,
+            403,
+        )
+
+        course_response = self.client.get(course_url)
+        self.assertContains(
+            course_response,
+            reverse('lesson_detail', args=[first_lesson.id]),
+        )
+        self.assertNotContains(course_response, f'href="{next_lesson_url}"')
+
+        QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            percentage=59,
+            is_passed=True,
+        )
+        self.assertRedirects(self.client.get(next_lesson_url), course_url)
+        QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            percentage=60,
+            is_passed=True,
+        )
+        self.assertRedirects(self.client.get(next_lesson_url), course_url)
+
+        AssignmentSubmission.objects.create(
+            assignment=assignments[0],
+            student=self.student,
+        )
+        self.assertEqual(self.client.get(next_lesson_url).status_code, 200)
+
+    def test_lesson_without_quiz_requires_half_of_assignments(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='Assignments-only course',
+            description='',
+            image='courses/assignments-only-course.jpg',
+            teacher=self.teacher,
+        )
+        first_lesson = Lesson.objects.create(
+            course=course,
+            title='First lesson',
+            video_url='https://example.com/first',
+            content='First lesson content',
+            order=1,
+        )
+        next_lesson = Lesson.objects.create(
+            course=course,
+            title='Next lesson',
+            video_url='https://example.com/next',
+            content='Next lesson content',
+            order=2,
+        )
+        assignments = [
+            Assignment.objects.create(
+                lesson=first_lesson,
+                title=f'Assignment {index}',
+                description='Solve the problem.',
+            )
+            for index in range(2)
+        ]
+        self.approve_student_course(course)
+        next_lesson_url = reverse('lesson_detail', args=[next_lesson.id])
+
+        self.assertRedirects(
+            self.client.get(next_lesson_url),
+            reverse('course_detail', args=[course.id]),
+        )
+        AssignmentSubmission.objects.create(
+            assignment=assignments[0],
+            student=self.student,
+        )
+        self.assertEqual(self.client.get(next_lesson_url).status_code, 200)
+
     def test_students_export_returns_filtered_xlsx(self):
         profile = self.student.userprofile
         profile.class_name = '7-A'

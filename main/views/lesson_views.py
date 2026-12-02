@@ -1,6 +1,10 @@
 from .common import *
 from django.db.models import Q
 from main.permissions import can_access_course, superuser_required
+from main.services.lesson_progression import (
+    can_access_lesson_by_progress,
+    get_lesson_assignments,
+)
 import json
 import logging
 import requests
@@ -99,6 +103,14 @@ def lesson_detail_view(request, lesson_id):
             request,
             'Kurs darslariga kirish uchun administrator so‘rovingizni '
             'tasdiqlashi kerak.',
+        )
+        return redirect('course_detail', course_id=lesson.course_id)
+    if not can_access_lesson_by_progress(request.user, lesson):
+        messages.warning(
+            request,
+            "Keyingi darsni ochish uchun oldingi darsni o‘zlashtiring: "
+            "testdan kamida 60% (o‘tish bali yuqori bo‘lsa, shu bal) oling "
+            "va masalalarning kamida yarmini topshiring.",
         )
         return redirect('course_detail', course_id=lesson.course_id)
 
@@ -205,28 +217,12 @@ def lesson_detail_view(request, lesson_id):
         lesson=lesson
     )
 
-    assignments = Assignment.objects.filter(
-        lesson=lesson
-    )
+    assignments = get_lesson_assignments(lesson, request.user)
     if not (
         request.user.is_superuser
         or is_admin(request.user)
         or is_teacher(request.user)
     ):
-        student_profile = getattr(request.user, "userprofile", None)
-        student_class = (
-            student_profile.class_name.strip()
-            if student_profile and student_profile.class_name
-            else ""
-        )
-        assignments = assignments.filter(
-            Q(target_class_name='')
-            | Q(target_class_name__iexact=student_class)
-        )
-        assignments = assignments.filter(
-            Q(available_at__isnull=True)
-            | Q(available_at__lte=timezone.now())
-        )
         from main.services.deadline_service import recompute_student_assignment_penalties
         recompute_student_assignment_penalties(request.user)
 
@@ -349,6 +345,14 @@ def mark_lesson_video_completed(request, lesson_id):
     if not can_access_course(request.user, lesson.course):
         return JsonResponse(
             {'success': False, 'error': 'Course enrollment is not approved.'},
+            status=403,
+        )
+    if not can_access_lesson_by_progress(request.user, lesson):
+        return JsonResponse(
+            {
+                'success': False,
+                'error': 'Avval oldingi darsni o‘zlashtiring.',
+            },
             status=403,
         )
     if not requires_video_completion(request.user, lesson):

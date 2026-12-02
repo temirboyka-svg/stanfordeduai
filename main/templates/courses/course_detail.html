@@ -463,6 +463,7 @@ Sun'iy intellekt yordamida ishlash.
 </h3>
 
 {% if can_open_lessons %}
+{% if lesson.id in unlocked_lesson_ids %}
 <a
 href="{% url 'lesson_detail' lesson.id %}"
 class="btn">
@@ -470,6 +471,11 @@ class="btn">
 Ochish
 
 </a>
+{% else %}
+<span class="lesson-locked" role="status">
+    🔒 Oldingi dars testidan kamida 60% (test sozlamasidagi o‘tish bali yuqori bo‘lsa, shu bal) olib, masalalarning kamida yarmini topshiring.
+</span>
+{% endif %}
 {% else %}
 <span class="lesson-locked" role="status">
     🔒 Admin tasdiqlagandan keyin ochiladi

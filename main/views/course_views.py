@@ -1,6 +1,7 @@
 from .common import *
 from main.permissions import can_access_course, superuser_required
 from main.services.certificate_service import get_course_certificate_status
+from main.services.lesson_progression import get_unlocked_lesson_ids
 
 
 def courses(request):
@@ -29,7 +30,7 @@ def course_detail(request, course_id):
 
     lessons = Lesson.objects.filter(
         course=course
-    ).order_by('order')
+    ).order_by('order', 'id')
 
     enrollment = CourseEnrollment.objects.filter(
         student=request.user,
@@ -48,6 +49,11 @@ def course_detail(request, course_id):
         request.user,
         course,
     )
+    unlocked_lesson_ids = (
+        get_unlocked_lesson_ids(request.user, lessons)
+        if can_open_lessons
+        else set()
+    )
 
     return render(
         request,
@@ -58,6 +64,7 @@ def course_detail(request, course_id):
             'enrollment': enrollment,
             'is_course_teacher': is_course_teacher,
             'can_open_lessons': can_open_lessons,
+            'unlocked_lesson_ids': unlocked_lesson_ids,
             'certificate_status': certificate_status,
         }
     )
