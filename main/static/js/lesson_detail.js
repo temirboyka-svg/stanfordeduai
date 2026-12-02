@@ -586,22 +586,3 @@ document.querySelectorAll('.tab-btn[data-tab-target]').forEach(function(button){
         showTab(button.dataset.tabTarget);
     });
 });
-
-
-function toggleContent(){
-
-    let box = document.getElementById("contentBox");
-    let btn = document.getElementById("toggleBtn");
-
-    if(box.classList.contains("collapsed")){
-
-        box.classList.remove("collapsed");
-        btn.innerText = "📕 Yig'ish";
-
-    }else{
-
-        box.classList.add("collapsed");
-        btn.innerText = "📖 Davomini o'qish";
-
-    }
-}

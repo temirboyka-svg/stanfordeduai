@@ -426,55 +426,6 @@ nav a:focus-visible{
     border:0;
 }
 
-#contentBox{
-    margin-top:20px;
-    padding:22px 24px;
-    border:1px solid #e7edf5;
-    border-radius:16px;
-    background:#f8faff;
-    color:#475569;
-    font-size:15px;
-    line-height:1.8;
-}
-
-#contentBox.collapsed{
-    max-height:220px;
-}
-
-#contentBox.collapsed::after{
-    height:82px;
-    background:linear-gradient(transparent, #f8faff);
-}
-
-#contentBox h2,
-#contentBox h3{
-    color:#1e3a8a;
-}
-
-#contentBox pre{
-    max-width:100%;
-    overflow:auto;
-}
-
-#toggleBtn{
-    display:inline-flex;
-    align-items:center;
-    margin-top:12px;
-    padding:9px 14px;
-    border-radius:10px;
-    background:#eff6ff;
-    color:#1d4ed8;
-    font-size:14px;
-    font-weight:700;
-    text-decoration:none;
-    transition:background .18s ease, transform .18s ease;
-}
-
-#toggleBtn:hover{
-    transform:translateY(-1px);
-    background:#dbeafe;
-}
-
 .lesson-container > hr{
     height:1px;
     margin:28px 0;
@@ -1013,11 +964,6 @@ nav a:focus-visible{
     .video-box{
         margin-top:14px;
         border-radius:14px;
-    }
-
-    #contentBox{
-        padding:16px;
-        font-size:14px;
     }
 
     .quiz-card{
