@@ -1043,5 +1043,10 @@ class UserProfile(models.Model):
         default=''
     )
 
+    club_memberships = models.TextField(
+        blank=True,
+        default=''
+    )
+
     def __str__(self):
         return self.user.username

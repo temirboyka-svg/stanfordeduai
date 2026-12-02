@@ -17,6 +17,7 @@
             <input type="hidden" name="username" value="{{ filters.username }}">
             <input type="hidden" name="email" value="{{ filters.email }}">
             <input type="hidden" name="class_name" value="{{ filters.class_name }}">
+            <input type="hidden" name="club_memberships" value="{{ filters.club_memberships }}">
             <button type="submit" class="btn btn-outline-success">
                 <i class="fas fa-file-excel me-1"></i> Excelga eksport
             </button>
@@ -49,7 +50,8 @@
     <div class="col-12">
         <small class="text-muted">
             Birinchi qatorda Username, Ism va Familiya ustunlari bo‘lishi kerak.
-            Email, Sinf va Parol ixtiyoriy; parol berilmasa akkauntga parol o‘rnatilmaydi.
+            Email, Sinf, To‘garak a’zolari va Parol ixtiyoriy; parol berilmasa
+            akkauntga parol o‘rnatilmaydi.
         </small>
     </div>
 </form>
@@ -80,6 +82,11 @@
         <label class="form-label" for="filter-class">Sinf</label>
         <input id="filter-class" name="class_name" value="{{ filters.class_name }}" class="form-control">
     </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="filter-club-memberships">To‘garak a’zolari</label>
+        <input id="filter-club-memberships" name="club_memberships"
+               value="{{ filters.club_memberships }}" class="form-control">
+    </div>
     <div class="col-12">
         <button class="btn btn-primary" type="submit">🔎 Filtrlash</button>
         <a href="{% url 'students_list' %}" class="btn btn-outline-secondary">Tozalash</a>
@@ -106,6 +113,8 @@
 <th>Email</th>
 
 <th>Sinf</th>
+
+<th>To‘garak a’zolari</th>
 
 <th>Amallar</th>
 
@@ -160,6 +169,8 @@
 
 <td>{{ student.class_name|default:"—" }}</td>
 
+<td>{{ student.club_memberships|default:"—" }}</td>
+
 <td>
 
 <a href="{% url 'admin_student_profile' student.id %}" class="btn btn-info btn-sm"
@@ -189,7 +200,7 @@ class="btn btn-danger btn-sm">
 
 {% empty %}
 <tr>
-    <td colspan="8" class="text-center text-muted py-4">Talabalar topilmadi.</td>
+    <td colspan="9" class="text-center text-muted py-4">Talabalar topilmadi.</td>
 </tr>
 
 {% endfor %}

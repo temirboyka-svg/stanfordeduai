@@ -7,7 +7,15 @@ _MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 _REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 _PKG_REL_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 _CONTENT_NS = 'http://schemas.openxmlformats.org/package/2006/content-types'
-_HEADERS = ('ID', 'Ismi', 'Familiyasi', 'Username', 'Email', 'Sinf')
+_HEADERS = (
+    'ID',
+    'Ismi',
+    'Familiyasi',
+    'Username',
+    'Email',
+    'Sinf',
+    'To‘garak a’zolari',
+)
 
 
 def _column_name(index):

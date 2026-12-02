@@ -29,6 +29,11 @@ _HEADERS = {
     'sinf_nomi': 'class_name',
     'class': 'class_name',
     'class_name': 'class_name',
+    'to‘garak_a’zolari': 'club_memberships',
+    "to'garak_a'zolari": 'club_memberships',
+    'togar_azolari': 'club_memberships',
+    'togarak_azolari': 'club_memberships',
+    'club_memberships': 'club_memberships',
     'password': 'password',
     'parol': 'password',
 }

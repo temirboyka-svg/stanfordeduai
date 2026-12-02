@@ -18,6 +18,7 @@ def _student_filters(request):
         'username': request.GET.get('username', '').strip(),
         'email': request.GET.get('email', '').strip(),
         'class_name': request.GET.get('class_name', '').strip(),
+        'club_memberships': request.GET.get('club_memberships', '').strip(),
     }
 
 
@@ -38,6 +39,10 @@ def _filtered_students(filters):
     if filters['class_name']:
         students = students.filter(
             class_name__icontains=filters['class_name']
+        )
+    if filters['club_memberships']:
+        students = students.filter(
+            club_memberships__icontains=filters['club_memberships']
         )
     return students
 
@@ -93,6 +98,7 @@ def students_export(request):
             student.user.username,
             student.user.email,
             student.class_name,
+            student.club_memberships,
         )
         for student in students
     ]
@@ -138,6 +144,9 @@ def student_add(request):
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.role = 'student'
                 profile.class_name = request.POST.get('class_name', '').strip()
+                profile.club_memberships = request.POST.get(
+                    'club_memberships', ''
+                ).strip()
                 if request.FILES.get('profile_image'):
                     profile.profile_image = request.FILES['profile_image']
                 profile.save()
@@ -164,6 +173,9 @@ def student_edit(request, id):
         user.username = request.POST.get('username', '').strip()
         user.email = request.POST.get('email', '').strip()
         profile.class_name = request.POST.get('class_name', '').strip()
+        profile.club_memberships = request.POST.get(
+            'club_memberships', ''
+        ).strip()
         if request.FILES.get('profile_image'):
             profile.profile_image = request.FILES['profile_image']
 
@@ -281,6 +293,7 @@ def student_import(request):
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.role = 'student'
                 profile.class_name = row.get('class_name', '')
+                profile.club_memberships = row.get('club_memberships', '')
                 profile.save()
     except (ValueError, zipfile.BadZipFile) as error:
         messages.error(request, str(error))

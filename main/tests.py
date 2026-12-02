@@ -736,6 +736,7 @@ class AdminStudentCountTests(TestCase):
     def test_student_list_filters_by_profile_and_user_fields(self):
         profile = self.student.userprofile
         profile.class_name = '9-A'
+        profile.club_memberships = 'Robototexnika, Shaxmat'
         profile.save()
         self.student.first_name = 'Dilnoza'
         self.student.email = 'dilnoza@example.com'
@@ -747,11 +748,13 @@ class AdminStudentCountTests(TestCase):
                 'first_name': 'dil',
                 'email': 'example',
                 'class_name': '9-a',
+                'club_memberships': 'shax',
             },
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['students']), [profile])
+        self.assertContains(response, 'Robototexnika, Shaxmat')
 
     @override_settings(
         AI_PROVIDER='auto',
@@ -929,6 +932,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertContains(edit_response, 'enctype="multipart/form-data"')
         self.assertContains(edit_response, 'name="profile_image"')
+        self.assertContains(edit_response, 'name="club_memberships"')
 
     def test_student_edit_updates_class(self):
         profile = self.student.userprofile
@@ -940,12 +944,17 @@ class AdminStudentCountTests(TestCase):
                 'last_name': self.student.last_name,
                 'email': self.student.email,
                 'class_name': '8-C',
+                'club_memberships': 'Robototexnika, Shaxmat',
             },
         )
 
         self.assertRedirects(response, reverse('students_list'))
         profile.refresh_from_db()
         self.assertEqual(profile.class_name, '8-C')
+        self.assertEqual(
+            profile.club_memberships,
+            'Robototexnika, Shaxmat',
+        )
 
     def test_student_password_can_be_reset_with_validated_new_password(self):
         reset_url = reverse(
@@ -1072,6 +1081,7 @@ class AdminStudentCountTests(TestCase):
             worksheet = workbook.read('xl/worksheets/sheet1.xml')
         self.assertIn(b'7-A', worksheet)
         self.assertIn(b'Ali', worksheet)
+        self.assertIn('To‘garak a’zolari'.encode(), worksheet)
 
     def test_student_import_creates_accounts_from_xlsx(self):
         workbook = io.BytesIO()
@@ -1102,12 +1112,14 @@ class AdminStudentCountTests(TestCase):
                 '<c r="C1" t="inlineStr"><is><t>Familiya</t></is></c>'
                 '<c r="D1" t="inlineStr"><is><t>Email</t></is></c>'
                 '<c r="E1" t="inlineStr"><is><t>Sinf</t></is></c>'
+                '<c r="F1" t="inlineStr"><is><t>To‘garak a’zolari</t></is></c>'
                 '</row><row r="2">'
                 '<c r="A2" t="inlineStr"><is><t>imported-student</t></is></c>'
                 '<c r="B2" t="inlineStr"><is><t>Ali</t></is></c>'
                 '<c r="C2" t="inlineStr"><is><t>Valiyev</t></is></c>'
                 '<c r="D2" t="inlineStr"><is><t>ali@example.com</t></is></c>'
                 '<c r="E2" t="inlineStr"><is><t>7-A</t></is></c>'
+                '<c r="F2" t="inlineStr"><is><t>Robototexnika</t></is></c>'
                 '</row></sheetData></worksheet>',
             )
         workbook.seek(0)
@@ -1126,6 +1138,10 @@ class AdminStudentCountTests(TestCase):
         self.assertRedirects(response, reverse('students_list'))
         imported = User.objects.get(username='imported-student')
         self.assertEqual(imported.userprofile.class_name, '7-A')
+        self.assertEqual(
+            imported.userprofile.club_memberships,
+            'Robototexnika',
+        )
         self.assertEqual(imported.userprofile.role, 'student')
         self.assertFalse(imported.has_usable_password())
 
