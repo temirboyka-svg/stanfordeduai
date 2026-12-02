@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from .common import *
 from main.permissions import superuser_required, teacher_required
 from main.services.statistics_service import build_results_ranking
@@ -479,7 +481,25 @@ def _teacher_statistics_context(request):
         enrollments = CourseEnrollment.objects.filter(
             status='approved',
             course__teacher=request.user,
-        ).select_related('student', 'course')
+        )
+
+    class_names = sorted(
+        {
+            class_name.strip()
+            for class_name in enrollments.values_list(
+                'student__userprofile__class_name',
+                flat=True,
+            )
+            if class_name and class_name.strip()
+        },
+        key=str.casefold,
+    )
+    selected_class_name = request.GET.get('class_name', '').strip()
+    if selected_class_name:
+        enrollments = enrollments.filter(
+            student__userprofile__class_name__iexact=selected_class_name,
+        )
+    enrollments = enrollments.select_related('student', 'course')
 
     rows = {}
     deadline_rows = []
@@ -558,12 +578,15 @@ def _teacher_statistics_context(request):
         'deadline_rows': deadline_rows,
         'reward_rows': reward_rows,
         'certificate_rows': certificate_rows,
+        'class_names': class_names,
+        'selected_class_name': selected_class_name,
     }
 
 
 @teacher_required
 def teacher_statistics(request):
     from django.utils import timezone
+    from django.urls import reverse
     from main.models import AcademicDisciplinePenalty
 
     if request.method == 'POST':
@@ -577,6 +600,11 @@ def teacher_statistics(request):
         if not request.user.is_superuser:
             penalties = penalties.filter(
                 lesson__course__teacher=request.user,
+            )
+        selected_class_name = request.POST.get('class_name', '').strip()
+        if selected_class_name:
+            penalties = penalties.filter(
+                user__userprofile__class_name__iexact=selected_class_name,
             )
         cleared_count = penalties.update(
             is_active=False,
@@ -594,7 +622,13 @@ def teacher_statistics(request):
                 request,
                 'Tozalash uchun faol akademik mas’uliyatsizlik yozuvi yo‘q.',
             )
-        return redirect('teacher_statistics')
+        statistics_url = reverse('teacher_statistics')
+        if selected_class_name:
+            statistics_url = (
+                f'{statistics_url}?'
+                f'{urlencode({"class_name": selected_class_name})}'
+            )
+        return redirect(statistics_url)
 
     return render(
         request,

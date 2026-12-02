@@ -408,6 +408,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
             user=self.student
         )
         student_profile.role = 'student'
+        student_profile.class_name = '10-A'
         student_profile.save()
         self.course = Course.objects.create(
             teacher=self.teacher,
@@ -661,6 +662,63 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertTrue(penalty.is_dismissed)
         statistics_page = self.client.get(reverse('teacher_statistics'))
         self.assertEqual(statistics_page.context['discipline_rows'], [])
+
+    def test_teacher_statistics_filters_and_exports_selected_class(self):
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        other_student = User.objects.create_user(
+            username='other_discipline_student',
+            password='password',
+        )
+        other_profile, _ = UserProfile.objects.get_or_create(
+            user=other_student
+        )
+        other_profile.role = 'student'
+        other_profile.class_name = '11-A'
+        other_profile.save()
+        CourseEnrollment.objects.create(
+            student=other_student,
+            course=self.course,
+            status='approved',
+        )
+        AcademicDisciplinePenalty.objects.create(
+            user=self.student,
+            lesson=self.lesson,
+            penalty_points=1,
+            reason='Test bajarilmadi.',
+        )
+        AcademicDisciplinePenalty.objects.create(
+            user=other_student,
+            lesson=self.lesson,
+            penalty_points=1,
+            reason='Test bajarilmadi.',
+        )
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse('teacher_statistics'),
+            {'class_name': '10-A'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['selected_class_name'], '10-A')
+        self.assertEqual(len(response.context['discipline_rows']), 1)
+        self.assertEqual(
+            response.context['discipline_rows'][0]['student'],
+            self.student,
+        )
+        self.assertContains(response, '11-A')
+
+        export_response = self.client.get(
+            reverse('teacher_statistics_export'),
+            {'class_name': '10-A'},
+        )
+        with zipfile.ZipFile(io.BytesIO(export_response.content)) as workbook:
+            worksheet = workbook.read('xl/worksheets/sheet1.xml')
+        self.assertIn(b'discipline_student', worksheet)
+        self.assertNotIn(b'other_discipline_student', worksheet)
 
 
 class RankingRewardCampaignTests(TestCase):
