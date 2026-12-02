@@ -783,6 +783,7 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(results_response, 'Sinflar bo‘yicha TOP-5')
         class_rankings = results_response.context['class_top_students']
         self.assertContains(results_response, 'TOP Talabalar')
+        self.assertContains(results_response, 'IT sinfidagi TOP-5 o‘quvchilar')
         self.assertContains(results_response, 'Yutuq belgisi')
         self.assertContains(results_response, 'rounded-circle')
         self.assertEqual(
@@ -799,9 +800,7 @@ class AdminStudentCountTests(TestCase):
             'class-a-1',
         )
 
-        students_response = self.client.get(reverse('students_list'))
-        self.assertContains(students_response, 'IT sinfidagi TOP-5')
-        it_top_students = students_response.context['it_top_students']
+        it_top_students = results_response.context['it_top_students']
         self.assertEqual(len(it_top_students), 5)
         self.assertEqual(
             it_top_students[0]['user'].username,
@@ -811,6 +810,9 @@ class AdminStudentCountTests(TestCase):
             'it-6',
             [student['user'].username for student in it_top_students],
         )
+
+        students_response = self.client.get(reverse('students_list'))
+        self.assertNotContains(students_response, 'IT sinfidagi TOP-5')
 
     @override_settings(
         AI_PROVIDER='auto',
