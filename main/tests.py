@@ -1736,6 +1736,42 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn('JUDGE0_API_URL', response.json()['error'])
 
+    def test_code_assignment_embeds_cpp_compiler_in_submission_form(self):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title='C++ course',
+            description='',
+            image='courses/cpp-course.jpg',
+            teacher=self.teacher,
+            show_cpp_compiler=True,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='C++ lesson',
+            video_url='',
+            content='',
+        )
+        Assignment.objects.create(
+            lesson=lesson,
+            title='C++ task',
+            description='',
+            assignment_type='code',
+        )
+        self.approve_student_course(course)
+
+        response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="inline-cpp-compiler"')
+        self.assertContains(
+            response,
+            reverse('online_compiler_run', args=['cpp']),
+        )
+        self.assertContains(response, 'name="message"')
+        self.assertNotContains(response, '⚙️ C++ Compiler')
+
     def test_course_edit_saves_cpp_and_java_compiler_options(self):
         course = Course.objects.create(
             title='Dasturlash',

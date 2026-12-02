@@ -279,6 +279,10 @@ function showAssignment(id){
 
     }
 
+    window.dispatchEvent(new CustomEvent('assignment-shown', {
+        detail: {id: id}
+    }));
+
     document
     .querySelectorAll('.assignment-btn[data-assignment-target]')
     .forEach(function(button){

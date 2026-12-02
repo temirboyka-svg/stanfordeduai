@@ -17,8 +17,11 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261201-1">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261202-1">
 <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
+{% if lesson.course.show_cpp_compiler %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
+{% endif %}
 
 </head>
 
@@ -697,7 +700,7 @@ class="lab-btn compiler-launch-link">
 </div>
 
 <div class="lab-box">
-{% if lesson.course.show_cpp_compiler %}
+{% if lesson.course.show_cpp_compiler and task.assignment_type != 'code' %}
 <a
 href="{% url 'online_compiler' 'cpp' %}?lesson={{ lesson.id }}"
 target="_blank"
@@ -919,6 +922,30 @@ class="lab-btn compiler-launch-link">
 
 {% if task.assignment_type == 'code' %}
 
+{% if lesson.course.show_cpp_compiler %}
+<div
+    class="inline-cpp-compiler"
+    data-run-url="{% url 'online_compiler_run' 'cpp' %}">
+    <div class="inline-cpp-toolbar">
+        <strong>C++ kodi</strong>
+        <button class="inline-cpp-run" type="button">▶ Ishga tushirish</button>
+    </div>
+    <div class="inline-cpp-editor" aria-label="C++ kodi"></div>
+    <textarea
+        name="message"
+        class="code-assignment-input inline-cpp-source"
+        aria-hidden="true"
+        tabindex="-1"></textarea>
+    <div class="inline-cpp-input">
+        <label for="cpp-stdin-{{ task.id }}">Kiritish ma’lumoti (stdin)</label>
+        <textarea id="cpp-stdin-{{ task.id }}" class="inline-cpp-stdin" placeholder="Dasturga beriladigan ma’lumot..."></textarea>
+    </div>
+    <pre class="inline-cpp-output" role="status" aria-live="polite">Kod natijasi shu yerda chiqadi.</pre>
+</div>
+<p class="code-paste-notice" role="status" aria-live="polite" hidden>
+    Bu maydonga nusxa ko'chirib joylash o'chirilgan. Kodni qo'lda yozing.
+</p>
+{% else %}
 <textarea
 name="message"
 placeholder="Kodingizni shu yerga yozing..."
@@ -927,6 +954,7 @@ required></textarea>
 <p class="code-paste-notice" role="status" aria-live="polite" hidden>
     Bu maydonga nusxa ko'chirib joylash o'chirilgan. Kodni qo'lda yozing.
 </p>
+{% endif %}
 
 {% elif task.assignment_type == 'text' %}
 
@@ -1161,7 +1189,10 @@ const USER_ROLE = "{{ request.user.userprofile.role }}";
 const LESSON_ID = "{{ lesson.id }}";
 </script>
 
-<script src="{% static 'js/lesson_detail.js' %}?v=20261201-1"></script>
+<script src="{% static 'js/lesson_detail.js' %}?v=20261202-1"></script>
+{% if lesson.course.show_cpp_compiler %}
+<script src="{% static 'js/inline_cpp_compiler.js' %}?v=20261202-1"></script>
+{% endif %}
 {% if enforce_video_watch %}
 <script src="{% static 'js/lesson_video.js' %}?v=20261129-4"></script>
 {% endif %}
