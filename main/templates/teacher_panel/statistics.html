@@ -19,7 +19,7 @@
             </form>
             <form method="post" action="{% url 'teacher_statistics' %}"
                   style="display:inline-flex;margin:0;"
-                  onsubmit="return confirm('Faol akademik mas’uliyatsizlik yozuvlarini tozalaysizmi?');">
+                  onsubmit="return confirm('Faol akademik jazolar va muddati o‘tgan vazifa jazolarini tozalaysizmi?');">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="clear_discipline">
                 <input type="hidden" name="class_name" value="{{ filters.class_name }}">

@@ -75,6 +75,13 @@ def recompute_assignment_deadline_penalty(student, assignment):
             "bajarilmadi."
         )
 
+    if penalty.is_dismissed and not submitted_on_time:
+        return None
+
+    changes = []
+    if penalty.is_dismissed:
+        penalty.is_dismissed = False
+        changes.append("is_dismissed")
     if (
         penalty.penalty_points != 3
         or penalty.reason != reason
@@ -83,12 +90,13 @@ def recompute_assignment_deadline_penalty(student, assignment):
         penalty.penalty_points = 3
         penalty.reason = reason
         penalty.is_active = not submitted_on_time
-        penalty.save(update_fields=[
+        changes.extend([
             "penalty_points",
             "reason",
             "is_active",
-            "updated_at",
         ])
+    if changes:
+        penalty.save(update_fields=[*changes, "updated_at"])
 
     return penalty if penalty.is_active else None
 

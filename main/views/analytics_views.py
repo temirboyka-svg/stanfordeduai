@@ -613,7 +613,10 @@ def _teacher_statistics_context(request):
 def teacher_statistics(request):
     from django.utils import timezone
     from django.urls import reverse
-    from main.models import AcademicDisciplinePenalty
+    from main.models import (
+        AcademicDisciplinePenalty,
+        AssignmentDeadlinePenalty,
+    )
 
     if request.method == 'POST':
         if request.POST.get('action') != 'clear_discipline':
@@ -627,39 +630,67 @@ def teacher_statistics(request):
             penalties = penalties.filter(
                 lesson__course__teacher=request.user,
             )
+        deadline_penalties = AssignmentDeadlinePenalty.objects.filter(
+            is_active=True,
+        )
+        if not request.user.is_superuser:
+            deadline_penalties = deadline_penalties.filter(
+                assignment__lesson__course__teacher=request.user,
+            )
         filters = _teacher_statistics_filter_values(request.POST)
         if filters['class_name']:
             penalties = penalties.filter(
                 user__userprofile__class_name__iexact=filters['class_name'],
+            )
+            deadline_penalties = deadline_penalties.filter(
+                student__userprofile__class_name__iexact=(
+                    filters['class_name']
+                ),
             )
         if filters['course_id']:
             if filters['course_id'].isdigit():
                 penalties = penalties.filter(
                     lesson__course_id=filters['course_id'],
                 )
+                deadline_penalties = deadline_penalties.filter(
+                    assignment__lesson__course_id=filters['course_id'],
+                )
             else:
                 penalties = penalties.none()
+                deadline_penalties = deadline_penalties.none()
         if filters['club_memberships']:
             penalties = penalties.filter(
                 user__userprofile__club_memberships__icontains=(
                     filters['club_memberships']
                 ),
             )
-        cleared_count = penalties.update(
+            deadline_penalties = deadline_penalties.filter(
+                student__userprofile__club_memberships__icontains=(
+                    filters['club_memberships']
+                ),
+            )
+        discipline_cleared_count = penalties.update(
             is_active=False,
             is_dismissed=True,
             updated_at=timezone.now(),
         )
-        if cleared_count:
+        deadline_cleared_count = deadline_penalties.update(
+            is_active=False,
+            is_dismissed=True,
+            updated_at=timezone.now(),
+        )
+        if discipline_cleared_count + deadline_cleared_count:
             messages.success(
                 request,
-                f'{cleared_count} ta akademik mas’uliyatsizlik yozuvi '
+                f'{discipline_cleared_count} ta akademik jazo va '
+                f'{deadline_cleared_count} ta muddati o‘tgan vazifa jazosi '
                 'tozalandi.',
             )
         else:
             messages.info(
                 request,
-                'Tozalash uchun faol akademik mas’uliyatsizlik yozuvi yo‘q.',
+                'Tozalash uchun faol akademik yoki muddati o‘tgan vazifa '
+                'jazosi yo‘q.',
             )
         statistics_url = reverse('teacher_statistics')
         query = urlencode({

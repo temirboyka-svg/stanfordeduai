@@ -861,6 +861,9 @@ class AssignmentDeadlinePenalty(models.Model):
     is_active = models.BooleanField(
         default=True,
     )
+    is_dismissed = models.BooleanField(
+        default=False,
+    )
     detected_at = models.DateTimeField(
         auto_now_add=True,
     )

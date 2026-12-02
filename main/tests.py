@@ -706,6 +706,32 @@ class AcademicDisciplinePenaltyTests(TestCase):
             penalty_points=1,
             reason='Test bajarilmadi.',
         )
+        deadline_assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Muddati o‘tgan vazifa',
+            description='',
+            score=5,
+            target_class_name='10-A',
+            deadline=timezone.now() - timedelta(days=1),
+        )
+        deadline_penalty = recompute_assignment_deadline_penalty(
+            self.student,
+            deadline_assignment,
+        )
+        self.assertIsNotNone(deadline_penalty)
+        other_deadline_assignment = Assignment.objects.create(
+            lesson=other_lesson,
+            title='Boshqa muddatli vazifa',
+            description='',
+            score=5,
+            target_class_name='11-A',
+            deadline=timezone.now() - timedelta(days=1),
+        )
+        other_deadline_penalty = recompute_assignment_deadline_penalty(
+            other_student,
+            other_deadline_assignment,
+        )
+        self.assertIsNotNone(other_deadline_penalty)
         other_penalty = AcademicDisciplinePenalty.objects.create(
             user=other_student,
             lesson=other_lesson,
@@ -776,9 +802,16 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertEqual(clear_response.status_code, 302)
         self.assertIn('course_id=', clear_response.url)
         student_penalty.refresh_from_db()
+        deadline_penalty.refresh_from_db()
         other_penalty.refresh_from_db()
+        other_deadline_penalty.refresh_from_db()
         self.assertFalse(student_penalty.is_active)
+        self.assertTrue(student_penalty.is_dismissed)
+        self.assertFalse(deadline_penalty.is_active)
+        self.assertTrue(deadline_penalty.is_dismissed)
         self.assertTrue(other_penalty.is_active)
+        self.assertTrue(other_deadline_penalty.is_active)
+        self.assertFalse(other_deadline_penalty.is_dismissed)
 
 
 class RankingRewardCampaignTests(TestCase):
@@ -898,6 +931,53 @@ class AssignmentDeadlinePenaltyTests(TestCase):
 
         self.assertIsNotNone(penalty)
         self.assertEqual(penalty.penalty_points, 3)
+
+    def test_dismissed_deadline_penalty_stays_hidden_until_resolved(self):
+        deadline = timezone.now() - timedelta(hours=1)
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Tozalangan muddatli vazifa',
+            description='',
+            score=5,
+            target_class_name='10-A',
+            deadline=deadline,
+        )
+        penalty = recompute_assignment_deadline_penalty(
+            self.student,
+            assignment,
+        )
+        penalty.is_active = False
+        penalty.is_dismissed = True
+        penalty.save()
+
+        self.assertIsNone(
+            recompute_assignment_deadline_penalty(
+                self.student,
+                assignment,
+            )
+        )
+        penalty.refresh_from_db()
+        self.assertFalse(penalty.is_active)
+        self.assertTrue(penalty.is_dismissed)
+
+        submission = AssignmentSubmission.objects.create(
+            assignment=assignment,
+            student=self.student,
+            status='checked',
+            score=5,
+        )
+        AssignmentSubmission.objects.filter(id=submission.id).update(
+            created_at=deadline - timedelta(minutes=1),
+        )
+        self.assertIsNone(
+            recompute_assignment_deadline_penalty(
+                self.student,
+                assignment,
+            )
+        )
+        penalty.refresh_from_db()
+        self.assertFalse(penalty.is_active)
+        self.assertFalse(penalty.is_dismissed)
 
     def test_on_time_submission_removes_deadline_penalty(self):
         assignment = Assignment.objects.create(
