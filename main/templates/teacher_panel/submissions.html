@@ -4,6 +4,60 @@
 
 <h1>📥 Topshirilgan vazifalar</h1>
 
+<form method="get" class="submission-filter-form">
+
+<div class="submission-filter-field">
+<label for="submission-student">Talaba</label>
+<input
+id="submission-student"
+type="text"
+name="student"
+value="{{ student_filter }}"
+placeholder="Talaba ismi">
+</div>
+
+<div class="submission-filter-field">
+<label for="submission-assignment">Vazifa</label>
+<select id="submission-assignment" name="assignment">
+<option value="">Barcha vazifalar</option>
+{% for assignment in assignments %}
+<option value="{{ assignment.id }}" {% if assignment_filter == assignment.id|stringformat:'s' %}selected{% endif %}>
+{{ assignment.title }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="submission-filter-field">
+<label for="submission-status">Status</label>
+<select id="submission-status" name="status">
+<option value="">Barcha statuslar</option>
+{% for value, label in status_choices %}
+<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+{{ label }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="submission-filter-field">
+<label for="submission-score">Ball</label>
+<select id="submission-score" name="score">
+<option value="">Barcha ballar</option>
+{% for ball in "012345" %}
+<option value="{{ ball }}" {% if score_filter == ball %}selected{% endif %}>
+{{ ball }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<button type="submit" class="btn submission-filter-submit">Filtrlash</button>
+<a href="{% url 'teacher_submissions' %}" class="submission-filter-reset">Tozalash</a>
+
+</form>
+
+<div class="submission-table-wrap">
 <table>
 
 <tr>
@@ -60,11 +114,11 @@
 
 </td>
 
-<td>
+<td class="submission-actions">
 
 <a
 href="{% url 'teacher_check_submission' s.id %}"
-class="btn">
+class="btn submission-check-btn">
 
 Tekshirish
 
@@ -93,5 +147,6 @@ onsubmit="return confirm('Topshirilgan vazifani o‘chirmoqchimisiz?')">
 {% endfor %}
 
 </table>
+</div>
 
 {% endblock %}

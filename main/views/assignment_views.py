@@ -5,6 +5,7 @@ from uuid import uuid4
 from .common import *
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -917,14 +918,58 @@ def teacher_assignment_delete(request, id):
 @teacher_or_superuser_required
 def teacher_submissions(request):
 
-    submissions = AssignmentSubmission.objects.filter(
-        assignment__lesson__course__teacher=request.user
-    ).select_related('student', 'assignment')
+    if request.user.is_superuser:
+        submissions = AssignmentSubmission.objects.all()
+    else:
+        submissions = AssignmentSubmission.objects.filter(
+            assignment__lesson__course__teacher=request.user
+        )
+
+    submissions = submissions.select_related(
+        'student',
+        'assignment',
+        'assignment__lesson',
+    )
+
+    student_filter = request.GET.get('student', '').strip()
+    assignment_filter = request.GET.get('assignment', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+    score_filter = request.GET.get('score', '').strip()
+
+    if student_filter:
+        submissions = submissions.filter(
+            Q(student__first_name__icontains=student_filter)
+            | Q(student__last_name__icontains=student_filter)
+            | Q(student__username__icontains=student_filter)
+        )
+    if assignment_filter:
+        submissions = submissions.filter(assignment_id=assignment_filter)
+    if status_filter:
+        submissions = submissions.filter(status=status_filter)
+    if score_filter:
+        submissions = submissions.filter(score=score_filter)
+
+    submissions = submissions.order_by('-created_at')
+
+    if request.user.is_superuser:
+        assignments = Assignment.objects.all()
+    else:
+        assignments = Assignment.objects.filter(
+            lesson__course__teacher=request.user
+        )
 
     return render(
         request,
         'teacher_panel/submissions.html',
-        {'submissions': submissions}
+        {
+            'submissions': submissions,
+            'assignments': assignments.order_by('title').distinct(),
+            'status_choices': AssignmentSubmission.STATUS_CHOICES,
+            'student_filter': student_filter,
+            'assignment_filter': assignment_filter,
+            'status_filter': status_filter,
+            'score_filter': score_filter,
+        }
     )
 
 

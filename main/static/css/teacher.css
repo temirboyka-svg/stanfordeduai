@@ -150,6 +150,93 @@ table th{
     color:white;
 }
 
+.submission-filter-form{
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    margin:18px 0;
+    padding:16px;
+    background:#fff;
+    border:1px solid #dde4ef;
+    border-radius:10px;
+}
+
+.submission-filter-field{
+    display:flex;
+    flex-direction:column;
+    min-width:150px;
+    gap:6px;
+}
+
+.submission-filter-field label{
+    font-size:13px;
+    font-weight:600;
+    color:#40506a;
+}
+
+.submission-filter-field input,
+.submission-filter-field select{
+    height:40px;
+    padding:8px 10px;
+    border:1px solid #ccd6e6;
+    border-radius:7px;
+    background:#fff;
+}
+
+.submission-filter-submit,
+.submission-filter-reset{
+    height:40px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border:0;
+}
+
+.submission-filter-reset{
+    padding:0 12px;
+    color:#40506a;
+    background:#edf1f7;
+    border-radius:8px;
+    text-decoration:none;
+}
+
+.submission-table-wrap{
+    width:100%;
+    overflow-x:auto;
+}
+
+.submission-table-wrap table{
+    min-width:900px;
+}
+
+.submission-actions{
+    min-width:210px;
+    white-space:nowrap;
+}
+
+.submission-actions form{
+    display:inline-flex;
+    margin:0 0 0 8px;
+}
+
+.submission-actions .btn{
+    border:0;
+}
+
+@media (max-width: 900px){
+    .submission-filter-form{
+        flex-wrap:wrap;
+    }
+
+    .submission-filter-field{
+        flex:1 1 180px;
+    }
+
+    .submission-actions{
+        min-width:190px;
+    }
+}
+
 
 /* Teacher_base */
 
