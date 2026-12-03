@@ -70,6 +70,22 @@ Tekshirish
 
 </a>
 
+<form
+method="post"
+action="{% url 'teacher_submission_delete' s.id %}"
+style="display:inline;"
+onsubmit="return confirm('Topshirilgan vazifani o‘chirmoqchimisiz?')">
+
+{% csrf_token %}
+
+<button type="submit" class="btn btn-danger">
+
+🗑 O‘chirish
+
+</button>
+
+</form>
+
 </td>
 
 </tr>

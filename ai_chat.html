@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Yordamchi — O'zbek &amp; English</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 270px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-width: 0;
+    }
+    button, .btn-link {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      text-align: center;
+      display: block;
+    }
+    .btn-secondary:hover { background: #273549; }
+    .sessions {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .session-row { display: flex; align-items: center; gap: 4px; }
+    .session-btn {
+      flex: 1;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      font-weight: 400;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .session-btn.active { background: var(--card); color: #fff; font-weight: 600; }
+    .del-btn { background: transparent; color: var(--muted); padding: 6px 8px; font-size: 12px; }
+    .del-btn:hover { color: #f87171; }
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(17, 24, 39, 0.7);
+    }
+    header .title { font-weight: 700; font-size: 15px; }
+    header .badge { font-size: 12px; color: var(--muted); }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+    .msg-actions { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+    .msg-actions a, .msg-actions button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 20px 0;
+    }
+    .chip {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .chip:hover { color: #fff; border-color: var(--accent); }
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      margin-top: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    #welcome {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+      z-index: 20;
+    }
+    #welcome.hidden { display: none; }
+    #welcome h1 { margin: 0; font-size: 28px; }
+    #welcome p { margin: 0; color: var(--muted); max-width: 480px; line-height: 1.5; }
+    .welcome-actions { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+    @media (max-width: 720px) {
+      aside { width: 190px; padding: 10px; }
+      .msg { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <button type="button" class="btn-primary" id="newChatBtn">+ Yangi suhbat</button>
+    <a class="btn-link btn-secondary" href="https://www.google.com" target="_blank" rel="noopener">Google'ni ochish</a>
+    <div class="sessions" id="sessionsList"></div>
+  </aside>
+
+  <main>
+    <div id="welcome">
+      <h1>AI Yordamchi</h1>
+      <p>O'zbek va ingliz tillarida suhbatlashadi, misollarni yechadi, Wikipedia'dan ma'lumot topadi va yangi bilimlarni eslab qoladi.</p>
+      <div class="welcome-actions">
+        <button type="button" class="btn-primary" id="startBtn">Boshlash</button>
+        <button type="button" class="btn-secondary" id="startGoogleBtn">Boshlash + Google</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="title" id="chatTitle">Suhbat</span>
+      <span class="badge" id="statusBadge">O'zbek / English • Tayyor</span>
+    </header>
+
+    <div id="chat"></div>
+
+    <div class="suggestions" id="suggestions">
+      <button type="button" class="chip" data-q="Salom">Salom</button>
+      <button type="button" class="chip" data-q="O'zbekiston poytaxti nima?">O'zbekiston poytaxti</button>
+      <button type="button" class="chip" data-q="25 * 4 + 10">25 * 4 + 10</button>
+      <button type="button" class="chip" data-q="Python nima?">Python nima?</button>
+      <button type="button" class="chip" data-q="Hazil ayt">Hazil ayt</button>
+    </div>
+
+    <form id="chatForm">
+      <input type="text" id="questionInput" placeholder="Savolingizni yozing (O'zbek / English)..." autocomplete="off" />
+      <button class="btn-primary" type="submit">Yuborish</button>
+    </form>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "smart_uz_en_ai_v2";
+
+    const BLOCKED_EXACT = new Set(["am", "sik", "xuy", "xxx", "sex"]);
+    const BLOCKED_ROOTS = [
+      "jalab", "fohisha", "sikish", "siktir", "qotoq",
+      "dalbayob", "dolboeb", "pidar", "blya", "suka",
+      "fuck", "shit", "bitch", "porn", "nude"
+    ];
+
+    const UZBEK_SUFFIXES = [
+      "larimizning", "larimizga", "larimizda", "larimizdan",
+      "laringiz", "larining", "laridan", "lariga", "larida",
+      "larini", "lardan", "larga", "larda", "larni",
+      "ning", "miz", "ing", "dan", "ga", "da", "ni",
+      "lar", "mi", "chi", "lik"
+    ];
+
+    const STOPWORDS = new Set([
+      "va", "yoki", "bu", "u", "shu", "men", "sen", "siz", "biz",
+      "nima", "kim", "qayer", "qayerda", "qachon", "qanday", "qaysi",
+      "haqida", "uchun", "bilan", "ham", "bo'lsa", "bor", "yo'q",
+      "qilish", "mumkin", "ayt", "tushuntir", "ber", "menga",
+      "the", "is", "are", "who", "what", "where", "when", "how", "about"
+    ]);
+
+    const FOLLOWUP_KEYWORDS = [
+      "batafsil", "batafsilroq", "ko'proq", "koproq", "davom et", "davomi", "yana ayt", "more", "details"
+    ];
+
+    const CYRILLIC_MAP = {
+      "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z",
+      "и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r",
+      "с":"s","т":"t","у":"u","ф":"f","х":"x","ц":"ts","ч":"ch","ш":"sh","щ":"sh",
+      "ъ":"","ы":"i","ь":"","э":"e","ю":"yu","я":"ya","ў":"o'","қ":"q","ғ":"g'","ҳ":"h"
+    };
+
+    function cyrillicToLatin(text) {
+      let out = "";
+      for (const ch of text) {
+        const lower = ch.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(CYRILLIC_MAP, lower)) {
+          out += CYRILLIC_MAP[lower];
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    const CONVERSATIONAL_INTENTS = [
+      {
+        triggers: ["salom", "assalomu alaykum", "assalom", "salam", "salomlar"],
+        uz: [
+          "Va alaykum assalom! Qanday yordam bera olaman?",
+          "Salom! Xush kelibsiz. Bugun qanday savolingiz bor?",
+          "Salom! Tayyorman, istalgan savolingizni yozishingiz mumkin."
+        ],
+        en: ["Hello! How can I help you today?"]
+      },
+      {
+        triggers: ["hello", "hi", "hey", "good morning", "good evening", "good afternoon"],
+        uz: ["Salom! Qanday yordam beray?"],
+        en: [
+          "Hello! Great to see you. What would you like to ask?",
+          "Hi there! How can I assist you today?"
+        ]
+      },
+      {
+        triggers: ["xayrli tong", "xayrli kun", "xayrli kech"],
+        uz: ["Sizga ham xayrli va barakali bo'lsin! Qanday yordam bera olaman?"],
+        en: ["Wishing you a wonderful day! How can I help?"]
+      },
+      {
+        triggers: ["qalaysan", "qalaysiz", "yaxshimisiz", "yaxshimisan", "ishlar qalay", "ahvollar qalay", "nima gap", "nima gaplar", "tuzukmisiz"],
+        uz: [
+          "Rahmat, hammasi a'lo! O'zingiz qalaysiz? Qanday yordam kerak?",
+          "Juda yaxshi, rahmat! Savollaringizga javob berishga tayyorman."
+        ],
+        en: ["I'm doing great, thank you! How can I help?"]
+      },
+      {
+        triggers: ["how are you", "how is it going", "what's up", "whats up"],
+        uz: ["Yaxshiman, rahmat! Sizga qanday yordam beray?"],
+        en: [
+          "I'm doing great, thanks for asking! What are we working on today?",
+          "All good here! Feel free to ask me anything."
+        ]
+      },
+      {
+        triggers: ["ajoyib", "zo'r", "zor", "gap yo'q", "barakalla", "super", "klass", "juda yaxshi", "zur", "ofarin", "malades"],
+        uz: [
+          "Xursandman! Yana qanday savol yoki mavzu bo'yicha yordam beray?",
+          "Rahmat! Yana davom etamizmi?",
+          "Yoqqanidan xursandman! Yana nima haqida gaplashamiz?"
+        ],
+        en: ["Glad to hear that! What would you like to explore next?"]
+      },
+      {
+        triggers: ["awesome", "great", "amazing", "cool", "nice", "wow", "perfect", "brilliant"],
+        uz: ["Ajoyib! Yana qanday savolingiz bor?"],
+        en: [
+          "Awesome! Let me know if you'd like to ask anything else.",
+          "Glad you liked it! What's next?"
+        ]
+      },
+      {
+        triggers: ["yaxshi", "xo'p", "xop", "mayli", "tushundim", "tushunarli", "ok", "okay", "got it"],
+        uz: [
+          "Yaxshi! Yana savolingiz bo'lsa bemalol yozing.",
+          "Tushunarli. Keyingi savolingizni kutaman!"
+        ],
+        en: ["Got it! Feel free to ask your next question whenever you're ready."]
+      },
+      {
+        triggers: ["rahmat", "tashakkur", "kattakon rahmat", "raxmat"],
+        uz: [
+          "Arzimaydi! Har doim yordam berishga tayyorman.",
+          "Sog' bo'ling! Yana savollar bo'lsa bemalol murojaat qiling."
+        ],
+        en: ["You're very welcome!"]
+      },
+      {
+        triggers: ["thanks", "thank you", "thx"],
+        uz: ["Arzimaydi!"],
+        en: ["You're welcome! Happy to help anytime."]
+      },
+      {
+        triggers: ["xayr", "ko'rishguncha", "sog' bo'l", "bye", "goodbye", "see you"],
+        uz: ["Xayr, sog' bo'ling! Yana ko'rishguncha."],
+        en: ["Goodbye! Have a great day ahead."]
+      },
+      {
+        triggers: ["zerikdim", "charchadim", "xafaman", "kayfiyat yo'q", "bored", "tired", "sad"],
+        uz: [
+          "Biroz dam oling yoki qiziqarli biror mavzu haqida gaplashamiz! 'Hazil ayt' deb yozishingiz mumkin.",
+          "Tushunaman. Kichik tanaffus qiling, suv iching — keyin birga qiziqarli narsa o'rganamiz!"
+        ],
+        en: ["Take a short breather! If you want a boost, ask me for a joke or a fun fact."]
+      },
+      {
+        triggers: ["hazil", "latifa", "kulgili", "joke", "funny"],
+        uz: [
+          "Dasturchidan so'rashibdi: 'Nega tunda uxlamaysan?' — 'Xatolar kunduzi ham yetarli, kechasi tinchroq!'",
+          "Kompyuter bilan muzlatgichning farqi nima? Muzlatgich qayta yuklangandan keyin ham ovqatni esdan chiqarmaydi."
+        ],
+        en: [
+          "Why do programmers prefer dark mode? Because light attracts bugs!",
+          "There are 10 types of people in the world: those who understand binary, and those who don't."
+        ]
+      },
+      {
+        triggers: ["motivatsiya", "maslahat", "ilhom", "motivate", "advice"],
+        uz: [
+          "Har kuni atigi 30 daqiqa muntazam mashq qilish bir oyda katta natija beradi. Kichik qadamdan boshlang, to'xtamang!",
+          "Xato qilishdan qo'rqmang — har bir xato keyingi muvaffaqiyatning eng yaxshi darsidir."
+        ],
+        en: ["Consistency beats intensity. Even 20 minutes of focused practice every day compounds fast!"]
+      },
+      {
+        triggers: ["sen kimsan", "kim yaratdi", "nima qila olasan", "who are you", "what can you do"],
+        uz: [
+          "Men brauzerda ishlaydigan AI yordamchiman. O'zbek va ingliz tillarida suhbatlashaman, matematik misollarni yechaman, Wikipedia va Google orqali ma'lumot topaman va yangi bilimlarni eslab qolaman."
+        ],
+        en: [
+          "I am a browser-based AI assistant supporting Uzbek and English chat, math solving, Wikipedia & Google search, multi-chat sessions, and custom learning."
+        ]
+      }
+    ];
+
+    const DEFAULT_KNOWLEDGE = [
+      { question: "o'zbekiston poytaxti toshkent davlat", answer: "O'zbekistonning poytaxti — Toshkent shahri. O'zbekiston Markaziy Osiyoda joylashgan mustaqil davlatdir." },
+      { question: "samarqand buxoro xiva shahar", answer: "Samarqand, Buxoro va Xiva — O'zbekistonning qadimiy va tarixiy Buyuk Ipak yo'li shaharlaridir." },
+      { question: "amir temur sohibqiron tarix", answer: "Amir Temur (1336–1405) — buyuk sarkarda, davlat arbobi va Temuriylar saltanatining asoschisi." },
+      { question: "alisher navoiy shoir adabiyot", answer: "Alisher Navoiy (1441–1501) — buyuk o'zbek shoiri, mutafakkir va o'zbek adabiy tilining asoschisi ('Xamsa' muallifi)." },
+      { question: "python dasturlash tili pythonni o'rganish", answer: "Python — o'qilishi oson, kuchli va ko'p qirrali dasturlash tili. Veb-dasturlash (Django, FastAPI), sun'iy intellekt, Telegram botlar va ma'lumotlar tahlilida keng qo'llaniladi." },
+      { question: "html css javascript veb sayt frontend", answer: "Veb-sayt tuzilishi HTML bilan, dizayni CSS bilan, interaktiv harakatlari esa JavaScript bilan yaratiladi." },
+      { question: "django fastapi flask backend", answer: "Django — keng imkoniyatli Python veb-freymvorki; FastAPI — tezkor API yaratish uchun zamonaviy freymvork; Flask — yengil mikro-freymvork." },
+      { question: "sql ma'lumotlar bazasi database postgresql sqlite", answer: "SQL — ma'lumotlar bazasi (PostgreSQL, MySQL, SQLite) bilan ishlash va ma'lumotlarni saqlash hamda izlash tili." },
+      { question: "git github versiya nazorati", answer: "Git — kod o'zgarishlarini kuzatib boruvchi versiya nazorati tizimi; GitHub esa Git loyihalarini onlayn saqlash va hamkorlik qilish platformasidir." },
+      { question: "sun'iy intellekt artificial intelligence ai", answer: "Sun'iy intellekt (AI) — kompyuter tizimlarining matn tushunish, o'rganish, qaror qabul qilish va muammolarni hal qilish qobiliyatidir." },
+      { question: "chatgpt openai gemini claude llm", answer: "ChatGPT (OpenAI), Gemini (Google) va Claude (Anthropic) — katta til modellari (LLM) asosida ishlaydigan zamonaviy sun'iy intellekt tizimlaridir." },
+      { question: "google qidiruv tizimi internet", answer: "Google — dunyodagi eng yirik qidiruv tizimi va texnologiya kompaniyasi (Android, YouTube, Chrome, Gemini yaratuvchisi)." },
+      { question: "ingliz tili o'rganish english learning", answer: "Ingliz tilini tez o'rganish uchun har kuni 15-20 ta yangi so'zni kontekstda yodlang, qisqa videolar ko'ring va o'rgangan gaplaringizni ovoz chiqarib takrorlang." },
+      { question: "dasturlashni qanday boshlash kerak learn coding", answer: "Dasturlashni boshlash uchun Python tilini tanlash juda qulay: avval o'zgaruvchilar, shartlar (if/else), sikllar (for/while) va funksiyalarni o'rganing, so'ng kichik loyihalar qiling." },
+      { question: "matematika algebra geometriya fan", answer: "Matematika — sonlar, shakllar, o'lchamlar va mantiqiy qonuniyatlarni o'rganadigan aniq fan. Bu yerda menga istalgan misolni yozsangiz hisoblab beraman." },
+      { question: "fizika qonunlari nyuton energiya", answer: "Fizika — tabiatning asosiy qonuniyatlari, harakat, energiya, elektr, yorug'lik va materiya xossalarini o'rganadigan fan." },
+      { question: "quyosh sistemasi sayyoralar yer koinot", answer: "Quyosh sistemasida 8 ta sayyora bor: Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran va Neptun." },
+      { question: "kompyuter protsessor cpu ram xotira", answer: "Kompyuterning asosiy qismlari: protsessor (CPU — hisoblash markazi), tezkor xotira (RAM), doimiy xotira (SSD/HDD) va ona plata." }
+    ];
+
+    function createSessionObject(id) {
+      return { id, title: `Suhbat #${id}`, lastTopic: "", messages: [] };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length) {
+            const cleanSessions = parsed.sessions.map((s, idx) => ({
+              id: typeof s.id === "number" ? s.id : idx + 1,
+              title: typeof s.title === "string" ? s.title : `Suhbat #${idx + 1}`,
+              lastTopic: typeof s.lastTopic === "string" ? s.lastTopic : "",
+              messages: Array.isArray(s.messages) ? s.messages : []
+            }));
+            return {
+              userName: parsed.userName || null,
+              learned: Array.isArray(parsed.learned) ? parsed.learned : [],
+              currentId: parsed.currentId || cleanSessions[0].id,
+              sessions: cleanSessions
+            };
+          }
+        }
+      } catch (_) {}
+      const first = createSessionObject(1);
+      return { userName: null, learned: [], currentId: first.id, sessions: [first] };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function currentSession() {
+      let s = state.sessions.find(item => item.id === state.currentId);
+      if (!s) {
+        s = state.sessions[0] || createSessionObject(1);
+        if (!state.sessions.length) state.sessions.push(s);
+        state.currentId = s.id;
+      }
+      if (!Array.isArray(s.messages)) s.messages = [];
+      return s;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function isEnglishText(text) {
+      const cleaned = cyrillicToLatin(text).toLowerCase().replace(/[!.,?]+/g, " ");
+      const padded = ` ${cleaned} `;
+      const uzMarkers = ["o'", "g'", "sh", "ch", "salom", "nima", "qalay", "rahmat", "yaxshi", "ajoyib"];
+      if (uzMarkers.some(m => padded.includes(m))) return false;
+      const enMarkers = [" hello ", " hi ", " hey ", " how ", " what ", " who ", " thanks ", " thank ", " awesome ", " great ", " why ", " bye ", " joke ", " advice "];
+      return enMarkers.some(m => padded.includes(m));
+    }
+
+    function containsInappropriateLanguage(text) {
+      const padded = ` ${cyrillicToLatin(text).toLowerCase()} `;
+      for (const word of BLOCKED_EXACT) {
+        if (new RegExp(`\\b${escapeRegex(word)}\\b`).test(padded)) return true;
+      }
+      return BLOCKED_ROOTS.some(root => new RegExp(`\\b${escapeRegex(root)}`).test(padded));
+    }
+
+    function normalizeToken(word) {
+      const token = cyrillicToLatin(word).toLowerCase().replace(/[’‘`]/g, "'");
+      for (const suffix of UZBEK_SUFFIXES) {
+        if (token.length > suffix.length + 2 && token.endsWith(suffix)) {
+          return token.slice(0, -suffix.length);
+        }
+      }
+      return token;
+    }
+
+    function tokenize(text) {
+      const latin = cyrillicToLatin(text).toLowerCase();
+      const rawWords = latin.match(/[a-z0-9o'g''-]+/gi) || [];
+      const tokens = rawWords.map(normalizeToken).filter(t => t && !STOPWORDS.has(t));
+      return tokens.length ? tokens : rawWords.map(normalizeToken).filter(Boolean);
+    }
+
+    function evaluateMathExpression(expr) {
+      let pos = 0;
+      const src = expr.replace(/\s+/g, "");
+      function peek() { return src[pos] || ""; }
+      function consume(ch) { if (src[pos] === ch) { pos++; return true; } return false; }
+
+      function parseExpression() {
+        let val = parseTerm();
+        while (peek() === "+" || peek() === "-") {
+          const op = src[pos++];
+          const rhs = parseTerm();
+          val = op === "+" ? val + rhs : val - rhs;
+        }
+        return val;
+      }
+
+      function parseTerm() {
+        let val = parsePower();
+        while (peek() === "*" || peek() === "/" || peek() === "%") {
+          const op = src[pos++];
+          const rhs = parsePower();
+          if (op === "*") val *= rhs;
+          else if (op === "/") {
+            if (rhs === 0) throw new Error("Nolga bo'lish mumkin emas");
+            val /= rhs;
+          } else val %= rhs;
+        }
+        return val;
+      }
+
+      function parsePower() {
+        const base = parseUnary();
+        if (src.slice(pos, pos + 2) === "**") {
+          pos += 2;
+          const exp = parsePower();
+          if (Math.abs(exp) > 1000) throw new Error("Daraja juda katta");
+          return Math.pow(base, exp);
+        }
+        if (consume("^")) {
+          const exp = parsePower();
+          if (Math.abs(exp) > 1000) throw new Error("Daraja juda katta");
+          return Math.pow(base, exp);
+        }
+        return base;
+      }
+
+      function parseUnary() {
+        if (consume("+")) return parseUnary();
+        if (consume("-")) return -parseUnary();
+        return parsePrimary();
+      }
+
+      function parsePrimary() {
+        if (consume("(")) {
+          const v = parseExpression();
+          if (!consume(")")) throw new Error("Qavs yopilmagan");
+          return v;
+        }
+        const numMatch = src.slice(pos).match(/^\d+(?:\.\d+)?/);
+        if (numMatch) {
+          pos += numMatch[0].length;
+          return parseFloat(numMatch[0]);
+        }
+        const idMatch = src.slice(pos).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
+        if (idMatch) {
+          const name = idMatch[0];
+          pos += name.length;
+          if (name === "pi") return Math.PI;
+          if (name === "e") return Math.E;
+          if (consume("(")) {
+            const args = [parseExpression()];
+            while (consume(",")) args.push(parseExpression());
+            if (!consume(")")) throw new Error("Qavs yopilmagan");
+            const funcs = {
+              sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos,
+              tan: Math.tan, log: Math.log, log10: Math.log10,
+              abs: Math.abs, round: Math.round, pow: Math.pow
+            };
+            if (!funcs[name]) throw new Error("Noma'lum funksiya");
+            return funcs[name](...args);
+          }
+        }
+        throw new Error("Noto'g'ri ifoda");
+      }
+
+      const result = parseExpression();
+      if (pos !== src.length || !Number.isFinite(result)) throw new Error("Xato");
+      return result;
+    }
+
+    function formatNumber(n) {
+      return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(8)));
+    }
+
+    function trySolveMath(text) {
+      const lower = cyrillicToLatin(text).toLowerCase().trim();
+      const pctUz = lower.match(/(\d+(?:\.\d+)?)\s*(?:ning|dan)?\s*(\d+(?:\.\d+)?)\s*(?:%|foiz)/);
+      if (pctUz) {
+        return `Natija: ${formatNumber((parseFloat(pctUz[1]) * parseFloat(pctUz[2])) / 100)}`;
+      }
+      const pctEn = lower.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/);
+      if (pctEn) {
+        return `Natija: ${formatNumber((parseFloat(pctEn[1]) * parseFloat(pctEn[2])) / 100)}`;
+      }
+      const cleaned = lower.replace(/×/g, "*").replace(/÷/g, "/").replace(/[?=]+$/, "").trim();
+      if (!/\d/.test(cleaned)) return null;
+      if (!/[+\-*/%^()]|\b(sqrt|sin|cos|tan|log|log10|pow)\b/.test(cleaned)) return null;
+      const candidate = cleaned.replace(/[^0-9a-zA-Z+\-*/%^().,\s]/g, "").trim();
+      if (!candidate) return null;
+      try {
+        return `Natija: ${formatNumber(evaluateMathExpression(candidate))}`;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function matchConversationalIntent(text) {
+      const cleaned = cyrillicToLatin(text).toLowerCase().replace(/[’‘]/g, "'").replace(/[!.,?]+/g, " ").replace(/\s+/g, " ").trim();
+      const words = cleaned.split(" ").filter(Boolean);
+      if (words.length > 6) return null;
+
+      const infoWords = new Set(["nima", "kim", "qayer", "qayerda", "qachon", "haqida", "what", "who", "where", "when"]);
+      const allowedPhrases = ["nima gap", "sen kimsan", "kim yaratdi", "who are you", "what can you do", "whats up"];
+      if (words.some(w => infoWords.has(w)) && !allowedPhrases.some(p => cleaned.includes(p))) {
+        return null;
+      }
+
+      const useEn = isEnglishText(text);
+      for (const intent of CONVERSATIONAL_INTENTS) {
+        for (const trigger of intent.triggers) {
+          if (new RegExp(`(?:^|\\b)${escapeRegex(trigger)}(?:\\b|$)`).test(cleaned)) {
+            const options = useEn && intent.en.length ? intent.en : intent.uz;
+            return pickRandom(options);
+          }
+        }
+      }
+      return null;
+    }
+
+    function handleSpecialIntents(text) {
+      const lower = cyrillicToLatin(text).toLowerCase().trim();
+      if (lower.includes("ismim nima") || lower.includes("kimman") || lower.includes("what is my name")) {
+        return state.userName
+          ? `Sizning ismingiz ${state.userName}.`
+          : "Hali ismingizni bilmayman. 'Mening ismim ...' deb tanishing.";
+      }
+      const nameMatch = lower.match(/(?:mening\s+ismim|ismim|my name is)\s+([a-z0-9o'g''-]+)/i);
+      if (nameMatch) {
+        const candidate = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+        if (!["nima", "kim", "qalay", "what"].includes(candidate.toLowerCase())) {
+          state.userName = candidate;
+          saveState();
+          return `Tanishganimdan xursandman, ${state.userName}!`;
+        }
+      }
+      if (["soat necha", "vaqt necha", "hozir soat", "what time"].some(p => lower.includes(p))) {
+        return `Hozirgi vaqt: ${new Date().toLocaleTimeString()}`;
+      }
+      if (["bugun nechanchi", "qaysi kun", "bugungi sana", "what date", "today's date"].some(p => lower.includes(p))) {
+        return `Bugungi sana: ${new Date().toISOString().slice(0, 10)}`;
+      }
+      return null;
+    }
+
+    function shouldSearchWikipedia(question) {
+      const cleaned = cyrillicToLatin(question).trim();
+      if (cleaned.includes("?")) return true;
+      const markers = ["nima", "kim", "qayer", "qachon", "qanday", "qaysi", "haqida", "tarixi", "poytaxti", "what", "who", "where", "when", "define", "explain"];
+      const lower = cleaned.toLowerCase();
+      if (markers.some(m => new RegExp(`\\b${m}\\b`).test(lower))) return true;
+      return tokenize(cleaned).length >= 2;
+    }
+
+    function extractSearchQuery(question) {
+      return question
+        .replace(/[?!]/g, "")
+        .replace(/\b(nima|kim|qayerda|qachon|qanday|qaysi|haqida|menga|aytib ber|tushuntir|necha|nechanchi|degani|what|who|is|are|about)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim() || question.trim();
+    }
+
+    function searchLocalKnowledge(question) {
+      const allDocs = [...DEFAULT_KNOWLEDGE, ...state.learned];
+      const qTokens = tokenize(question);
+      if (!qTokens.length) return { answer: "", score: 0 };
+
+      const df = {};
+      for (const item of allDocs) {
+        for (const t of new Set(tokenize(item.question))) {
+          df[t] = (df[t] || 0) + 1;
+        }
+      }
+      const idf = {};
+      for (const [t, c] of Object.entries(df)) {
+        idf[t] = Math.log((allDocs.length + 1) / (c + 1)) + 1;
+      }
+
+      let bestScore = 0;
+      let bestAnswer = "";
+      for (const item of allDocs) {
+        const dTokens = tokenize(item.question);
+        if (!dTokens.length) continue;
+        const qW = {}, dW = {};
+        for (const t of qTokens) qW[t] = (qW[t] || 0) + (idf[t] || 1.5);
+        for (const t of dTokens) dW[t] = (dW[t] || 0) + (idf[t] || 1.5);
+        let dot = 0, qNorm = 0, dNorm = 0;
+        for (const [t, v] of Object.entries(qW)) {
+          dot += v * (dW[t] || 0);
+          qNorm += v * v;
+        }
+        for (const v of Object.values(dW)) dNorm += v * v;
+        const denom = Math.sqrt(qNorm) * Math.sqrt(dNorm);
+        const score = denom ? dot / denom : 0;
+        if (score > bestScore) {
+          bestScore = score;
+          bestAnswer = item.answer;
+        }
+      }
+      return { answer: bestAnswer, score: bestScore };
+    }
+
+    function fetchWikipediaJsonp(baseUrl) {
+      return new Promise((resolve) => {
+        const cbName = "__wikiCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); resolve(null); }, 6500);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); resolve(null); };
+        script.src = `${baseUrl}&callback=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    function extractWikiPage(data, lang) {
+      const pages = Object.values((data && data.query && data.query.pages) || {}).sort((a, b) => (a.index || 999) - (b.index || 999));
+      for (const page of pages) {
+        const title = (page.title || "").trim();
+        const extract = (page.extract || "").trim();
+        if (extract && !extract.toLowerCase().includes("may refer to:")) {
+          return { title, extract, source: `${lang}.wikipedia.org` };
+        }
+      }
+      return null;
+    }
+
+    async function fetchWikipedia(query, lang, sentences = 4) {
+      const params = new URLSearchParams({
+        action: "query",
+        format: "json",
+        origin: "*",
+        generator: "search",
+        gsrsearch: query,
+        gsrlimit: "3",
+        prop: "extracts",
+        exintro: "1",
+        explaintext: "1",
+        exsentences: String(sentences)
+      });
+      const url = `https://${lang}.wikipedia.org/w/api.php?${params.toString()}`;
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const hit = extractWikiPage(await res.json(), lang);
+          if (hit) return hit;
+        }
+      } catch (_) {}
+
+      // file:// dan ochilganda CORS cheklovini chetlab o'tish uchun JSONP
+      const jsonpData = await fetchWikipediaJsonp(url);
+      return extractWikiPage(jsonpData, lang);
+    }
+
+    async function searchWikipedia(query, sentences = 4) {
+      return (await fetchWikipedia(query, "uz", sentences)) || (await fetchWikipedia(query, "en", sentences));
+    }
+
+    function recordUserMessage(question) {
+      const session = currentSession();
+      if (!session.messages.length) {
+        const clean = question.trim();
+        session.title = clean.slice(0, 42) + (clean.length > 42 ? "..." : "");
+      }
+      session.messages.push({ role: "user", text: question });
+      saveState();
+    }
+
+    function recordAiMessage(answer, topic = "") {
+      const session = currentSession();
+      session.messages.push({ role: "ai", text: answer });
+      if (topic) session.lastTopic = topic;
+      saveState();
+    }
+
+    async function answerQuestion(question) {
+      if (question.toLowerCase().startsWith("/o'rgat ") || question.toLowerCase().startsWith("/orgat ")) {
+        const body = question.slice(question.indexOf(" ") + 1);
+        if (!body.includes("=>")) return { reply: "Format: /o'rgat savol => javob", found: true };
+        const [q, a] = body.split("=>", 2);
+        if (q.trim() && a.trim()) {
+          state.learned.push({ question: q.trim(), answer: a.trim() });
+          saveState();
+          return { reply: "Rahmat! Yangi bilim xotiraga saqlandi.", found: true };
+        }
+      }
+
+      if (containsInappropriateLanguage(question)) {
+        return {
+          reply: isEnglishText(question)
+            ? "Please keep our conversation respectful."
+            : "Iltimos, odobli va hurmatli tilda muloqot qiling. Uyatsiz so'zlarsiz savol bering.",
+          found: true
+        };
+      }
+
+      const conv = matchConversationalIntent(question);
+      if (conv) return { reply: conv, found: true };
+
+      const mathAns = trySolveMath(question);
+      if (mathAns) return { reply: mathAns, found: true };
+
+      const special = handleSpecialIntents(question);
+      if (special) return { reply: special, found: true };
+
+      const session = currentSession();
+      const lower = cyrillicToLatin(question).toLowerCase().trim();
+      if (FOLLOWUP_KEYWORDS.some(k => lower.includes(k)) && session.lastTopic) {
+        const wikiMore = await searchWikipedia(session.lastTopic, 8);
+        if (wikiMore) {
+          return { reply: `${wikiMore.title} (${wikiMore.source}):\n${wikiMore.extract}`, found: true, topic: wikiMore.title };
+        }
+      }
+
+      const local = searchLocalKnowledge(question);
+      if (local.score >= 0.4) {
+        return { reply: local.answer, found: true, topic: extractSearchQuery(question) };
+      }
+
+      if (shouldSearchWikipedia(question)) {
+        const wiki = await searchWikipedia(extractSearchQuery(question), 4);
+        if (wiki) {
+          return { reply: `${wiki.title} (${wiki.source}):\n${wiki.extract}`, found: true, topic: wiki.title };
+        }
+      }
+
+      if (local.score >= 0.25) return { reply: local.answer, found: true };
+
+      return {
+        reply: "Bu mavzu bo'yicha aniq javob topilmadi. Pastdagi tugma orqali o'rgatishingiz yoki Google'da ko'rishingiz mumkin.",
+        found: false
+      };
+    }
+
+    function render(pendingText = "") {
+      const list = document.getElementById("sessionsList");
+      list.innerHTML = "";
+      for (const s of state.sessions) {
+        const row = document.createElement("div");
+        row.className = "session-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "session-btn" + (s.id === state.currentId ? " active" : "");
+        btn.textContent = s.title;
+        btn.onclick = () => {
+          state.currentId = s.id;
+          saveState();
+          render();
+        };
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.title = "O'chirish";
+        del.onclick = () => {
+          state.sessions = state.sessions.filter(item => item.id !== s.id);
+          if (!state.sessions.length) state.sessions.push(createSessionObject(1));
+          if (state.currentId === s.id) state.currentId = state.sessions[0].id;
+          saveState();
+          render();
+        };
+
+        row.appendChild(btn);
+        row.appendChild(del);
+        list.appendChild(row);
+      }
+
+      const session = currentSession();
+      document.getElementById("chatTitle").textContent = session.title;
+      const chat = document.getElementById("chat");
+      chat.innerHTML = "";
+      let lastUserText = "";
+
+      for (const m of session.messages) {
+        if (m.role === "user") lastUserText = m.text;
+        const bubble = document.createElement("div");
+        bubble.className = "msg " + m.role;
+
+        const textSpan = document.createElement("div");
+        textSpan.textContent = m.text;
+        bubble.appendChild(textSpan);
+
+        if (m.role === "ai" && lastUserText) {
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+
+          const gLink = document.createElement("a");
+          gLink.href = `https://www.google.com/search?q=${encodeURIComponent(lastUserText)}`;
+          gLink.target = "_blank";
+          gLink.rel = "noopener";
+          gLink.textContent = "Google'da ko'rish ↗";
+          actions.appendChild(gLink);
+
+          const questionForTeach = lastUserText;
+          const teachBtn = document.createElement("button");
+          teachBtn.type = "button";
+          teachBtn.textContent = "Javobni o'rgatish";
+          teachBtn.onclick = () => {
+            const custom = prompt(`"${questionForTeach}" savoli uchun to'g'ri javobni yozing:`);
+            if (custom && custom.trim()) {
+              state.learned.push({ question: questionForTeach, answer: custom.trim() });
+              saveState();
+              alert("Saqlandi! Endi AI buni eslab qoldi.");
+            }
+          };
+          actions.appendChild(teachBtn);
+          bubble.appendChild(actions);
+        }
+
+        chat.appendChild(bubble);
+      }
+
+      if (pendingText) {
+        const loadingBubble = document.createElement("div");
+        loadingBubble.className = "msg ai";
+        loadingBubble.textContent = pendingText;
+        chat.appendChild(loadingBubble);
+      }
+
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function submitQuestion(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return;
+
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = "Javob tayyorlanmoqda...";
+      recordUserMessage(cleaned);
+      render("AI yozmoqda...");
+
+      try {
+        const res = await answerQuestion(cleaned);
+        recordAiMessage(res.reply, res.topic || "");
+      } catch (err) {
+        recordAiMessage("Xatolik yuz berdi: " + (err && err.message ? err.message : "Noma'lum xato"));
+      } finally {
+        badge.textContent = "O'zbek / English • Tayyor";
+        render();
+      }
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      document.getElementById("welcome").classList.add("hidden");
+      document.getElementById("questionInput").focus();
+    };
+
+    document.getElementById("startGoogleBtn").onclick = () => {
+      document.getElementById("welcome").classList.add("hidden");
+      window.open("https://www.google.com", "_blank", "noopener");
+      document.getElementById("questionInput").focus();
+    };
+
+    document.getElementById("newChatBtn").onclick = () => {
+      const nextId = state.sessions.reduce((max, s) => Math.max(max, s.id), 0) + 1;
+      const next = createSessionObject(nextId);
+      state.sessions.push(next);
+      state.currentId = nextId;
+      saveState();
+      render();
+    };
+
+    document.getElementById("suggestions").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.getElementById("welcome").classList.add("hidden");
+      submitQuestion(chip.getAttribute("data-q") || "");
+    });
+
+    document.getElementById("chatForm").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("questionInput");
+      const text = input.value;
+      input.value = "";
+      submitQuestion(text);
+    };
+
+    render();
+  </script>
+</body>
+</html>
+```

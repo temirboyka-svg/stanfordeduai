@@ -953,6 +953,23 @@ def teacher_check_submission(request, id):
     )
 
 
+@teacher_or_superuser_required
+@require_POST
+def teacher_submission_delete(request, id):
+
+    submission = get_object_or_404(AssignmentSubmission, id=id)
+    if not owns_course_or_superuser(
+        request.user,
+        submission.assignment.lesson.course
+    ):
+        return redirect('/')
+
+    submission.delete()
+    messages.success(request, "Topshiriq o‘chirildi.")
+
+    return redirect('teacher_submissions')
+
+
 # MATERIAL
 
 @superuser_required

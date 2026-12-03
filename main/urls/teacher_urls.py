@@ -34,6 +34,7 @@ from main.views.assignment_views import (
     teacher_assignment_delete,
     teacher_submissions,
     teacher_check_submission,
+    teacher_submission_delete,
     teacher_materials,
     teacher_material_add,
     teacher_material_edit,
@@ -68,6 +69,7 @@ urlpatterns = [
     # Submissions
     path('teacher-dashboard/submissions/', teacher_submissions, name='teacher_submissions'),
     path('teacher-dashboard/submission/<int:id>/', teacher_check_submission, name='teacher_check_submission'),
+    path('teacher-dashboard/submission/<int:id>/delete/', teacher_submission_delete, name='teacher_submission_delete'),
 
     # Materials
     path('teacher-dashboard/materials/<int:lesson_id>/', teacher_materials, name='teacher_materials'),
