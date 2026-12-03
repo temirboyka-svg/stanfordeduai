@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kutubxona | Stanford EduAI</title>
+    <link rel="stylesheet" href="{% static 'css/library.css' %}">
+</head>
+<body>
+    <header class="library-nav">
+        <a class="brand" href="/">Stanford EduAI</a>
+        <nav>
+            <a href="/">Bosh sahifa</a>
+            <a href="{% url 'courses' %}">Kurslar</a>
+            <a class="active" href="{% url 'library' %}">Kutubxona</a>
+        </nav>
+    </header>
+
+    <main class="library-page">
+        <section class="library-hero">
+            <span class="eyebrow">Raqamli bilimlar olami</span>
+            <h1>Elektron kutubxona</h1>
+            <p>O‘qish uchun kitob tanlang va uni brauzerda oching.</p>
+        </section>
+
+        {% if books %}
+            <section class="book-grid" aria-label="Elektron kitoblar">
+                {% for book in books %}
+                    <article class="book-card">
+                        <a class="book-cover" href="{% url 'ebook_detail' book.id %}">
+                            {% if book.cover %}
+                                <img src="{{ book.cover.url }}" alt="{{ book.title }} kitob muqovasi">
+                            {% else %}
+                                <span class="cover-placeholder" aria-hidden="true">PDF</span>
+                            {% endif %}
+                        </a>
+                        <div class="book-card-content">
+                            <span class="book-format">ELEKTRON KITOB</span>
+                            <h2><a href="{% url 'ebook_detail' book.id %}">{{ book.title }}</a></h2>
+                            {% if book.author %}<p class="book-author">{{ book.author }}</p>{% endif %}
+                            {% if book.description %}<p class="book-description">{{ book.description|truncatewords:24 }}</p>{% endif %}
+                            <a class="primary-button" href="{% url 'ebook_detail' book.id %}">Kitobni o‘qish</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="empty-state">
+                <span class="cover-placeholder" aria-hidden="true">PDF</span>
+                <h2>Hozircha kitoblar yo‘q</h2>
+                <p>Yangi elektron kitoblar qo‘shilganda shu sahifada ko‘rinadi.</p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

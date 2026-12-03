@@ -7,6 +7,7 @@ from django.utils import timezone
 from unittest.mock import Mock, patch
 import io
 import json
+import os
 import tempfile
 import zipfile
 from datetime import timedelta
@@ -27,6 +28,7 @@ from main.models import (
     UserProfile,
     RankingRewardCampaign,
     Certificate,
+    EBook,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -52,6 +54,123 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from quiz.models import Quiz, QuizAttempt
+from main.forms import EBookForm
+
+
+class EBookLibraryTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username="library_teacher",
+            password="password",
+        )
+        self.teacher_profile, _ = UserProfile.objects.get_or_create(
+            user=self.teacher,
+        )
+        self.teacher_profile.role = "teacher"
+        self.teacher_profile.save()
+
+    def test_public_library_only_lists_published_books(self):
+        EBook.objects.create(
+            title="Ochiq kitob",
+            file="ebooks/open.pdf",
+            is_published=True,
+        )
+        EBook.objects.create(
+            title="Yopiq kitob",
+            file="ebooks/private.pdf",
+            is_published=False,
+        )
+
+        response = self.client.get(reverse("library"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Ochiq kitob")
+        self.assertNotContains(response, "Yopiq kitob")
+
+    def test_book_form_rejects_non_pdf_content(self):
+        upload = SimpleUploadedFile(
+            "not-a-book.pdf",
+            b"not a PDF",
+            content_type="application/pdf",
+        )
+
+        form = EBookForm(
+            data={
+                "title": "Noto‘g‘ri fayl",
+                "author": "",
+                "description": "",
+                "is_published": "on",
+            },
+            files={"file": upload},
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("file", form.errors)
+
+    def test_teacher_only_sees_and_edits_own_books(self):
+        owned_book = EBook.objects.create(
+            title="O‘zimning kitobim",
+            file="ebooks/owned.pdf",
+            created_by=self.teacher,
+        )
+        other_book = EBook.objects.create(
+            title="Boshqa o‘qituvchi kitobi",
+            file="ebooks/other.pdf",
+            created_by=User.objects.create_user(
+                username="other_library_teacher",
+            ),
+        )
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(reverse("teacher_ebooks"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "O‘zimning kitobim")
+        self.assertNotContains(response, "Boshqa o‘qituvchi kitobi")
+        self.assertEqual(
+            self.client.get(
+                reverse("teacher_ebook_edit", args=[other_book.id]),
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("teacher_ebook_edit", args=[owned_book.id]),
+            ).status_code,
+            200,
+        )
+
+    def test_unpublished_book_cannot_be_opened(self):
+        book = EBook.objects.create(
+            title="Qoralama",
+            file="ebooks/draft.pdf",
+            is_published=False,
+        )
+
+        response = self.client.get(
+            reverse("ebook_detail", args=[book.id]),
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        with tempfile.TemporaryDirectory() as media_root:
+            ebook_directory = os.path.join(media_root, "ebooks")
+            os.makedirs(ebook_directory)
+            with open(
+                os.path.join(ebook_directory, "draft.pdf"),
+                "wb",
+            ) as pdf_file:
+                pdf_file.write(b"%PDF-1.4\n")
+
+            with override_settings(MEDIA_ROOT=media_root):
+                media_response = self.client.get(
+                    reverse(
+                        "serve_media",
+                        kwargs={"path": "ebooks/draft.pdf"},
+                    ),
+                )
+
+        self.assertEqual(media_response.status_code, 404)
 
 
 class AssignmentEditorTests(TestCase):

@@ -1,0 +1,61 @@
+{% extends base_template %}
+
+{% block content %}
+<section class="content-section">
+    <div class="section-header">
+        <div>
+            <h1>Elektron kutubxona</h1>
+            <p>Kitoblarni qo‘shing, tahrirlang va nashr holatini boshqaring.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url add_url %}">+ Kitob qo‘shish</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kitob</th>
+                    {% if request.user.is_superuser %}<th>Yuklagan</th>{% endif %}
+                    <th>Holati</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                    <tr>
+                        <td>
+                            <strong>{{ book.title }}</strong>
+                            {% if book.author %}<br><small>{{ book.author }}</small>{% endif %}
+                        </td>
+                        {% if request.user.is_superuser %}
+                            <td>{{ book.created_by|default:"—" }}</td>
+                        {% endif %}
+                        <td>
+                            {% if book.is_published %}
+                                <span class="badge badge-success">Nashr qilingan</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Qoralama</span>
+                            {% endif %}
+                        </td>
+                        <td class="book-actions">
+                            <a class="btn btn-sm btn-outline-primary" href="{% url edit_url book.id %}">Tahrirlash</a>
+                            <form method="post" action="{% url delete_url book.id %}" onsubmit="return confirm('Ushbu kitobni o‘chirmoqchimisiz?');">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">O‘chirish</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Hozircha kitob qo‘shilmagan.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

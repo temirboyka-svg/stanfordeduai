@@ -46,6 +46,12 @@ from main.views.analytics_views import (
     teacher_statistics,
     teacher_statistics_export,
 )
+from main.views.library_views import (
+    teacher_ebooks,
+    teacher_ebook_add,
+    teacher_ebook_edit,
+    teacher_ebook_delete,
+)
 
 urlpatterns = [
     path('teacher-dashboard/', teacher_dashboard, name='teacher_dashboard'),
@@ -96,6 +102,10 @@ urlpatterns = [
         teacher_remove_student_from_course,
         name='teacher_remove_student_from_course',
     ),
+    path('teacher-dashboard/library/', teacher_ebooks, name='teacher_ebooks'),
+    path('teacher-dashboard/library/add/', teacher_ebook_add, name='teacher_ebook_add'),
+    path('teacher-dashboard/library/<int:book_id>/edit/', teacher_ebook_edit, name='teacher_ebook_edit'),
+    path('teacher-dashboard/library/<int:book_id>/delete/', teacher_ebook_delete, name='teacher_ebook_delete'),
     path(
         'teacher-dashboard/statistics/export/',
         teacher_statistics_export,

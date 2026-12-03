@@ -1,0 +1,83 @@
+:root {
+    color-scheme: light;
+    --ink: #172033;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --pale: #eff6ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f8fafc;
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.library-nav {
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    padding: 18px max(24px, calc((100% - 1180px) / 2));
+}
+
+.library-nav a { color: var(--muted); text-decoration: none; }
+.library-nav .brand { color: var(--ink); font-size: 19px; font-weight: 750; }
+.library-nav nav { display: flex; gap: 28px; }
+.library-nav nav .active { color: var(--blue); font-weight: 650; }
+
+.library-page, .reader-page { margin: 0 auto; max-width: 1180px; padding: 48px 24px 72px; }
+.library-hero {
+    background: linear-gradient(120deg, #eff6ff, #f8fafc 74%);
+    border: 1px solid #dbeafe;
+    border-radius: 20px;
+    margin-bottom: 32px;
+    padding: 40px;
+}
+.eyebrow, .book-format { color: var(--blue); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.library-hero h1 { font-size: clamp(32px, 5vw, 48px); margin: 12px 0; }
+.library-hero p, .book-author, .book-description, .reader-heading p, .reader-description { color: var(--muted); }
+
+.book-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.book-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.book-cover { align-items: center; background: var(--pale); display: flex; height: 190px; justify-content: center; overflow: hidden; }
+.book-cover img { height: 100%; object-fit: cover; width: 100%; }
+.cover-placeholder { align-items: center; background: #dbeafe; border-radius: 12px; color: var(--blue); display: flex; font-size: 26px; font-weight: 800; height: 130px; justify-content: center; width: 100px; }
+.book-card-content { padding: 20px; }
+.book-card h2 { font-size: 19px; line-height: 1.35; margin: 9px 0; }
+.book-card h2 a { color: var(--ink); text-decoration: none; }
+.book-author { margin: 0 0 10px; }
+.book-description { line-height: 1.55; min-height: 48px; }
+.primary-button { background: var(--blue); border: 0; border-radius: 9px; color: white; display: inline-block; font-weight: 650; padding: 11px 16px; text-decoration: none; }
+.empty-state { align-items: center; background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; display: flex; flex-direction: column; padding: 44px 20px; text-align: center; }
+.empty-state h2 { margin-bottom: 4px; }
+.empty-state p { color: var(--muted); }
+
+.back-link { color: var(--blue); display: inline-block; margin-bottom: 22px; text-decoration: none; }
+.reader-heading { align-items: center; display: flex; gap: 24px; justify-content: space-between; }
+.reader-heading h1 { margin: 8px 0; }
+.reader-description { line-height: 1.6; }
+.pdf-reader { background: #e2e8f0; border: 1px solid var(--line); border-radius: 12px; height: min(78vh, 900px); margin-top: 20px; width: 100%; }
+
+.content-section { margin: 0 auto; max-width: 1100px; padding: 28px; }
+.section-header { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-bottom: 24px; }
+.section-header h1 { margin: 0 0 6px; }
+.section-header p { color: var(--muted); margin: 0; }
+.book-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.book-actions form { display: inline; }
+.ebook-form { background: #fff; border: 1px solid var(--line); border-radius: 12px; max-width: 760px; padding: 24px; }
+.ebook-form .form-group { margin-bottom: 18px; }
+.ebook-form label { display: block; font-weight: 650; margin-bottom: 7px; }
+.ebook-form .form-control { max-width: 100%; width: 100%; }
+
+@media (max-width: 640px) {
+    .library-nav { align-items: flex-start; flex-direction: column; gap: 14px; padding: 16px 20px; }
+    .library-nav nav { gap: 18px; }
+    .library-hero { padding: 28px 22px; }
+    .reader-heading { align-items: flex-start; flex-direction: column; }
+    .content-section { padding: 20px 14px; }
+}

@@ -145,4 +145,16 @@ def serve_media(request, path):
     if not file_path.is_relative_to(media_root) or not file_path.is_file():
         raise Http404("File not found")
 
+    normalized_path = file_path.relative_to(media_root).as_posix()
+    if normalized_path.casefold().startswith('ebooks/'):
+        if not EBook.objects.filter(
+            file=normalized_path,
+            is_published=True,
+        ).exists():
+            raise Http404("File not found")
+        return FileResponse(
+            open(file_path, 'rb'),
+            content_type='application/pdf',
+        )
+
     return FileResponse(open(file_path, 'rb'))

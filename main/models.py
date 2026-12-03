@@ -473,6 +473,34 @@ class LessonMaterial(models.Model):
         return self.title
 
 
+class EBook(models.Model):
+    title = models.CharField(max_length=200)
+    author = models.CharField(max_length=150, blank=True)
+    description = models.TextField(blank=True)
+    file = models.FileField(upload_to='ebooks/')
+    cover = models.ImageField(
+        upload_to='ebook_covers/',
+        blank=True,
+        null=True,
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='uploaded_ebooks',
+    )
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['title', 'id']
+
+    def __str__(self):
+        return self.title
+
+
 class Assignment(models.Model):
 
     ASSIGNMENT_TYPES = (

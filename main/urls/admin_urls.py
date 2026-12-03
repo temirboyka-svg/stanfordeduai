@@ -26,6 +26,12 @@ from main.views.analytics_views import (
     ai_statistics, course_ratings, lesson_ratings, mentor_ratings, results_list,
 )
 from main.views.auth_views import profile_edit, change_password
+from main.views.library_views import (
+    admin_ebooks,
+    admin_ebook_add,
+    admin_ebook_edit,
+    admin_ebook_delete,
+)
 
 urlpatterns = [
     path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
@@ -76,6 +82,12 @@ urlpatterns = [
     path('admin-dashboard/materials/add/<int:lesson_id>/', material_add, name='material_add_lesson'),
     path('admin-dashboard/materials/edit/<int:material_id>/', material_edit, name='material_edit'),
     path('admin-dashboard/materials/delete/<int:material_id>/', material_delete, name='material_delete'),
+
+    # E-book library
+    path('admin-dashboard/library/ebooks/', admin_ebooks, name='admin_ebooks'),
+    path('admin-dashboard/library/ebooks/add/', admin_ebook_add, name='admin_ebook_add'),
+    path('admin-dashboard/library/ebooks/<int:book_id>/edit/', admin_ebook_edit, name='admin_ebook_edit'),
+    path('admin-dashboard/library/ebooks/<int:book_id>/delete/', admin_ebook_delete, name='admin_ebook_delete'),
 
     # Questions & Results
     path('admin-dashboard/questions/', questions_list, name='questions_list'),
