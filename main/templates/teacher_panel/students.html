@@ -27,6 +27,15 @@
             {% endfor %}
         </select>
     </div>
+    <div>
+        <label for="student-club-filter">To‘garak</label>
+        <input
+            id="student-club-filter"
+            type="text"
+            name="club_memberships"
+            value="{{ filters.club_memberships }}"
+            placeholder="Masalan, Robototexnika">
+    </div>
     <button type="submit">Filtrlash</button>
     <a href="{% url 'teacher_students' %}">Tozalash</a>
 </form>
@@ -37,6 +46,7 @@
         <th>Ism</th>
         <th>Sinf</th>
         <th>Kurs</th>
+        <th>To‘garak</th>
         <th>Username</th>
         <th>Email</th>
     </tr>
@@ -66,6 +76,12 @@
 
         <td>
 
+            {{ enrollment.student.userprofile.club_memberships|default:"—" }}
+
+        </td>
+
+        <td>
+
             {{ enrollment.student.username }}
 
         </td>
@@ -80,7 +96,7 @@
 
     {% empty %}
     <tr>
-        <td colspan="5" class="text-center">Talabalar topilmadi.</td>
+        <td colspan="6" class="text-center">Talabalar topilmadi.</td>
     </tr>
     {% endfor %}
 

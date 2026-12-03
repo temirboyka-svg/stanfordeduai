@@ -2014,7 +2014,8 @@ body{
     font-weight:700;
 }
 
-.teacher-student-filters select{
+.teacher-student-filters select,
+.teacher-student-filters input{
     min-height:40px;
     padding:8px 10px;
     border:1px solid #d5deeb;

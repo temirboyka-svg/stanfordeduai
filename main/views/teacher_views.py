@@ -315,6 +315,7 @@ def teacher_students(request):
     filters = {
         'class_name': request.GET.get('class_name', '').strip(),
         'course_id': request.GET.get('course_id', '').strip(),
+        'club_memberships': request.GET.get('club_memberships', '').strip(),
     }
 
     if filters['class_name']:
@@ -328,6 +329,10 @@ def teacher_students(request):
             )
         else:
             enrollments = enrollments.none()
+    if filters['club_memberships']:
+        enrollments = enrollments.filter(
+            student__userprofile__club_memberships__icontains=filters['club_memberships']
+        )
 
     teacher_enrollments = CourseEnrollment.objects.filter(
         course__teacher=request.user,
