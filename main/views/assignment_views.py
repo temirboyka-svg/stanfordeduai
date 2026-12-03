@@ -5,6 +5,7 @@ from uuid import uuid4
 from .common import *
 from django.contrib import messages
 from django.core.files.storage import default_storage
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
@@ -45,6 +46,7 @@ from main.services.assignment_editor import (
     sanitize_assignment_html,
     split_assignment_editor_content,
 )
+from main.services.assignment_service import adjusted_assignment_score
 
 
 logger = logging.getLogger(__name__)
@@ -311,14 +313,6 @@ def add_assignment_submission(request, assignment_id):
     if blocked_response:
         return blocked_response
 
-    existing_submission = AssignmentSubmission.objects.filter(
-        assignment=assignment,
-        student=request.user
-    ).exists()
-
-    if existing_submission:
-        return redirect('lesson_detail', lesson_id=assignment.lesson.id)
-
     if request.method == "POST":
         message = (request.POST.get("message") or "").strip()
         attachment = request.FILES.get("attachment")
@@ -326,12 +320,30 @@ def add_assignment_submission(request, assignment_id):
             messages.error(request, "Javob matnini yoki faylni yuboring.")
             return redirect('lesson_detail', lesson_id=assignment.lesson.id)
 
-        submission = AssignmentService.submit_assignment(
-            assignment=assignment,
-            student=request.user,
-            message=message,
-            attachment=attachment,
-        )
+        with transaction.atomic():
+            locked_assignment = get_object_or_404(
+                Assignment.objects.select_for_update(),
+                id=assignment.id,
+            )
+            attempt_count = AssignmentSubmission.objects.filter(
+                assignment=locked_assignment,
+                student=request.user,
+            ).count()
+            if attempt_count >= 3:
+                messages.error(
+                    request,
+                    "Bu masala uchun 3 ta urinishdan foydalanib bo‘ldingiz.",
+                )
+                return redirect('lesson_detail', lesson_id=assignment.lesson.id)
+
+            submission = AssignmentService.submit_assignment(
+                assignment=locked_assignment,
+                student=request.user,
+                message=message,
+                attachment=attachment,
+                attempt_number=attempt_count + 1,
+            )
+
         recompute_assignment_deadline_penalty(
             request.user,
             assignment,
@@ -360,13 +372,18 @@ def add_assignment_submission(request, assignment_id):
             )
         else:
             submission.ai_score = result["score"]
-            submission.score = result["score"]
+            submission.unadjusted_score = result["score"]
+            submission.score = adjusted_assignment_score(
+                result["score"],
+                submission.attempt_number,
+            )
             submission.ai_feedback = result["feedback"]
             submission.ai_resources = result["resources"]
             submission.ai_graded_at = timezone.now()
             submission.status = "checked"
             submission.save(update_fields=[
                 "ai_score",
+                "unadjusted_score",
                 "score",
                 "ai_feedback",
                 "ai_resources",
@@ -399,12 +416,23 @@ def add_assignment_reply(request, submission_id):
             submission=submission,
             mentor=request.user,
             message=request.POST.get('message', ''),
-            score=score
+            score=adjusted_assignment_score(
+                score,
+                submission.attempt_number,
+            )
         )
 
-        submission.score = score
+        submission.unadjusted_score = score
+        submission.score = adjusted_assignment_score(
+            score,
+            submission.attempt_number,
+        )
         submission.status = 'checked'
-        submission.save()
+        submission.save(update_fields=[
+            'unadjusted_score',
+            'score',
+            'status',
+        ])
 
         profile, _ = UserProfile.objects.get_or_create(user=submission.student)
         if profile.telegram_chat_id:
@@ -687,22 +715,31 @@ def mentor_assignment(request, id):
 
         message = request.POST.get('message', '')
 
-        submission.score = score
+        adjusted_score = adjusted_assignment_score(
+            score,
+            submission.attempt_number,
+        )
+        submission.unadjusted_score = score
+        submission.score = adjusted_score
         submission.status = 'checked'
-        submission.save()
+        submission.save(update_fields=[
+            'unadjusted_score',
+            'score',
+            'status',
+        ])
 
         AssignmentReply.objects.create(
             submission=submission,
             mentor=request.user,
             message=message,
-            score=score
+            score=adjusted_score
         )
 
         profile = UserProfile.objects.filter(user=submission.student).first()
         if profile and profile.telegram_chat_id:
             send_telegram_message_to_user(
                 profile.telegram_chat_id,
-                f"✅ Vazifangiz tekshirildi!\n⭐ Ball: {score}"
+                f"✅ Vazifangiz tekshirildi!\n⭐ Ball: {adjusted_score}"
             )
 
         return redirect('mentor_assignments')
@@ -985,9 +1022,17 @@ def teacher_check_submission(request, id):
         if score is None:
             messages.error(request, "Ball 0 dan 5 gacha bo‘lishi kerak.")
             return redirect('teacher_check_submission', submission.id)
-        submission.score = score
+        submission.unadjusted_score = score
+        submission.score = adjusted_assignment_score(
+            score,
+            submission.attempt_number,
+        )
         submission.status = 'checked'
-        submission.save()
+        submission.save(update_fields=[
+            'unadjusted_score',
+            'score',
+            'status',
+        ])
 
         return redirect('teacher_submissions')
 

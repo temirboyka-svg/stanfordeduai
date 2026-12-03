@@ -17,7 +17,7 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261202-3">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261203-1">
 <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
 {% if lesson.course.show_cpp_compiler or lesson.course.show_compiler %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
@@ -612,13 +612,11 @@ setCurrentAssignment('{{ task.id }}')">
 
 </span>
 
-{% for s in submissions %}
-
-{% if s.assignment.id == task.id %}
+{% if task.latest_submission %}
 
 <span class="assignment-status">
 
-{% if s.status == 'checked' %}
+{% if task.latest_submission.status == 'checked' %}
 
 ✅
 
@@ -627,12 +625,11 @@ setCurrentAssignment('{{ task.id }}')">
 🟡
 
 {% endif %}
+{{ task.submission_count }}/3
 
 </span>
 
 {% endif %}
-
-{% endfor %}
 
 </button>
 
@@ -815,6 +812,9 @@ class="lab-btn compiler-launch-link">
 
 <div class="bubble">
 
+   <strong>Urinish {{ s.attempt_number }}/3</strong>
+   <br><br>
+
    <b>
     {{ s.student.username }}
 </b>
@@ -880,6 +880,13 @@ class="lab-btn compiler-launch-link">
 
     {{ s.get_status_display }}
 
+    {% if s.attempt_penalty_percent %}
+    <p>
+        {{ s.attempt_number }}-urinish uchun {{ s.attempt_penalty_percent }}% chegirma qo‘llandi.
+        Yakuniy ball: {{ s.score }}/5.
+    </p>
+    {% endif %}
+
     {% if s.student_id == request.user.id %}
         {% if s.ai_graded_at %}
         <section class="ai-assignment-feedback" aria-live="polite">
@@ -917,7 +924,7 @@ class="lab-btn compiler-launch-link">
 
 </div>
 
-{% if task.id not in submitted_assignments %}
+{% if task.submission_count < 3 %}
 
 <form method="post"
       enctype="multipart/form-data"
@@ -925,6 +932,16 @@ class="lab-btn compiler-launch-link">
       action="{% url 'add_assignment_submission' task.id %}">
 
 {% csrf_token %}
+
+<p class="assignment-attempt-notice">
+    {% if task.next_attempt_number == 1 %}
+        1-urinish: to‘liq ball.
+    {% elif task.next_attempt_number == 2 %}
+        2-urinish: natijadan 20% chegiriladi.
+    {% else %}
+        3-urinish: natijadan 40% chegiriladi. Bu oxirgi imkoniyat.
+    {% endif %}
+</p>
 
 <p>
     Yuborilgan javob AI tomonidan tekshirilishi uchun OpenRouter xizmatiga uzatiladi.
@@ -1001,16 +1018,18 @@ AI rasm va matn/kod fayllarini tekshiradi; boshqa formatlarni o‘qituvchi ko‘
 
 <br><br>
 
-<button type="submit">
-📤 Yuborish
+<button
+    type="submit"
+    class="assignment-submit-button attempt-{{ task.next_attempt_number }}">
+📤 {{ task.next_attempt_number }}-urinishni yuborish
 </button>
 
 </form>
 
 {% else %}
 
-<div class="already-submitted">
-✅ Siz bu vazifani topshirgansiz
+<div class="already-submitted assignment-attempt-limit">
+✅ 3 ta urinishdan foydalanildi. Bu masala uchun boshqa javob yubora olmaysiz.
 </div>
 
 {% endif %}

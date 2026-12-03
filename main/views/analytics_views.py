@@ -447,7 +447,9 @@ def student_dashboard(request):
 
     submitted_assignments = AssignmentSubmission.objects.filter(
         student=request.user
-    ).count()
+    ).values(
+        'assignment_id'
+    ).distinct().count()
 
     certificates_count = Certificate.objects.filter(
         user=request.user

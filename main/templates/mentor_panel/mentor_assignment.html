@@ -71,6 +71,12 @@ class="btn btn-info">
 {% if submission.ai_graded_at %}
 <div class="alert alert-info">
     <h3>AI baholashi: {{ submission.ai_score }}/5</h3>
+    <p>
+        Urinish {{ submission.attempt_number }}/3
+        {% if submission.attempt_penalty_percent %}
+            — {{ submission.attempt_penalty_percent }}% chegirma, yakuniy ball {{ submission.score }}/5
+        {% endif %}
+    </p>
     <p>{{ submission.ai_feedback|linebreaksbr }}</p>
     {% if submission.ai_resources %}
     <h4>Tavsiya etilgan manbalar</h4>
@@ -105,8 +111,12 @@ type="number"
 name="score"
 min="0"
 max="5"
+value="{% if submission.unadjusted_score != None %}{{ submission.unadjusted_score }}{% else %}{{ submission.score }}{% endif %}"
 class="form-control"
 required>
+{% if submission.attempt_penalty_percent %}
+<small>{{ submission.attempt_penalty_percent }}% urinish chegirmasi qo‘llanadi.</small>
+{% endif %}
 
 </div>
 

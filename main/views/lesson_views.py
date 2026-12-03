@@ -217,7 +217,7 @@ def lesson_detail_view(request, lesson_id):
         lesson=lesson
     )
 
-    assignments = get_lesson_assignments(lesson, request.user)
+    assignments = list(get_lesson_assignments(lesson, request.user))
     if not (
         request.user.is_superuser
         or is_admin(request.user)
@@ -226,12 +226,30 @@ def lesson_detail_view(request, lesson_id):
         from main.services.deadline_service import recompute_student_assignment_penalties
         recompute_student_assignment_penalties(request.user)
 
-    submitted_assignments = AssignmentSubmission.objects.filter(
-        student=request.user
-    ).values_list(
-        'assignment_id',
-        flat=True
+    student_submissions = list(
+        AssignmentSubmission.objects.filter(
+            assignment__in=assignments,
+            student=request.user,
+        ).order_by('created_at', 'id')
     )
+    attempt_counts = {}
+    latest_submissions = {}
+    best_scores = {}
+    for submission in student_submissions:
+        assignment_id = submission.assignment_id
+        attempt_counts[assignment_id] = (
+            attempt_counts.get(assignment_id, 0) + 1
+        )
+        latest_submissions[assignment_id] = submission
+        best_scores[assignment_id] = max(
+            best_scores.get(assignment_id, 0),
+            submission.score,
+        )
+
+    for task in assignments:
+        task.submission_count = attempt_counts.get(task.id, 0)
+        task.next_attempt_number = task.submission_count + 1
+        task.latest_submission = latest_submissions.get(task.id)
 
     if (
         request.user.is_superuser
@@ -279,16 +297,9 @@ def lesson_detail_view(request, lesson_id):
 
 
 
-    student_submissions = AssignmentSubmission.objects.filter(
-        assignment__lesson=lesson,
-        student=request.user
-    )
+    total_score = sum(best_scores.values())
 
-    total_score = sum(
-        s.score for s in student_submissions
-    )
-
-    max_score = assignments.count() * 5
+    max_score = len(assignments) * 5
 
     progress = 0
 
@@ -322,7 +333,6 @@ def lesson_detail_view(request, lesson_id):
             'total_score': total_score,
             'max_score': max_score,
             'progress': progress,
-            'submitted_assignments': submitted_assignments,
             'quiz': quiz,
             'quiz_attempt': quiz_attempt,
             'quiz_attempts_count': quiz_attempts_count,

@@ -556,6 +556,10 @@ class AssignmentSubmission(models.Model):
         on_delete=models.CASCADE
     )
 
+    attempt_number = models.PositiveSmallIntegerField(
+        default=1,
+    )
+
     message = models.TextField(
         blank=True,
         null=True
@@ -572,6 +576,11 @@ class AssignmentSubmission(models.Model):
     )
 
     ai_score = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+    )
+
+    unadjusted_score = models.PositiveSmallIntegerField(
         null=True,
         blank=True,
     )
@@ -622,6 +631,10 @@ class AssignmentSubmission(models.Model):
 
     def __str__(self):
         return f"{self.student.username} - {self.assignment.title}"
+
+    @property
+    def attempt_penalty_percent(self):
+        return {2: 20, 3: 40}.get(self.attempt_number, 0)
 
     compiler_image = models.ImageField(
         upload_to='compiler_results/',

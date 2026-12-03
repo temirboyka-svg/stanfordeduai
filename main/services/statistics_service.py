@@ -393,7 +393,9 @@ def student_dashboard_statistics(student):
 
     submitted_assignments = AssignmentSubmission.objects.filter(
         student=student
-    ).count()
+    ).values(
+        "assignment_id"
+    ).distinct().count()
 
     certificates_count = Certificate.objects.filter(
         user=student

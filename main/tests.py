@@ -2429,6 +2429,110 @@ class AdminStudentCountTests(TestCase):
         "main.views.assignment_views.requires_video_completion",
         return_value=False,
     )
+    def test_assignment_allows_three_attempts_with_progressive_score_reduction(
+        self,
+        _requires_video_completion,
+        post,
+    ):
+        self.client.force_login(self.student)
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="",
+        )
+        self.approve_student_course(course)
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title="Variables",
+            description="Explain a Python variable.",
+            assignment_type="text",
+        )
+        api_response = Mock()
+        api_response.status_code = 200
+        api_response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "score": 4,
+                        "feedback": "Good answer.",
+                        "misunderstood": [],
+                        "resources": [],
+                    }),
+                },
+            }],
+        }
+        post.return_value = api_response
+        submit_url = reverse(
+            "add_assignment_submission",
+            args=[assignment.id],
+        )
+
+        for attempt_number in range(1, 4):
+            response = self.client.post(
+                submit_url,
+                {"message": f"Attempt {attempt_number} answer."},
+            )
+            self.assertEqual(response.status_code, 302)
+            if attempt_number < 3:
+                with patch(
+                    "main.views.lesson_views.requires_video_completion",
+                    return_value=False,
+                ), patch(
+                    "main.views.lesson_views.can_access_lesson_by_progress",
+                    return_value=True,
+                ):
+                    lesson_response = self.client.get(
+                        reverse("lesson_detail", args=[lesson.id])
+                    )
+                self.assertContains(
+                    lesson_response,
+                    f"{attempt_number + 1}-urinishni yuborish",
+                )
+
+        submissions = list(
+            AssignmentSubmission.objects.filter(
+                assignment=assignment,
+                student=self.student,
+            ).order_by("attempt_number")
+        )
+        self.assertEqual(
+            [
+                (submission.attempt_number, submission.unadjusted_score, submission.score)
+                for submission in submissions
+            ],
+            [(1, 4, 4), (2, 4, 3), (3, 4, 2)],
+        )
+
+        self.client.post(
+            submit_url,
+            {"message": "Fourth attempt must be rejected."},
+        )
+        self.assertEqual(
+            AssignmentSubmission.objects.filter(
+                assignment=assignment,
+                student=self.student,
+            ).count(),
+            3,
+        )
+        self.assertEqual(post.call_count, 3)
+
+    @override_settings(
+        AI_PROVIDER="openrouter",
+        OPENROUTER_API_KEY="test-key",
+        OPENROUTER_MODEL="test-model",
+    )
+    @patch("main.services.ai_assignment_grader.requests.post")
+    @patch(
+        "main.views.assignment_views.requires_video_completion",
+        return_value=False,
+    )
     def test_submission_is_kept_for_teacher_if_ai_service_fails(
         self,
         _requires_video_completion,

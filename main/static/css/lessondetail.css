@@ -941,6 +941,8 @@ nav a:focus-visible{
     top:6px;
     right:8px;
     font-size:14px;
+    color:#15803d;
+    font-weight:700;
 }
 
 .assignment-content{
@@ -1024,6 +1026,49 @@ nav a:focus-visible{
     background:#f8fafc;
     color:#475569;
     text-align:center;
+}
+
+.assignment-attempt-notice{
+    margin:14px 0;
+    padding:11px 14px;
+    border:1px solid #bfdbfe;
+    border-radius:10px;
+    background:#eff6ff;
+    color:#1e40af;
+    font-weight:600;
+}
+
+.assignment-submit-button{
+    padding:11px 18px;
+    border:0;
+    border-radius:9px;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .16s ease, transform .16s ease;
+}
+
+.assignment-submit-button:hover{
+    transform:translateY(-1px);
+}
+
+.assignment-submit-button.attempt-1{
+    background:#2563eb;
+}
+
+.assignment-submit-button.attempt-2{
+    background:#d97706;
+}
+
+.assignment-submit-button.attempt-3{
+    background:#b91c1c;
+}
+
+.assignment-attempt-limit{
+    border-color:#fecaca;
+    background:#fff1f2;
+    color:#991b1b;
+    font-weight:700;
 }
 
 .ai-assignment-feedback{
