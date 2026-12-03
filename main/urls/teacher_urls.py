@@ -12,6 +12,7 @@ from main.views.teacher_views import (
     teacher_lesson_quizzes,
     teacher_enrollments,
     teacher_students,
+    teacher_transfer_student,
     approve_enrollment,
     reject_enrollment,
     teacher_quizzes,
@@ -84,6 +85,11 @@ urlpatterns = [
 
     # Students & Statistics
     path('teacher-dashboard/students/', teacher_students, name='teacher_students'),
+    path(
+        'teacher-dashboard/student-enrollment/<int:enrollment_id>/transfer/',
+        teacher_transfer_student,
+        name='teacher_transfer_student',
+    ),
     path(
         'teacher-dashboard/statistics/export/',
         teacher_statistics_export,

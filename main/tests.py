@@ -1266,6 +1266,74 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'Sinf')
         self.assertContains(response, 'Python asoslari')
 
+    def test_teacher_can_transfer_student_to_another_owned_course(self):
+        self.client.force_login(self.teacher)
+        source_course = Course.objects.create(
+            title='Boshlang‘ich kurs',
+            description='',
+            image='courses/source.jpg',
+            teacher=self.teacher,
+        )
+        target_course = Course.objects.create(
+            title='Yangi kurs',
+            description='',
+            image='courses/target.jpg',
+            teacher=self.teacher,
+        )
+        enrollment = CourseEnrollment.objects.create(
+            student=self.student,
+            course=source_course,
+            status='approved',
+        )
+
+        response = self.client.post(
+            reverse(
+                'teacher_transfer_student',
+                args=[enrollment.id],
+            ),
+            {'target_course_id': target_course.id},
+        )
+
+        self.assertRedirects(response, reverse('teacher_students'))
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.course_id, target_course.id)
+        self.assertEqual(enrollment.status, 'approved')
+
+    def test_teacher_cannot_transfer_student_to_another_teachers_course(self):
+        self.client.force_login(self.teacher)
+        source_course = Course.objects.create(
+            title='O‘qituvchi kursi',
+            description='',
+            image='courses/source.jpg',
+            teacher=self.teacher,
+        )
+        other_teacher = User.objects.create_user(username='other-teacher')
+        other_teacher.userprofile.role = 'teacher'
+        other_teacher.userprofile.save()
+        other_course = Course.objects.create(
+            title='Boshqa o‘qituvchi kursi',
+            description='',
+            image='courses/other.jpg',
+            teacher=other_teacher,
+        )
+        enrollment = CourseEnrollment.objects.create(
+            student=self.student,
+            course=source_course,
+            status='approved',
+        )
+
+        response = self.client.post(
+            reverse(
+                'teacher_transfer_student',
+                args=[enrollment.id],
+            ),
+            {'target_course_id': other_course.id},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        enrollment.refresh_from_db()
+        self.assertEqual(enrollment.course_id, source_course.id)
+
     def test_homepage_start_actions_open_login(self):
         response = self.client.get(reverse('home'))
 

@@ -2046,6 +2046,35 @@ body{
     color:#34435a;
 }
 
+.teacher-student-transfer-form{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:260px;
+    margin:0;
+}
+
+.teacher-student-transfer-form select{
+    flex:1;
+    min-width:130px;
+    min-height:38px;
+    padding:7px 9px;
+    border:1px solid #d5deeb;
+    border-radius:8px;
+    background:#fff;
+}
+
+.teacher-student-transfer-form button{
+    min-height:38px;
+    flex:0 0 auto;
+    padding:7px 11px;
+    border:0;
+    border-radius:8px;
+    background:#2f64e0;
+    color:#fff;
+    cursor:pointer;
+}
+
 .teacher-dashboard{
     width:100%;
     max-width:1280px;

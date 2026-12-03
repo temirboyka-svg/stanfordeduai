@@ -1,5 +1,6 @@
 from .common import *
 from django.db import transaction
+from django.views.decorators.http import require_POST
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
 from main.services.statistics_service import teacher_dashboard_statistics
 from quiz.forms import AnswerOptionForm, QuestionForm, QuizForm
@@ -301,9 +302,12 @@ def reject_enrollment(request, id):
 @teacher_or_superuser_required
 def teacher_students(request):
     enrollments = CourseEnrollment.objects.filter(
-        course__teacher=request.user,
         status='approved',
-    ).select_related(
+    )
+    if not request.user.is_superuser:
+        enrollments = enrollments.filter(course__teacher=request.user)
+
+    enrollments = enrollments.select_related(
         'student',
         'student__userprofile',
         'course',
@@ -334,10 +338,11 @@ def teacher_students(request):
             student__userprofile__club_memberships__icontains=filters['club_memberships']
         )
 
-    teacher_enrollments = CourseEnrollment.objects.filter(
-        course__teacher=request.user,
-        status='approved',
-    )
+    teacher_enrollments = CourseEnrollment.objects.filter(status='approved')
+    if not request.user.is_superuser:
+        teacher_enrollments = teacher_enrollments.filter(
+            course__teacher=request.user
+        )
     class_names = UserProfile.objects.filter(
         user_id__in=teacher_enrollments.values('student_id'),
     ).exclude(
@@ -346,10 +351,10 @@ def teacher_students(request):
         'class_name',
         flat=True,
     ).distinct().order_by('class_name')
-    courses = Course.objects.filter(
-        teacher=request.user,
-        courseenrollment__status='approved',
-    ).distinct().order_by('title')
+    courses = Course.objects.all()
+    if not request.user.is_superuser:
+        courses = courses.filter(teacher=request.user)
+    courses = courses.order_by('title')
 
     return render(
         request,
@@ -361,6 +366,50 @@ def teacher_students(request):
             'courses': courses,
         }
     )
+
+
+@teacher_or_superuser_required
+@require_POST
+def teacher_transfer_student(request, enrollment_id):
+    enrollment = get_object_or_404(
+        CourseEnrollment.objects.select_related('course', 'student'),
+        id=enrollment_id,
+        status='approved',
+    )
+    if not owns_course_or_superuser(request.user, enrollment.course):
+        return redirect('teacher_students')
+
+    target_course_id = request.POST.get('target_course_id', '').strip()
+    if not target_course_id.isdigit():
+        messages.error(request, "Ko‘chiriladigan kursni tanlang.")
+        return redirect('teacher_students')
+
+    target_courses = Course.objects.all()
+    if not request.user.is_superuser:
+        target_courses = target_courses.filter(teacher=request.user)
+    target_course = get_object_or_404(target_courses, id=target_course_id)
+
+    if target_course.id == enrollment.course_id:
+        messages.error(request, "O‘quvchi hozirning o‘zida shu kursda.")
+        return redirect('teacher_students')
+
+    if CourseEnrollment.objects.filter(
+        student=enrollment.student,
+        course=target_course,
+    ).exists():
+        messages.error(
+            request,
+            "O‘quvchi tanlangan kursga allaqachon yozilgan; ko‘chirish bajarilmadi.",
+        )
+        return redirect('teacher_students')
+
+    enrollment.course = target_course
+    enrollment.save(update_fields=['course'])
+    messages.success(
+        request,
+        f"O‘quvchi {target_course.title} kursiga ko‘chirildi.",
+    )
+    return redirect('teacher_students')
 
 
 @teacher_or_superuser_required

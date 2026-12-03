@@ -4,6 +4,14 @@
 
 <h1>👨‍🎓 Talabalarim</h1>
 
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
 <form method="get" class="teacher-student-filters">
     <div>
         <label for="student-class-filter">Sinf</label>
@@ -49,6 +57,7 @@
         <th>To‘garak</th>
         <th>Username</th>
         <th>Email</th>
+        <th>Amal</th>
     </tr>
 
     {% for enrollment in enrollments %}
@@ -92,11 +101,30 @@
 
         </td>
 
+        <td>
+            <form
+                method="post"
+                action="{% url 'teacher_transfer_student' enrollment.id %}"
+                class="teacher-student-transfer-form"
+                onsubmit="return confirm('O‘quvchini tanlangan kursga ko‘chirmoqchimisiz?')">
+                {% csrf_token %}
+                <select name="target_course_id" aria-label="Ko‘chiriladigan kurs" required>
+                    <option value="">Kursni tanlang</option>
+                    {% for course in courses %}
+                        {% if course.id != enrollment.course_id %}
+                            <option value="{{ course.id }}">{{ course.title }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <button type="submit">Ko‘chirish</button>
+            </form>
+        </td>
+
     </tr>
 
     {% empty %}
     <tr>
-        <td colspan="6" class="text-center">Talabalar topilmadi.</td>
+        <td colspan="7" class="text-center">Talabalar topilmadi.</td>
     </tr>
     {% endfor %}
 
