@@ -2046,11 +2046,18 @@ body{
     color:#34435a;
 }
 
-.teacher-student-transfer-form{
+.teacher-student-row-actions{
     display:flex;
     align-items:center;
     gap:8px;
-    min-width:260px;
+    min-width:360px;
+}
+
+.teacher-student-transfer-form{
+    display:flex;
+    flex:1;
+    align-items:center;
+    gap:8px;
     margin:0;
 }
 
@@ -2071,6 +2078,21 @@ body{
     border:0;
     border-radius:8px;
     background:#2f64e0;
+    color:#fff;
+    cursor:pointer;
+}
+
+.teacher-student-remove-form{
+    flex:0 0 auto;
+    margin:0;
+}
+
+.teacher-student-remove-form button{
+    min-height:38px;
+    padding:7px 11px;
+    border:0;
+    border-radius:8px;
+    background:#dc3545;
     color:#fff;
     cursor:pointer;
 }

@@ -13,6 +13,7 @@ from main.views.teacher_views import (
     teacher_enrollments,
     teacher_students,
     teacher_transfer_student,
+    teacher_remove_student_from_course,
     approve_enrollment,
     reject_enrollment,
     teacher_quizzes,
@@ -89,6 +90,11 @@ urlpatterns = [
         'teacher-dashboard/student-enrollment/<int:enrollment_id>/transfer/',
         teacher_transfer_student,
         name='teacher_transfer_student',
+    ),
+    path(
+        'teacher-dashboard/student-enrollment/<int:enrollment_id>/remove/',
+        teacher_remove_student_from_course,
+        name='teacher_remove_student_from_course',
     ),
     path(
         'teacher-dashboard/statistics/export/',

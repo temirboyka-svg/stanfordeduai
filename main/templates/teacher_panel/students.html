@@ -102,6 +102,7 @@
         </td>
 
         <td>
+            <div class="teacher-student-row-actions">
             <form
                 method="post"
                 action="{% url 'teacher_transfer_student' enrollment.id %}"
@@ -118,6 +119,15 @@
                 </select>
                 <button type="submit">Ko‘chirish</button>
             </form>
+            <form
+                method="post"
+                action="{% url 'teacher_remove_student_from_course' enrollment.id %}"
+                class="teacher-student-remove-form"
+                onsubmit="return confirm('O‘quvchini ushbu kursdan o‘chirmoqchimisiz?')">
+                {% csrf_token %}
+                <button type="submit">O‘chirish</button>
+            </form>
+            </div>
         </td>
 
     </tr>

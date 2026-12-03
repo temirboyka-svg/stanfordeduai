@@ -413,6 +413,25 @@ def teacher_transfer_student(request, enrollment_id):
 
 
 @teacher_or_superuser_required
+@require_POST
+def teacher_remove_student_from_course(request, enrollment_id):
+    enrollment = get_object_or_404(
+        CourseEnrollment.objects.select_related('course'),
+        id=enrollment_id,
+        status='approved',
+    )
+    if not owns_course_or_superuser(request.user, enrollment.course):
+        return redirect('teacher_students')
+
+    enrollment.delete()
+    messages.success(
+        request,
+        "O‘quvchi tanlangan kursdan o‘chirildi.",
+    )
+    return redirect('teacher_students')
+
+
+@teacher_or_superuser_required
 def teacher_quizzes(request, lesson_id):
 
     lesson = get_object_or_404(Lesson, id=lesson_id)

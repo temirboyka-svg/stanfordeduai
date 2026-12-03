@@ -1334,6 +1334,46 @@ class AdminStudentCountTests(TestCase):
         enrollment.refresh_from_db()
         self.assertEqual(enrollment.course_id, source_course.id)
 
+    def test_teacher_can_remove_student_from_one_course_only(self):
+        self.client.force_login(self.teacher)
+        course = Course.objects.create(
+            title='Kursdan olib tashlash',
+            description='',
+            image='courses/remove.jpg',
+            teacher=self.teacher,
+        )
+        other_course = Course.objects.create(
+            title='Qoladigan kurs',
+            description='',
+            image='courses/keep.jpg',
+            teacher=self.teacher,
+        )
+        enrollment = CourseEnrollment.objects.create(
+            student=self.student,
+            course=course,
+            status='approved',
+        )
+        other_enrollment = CourseEnrollment.objects.create(
+            student=self.student,
+            course=other_course,
+            status='approved',
+        )
+
+        response = self.client.post(
+            reverse(
+                'teacher_remove_student_from_course',
+                args=[enrollment.id],
+            ),
+        )
+
+        self.assertRedirects(response, reverse('teacher_students'))
+        self.assertFalse(
+            CourseEnrollment.objects.filter(id=enrollment.id).exists()
+        )
+        self.assertTrue(
+            CourseEnrollment.objects.filter(id=other_enrollment.id).exists()
+        )
+
     def test_homepage_start_actions_open_login(self):
         response = self.client.get(reverse('home'))
 
