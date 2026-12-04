@@ -528,6 +528,91 @@ body:has(.student-dashboard) .main{
     line-height:1.45;
 }
 
+.student-dashboard .course-rankings{
+    display:grid;
+    gap:18px;
+    margin-top:24px;
+}
+
+.student-dashboard .course-ranking-card{
+    overflow:hidden;
+    border:1px solid #e4eaf3;
+    border-radius:18px;
+    background:#fff;
+    box-shadow:0 12px 30px rgba(30,49,82,.07);
+}
+
+.student-dashboard .course-ranking-card h2{
+    margin:0;
+    padding:18px 22px;
+    border-bottom:1px solid #e5e7eb;
+    color:#8a4b13;
+    font-size:18px;
+}
+
+.student-dashboard .course-ranking-table-wrap{
+    overflow-x:auto;
+}
+
+.student-dashboard .course-ranking-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.student-dashboard .course-ranking-table th,
+.student-dashboard .course-ranking-table td{
+    padding:12px 22px;
+    border-bottom:1px solid #edf0f5;
+    text-align:left;
+}
+
+.student-dashboard .course-ranking-table th{
+    color:#334155;
+    background:#fff;
+    font-size:14px;
+}
+
+.student-dashboard .course-ranking-table tbody tr:nth-child(2){
+    background:#eaf0f7;
+}
+
+.student-dashboard .course-ranking-table tbody tr:last-child td{
+    border-bottom:0;
+}
+
+.student-dashboard .course-ranking-student{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.student-dashboard .course-ranking-avatar{
+    width:54px;
+    height:54px;
+    flex:0 0 54px;
+    border:2px solid #f59e0b;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.student-dashboard .course-ranking-avatar-empty{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#f1f5f9;
+    color:#94a3b8;
+}
+
+.student-dashboard .course-ranking-student strong,
+.student-dashboard .course-ranking-student small{
+    display:block;
+}
+
+.student-dashboard .course-ranking-student small{
+    color:#94a3b8;
+    margin-top:3px;
+}
+
 @media(max-width:800px){
     body:has(.student-dashboard){
         display:block;

@@ -30,6 +30,53 @@
         </div>
     </div>
 
+    {% if course_rankings %}
+    <section class="course-rankings">
+        {% for course_ranking in course_rankings %}
+        <article class="course-ranking-card">
+            <h2>🏆 {{ course_ranking.course.title }} — TOP Talabalar</h2>
+            <div class="course-ranking-table-wrap">
+                <table class="course-ranking-table">
+                    <thead>
+                        <tr>
+                            <th>O'rin</th>
+                            <th>Talaba</th>
+                            <th>O'rtacha natija</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in course_ranking.students %}
+                        <tr>
+                            <td>{{ student.rank }}</td>
+                            <td>
+                                <div class="course-ranking-student">
+                                    {% if student.profile.profile_image %}
+                                        <img
+                                            src="{{ student.profile.profile_image.url }}"
+                                            alt="{{ student.user.get_full_name|default:student.user.username }}"
+                                            class="course-ranking-avatar">
+                                    {% else %}
+                                        <span class="course-ranking-avatar course-ranking-avatar-empty">
+                                            <i class="fas fa-user"></i>
+                                        </span>
+                                    {% endif %}
+                                    <span>
+                                        <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
+                                        <small>{{ student.user.username }}</small>
+                                    </span>
+                                </div>
+                            </td>
+                            <td><strong>{{ student.score|floatformat:1 }}%</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
  </main>
 
 {% endblock %}

@@ -54,6 +54,7 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from quiz.models import Quiz, QuizAttempt
+from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
 
 
@@ -2028,6 +2029,44 @@ class AdminStudentCountTests(TestCase):
         response = self.client.get('/dashboard/')
 
         self.assertEqual(response.status_code, 404)
+
+    def test_student_dashboard_shows_top_students_by_course(self):
+        course = Course.objects.create(
+            title='Python',
+            description='Python kursi',
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='1-dars',
+            video_url='',
+            content='Dars',
+        )
+        quiz = Quiz.objects.create(
+            title='Python testi',
+            lesson=lesson,
+        )
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=course,
+            status='approved',
+        )
+        QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            percentage=96,
+        )
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('student_dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        rankings = response.context['course_rankings']
+        self.assertEqual(len(rankings), 1)
+        self.assertEqual(rankings[0]['course'], course)
+        self.assertContains(response, 'TOP Talabalar')
+        self.assertContains(response, 'Python')
+        self.assertContains(response, '96.0%')
 
     def test_notifications_redirect_to_role_question_pages(self):
         users_and_targets = (

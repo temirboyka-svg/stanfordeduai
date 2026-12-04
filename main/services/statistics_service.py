@@ -380,6 +380,7 @@ from main.models import (
 
 
 def student_dashboard_statistics(student):
+    from quiz.models import QuizAttempt
 
     courses_count = CourseEnrollment.objects.filter(
         student=student,
@@ -409,6 +410,84 @@ def student_dashboard_statistics(student):
             1
         )
 
+    approved_enrollments = CourseEnrollment.objects.filter(
+        student=student,
+        status="approved",
+    ).select_related("course")
+
+    course_rankings = []
+    for enrollment in approved_enrollments:
+        course = enrollment.course
+        enrolled_students = CourseEnrollment.objects.filter(
+            course=course,
+            status="approved",
+        ).select_related(
+            "student",
+            "student__userprofile",
+        )
+
+        ranking = []
+        for course_enrollment in enrolled_students:
+            course_student = course_enrollment.student
+
+            quiz_percentages = list(
+                QuizAttempt.objects.filter(
+                    user=course_student,
+                    quiz__lesson__course=course,
+                    status="submitted",
+                ).values_list("percentage", flat=True)
+            )
+            test_average = (
+                round(
+                    sum(float(value) for value in quiz_percentages)
+                    / len(quiz_percentages),
+                    1,
+                )
+                if quiz_percentages
+                else 0
+            )
+
+            checked_submissions = AssignmentSubmission.objects.filter(
+                student=course_student,
+                assignment__lesson__course=course,
+                status="checked",
+            ).select_related("assignment")
+            assignment_average = average_assignment_percentage(
+                checked_submissions
+            )
+
+            if quiz_percentages and checked_submissions:
+                overall = test_average * 0.6 + assignment_average * 0.4
+            elif quiz_percentages:
+                overall = test_average
+            elif checked_submissions:
+                overall = assignment_average
+            else:
+                continue
+
+            profile = getattr(course_student, "userprofile", None)
+            ranking.append({
+                "rank": 0,
+                "user": course_student,
+                "profile": profile,
+                "score": round(overall, 1),
+            })
+
+        ranking.sort(
+            key=lambda row: (
+                -row["score"],
+                row["user"].id,
+            )
+        )
+        for rank, row in enumerate(ranking[:5], start=1):
+            row["rank"] = rank
+
+        if ranking:
+            course_rankings.append({
+                "course": course,
+                "students": ranking[:5],
+            })
+
     return {
 
         "courses_count": courses_count,
@@ -420,5 +499,6 @@ def student_dashboard_statistics(student):
         "certificates_count": certificates_count,
 
         "completed_percent": completed_percent,
+        "course_rankings": course_rankings,
 
     }
