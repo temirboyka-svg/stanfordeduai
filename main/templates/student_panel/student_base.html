@@ -64,6 +64,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
  Profilni tahrirlash
 </a>
 
+<a href="{% url 'generate_telegram_token' %}">
+<i class="fab fa-telegram"></i>
+ {% if request.user.userprofile.telegram_chat_id %}Telegram ulangan{% else %}Telegramga ulash{% endif %}
+</a>
+
 <a href="{% url 'logout' %}">
 <i class="fas fa-sign-out-alt"></i>
  Chiqish

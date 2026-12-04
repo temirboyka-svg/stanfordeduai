@@ -1985,6 +1985,25 @@ class AdminStudentCountTests(TestCase):
                     self.assertContains(response, 'name="profile_image"')
                     self.assertContains(response, 'accept="image/*"')
 
+    def test_role_panels_have_telegram_connect_link(self):
+        dashboard_urls = (
+            ('admin_dashboard', self.admin),
+            ('teacher_dashboard', self.teacher),
+            ('mentor_dashboard', self.mentor),
+            ('student_dashboard', self.student),
+        )
+
+        for dashboard_name, user in dashboard_urls:
+            with self.subTest(role=user.userprofile.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse(dashboard_name))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    f'href="{reverse("generate_telegram_token")}"',
+                )
+
     def test_student_cannot_upload_profile_image_directly(self):
         self.client.force_login(self.student)
         image = SimpleUploadedFile(
