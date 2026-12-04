@@ -1902,6 +1902,34 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['students_count'], 1)
 
+    def test_login_redirects_to_role_dashboard(self):
+        users_and_dashboards = (
+            (self.admin, 'admin_dashboard'),
+            (self.teacher, 'teacher_dashboard'),
+            (self.mentor, 'mentor_dashboard'),
+            (self.student, 'student_dashboard'),
+        )
+
+        for user, dashboard_name in users_and_dashboards:
+            with self.subTest(role=user.userprofile.role):
+                user.set_password('test-password')
+                user.save()
+                self.client.logout()
+
+                response = self.client.post(
+                    reverse('login'),
+                    {
+                        'username': user.username,
+                        'password': 'test-password',
+                    },
+                )
+
+                self.assertRedirects(
+                    response,
+                    reverse(dashboard_name),
+                    fetch_redirect_response=False,
+                )
+
     def test_profile_shows_role_panel_and_profile_photo_action(self):
         users_and_dashboards = (
             (self.admin, 'admin_dashboard'),

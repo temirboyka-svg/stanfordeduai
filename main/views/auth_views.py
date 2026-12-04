@@ -55,9 +55,21 @@ def register_view(request):
 
 def login_view(request):
 
-    if request.user.is_authenticated:
+    def role_dashboard(user):
+        profile, _ = UserProfile.objects.get_or_create(user=user)
 
-        return redirect('/dashboard/')
+        if user.is_superuser or profile.role == 'admin':
+            return 'admin_dashboard'
+        if profile.role == 'teacher':
+            return 'teacher_dashboard'
+        if profile.role == 'mentor':
+            return 'mentor_dashboard'
+        if profile.role == 'student':
+            return 'student_dashboard'
+        return 'dashboard'
+
+    if request.user.is_authenticated:
+        return redirect(role_dashboard(request.user))
 
     error = ""
 
@@ -81,7 +93,7 @@ def login_view(request):
 
             login(request, user)
 
-            return redirect('/dashboard/')
+            return redirect(role_dashboard(user))
 
         error = "Foydalanuvchi nomi yoki parol noto'g'ri"
 
