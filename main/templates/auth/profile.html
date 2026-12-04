@@ -84,9 +84,27 @@ alt="Profil rasmi">
             {% endif %}
         </a>
 
-        <a class="profile-dashboard-button" href="{% url 'dashboard' %}">
-            ↩️ Boshqaruv paneliga qaytish
-        </a>
+        {% if request.user.is_superuser %}
+            <a class="profile-dashboard-button" href="{% url 'admin_dashboard' %}">
+                ↩️ Admin paneliga qaytish
+            </a>
+        {% elif profile.role == 'teacher' %}
+            <a class="profile-dashboard-button" href="{% url 'teacher_dashboard' %}">
+                ↩️ O'qituvchi paneliga qaytish
+            </a>
+        {% elif profile.role == 'mentor' %}
+            <a class="profile-dashboard-button" href="{% url 'mentor_dashboard' %}">
+                ↩️ Mentor paneliga qaytish
+            </a>
+        {% elif profile.role == 'student' %}
+            <a class="profile-dashboard-button" href="{% url 'student_dashboard' %}">
+                ↩️ O'quvchi paneliga qaytish
+            </a>
+        {% else %}
+            <a class="profile-dashboard-button" href="{% url 'dashboard' %}">
+                ↩️ Boshqaruv paneliga qaytish
+            </a>
+        {% endif %}
     </div>
 
 </div>

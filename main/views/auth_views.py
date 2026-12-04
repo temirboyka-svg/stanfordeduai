@@ -164,14 +164,30 @@ def profile_edit(request):
         profile.telegram_token = request.POST.get(
             'telegram_token'
         )
+        profile.dark_mode = request.POST.get('dark_mode') == 'on'
 
         if request.FILES.get('profile_image'):
             profile.profile_image = request.FILES.get(
                 'profile_image'
             )
 
-
         profile.save()
+
+        old_password = request.POST.get('old_password', '')
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        if old_password or new_password or confirm_password:
+            if not request.user.check_password(old_password):
+                messages.error(request, "Eski parol noto'g'ri")
+            elif new_password != confirm_password:
+                messages.error(request, "Yangi parollar mos emas")
+            elif not new_password:
+                messages.error(request, "Yangi parol bo'sh bo'lishi mumkin emas")
+            else:
+                request.user.set_password(new_password)
+                request.user.save()
+                update_session_auth_hash(request, request.user)
+                messages.success(request, "Parol muvaffaqiyatli o'zgartirildi")
 
         messages.success(
             request,
@@ -284,16 +300,54 @@ def user_profile_edit(request):
 
         request.user.save()
 
-        if profile.role != 'student' and request.FILES.get('profile_image'):
+        role = 'admin' if request.user.is_superuser else profile.role
+
+        if role != 'student' and request.FILES.get('profile_image'):
             profile.profile_image = request.FILES.get(
                 'profile_image'
             )
 
+        profile.telegram_chat_id = request.POST.get(
+            'telegram_chat_id',
+            profile.telegram_chat_id or '',
+        )
+        profile.telegram_token = request.POST.get(
+            'telegram_token',
+            profile.telegram_token or '',
+        )
+        profile.dark_mode = request.POST.get('dark_mode') == 'on'
+
+        if role == 'student':
+            profile.class_name = request.POST.get(
+                'class_name',
+                profile.class_name or '',
+            )
+            profile.club_memberships = request.POST.get(
+                'club_memberships',
+                profile.club_memberships or '',
+            )
+
         profile.save()
+
+        old_password = request.POST.get('old_password', '')
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        if old_password or new_password or confirm_password:
+            if not request.user.check_password(old_password):
+                messages.error(request, "Eski parol noto'g'ri")
+            elif new_password != confirm_password:
+                messages.error(request, "Yangi parollar mos emas")
+            elif not new_password:
+                messages.error(request, "Yangi parol bo'sh bo'lishi mumkin emas")
+            else:
+                request.user.set_password(new_password)
+                request.user.save()
+                update_session_auth_hash(request, request.user)
+                messages.success(request, "Parol muvaffaqiyatli o'zgartirildi")
 
         return redirect('user_profile_edit')
 
-    role = profile.role
+    role = 'admin' if request.user.is_superuser else profile.role
 
     if role == 'teacher':
 

@@ -94,6 +94,27 @@
 
         {% endif %}
 
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="dark_mode" {% if profile.dark_mode %}checked{% endif %}>
+                Qorong'u mavzu
+            </label>
+        </div>
+
+        <h3>🔐 Parolni o'zgartirish</h3>
+        <div class="form-group">
+            <label>Eski parol</label>
+            <input type="password" name="old_password" autocomplete="current-password">
+        </div>
+        <div class="form-group">
+            <label>Yangi parol</label>
+            <input type="password" name="new_password" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+            <label>Yangi parolni tasdiqlang</label>
+            <input type="password" name="confirm_password" autocomplete="new-password">
+        </div>
+
         <button
             type="submit"
             class="save-btn">

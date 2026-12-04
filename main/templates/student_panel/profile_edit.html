@@ -9,6 +9,12 @@
 
     <h1>👤 Profilni tahrirlash</h1>
 
+    {% if messages %}
+    {% for message in messages %}
+    <div class="form-group">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
     <form method="post">
 
         {% csrf_token %}
@@ -47,6 +53,47 @@
                 value="{{ request.user.email }}"
                 required>
 
+        </div>
+
+        <div class="form-group">
+            <label>Sinf</label>
+            <input type="text" name="class_name" value="{{ profile.class_name|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label>To'garaklar</label>
+            <input type="text" name="club_memberships" value="{{ profile.club_memberships|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Telegram Chat ID</label>
+            <input type="text" name="telegram_chat_id" value="{{ profile.telegram_chat_id|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Telegram Bot Token</label>
+            <input type="text" name="telegram_token" value="{{ profile.telegram_token|default:'' }}">
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="dark_mode" {% if profile.dark_mode %}checked{% endif %}>
+                Qorong'u mavzu
+            </label>
+        </div>
+
+        <h3>🔐 Parolni o'zgartirish</h3>
+        <div class="form-group">
+            <label>Eski parol</label>
+            <input type="password" name="old_password" autocomplete="current-password">
+        </div>
+        <div class="form-group">
+            <label>Yangi parol</label>
+            <input type="password" name="new_password" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+            <label>Yangi parolni tasdiqlang</label>
+            <input type="password" name="confirm_password" autocomplete="new-password">
         </div>
 
         <button
