@@ -137,6 +137,12 @@ Foydalanuvchilar
     {% if request.user.userprofile.telegram_chat_id %}Telegram ulangan{% else %}Telegramga ulash{% endif %}
 </a>
 
+<a href="{% url 'notifications' %}">
+    <i class="fas fa-bell"></i>
+    Bildirishnomalar
+    {% if mentor_unread_count %}<span>{{ mentor_unread_count }}</span>{% endif %}
+</a>
+
 
     <a href="{% url 'logout' %}">
         🚪 Chiqish

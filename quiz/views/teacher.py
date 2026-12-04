@@ -14,7 +14,7 @@ def teacher_quiz_add(request, lesson_id):
 
     lesson = get_object_or_404(Lesson, id=lesson_id)
     if not owns_course_or_superuser(request.user, lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     if request.method == "POST":
         form = QuizForm(request.POST)
@@ -39,7 +39,7 @@ def teacher_quiz_edit(request, id):
 
     quiz = get_object_or_404(Quiz, id=id)
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     if request.method == "POST":
         form = QuizForm(request.POST, instance=quiz)
@@ -62,7 +62,7 @@ def teacher_quiz_delete(request, id):
 
     quiz = get_object_or_404(Quiz, id=id)
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     lesson_id = quiz.lesson.id
 
@@ -83,7 +83,7 @@ def teacher_question_list(request, quiz_id):
 
     quiz = get_object_or_404(Quiz, id=quiz_id)
     if not owns_course_or_superuser(request.user, quiz.lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     questions = Question.objects.filter(quiz=quiz).order_by("order")
 
@@ -108,7 +108,7 @@ def teacher_question_edit(request, id):
 
     question = get_object_or_404(Question, id=id)
     if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     if request.method == "POST":
         form = QuestionForm(request.POST, request.FILES, instance=question)
@@ -131,7 +131,7 @@ def teacher_question_delete(request, id):
 
     question = get_object_or_404(Question, id=id)
     if not owns_course_or_superuser(request.user, question.quiz.lesson.course):
-        return redirect("dashboard")
+        return redirect("teacher_dashboard")
 
     quiz_id = question.quiz.id
     question.delete()

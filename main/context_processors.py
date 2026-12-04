@@ -7,6 +7,10 @@ def notifications(request):
 
 
     if request.user.is_authenticated:
+        profile = getattr(request.user, 'userprofile', None)
+        role = 'admin' if request.user.is_superuser else (
+            profile.role if profile else 'student'
+        )
 
         # User uchun
         unread_count = LessonAnswer.objects.filter(
@@ -14,18 +18,12 @@ def notifications(request):
             is_read=False
         ).count()
 
-        # Mentor/Admin uchun
-        mentor_unread_count = 0
-
-        if (
-            request.user.is_staff
-            or
-            request.user.is_superuser
-        ):
-
-            mentor_unread_count = MentorNotification.objects.filter(
-                is_read=False
-            ).count()
+        # Admin, o'qituvchi va mentor uchun yangi savollar
+        mentor_unread_count = (
+            MentorNotification.objects.filter(is_read=False).count()
+            if role in ('admin', 'teacher', 'mentor')
+            else 0
+        )
 
         return {
 

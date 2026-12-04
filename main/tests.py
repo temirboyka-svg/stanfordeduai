@@ -1952,10 +1952,6 @@ class AdminStudentCountTests(TestCase):
                     response,
                     f'href="{reverse("user_profile_edit")}"',
                 )
-                self.assertContains(
-                    response,
-                    f'href="{reverse("dashboard")}"',
-                )
                 if user.userprofile.role == 'student':
                     self.assertContains(
                         response,
@@ -2027,31 +2023,28 @@ class AdminStudentCountTests(TestCase):
         self.student.userprofile.refresh_from_db()
         self.assertFalse(self.student.userprofile.profile_image)
 
-    def test_student_panel_has_link_back_to_general_dashboard(self):
+    def test_general_dashboard_url_is_removed(self):
         self.client.force_login(self.student)
-        response = self.client.get(reverse('student_dashboard'))
+        response = self.client.get('/dashboard/')
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            f'href="{reverse("dashboard")}"',
+        self.assertEqual(response.status_code, 404)
+
+    def test_notifications_redirect_to_role_question_pages(self):
+        users_and_targets = (
+            (self.admin, 'questions_list'),
+            (self.teacher, 'teacher_questions'),
+            (self.mentor, 'mentor_questions'),
         )
-        self.assertContains(response, 'Boshqaruv paneliga qaytish')
 
-    def test_dashboard_shows_uploaded_profile_image_as_avatar(self):
-        profile = self.student.userprofile
-        profile.profile_image.name = 'profiles/avatar.jpg'
-        profile.save(update_fields=['profile_image'])
-
-        self.client.force_login(self.student)
-        response = self.client.get(reverse('dashboard'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response,
-            f'src="{profile.profile_image.url}"',
-        )
-        self.assertContains(response, 'alt="Profil rasmi"')
+        for user, target_name in users_and_targets:
+            with self.subTest(role=user.userprofile.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse('notifications'))
+                self.assertRedirects(
+                    response,
+                    reverse(target_name),
+                    fetch_redirect_response=False,
+                )
 
     def test_admin_users_list_shows_profile_images(self):
         profile = self.student.userprofile

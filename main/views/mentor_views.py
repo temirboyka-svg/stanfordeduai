@@ -276,21 +276,31 @@ def mentor_notifications(request):
 
 @login_required
 def my_notifications(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    role = 'admin' if request.user.is_superuser else profile.role
 
-    notifications = list(
-        LessonAnswer.objects.filter(
-            question__user=request.user,
-            is_read=False
-        ).order_by('-created_at')
-    )
+    if role in ('admin', 'teacher', 'mentor'):
+        MentorNotification.objects.filter(is_read=False).update(is_read=True)
+
+        if role == 'admin':
+            return redirect('questions_list')
+        if role == 'teacher':
+            return redirect('teacher_questions')
+        return redirect('mentor_questions')
+
+    latest_answer = LessonAnswer.objects.filter(
+        question__user=request.user,
+        is_read=False,
+    ).select_related('question__lesson').order_by('-created_at').first()
 
     LessonAnswer.objects.filter(
         question__user=request.user,
-        is_read=False
+        is_read=False,
     ).update(is_read=True)
 
-    return render(
-        request,
-        'mentor_panel/notifications.html',
-        {'notifications': notifications}
-    )
+    if latest_answer:
+        return redirect(
+            f"/lesson/{latest_answer.question.lesson_id}/#questions"
+        )
+
+    return redirect('student_dashboard')

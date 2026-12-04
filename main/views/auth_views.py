@@ -66,7 +66,7 @@ def login_view(request):
             return 'mentor_dashboard'
         if profile.role == 'student':
             return 'student_dashboard'
-        return 'dashboard'
+        return 'home'
 
     if request.user.is_authenticated:
         return redirect(role_dashboard(request.user))
