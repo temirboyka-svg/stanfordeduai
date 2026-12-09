@@ -52,8 +52,10 @@ from main.views.library_views import (
     teacher_ebook_edit,
     teacher_ebook_delete,
 )
+from main.views.schedule_views import schedule_list, schedule_add, schedule_edit, schedule_delete, schedule_generate
 
 urlpatterns = [
+    path('teacher-dashboard/schedule/', schedule_list, name='teacher_schedule'),
     path('teacher-dashboard/', teacher_dashboard, name='teacher_dashboard'),
     path('teacher-dashboard/questions/', teacher_questions, name='teacher_questions'),
     path('teacher-dashboard/question/<int:id>/answer/', teacher_answer_question, name='teacher_answer_question'),

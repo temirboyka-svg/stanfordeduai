@@ -1,0 +1,89 @@
+{% extends base_template %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 900px;">
+  <h2>{% if schedule %}Dars jadvalini tahrirlash{% else %}Dars jadvalini qo‘shish{% endif %}</h2>
+
+  {% if messages %}
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% endif %}
+
+  <form method="post" class="card p-4">
+    {% csrf_token %}
+    {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
+    <div class="mb-3">
+      <label class="form-label">O‘qituvchi</label>
+      <select name="teacher" class="form-control" required>
+        {% for teacher in teachers %}
+          <option value="{{ teacher.id }}" {% if schedule.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Kun</label>
+        <select name="weekday" class="form-control" required>
+          {% for value, label in weekday_choices %}
+            <option value="{{ value }}" {% if schedule.weekday == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Dars raqami</label>
+        <select name="period" class="form-control" required>
+          {% for value, label in period_choices %}
+            <option value="{{ value }}" {% if schedule.period == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Fan</label>
+        <input name="subject" class="form-control" value="{{ schedule.subject|default:'' }}" placeholder="Masalan: Informatika" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Sinf</label>
+        <input name="class_name" class="form-control" value="{{ schedule.class_name|default:'' }}" placeholder="Masalan: 7-B" required>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Avtomatik vazifa uchun dars</label>
+      <select name="lesson" class="form-control">
+        <option value="">Vazifa avtomatik yaratilmasin</option>
+        {% for lesson in lessons %}
+          <option value="{{ lesson.id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.course.title }} — {{ lesson.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Vazifa nomi</label>
+      <input name="assignment_title" class="form-control" value="{{ schedule.assignment_title|default:'' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Vazifa tavsifi</label>
+      <textarea name="assignment_description" class="form-control" rows="4">{{ schedule.assignment_description|default:'' }}</textarea>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Muddat (kun)</label>
+        <input name="deadline_days" type="number" min="1" max="365" class="form-control" value="{{ schedule.deadline_days|default:7 }}">
+      </div>
+      <div class="col-md-8 mb-3 d-flex align-items-end gap-4">
+        <label><input type="checkbox" name="auto_assignment" {% if not schedule or schedule.auto_assignment %}checked{% endif %}> Avtomatik vazifa</label>
+        <label><input type="checkbox" name="is_active" {% if not schedule or schedule.is_active %}checked{% endif %}> Faol</label>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-success">Saqlash</button>
+      <a href="{% url 'schedule_list' %}" class="btn btn-secondary">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

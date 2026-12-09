@@ -32,8 +32,15 @@ from main.views.library_views import (
     admin_ebook_edit,
     admin_ebook_delete,
 )
+from main.views.schedule_views import schedule_list, schedule_add, schedule_edit, schedule_delete, schedule_generate
 
 urlpatterns = [
+    path('admin-dashboard/schedule/', schedule_list, name='admin_schedule'),
+    path('schedule/', schedule_list, name='schedule_list'),
+    path('admin-dashboard/schedule/add/', schedule_add, name='schedule_add'),
+    path('admin-dashboard/schedule/<int:schedule_id>/edit/', schedule_edit, name='schedule_edit'),
+    path('admin-dashboard/schedule/<int:schedule_id>/delete/', schedule_delete, name='schedule_delete'),
+    path('admin-dashboard/schedule/generate/', schedule_generate, name='schedule_generate'),
     path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
 
     # Students

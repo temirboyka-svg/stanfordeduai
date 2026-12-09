@@ -1,0 +1,46 @@
+{% extends base_template %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>📅 Dars jadvali</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'schedule_generate' %}" class="btn btn-outline-primary">Vazifalarni tayyorlash</a>
+      <a href="{% url 'schedule_add' %}" class="btn btn-success">+ Jadval qo‘shish</a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-light">
+        <tr><th>Kun</th><th>Dars</th><th>Fan</th><th>Sinf</th><th>O‘qituvchi</th><th>Avtomatik vazifa</th><th>Amallar</th></tr>
+      </thead>
+      <tbody>
+      {% for item in schedules %}
+        <tr>
+          <td>{{ item.get_weekday_display }}</td>
+          <td>{{ item.period }}</td>
+          <td>{{ item.subject }}</td>
+          <td>{{ item.class_name }}</td>
+          <td>{{ item.teacher.get_full_name|default:item.teacher.username }}</td>
+          <td>{% if item.auto_assignment and item.lesson %}Ha{% else %}Yo‘q{% endif %}</td>
+          <td>
+            <a class="btn btn-sm btn-primary" href="{% url 'schedule_edit' item.id %}">Tahrirlash</a>
+            <form method="post" action="{% url 'schedule_delete' item.id %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Jadval o‘chirilsinmi?')">O‘chirish</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center">Dars jadvali hali qo‘shilmagan.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

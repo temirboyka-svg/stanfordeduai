@@ -9,6 +9,7 @@ from .models import LessonAnswer
 from .models import MentorStudent
 from .models import ChatAttachment
 from .models import CourseEnrollment
+from .models import ClassSchedule
 
 from .models import (
     LessonQuestion,
@@ -132,5 +133,6 @@ class AssignmentAdmin(admin.ModelAdmin):
 
 
 admin.site.register(CourseEnrollment)
+admin.site.register(ClassSchedule)
 
 

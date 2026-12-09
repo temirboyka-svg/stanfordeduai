@@ -327,6 +327,50 @@ class Lesson(models.Model):
         return self.title
 
 
+class ClassSchedule(models.Model):
+    WEEKDAY_CHOICES = (
+        (1, 'Dushanba'),
+        (2, 'Seshanba'),
+        (3, 'Chorshanba'),
+        (4, 'Payshanba'),
+        (5, 'Juma'),
+    )
+
+    PERIOD_CHOICES = tuple((number, f'{number}-dars') for number in range(1, 9))
+
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='class_schedules',
+    )
+    weekday = models.IntegerField(choices=WEEKDAY_CHOICES)
+    period = models.IntegerField(choices=PERIOD_CHOICES)
+    subject = models.CharField(max_length=100)
+    class_name = models.CharField(max_length=100)
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='schedule_entries',
+    )
+    auto_assignment = models.BooleanField(
+        default=True,
+        help_text='Dars vaqtida vazifani avtomatik yaratish.',
+    )
+    assignment_title = models.CharField(max_length=255, blank=True)
+    assignment_description = models.TextField(blank=True)
+    deadline_days = models.PositiveIntegerField(default=7)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ('teacher', 'weekday', 'period')
+        ordering = ('weekday', 'period', 'class_name')
+
+    def __str__(self):
+        return f'{self.get_weekday_display()} | {self.period}-dars | {self.class_name}'
+
+
 class LessonProgress(models.Model):
 
     user = models.ForeignKey(
@@ -563,6 +607,19 @@ class Assignment(models.Model):
     )
 
     deadline = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    schedule = models.ForeignKey(
+        'ClassSchedule',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assignments',
+    )
+
+    scheduled_for = models.DateField(
         null=True,
         blank=True,
     )

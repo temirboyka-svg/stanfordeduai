@@ -1,0 +1,26 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+<h1>📅 Dars jadvali</h1>
+{% if class_name %}
+  <p>Sinf: <strong>{{ class_name }}</strong></p>
+{% else %}
+  <div class="empty-box">
+    <h2>Profilingizda sinf ko‘rsatilmagan</h2>
+    <p>Jadvalni ko‘rish uchun profilni yangilang va sinf nomini kiriting.</p>
+  </div>
+{% endif %}
+
+<div class="assignment-grid">
+{% for item in schedules %}
+  <div class="assignment-card">
+    <h3>{{ item.get_weekday_display }} — {{ item.period }}-dars</h3>
+    <p><strong>Fan:</strong> {{ item.subject }}</p>
+    <p><strong>Sinf:</strong> {{ item.class_name }}</p>
+    <p><strong>O‘qituvchi:</strong> {{ item.teacher.get_full_name|default:item.teacher.username }}</p>
+  </div>
+{% empty %}
+  {% if class_name %}<div class="empty-box"><h2>Jadval topilmadi</h2></div>{% endif %}
+{% endfor %}
+</div>
+{% endblock %}
