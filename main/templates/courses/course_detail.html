@@ -354,27 +354,24 @@ grid-template-columns:repeat(2,1fr);
     {% endif %}
 
 {% elif enrollment.status == 'rejected' %}
-
-    <button
-    class="btn"
-    style="background:red;">
-
-    🔴 So'rov rad etilgan
-
-    </button>
+    <form method="post" action="{% url 'enroll_course' course.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn" style="background:red;">
+            🔴 Rad etilgan — qayta yuborish
+        </button>
+    </form>
 
 {% endif %}
 
 
 {% else %}
 
-<a
-href="{% url 'enroll_course' course.id %}"
-class="btn">
-
-📝 Kursga yozilish
-
-</a>
+<form method="post" action="{% url 'enroll_course' course.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn">
+        📝 Kursga yozilish
+    </button>
+</form>
 
 {% endif %}
 

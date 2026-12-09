@@ -1,0 +1,50 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🆕 Yangi kursga yozilish</h1>
+    <p>Siz yozilmagan yoki rad etilgan kurslar ro‘yxati</p>
+</div>
+
+{% if messages %}
+<div class="mb-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="courses-grid">
+    {% for course in courses %}
+    <div class="course-card">
+        {% if course.image %}
+            <img src="{{ course.image.url }}" class="course-image" alt="{{ course.title }}">
+        {% endif %}
+        <div class="course-body">
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description|truncatechars:120 }}</p>
+            {% if course.teacher %}
+                <p><strong>O‘qituvchi:</strong> {{ course.teacher.get_full_name|default:course.teacher.username }}</p>
+            {% endif %}
+            <div class="course-footer">
+                {% with rejected=rejected_enrollments %}
+                <form method="post" action="{% url 'enroll_course' course.id %}">
+                    {% csrf_token %}
+                    {% if course.id in rejected_enrollments %}
+                        <button type="submit" class="open-btn">So‘rovni qayta yuborish</button>
+                    {% else %}
+                        <button type="submit" class="open-btn">Kursga yozilish</button>
+                    {% endif %}
+                </form>
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-box">
+        <h2>📭 Yangi kurs topilmadi</h2>
+        <p>Barcha kurslar yozilgan yoki tasdiqlanish jarayonida.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

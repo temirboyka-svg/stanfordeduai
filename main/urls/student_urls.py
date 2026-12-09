@@ -3,11 +3,13 @@ from main.views.student_views import (
     student_dashboard,
     student_courses,
     student_assignments,
+    student_available_courses,
 )
 from main.views.certificate_views import student_certificates
 from main.views.schedule_views import student_schedule
 
 urlpatterns = [
+    path('student/courses/available/', student_available_courses, name='student_available_courses'),
     path('student/schedule/', student_schedule, name='student_schedule'),
     path('student-dashboard/', student_dashboard, name='student_dashboard'),
     path('student/courses/', student_courses, name='student_courses'),

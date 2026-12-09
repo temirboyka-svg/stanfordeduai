@@ -39,21 +39,14 @@
 
 <td>
 
-<a
-href="{% url 'approve_enrollment' e.id %}"
-class="btn">
-
-✅ Tasdiqlash
-
-</a>
-
-<a
-href="{% url 'reject_enrollment' e.id %}"
-class="btn btn-danger">
-
-❌ Rad etish
-
-</a>
+<form method="post" action="{% url 'approve_enrollment' e.id %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn">✅ Tasdiqlash</button>
+</form>
+<form method="post" action="{% url 'reject_enrollment' e.id %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">❌ Rad etish</button>
+</form>
 
 </td>
 

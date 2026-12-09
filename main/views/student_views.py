@@ -46,6 +46,34 @@ def student_courses(request):
 
 
 @login_required
+def student_available_courses(request):
+    pending_or_approved_course_ids = CourseEnrollment.objects.filter(
+        student=request.user,
+        status__in=('pending', 'approved'),
+    ).values_list('course_id', flat=True)
+
+    courses = Course.objects.exclude(
+        id__in=pending_or_approved_course_ids
+    ).select_related('teacher').order_by('title')
+
+    rejected_enrollments = {
+        enrollment.course_id: enrollment
+        for enrollment in CourseEnrollment.objects.filter(
+            student=request.user,
+            status='rejected',
+        ).select_related('course')
+    }
+
+    return render(
+        request,
+        'student_panel/available_courses.html',
+        {
+            'courses': courses,
+            'rejected_enrollments': rejected_enrollments,
+        }
+    )
+
+@login_required
 def student_assignments(request):
 
     assignments = Assignment.objects.filter(

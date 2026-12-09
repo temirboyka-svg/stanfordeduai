@@ -148,7 +148,7 @@ class EBookLibraryTests(TestCase):
             is_published=False,
         )
 
-        response = self.client.get(
+        response = self.client.post(
             reverse("ebook_detail", args=[book.id]),
         )
 
@@ -2947,7 +2947,7 @@ class AdminStudentCountTests(TestCase):
             course=course,
         )
 
-        response = self.client.get(
+        response = self.client.post(
             reverse('admin_enrollment_approve', args=[enrollment.id])
         )
 

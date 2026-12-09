@@ -83,21 +83,14 @@
 
                     {% if enrollment.status == 'pending' %}
 
-                        <a
-                        href="{% url 'admin_enrollment_approve' enrollment.id %}"
-                        class="btn btn-success btn-sm">
-
-                            ✅ Tasdiqlash
-
-                        </a>
-
-                        <a
-                        href="{% url 'admin_enrollment_reject' enrollment.id %}"
-                        class="btn btn-danger btn-sm">
-
-                            ❌ Rad etish
-
-                        </a>
+                        <form method="post" action="{% url 'admin_enrollment_approve' enrollment.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">✅ Tasdiqlash</button>
+                        </form>
+                        <form method="post" action="{% url 'admin_enrollment_reject' enrollment.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">❌ Rad etish</button>
+                        </form>
 
                     {% else %}
 

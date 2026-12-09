@@ -2,6 +2,7 @@ from .common import *
 from main.permissions import can_access_course, superuser_required
 from main.services.certificate_service import get_course_certificate_status
 from main.services.lesson_progression import get_unlocked_lesson_ids
+from django.views.decorators.http import require_POST
 
 
 def courses(request):
@@ -295,6 +296,7 @@ def admin_course_detail(request, course_id):
 
 
 @login_required
+@require_POST
 def enroll_course(request, id):
 
     course = get_object_or_404(
@@ -302,23 +304,26 @@ def enroll_course(request, id):
         id=id
     )
 
-    CourseEnrollment.objects.get_or_create(
-
+    enrollment, created = CourseEnrollment.objects.get_or_create(
         student=request.user,
-
-        course=course
-
+        course=course,
     )
+    if not created:
+        if enrollment.status == 'approved':
+            messages.info(request, "Siz bu kursda allaqachon tasdiqlangansiz.")
+            return redirect('student_courses')
+        if enrollment.status == 'pending':
+            messages.info(request, "Bu kurs uchun so‘rov allaqachon yuborilgan.")
+            return redirect('student_available_courses')
+
+        enrollment.status = 'pending'
+        enrollment.save(update_fields=['status'])
+        messages.success(request, "Yangi kursga yozilish so‘rovi qayta yuborildi.")
+        return redirect('student_available_courses')
 
     messages.success(
-
         request,
-
-        "So'rov yuborildi"
-
+        "Kursga yozilish so‘rovi yuborildi. Admin yoki o‘qituvchi tasdiqlashini kuting."
     )
 
-    return redirect(
-        'course_detail',
-        course_id=id
-    )
+    return redirect('student_available_courses')

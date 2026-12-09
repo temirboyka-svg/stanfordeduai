@@ -274,6 +274,7 @@ def teacher_enrollments(request):
 
 
 @teacher_or_superuser_required
+@require_POST
 def approve_enrollment(request, id):
 
     enrollment = get_object_or_404(CourseEnrollment, id=id)
@@ -287,6 +288,7 @@ def approve_enrollment(request, id):
 
 
 @teacher_or_superuser_required
+@require_POST
 def reject_enrollment(request, id):
 
     enrollment = get_object_or_404(CourseEnrollment, id=id)

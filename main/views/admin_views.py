@@ -1,4 +1,5 @@
 import zipfile
+from django.views.decorators.http import require_POST
 
 from .common import *
 from django.contrib.auth.forms import SetPasswordForm
@@ -529,6 +530,7 @@ def admin_course_requests(request):
 
 
 @superuser_required
+@require_POST
 def admin_enrollment_approve(request, id):
     enrollment = get_object_or_404(CourseEnrollment, id=id)
     enrollment.status = 'approved'
@@ -547,6 +549,7 @@ def admin_enrollment_approve(request, id):
 
 
 @superuser_required
+@require_POST
 def admin_enrollment_reject(request, id):
     enrollment = get_object_or_404(CourseEnrollment, id=id)
     enrollment.status = 'rejected'
