@@ -2,7 +2,7 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
-from main.models import Assignment
+from main.models import Assignment, AssignmentSubmission
 
 
 PERIOD_TIMES = {
@@ -35,13 +35,17 @@ def _aware_datetime(date, clock_time):
     return value
 
 
-def generate_schedule_assignments(schedule, weeks=8):
+def generate_schedule_assignments(schedule, weeks=1):
     if not schedule.is_active or not schedule.auto_assignment or not schedule.lesson_id:
         return 0
 
     created_count = 0
     first_date = schedule.schedule_date or next_weekday_date(schedule.weekday)
     period_start = schedule.start_time or PERIOD_TIMES.get(schedule.period, (time(8, 0), time(8, 45)))[0]
+
+    for duplicate in schedule.assignments.exclude(scheduled_for=first_date):
+        if not AssignmentSubmission.objects.filter(assignment=duplicate).exists():
+            duplicate.delete()
 
     for week in range(weeks):
         scheduled_for = first_date + timedelta(days=7 * week)

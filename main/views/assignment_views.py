@@ -448,7 +448,10 @@ def add_assignment_reply(request, submission_id):
 @superuser_required
 def assignments_list(request):
 
-    assignments = Assignment.objects.select_related(
+    assignments = Assignment.objects.exclude(
+        schedule__isnull=False,
+        schedule__assignment_template__isnull=False,
+    ).select_related(
         'lesson',
         'lesson__course'
     )
@@ -674,7 +677,10 @@ def assignment_detail(request, assignment_id):
 @superuser_required
 def admin_lesson_assignments(request, lesson_id):
     lesson = get_object_or_404(Lesson, pk=lesson_id)
-    assignments = Assignment.objects.filter(lesson=lesson)
+    assignments = Assignment.objects.filter(lesson=lesson).exclude(
+        schedule__isnull=False,
+        schedule__assignment_template__isnull=False,
+    )
 
     return render(
         request,
@@ -768,7 +774,10 @@ def teacher_lesson_assignments(request, id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
-    assignments = Assignment.objects.filter(lesson=lesson)
+    assignments = Assignment.objects.filter(lesson=lesson).exclude(
+        schedule__isnull=False,
+        schedule__assignment_template__isnull=False,
+    )
 
     return render(
         request,
