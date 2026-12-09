@@ -43,6 +43,9 @@ def _parse_schedule_post(request, schedule=None):
     end_time = time.fromisoformat(request.POST.get('end_time'))
     if end_time <= start_time:
         raise ValueError('Darsning tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak.')
+    weekday = int(request.POST.get('weekday') or schedule_date.isoweekday())
+    if schedule_date.isoweekday() != weekday:
+        raise ValueError('Tanlangan sana va hafta kuni bir-biriga mos kelishi kerak.')
 
     course_id = request.POST.get('course')
     lesson_id = request.POST.get('lesson')
@@ -59,7 +62,7 @@ def _parse_schedule_post(request, schedule=None):
     if schedule is None:
         schedule = ClassSchedule()
     schedule.schedule_date = schedule_date
-    schedule.weekday = schedule_date.isoweekday()
+    schedule.weekday = weekday
     schedule.start_time = start_time
     schedule.end_time = end_time
     schedule.period = int(request.POST.get('period'))

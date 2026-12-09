@@ -1,129 +1,168 @@
 {% extends base_template %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}?v=20261209">
+{% endblock %}
 
 {% block content %}
-<div class="container py-3" style="max-width: 900px;">
-  <h2>{% if schedule %}Dars jadvalini tahrirlash{% else %}Dars jadvalini qo‘shish{% endif %}</h2>
+<div class="schedule-page">
+  <div class="schedule-page-header">
+    <div>
+      <span class="schedule-page-eyebrow">O‘quv jarayoni</span>
+      <h1>{% if schedule %}Dars jadvalini tahrirlash{% else %}Dars jadvalini qo‘shish{% endif %}</h1>
+    </div>
+  </div>
 
   {% if messages %}
-    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% for message in messages %}<div class="schedule-alert">{{ message }}</div>{% endfor %}
   {% endif %}
 
-  <form method="post" class="card p-4">
+  <form method="post" class="schedule-form">
     {% csrf_token %}
+
     {% if request.user.is_superuser or request.user.userprofile.role == 'admin' %}
-    <div class="mb-3">
-      <label class="form-label">O‘qituvchi</label>
-      <select name="teacher" class="form-control" required>
-        {% for teacher in teachers %}
-          <option value="{{ teacher.id }}" {% if schedule.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
-        {% endfor %}
-      </select>
-    </div>
+    <section class="schedule-section schedule-teacher-section">
+      <div class="schedule-field">
+        <label for="schedule-teacher">O‘qituvchi</label>
+        <select name="teacher" id="schedule-teacher" required>
+          <option value="">O‘qituvchini tanlang</option>
+          {% for teacher in teachers %}
+            <option value="{{ teacher.id }}" {% if schedule.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.get_full_name|default:teacher.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
     {% endif %}
 
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Sana</label>
-        <input name="schedule_date" type="date" class="form-control" value="{{ schedule.schedule_date|date:'Y-m-d' }}" required>
+    <section class="schedule-section">
+      <div class="schedule-section-title">
+        <span>1</span>
+        <div><h2>Dars vaqti</h2><p>Hafta kuni, sana va dars oralig‘ini belgilang</p></div>
       </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Dars boshlanish vaqti</label>
-        <input name="start_time" type="time" class="form-control" value="{{ schedule.start_time|time:'H:i' }}" required>
+      <div class="schedule-grid schedule-grid-three">
+        <div class="schedule-field">
+          <label for="schedule-weekday">Hafta kuni</label>
+          <select name="weekday" id="schedule-weekday" required>
+            <option value="">Kunni tanlang</option>
+            {% for value, label in weekday_choices %}
+              <option value="{{ value }}" {% if schedule.weekday == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="schedule-field">
+          <label for="schedule-date">Sana</label>
+          <input name="schedule_date" id="schedule-date" type="date" value="{{ schedule.schedule_date|date:'Y-m-d' }}" required>
+        </div>
+        <div class="schedule-field">
+          <label for="schedule-period">Dars raqami</label>
+          <select name="period" id="schedule-period" required>
+            {% for value, label in period_choices %}
+              <option value="{{ value }}" {% if schedule.period == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="schedule-field">
+          <label for="schedule-start">Dars boshlanishi</label>
+          <input name="start_time" id="schedule-start" type="time" value="{{ schedule.start_time|time:'H:i' }}" required>
+        </div>
+        <div class="schedule-field">
+          <label for="schedule-end">Dars tugashi</label>
+          <input name="end_time" id="schedule-end" type="time" value="{{ schedule.end_time|time:'H:i' }}" required>
+        </div>
       </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Dars tugash vaqti</label>
-        <input name="end_time" type="time" class="form-control" value="{{ schedule.end_time|time:'H:i' }}" required>
-      </div>
-    </div>
+    </section>
 
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Dars raqami</label>
-        <select name="period" class="form-control" required>
-          {% for value, label in period_choices %}
-            <option value="{{ value }}" {% if schedule.period == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
+    <section class="schedule-section">
+      <div class="schedule-section-title">
+        <span>2</span>
+        <div><h2>O‘quv guruhi</h2><p>Kurs, sinf va dars mavzusini tanlang</p></div>
       </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Fan (kurs)</label>
-        <select name="course" id="course-select" class="form-control" required>
-          <option value="">Kursni tanlang</option>
-          {% for course in courses %}
-            <option value="{{ course.id }}" {% if schedule.course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
-          {% endfor %}
-        </select>
+      <div class="schedule-grid schedule-grid-three">
+        <div class="schedule-field">
+          <label for="course-select">Fan (kurs)</label>
+          <select name="course" id="course-select" required>
+            <option value="">Kursni tanlang</option>
+            {% for course in courses %}
+              <option value="{{ course.id }}" {% if schedule.course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="schedule-field">
+          <label for="schedule-class">Sinf</label>
+          <select name="class_name" id="schedule-class" required>
+            <option value="">Sinfni tanlang</option>
+            {% for value, label in classes %}
+              <option value="{{ value }}" {% if schedule.class_name == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="schedule-field">
+          <label for="lesson-select">Avtomatik vazifa uchun mavzu</label>
+          <select name="lesson" id="lesson-select">
+            <option value="">Mavzuni tanlang</option>
+            {% for lesson in lessons %}
+              <option value="{{ lesson.id }}" data-course="{{ lesson.course_id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
       </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Sinf</label>
-        <select name="class_name" class="form-control" required>
-          <option value="">Sinfni tanlang</option>
-          {% for value, label in classes %}
-            <option value="{{ value }}" {% if schedule.class_name == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
+    </section>
 
-    <div class="mb-3">
-      <label class="form-label">Avtomatik vazifa uchun dars</label>
-      <select name="lesson" id="lesson-select" class="form-control">
-        <option value="">Mavzuni tanlang</option>
-        {% for lesson in lessons %}
-          <option value="{{ lesson.id }}" data-course="{{ lesson.course_id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.title }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label">Vazifa nomi (kursdagi vazifalardan tanlang)</label>
-      <select name="assignment_template" id="assignment-select" class="form-control">
-        <option value="">Vazifa tanlanmagan</option>
-        {% for assignment in assignments %}
-          <option value="{{ assignment.id }}" data-lesson="{{ assignment.lesson_id }}" {% if schedule.assignment_template_id == assignment.id %}selected{% endif %}>{{ assignment.title }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="mb-3">
-      <label class="form-label">Vazifa tavsifi</label>
-      <textarea name="assignment_description" class="form-control" rows="4">{{ schedule.assignment_description|default:'' }}</textarea>
-    </div>
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Muddat (kun)</label>
-        <input name="deadline_days" type="number" min="1" max="365" class="form-control" value="{{ schedule.deadline_days|default:7 }}">
+    <section class="schedule-section">
+      <div class="schedule-section-title">
+        <span>3</span>
+        <div><h2>Vazifa sozlamalari</h2><p>Uyga vazifa va muddatni belgilang</p></div>
       </div>
-      <div class="col-md-8 mb-3 d-flex align-items-end gap-4">
-        <label><input type="checkbox" name="auto_assignment" {% if not schedule or schedule.auto_assignment %}checked{% endif %}> Avtomatik vazifa</label>
-        <label><input type="checkbox" name="is_active" {% if not schedule or schedule.is_active %}checked{% endif %}> Faol</label>
+      <div class="schedule-grid schedule-grid-assignment">
+        <div class="schedule-field">
+          <label for="assignment-select">Vazifa nomi</label>
+          <select name="assignment_template" id="assignment-select">
+            <option value="">Kursdagi vazifadan tanlang</option>
+            {% for assignment in assignments %}
+              <option value="{{ assignment.id }}" data-lesson="{{ assignment.lesson_id }}" {% if schedule.assignment_template_id == assignment.id %}selected{% endif %}>{{ assignment.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="schedule-field">
+          <label for="deadline-days">Muddat (kun)</label>
+          <input name="deadline_days" id="deadline-days" type="number" min="1" max="365" value="{{ schedule.deadline_days|default:7 }}">
+        </div>
       </div>
-    </div>
+      <div class="schedule-field">
+        <label for="assignment-description">Vazifa tavsifi</label>
+        <textarea name="assignment_description" id="assignment-description" rows="4">{{ schedule.assignment_description|default:'' }}</textarea>
+      </div>
+      <div class="schedule-switches">
+        <label><input type="checkbox" name="auto_assignment" {% if not schedule or schedule.auto_assignment %}checked{% endif %}><span>Avtomatik vazifa yaratish</span></label>
+        <label><input type="checkbox" name="is_active" {% if not schedule or schedule.is_active %}checked{% endif %}><span>Jadval faol</span></label>
+      </div>
+    </section>
 
-    <div class="d-flex gap-2">
-      <button class="btn btn-success">Saqlash</button>
-      <a href="{% url 'schedule_list' %}" class="btn btn-secondary">Bekor qilish</a>
+    <div class="schedule-actions">
+      <a href="{% url 'schedule_list' %}" class="schedule-btn schedule-btn-secondary">Bekor qilish</a>
+      <button type="submit" class="schedule-btn schedule-btn-primary">Saqlash</button>
     </div>
   </form>
 </div>
+
 <script>
 (function () {
   const courseSelect = document.getElementById('course-select');
   const lessonSelect = document.getElementById('lesson-select');
   const assignmentSelect = document.getElementById('assignment-select');
+  const dateInput = document.getElementById('schedule-date');
+  const weekdaySelect = document.getElementById('schedule-weekday');
 
   function filterOptions(select, dataName, expectedValue) {
     Array.from(select.options).forEach(function (option) {
-      if (!option.value) {
-        return;
-      }
+      if (!option.value) return;
       option.hidden = expectedValue ? option.dataset[dataName] !== String(expectedValue) : true;
     });
   }
 
   function resetHiddenSelection(select) {
-    if (select.selectedOptions.length && select.selectedOptions[0].hidden) {
-      select.value = '';
-    }
+    if (select.selectedOptions.length && select.selectedOptions[0].hidden) select.value = '';
   }
 
   function applyCourse() {
@@ -137,9 +176,22 @@
     resetHiddenSelection(assignmentSelect);
   }
 
+  function syncWeekday() {
+    if (!dateInput.value) return;
+    const parts = dateInput.value.split('-').map(Number);
+    const jsDay = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+    const isoDay = jsDay === 0 ? 7 : jsDay;
+    if (isoDay <= 5) weekdaySelect.value = String(isoDay);
+  }
+
   courseSelect.addEventListener('change', applyCourse);
   lessonSelect.addEventListener('change', applyLesson);
+  dateInput.addEventListener('change', syncWeekday);
+  weekdaySelect.addEventListener('change', function () {
+    if (!dateInput.value) return;
+  });
   applyCourse();
+  if (!weekdaySelect.value) syncWeekday();
 })();
 </script>
 {% endblock %}
