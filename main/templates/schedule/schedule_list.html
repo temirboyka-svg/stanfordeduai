@@ -17,14 +17,15 @@
   <div class="table-responsive">
     <table class="table table-bordered table-hover align-middle">
       <thead class="table-light">
-        <tr><th>Kun</th><th>Dars</th><th>Fan</th><th>Sinf</th><th>O‘qituvchi</th><th>Avtomatik vazifa</th><th>Amallar</th></tr>
+        <tr><th>Sana</th><th>Vaqt</th><th>Fan</th><th>Mavzu</th><th>Sinf</th><th>O‘qituvchi</th><th>Avtomatik vazifa</th><th>Amallar</th></tr>
       </thead>
       <tbody>
       {% for item in schedules %}
         <tr>
-          <td>{{ item.get_weekday_display }}</td>
-          <td>{{ item.period }}</td>
-          <td>{{ item.subject }}</td>
+          <td>{{ item.schedule_date|date:"d.m.Y"|default:item.get_weekday_display }}</td>
+          <td>{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</td>
+          <td>{{ item.course.title|default:item.subject }}</td>
+          <td>{{ item.lesson.title|default:"—" }}</td>
           <td>{{ item.class_name }}</td>
           <td>{{ item.teacher.get_full_name|default:item.teacher.username }}</td>
           <td>{% if item.auto_assignment and item.lesson %}Ha{% else %}Yo‘q{% endif %}</td>
@@ -37,7 +38,7 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="7" class="text-center">Dars jadvali hali qo‘shilmagan.</td></tr>
+        <tr><td colspan="8" class="text-center">Dars jadvali hali qo‘shilmagan.</td></tr>
       {% endfor %}
       </tbody>
     </table>

@@ -14,8 +14,9 @@
 <div class="assignment-grid">
 {% for item in schedules %}
   <div class="assignment-card">
-    <h3>{{ item.get_weekday_display }} — {{ item.period }}-dars</h3>
-    <p><strong>Fan:</strong> {{ item.subject }}</p>
+    <h3>{{ item.schedule_date|date:"d.m.Y" }} — {{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</h3>
+    <p><strong>Fan:</strong> {{ item.course.title|default:item.subject }}</p>
+    <p><strong>Mavzu:</strong> {{ item.lesson.title|default:"—" }}</p>
     <p><strong>Sinf:</strong> {{ item.class_name }}</p>
     <p><strong>O‘qituvchi:</strong> {{ item.teacher.get_full_name|default:item.teacher.username }}</p>
   </div>

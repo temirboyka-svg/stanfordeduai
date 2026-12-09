@@ -22,15 +22,22 @@
     {% endif %}
 
     <div class="row">
-      <div class="col-md-6 mb-3">
-        <label class="form-label">Kun</label>
-        <select name="weekday" class="form-control" required>
-          {% for value, label in weekday_choices %}
-            <option value="{{ value }}" {% if schedule.weekday == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Sana</label>
+        <input name="schedule_date" type="date" class="form-control" value="{{ schedule.schedule_date|date:'Y-m-d' }}" required>
       </div>
-      <div class="col-md-6 mb-3">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Dars boshlanish vaqti</label>
+        <input name="start_time" type="time" class="form-control" value="{{ schedule.start_time|time:'H:i' }}" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Dars tugash vaqti</label>
+        <input name="end_time" type="time" class="form-control" value="{{ schedule.end_time|time:'H:i' }}" required>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
         <label class="form-label">Dars raqami</label>
         <select name="period" class="form-control" required>
           {% for value, label in period_choices %}
@@ -38,32 +45,44 @@
           {% endfor %}
         </select>
       </div>
-    </div>
-
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label class="form-label">Fan</label>
-        <input name="subject" class="form-control" value="{{ schedule.subject|default:'' }}" placeholder="Masalan: Informatika" required>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Fan (kurs)</label>
+        <select name="course" id="course-select" class="form-control" required>
+          <option value="">Kursni tanlang</option>
+          {% for course in courses %}
+            <option value="{{ course.id }}" {% if schedule.course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
+          {% endfor %}
+        </select>
       </div>
-      <div class="col-md-6 mb-3">
+      <div class="col-md-4 mb-3">
         <label class="form-label">Sinf</label>
-        <input name="class_name" class="form-control" value="{{ schedule.class_name|default:'' }}" placeholder="Masalan: 7-B" required>
+        <select name="class_name" class="form-control" required>
+          <option value="">Sinfni tanlang</option>
+          {% for value, label in classes %}
+            <option value="{{ value }}" {% if schedule.class_name == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
       </div>
     </div>
 
     <div class="mb-3">
       <label class="form-label">Avtomatik vazifa uchun dars</label>
-      <select name="lesson" class="form-control">
-        <option value="">Vazifa avtomatik yaratilmasin</option>
+      <select name="lesson" id="lesson-select" class="form-control">
+        <option value="">Mavzuni tanlang</option>
         {% for lesson in lessons %}
-          <option value="{{ lesson.id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.course.title }} — {{ lesson.title }}</option>
+          <option value="{{ lesson.id }}" data-course="{{ lesson.course_id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.title }}</option>
         {% endfor %}
       </select>
     </div>
 
     <div class="mb-3">
-      <label class="form-label">Vazifa nomi</label>
-      <input name="assignment_title" class="form-control" value="{{ schedule.assignment_title|default:'' }}">
+      <label class="form-label">Vazifa nomi (kursdagi vazifalardan tanlang)</label>
+      <select name="assignment_template" id="assignment-select" class="form-control">
+        <option value="">Vazifa tanlanmagan</option>
+        {% for assignment in assignments %}
+          <option value="{{ assignment.id }}" data-lesson="{{ assignment.lesson_id }}" {% if schedule.assignment_template_id == assignment.id %}selected{% endif %}>{{ assignment.title }}</option>
+        {% endfor %}
+      </select>
     </div>
     <div class="mb-3">
       <label class="form-label">Vazifa tavsifi</label>
@@ -86,4 +105,41 @@
     </div>
   </form>
 </div>
+<script>
+(function () {
+  const courseSelect = document.getElementById('course-select');
+  const lessonSelect = document.getElementById('lesson-select');
+  const assignmentSelect = document.getElementById('assignment-select');
+
+  function filterOptions(select, dataName, expectedValue) {
+    Array.from(select.options).forEach(function (option) {
+      if (!option.value) {
+        return;
+      }
+      option.hidden = expectedValue ? option.dataset[dataName] !== String(expectedValue) : true;
+    });
+  }
+
+  function resetHiddenSelection(select) {
+    if (select.selectedOptions.length && select.selectedOptions[0].hidden) {
+      select.value = '';
+    }
+  }
+
+  function applyCourse() {
+    filterOptions(lessonSelect, 'course', courseSelect.value);
+    resetHiddenSelection(lessonSelect);
+    applyLesson();
+  }
+
+  function applyLesson() {
+    filterOptions(assignmentSelect, 'lesson', lessonSelect.value);
+    resetHiddenSelection(assignmentSelect);
+  }
+
+  courseSelect.addEventListener('change', applyCourse);
+  lessonSelect.addEventListener('change', applyLesson);
+  applyCourse();
+})();
+</script>
 {% endblock %}

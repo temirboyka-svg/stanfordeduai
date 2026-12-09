@@ -2,8 +2,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
+from datetime import date, time
 
-from main.models import ClassSchedule, Course, Lesson
+from main.models import Assignment, ClassSchedule, Course, Lesson, UserProfile
 from main.permissions import is_admin, is_teacher
 from main.services.schedule_service import generate_schedule_assignments
 
@@ -24,12 +25,73 @@ def _manage_base_template(user):
     return 'admin_panel/dashboard.html'
 
 
+def _schedule_courses(user):
+    courses = Course.objects.all().order_by('title')
+    if not (user.is_superuser or is_admin(user)):
+        courses = courses.filter(teacher=user)
+    return courses
+
+
+def _schedule_classes():
+    values = UserProfile.objects.exclude(class_name='').exclude(class_name__isnull=True).values_list('class_name', flat=True).distinct()
+    return [(value, value) for value in sorted(set(values), key=str.lower)]
+
+
+def _parse_schedule_post(request, schedule=None):
+    schedule_date = date.fromisoformat(request.POST.get('schedule_date'))
+    start_time = time.fromisoformat(request.POST.get('start_time'))
+    end_time = time.fromisoformat(request.POST.get('end_time'))
+    if end_time <= start_time:
+        raise ValueError('Darsning tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak.')
+
+    course_id = request.POST.get('course')
+    lesson_id = request.POST.get('lesson')
+    assignment_id = request.POST.get('assignment_template')
+    course = get_object_or_404(Course, id=course_id) if course_id else None
+    lesson = get_object_or_404(Lesson, id=lesson_id) if lesson_id else None
+    assignment_template = get_object_or_404(Assignment, id=assignment_id) if assignment_id else None
+
+    if lesson and course and lesson.course_id != course.id:
+        raise ValueError('Tanlangan mavzu kursga tegishli emas.')
+    if assignment_template and lesson and assignment_template.lesson_id != lesson.id:
+        raise ValueError('Tanlangan vazifa mavzuga tegishli emas.')
+
+    if schedule is None:
+        schedule = ClassSchedule()
+    schedule.schedule_date = schedule_date
+    schedule.weekday = schedule_date.isoweekday()
+    schedule.start_time = start_time
+    schedule.end_time = end_time
+    schedule.period = int(request.POST.get('period'))
+    schedule.course = course
+    schedule.subject = course.title if course else request.POST.get('subject', '').strip()
+    schedule.class_name = request.POST.get('class_name', '').strip()
+    schedule.lesson = lesson
+    schedule.assignment_template = assignment_template
+    schedule.auto_assignment = request.POST.get('auto_assignment') == 'on'
+    if assignment_template:
+        schedule.assignment_title = assignment_template.title
+        schedule.assignment_description = assignment_template.description
+    else:
+        schedule.assignment_title = request.POST.get('assignment_title', '').strip()
+        schedule.assignment_description = request.POST.get('assignment_description', '').strip()
+    schedule.deadline_days = int(request.POST.get('deadline_days') or 7)
+    schedule.is_active = request.POST.get('is_active') == 'on'
+    return schedule
+
+
 @login_required
 def schedule_list(request):
     if not _can_manage_schedule(request.user):
         return redirect('student_schedule')
 
-    schedules = ClassSchedule.objects.select_related('teacher', 'lesson', 'lesson__course')
+    schedules = ClassSchedule.objects.select_related(
+        'teacher',
+        'course',
+        'lesson',
+        'lesson__course',
+        'assignment_template',
+    )
     if not (request.user.is_superuser or is_admin(request.user)):
         schedules = schedules.filter(teacher=request.user)
 
@@ -51,19 +113,8 @@ def schedule_add(request):
             teacher = get_object_or_404(User, id=request.POST.get('teacher'))
 
         try:
-            schedule = ClassSchedule(
-                teacher=teacher,
-                weekday=int(request.POST.get('weekday')),
-                period=int(request.POST.get('period')),
-                subject=request.POST.get('subject', '').strip(),
-                class_name=request.POST.get('class_name', '').strip(),
-                lesson_id=request.POST.get('lesson') or None,
-                auto_assignment=request.POST.get('auto_assignment') == 'on',
-                assignment_title=request.POST.get('assignment_title', '').strip(),
-                assignment_description=request.POST.get('assignment_description', '').strip(),
-                deadline_days=int(request.POST.get('deadline_days') or 7),
-                is_active=request.POST.get('is_active') == 'on',
-            )
+            schedule = _parse_schedule_post(request)
+            schedule.teacher = teacher
             schedule.full_clean()
             schedule.save()
         except Exception as exc:
@@ -75,7 +126,10 @@ def schedule_add(request):
     return render(request, 'schedule/schedule_form.html', {
         'schedule': None,
         'teachers': _schedule_teachers(),
+        'courses': _schedule_courses(request.user),
         'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
+        'assignments': Assignment.objects.select_related('lesson', 'lesson__course').order_by('lesson__course__title', 'lesson__order', 'title'),
+        'classes': _schedule_classes(),
         'weekday_choices': ClassSchedule.WEEKDAY_CHOICES,
         'period_choices': ClassSchedule.PERIOD_CHOICES,
         'base_template': _manage_base_template(request.user),
@@ -96,19 +150,9 @@ def schedule_edit(request, schedule_id):
         if request.user.is_superuser or is_admin(request.user):
             teacher = get_object_or_404(User, id=request.POST.get('teacher'))
 
-        schedule.teacher = teacher
-        schedule.weekday = int(request.POST.get('weekday'))
-        schedule.period = int(request.POST.get('period'))
-        schedule.subject = request.POST.get('subject', '').strip()
-        schedule.class_name = request.POST.get('class_name', '').strip()
-        schedule.lesson_id = request.POST.get('lesson') or None
-        schedule.auto_assignment = request.POST.get('auto_assignment') == 'on'
-        schedule.assignment_title = request.POST.get('assignment_title', '').strip()
-        schedule.assignment_description = request.POST.get('assignment_description', '').strip()
-        schedule.deadline_days = int(request.POST.get('deadline_days') or 7)
-        schedule.is_active = request.POST.get('is_active') == 'on'
-
         try:
+            schedule = _parse_schedule_post(request, schedule)
+            schedule.teacher = teacher
             schedule.full_clean()
             schedule.save()
         except Exception as exc:
@@ -120,7 +164,10 @@ def schedule_edit(request, schedule_id):
     return render(request, 'schedule/schedule_form.html', {
         'schedule': schedule,
         'teachers': _schedule_teachers(),
+        'courses': _schedule_courses(request.user),
         'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
+        'assignments': Assignment.objects.select_related('lesson', 'lesson__course').order_by('lesson__course__title', 'lesson__order', 'title'),
+        'classes': _schedule_classes(),
         'weekday_choices': ClassSchedule.WEEKDAY_CHOICES,
         'period_choices': ClassSchedule.PERIOD_CHOICES,
         'base_template': _manage_base_template(request.user),

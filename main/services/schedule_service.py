@@ -40,8 +40,8 @@ def generate_schedule_assignments(schedule, weeks=8):
         return 0
 
     created_count = 0
-    first_date = next_weekday_date(schedule.weekday)
-    period_start = PERIOD_TIMES.get(schedule.period, (time(8, 0), time(8, 45)))[0]
+    first_date = schedule.schedule_date or next_weekday_date(schedule.weekday)
+    period_start = schedule.start_time or PERIOD_TIMES.get(schedule.period, (time(8, 0), time(8, 45)))[0]
 
     for week in range(weeks):
         scheduled_for = first_date + timedelta(days=7 * week)
@@ -52,12 +52,23 @@ def generate_schedule_assignments(schedule, weeks=8):
         if exists:
             continue
 
-        title = schedule.assignment_title.strip() or (
-            f"{schedule.subject} — {schedule.class_name}"
-        )
-        description = schedule.assignment_description.strip() or (
-            f"{schedule.subject} darsi bo'yicha uyga vazifa"
-        )
+        if schedule.assignment_template_id:
+            template = schedule.assignment_template
+            title = template.title
+            description = template.description
+            assignment_type = template.assignment_type
+            score = template.score
+            level = template.level
+        else:
+            title = schedule.assignment_title.strip() or (
+                f"{schedule.subject} — {schedule.class_name}"
+            )
+            description = schedule.assignment_description.strip() or (
+                f"{schedule.subject} darsi bo'yicha uyga vazifa"
+            )
+            assignment_type = 'text'
+            score = 5
+            level = 'easy'
         available_at = _aware_datetime(scheduled_for, period_start)
         deadline = available_at + timedelta(days=max(schedule.deadline_days, 1))
 
@@ -65,9 +76,9 @@ def generate_schedule_assignments(schedule, weeks=8):
             lesson=schedule.lesson,
             title=title,
             description=description,
-            assignment_type='text',
-            score=5,
-            level='easy',
+            assignment_type=assignment_type,
+            score=score,
+            level=level,
             target_class_name=schedule.class_name,
             available_at=available_at,
             deadline=deadline,

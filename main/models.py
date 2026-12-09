@@ -343,8 +343,18 @@ class ClassSchedule(models.Model):
         on_delete=models.CASCADE,
         related_name='class_schedules',
     )
+    course = models.ForeignKey(
+        'Course',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='schedule_entries',
+    )
     weekday = models.IntegerField(choices=WEEKDAY_CHOICES)
     period = models.IntegerField(choices=PERIOD_CHOICES)
+    schedule_date = models.DateField(null=True, blank=True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
     subject = models.CharField(max_length=100)
     class_name = models.CharField(max_length=100)
     lesson = models.ForeignKey(
@@ -353,6 +363,13 @@ class ClassSchedule(models.Model):
         null=True,
         blank=True,
         related_name='schedule_entries',
+    )
+    assignment_template = models.ForeignKey(
+        'Assignment',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='schedule_templates',
     )
     auto_assignment = models.BooleanField(
         default=True,
