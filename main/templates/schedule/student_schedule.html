@@ -21,11 +21,12 @@
     <p><strong>Sinf:</strong> {{ item.class_name }}</p>
     <p><strong>O‘qituvchi:</strong> {{ item.teacher.get_full_name|default:item.teacher.username }}</p>
     {% if card.assignments %}
-      {% for assignment in card.assignments %}
+      {% for item_assignment in card.assignments %}
+        {% with assignment=item_assignment.assignment %}
         <div class="mt-2">
           <p><strong>Vazifa:</strong> {{ assignment.title }}</p>
-          {% if assignment.deadline %}
-            <p><strong>Vazifa muddati:</strong> {{ assignment.deadline|date:"d.m.Y H:i" }}</p>
+          {% if item_assignment.deadline %}
+            <p><strong>Vazifa muddati:</strong> {{ item_assignment.deadline|date:"d.m.Y H:i" }}</p>
           {% else %}
             <p><strong>Vazifa muddati:</strong> Belgilanmagan</p>
           {% endif %}
@@ -33,6 +34,7 @@
             Vazifani ochish
           </a>
         </div>
+        {% endwith %}
       {% endfor %}
     {% elif item.auto_assignment %}
       <p><strong>Vazifa:</strong> Vazifa tayyorlanmagan</p>

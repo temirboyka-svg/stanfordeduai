@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
-from datetime import date, time
+from datetime import date, datetime, timedelta, time
+from django.utils import timezone
 
 from main.models import Assignment, ClassSchedule, Course, Lesson, UserProfile
 from main.permissions import is_admin, is_teacher
@@ -233,9 +234,29 @@ def student_schedule(request):
                 if not template.target_class_name or template.target_class_name.lower() == class_name.lower():
                     assignments = [template]
 
+            assignment_items = []
+            for assignment in assignments:
+                display_deadline = None
+                if schedule.schedule_date:
+                    deadline_date = schedule.schedule_date + timedelta(
+                        days=max(schedule.deadline_days, 1)
+                    )
+                    deadline_time = schedule.start_time or time(8, 0)
+                    naive_deadline = datetime.combine(deadline_date, deadline_time)
+                    display_deadline = timezone.make_aware(
+                        naive_deadline,
+                        timezone.get_current_timezone(),
+                    )
+                else:
+                    display_deadline = assignment.deadline
+                assignment_items.append({
+                    'assignment': assignment,
+                    'deadline': display_deadline,
+                })
+
             schedule_cards.append({
                 'schedule': schedule,
-                'assignments': assignments,
+                'assignments': assignment_items,
             })
 
     return render(request, 'schedule/student_schedule.html', {

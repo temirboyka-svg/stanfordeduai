@@ -10,7 +10,7 @@ import json
 import os
 import tempfile
 import zipfile
-from datetime import timedelta
+from datetime import date, time, timedelta
 
 from PIL import Image
 import requests
@@ -29,6 +29,7 @@ from main.models import (
     RankingRewardCampaign,
     Certificate,
     EBook,
+    ClassSchedule,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -53,6 +54,7 @@ from main.services.ranking_reward_service import (
     calculate_course_ranking,
     process_ranking_reward_campaign,
 )
+from main.services.schedule_service import generate_schedule_assignments
 from quiz.models import Quiz, QuizAttempt
 from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
@@ -2955,3 +2957,44 @@ class AdminStudentCountTests(TestCase):
         enrollment.refresh_from_db()
         self.assertEqual(enrollment.status, 'approved')
         send_message.assert_called_once()
+
+
+class ScheduleDeadlineTest(TestCase):
+    def test_one_day_deadline_starts_from_schedule_date(self):
+        teacher = User.objects.create_user(
+            username='schedule_teacher',
+            password='test',
+        )
+        course = Course.objects.create(
+            title='C++',
+            description='C++ kursi',
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='C++ dasturlash tiliga kirish',
+            video_url='https://example.com/video',
+            content='Mavzu',
+        )
+        schedule = ClassSchedule.objects.create(
+            teacher=teacher,
+            course=course,
+            weekday=4,
+            period=1,
+            schedule_date=date(2026, 12, 10),
+            start_time=time(8, 37),
+            end_time=time(8, 40),
+            subject='C++',
+            class_name='7-B',
+            lesson=lesson,
+            deadline_days=1,
+        )
+
+        generate_schedule_assignments(schedule, weeks=1)
+        assignment = schedule.assignments.first()
+
+        self.assertIsNotNone(assignment)
+        self.assertEqual(assignment.scheduled_for, date(2026, 12, 10))
+        self.assertEqual(
+            timezone.localtime(assignment.deadline).date(),
+            date(2026, 12, 11),
+        )

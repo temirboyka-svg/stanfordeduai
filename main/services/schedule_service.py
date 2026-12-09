@@ -45,11 +45,37 @@ def generate_schedule_assignments(schedule, weeks=8):
 
     for week in range(weeks):
         scheduled_for = first_date + timedelta(days=7 * week)
+        available_at = _aware_datetime(scheduled_for, period_start)
+        deadline = available_at + timedelta(days=max(schedule.deadline_days, 1))
         exists = Assignment.objects.filter(
             schedule=schedule,
             scheduled_for=scheduled_for,
         ).exists()
         if exists:
+            assignment = Assignment.objects.get(
+                schedule=schedule,
+                scheduled_for=scheduled_for,
+            )
+            if schedule.assignment_template_id:
+                template = schedule.assignment_template
+                assignment.title = template.title
+                assignment.description = template.description
+                assignment.assignment_type = template.assignment_type
+                assignment.score = template.score
+                assignment.level = template.level
+            assignment.available_at = available_at
+            assignment.deadline = deadline
+            assignment.target_class_name = schedule.class_name
+            assignment.save(update_fields=[
+                'title',
+                'description',
+                'assignment_type',
+                'score',
+                'level',
+                'available_at',
+                'deadline',
+                'target_class_name',
+            ])
             continue
 
         if schedule.assignment_template_id:
@@ -69,9 +95,6 @@ def generate_schedule_assignments(schedule, weeks=8):
             assignment_type = 'text'
             score = 5
             level = 'easy'
-        available_at = _aware_datetime(scheduled_for, period_start)
-        deadline = available_at + timedelta(days=max(schedule.deadline_days, 1))
-
         Assignment.objects.create(
             lesson=schedule.lesson,
             title=title,
