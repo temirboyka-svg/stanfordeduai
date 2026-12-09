@@ -212,8 +212,31 @@ def student_schedule(request):
         class_name__iexact=class_name,
     ) if class_name else ClassSchedule.objects.none()
 
+    schedule_cards = []
+    if class_name:
+        schedules = schedules.select_related('course', 'assignment_template').prefetch_related('assignments')
+        for schedule in schedules:
+            assignments = []
+            if schedule.schedule_date:
+                assignments = list(
+                    schedule.assignments.filter(
+                        scheduled_for=schedule.schedule_date,
+                        target_class_name__iexact=class_name,
+                    ).order_by('deadline', 'title')
+                )
+
+            if not assignments and schedule.assignment_template_id:
+                template = schedule.assignment_template
+                if not template.target_class_name or template.target_class_name.lower() == class_name.lower():
+                    assignments = [template]
+
+            schedule_cards.append({
+                'schedule': schedule,
+                'assignments': assignments,
+            })
+
     return render(request, 'schedule/student_schedule.html', {
-        'schedules': schedules,
+        'schedule_cards': schedule_cards,
         'class_name': class_name,
         'weekday_choices': dict(ClassSchedule.WEEKDAY_CHOICES),
     })

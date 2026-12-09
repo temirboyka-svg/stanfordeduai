@@ -12,14 +12,33 @@
 {% endif %}
 
 <div class="assignment-grid">
-{% for item in schedules %}
+{% for card in schedule_cards %}
+  {% with item=card.schedule %}
   <div class="assignment-card">
     <h3>{{ item.schedule_date|date:"d.m.Y" }} — {{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</h3>
     <p><strong>Fan:</strong> {{ item.course.title|default:item.subject }}</p>
     <p><strong>Mavzu:</strong> {{ item.lesson.title|default:"—" }}</p>
     <p><strong>Sinf:</strong> {{ item.class_name }}</p>
     <p><strong>O‘qituvchi:</strong> {{ item.teacher.get_full_name|default:item.teacher.username }}</p>
+    {% if card.assignments %}
+      {% for assignment in card.assignments %}
+        <div class="mt-2">
+          <p><strong>Vazifa:</strong> {{ assignment.title }}</p>
+          {% if assignment.deadline %}
+            <p><strong>Vazifa muddati:</strong> {{ assignment.deadline|date:"d.m.Y H:i" }}</p>
+          {% else %}
+            <p><strong>Vazifa muddati:</strong> Belgilanmagan</p>
+          {% endif %}
+          <a href="{% url 'assignment_detail' assignment.id %}" class="btn">
+            Vazifani ochish
+          </a>
+        </div>
+      {% endfor %}
+    {% elif item.auto_assignment %}
+      <p><strong>Vazifa:</strong> Vazifa tayyorlanmagan</p>
+    {% endif %}
   </div>
+  {% endwith %}
 {% empty %}
   {% if class_name %}<div class="empty-box"><h2>Jadval topilmadi</h2></div>{% endif %}
 {% endfor %}
