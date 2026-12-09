@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'ordering': ('weekday', 'period', 'class_name'),
-                'unique_together': {('teacher', 'weekday', 'period')},
+                'unique_together': {('teacher', 'schedule_date', 'period')},
             },
         ),
         migrations.AddField(

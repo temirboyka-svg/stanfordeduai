@@ -625,6 +625,8 @@ def assignment_edit(request, id):
 @superuser_required
 def assignment_delete(request, id):
     assignment = get_object_or_404(Assignment, id=id)
+    if request.method != 'POST':
+        return redirect('assignments_list')
     assignment.delete()
     return redirect('assignments_list')
 
@@ -945,6 +947,8 @@ def teacher_assignment_delete(request, id):
     assignment = get_object_or_404(Assignment, id=id)
     if not owns_course_or_superuser(request.user, assignment.lesson.course):
         return redirect('/')
+    if request.method != 'POST':
+        return redirect('teacher_lesson_assignments', assignment.lesson.id)
 
     lesson_id = assignment.lesson.id
     assignment.delete()

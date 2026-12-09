@@ -381,7 +381,7 @@ class ClassSchedule(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        unique_together = ('teacher', 'weekday', 'period')
+        unique_together = ('teacher', 'schedule_date', 'period')
         ordering = ('weekday', 'period', 'class_name')
 
     def __str__(self):
