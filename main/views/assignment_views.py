@@ -5,7 +5,8 @@ from uuid import uuid4
 from .common import *
 from django.contrib import messages
 from django.core.files.storage import default_storage
-from django.db import transaction
+from django.db import DatabaseError, transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
@@ -625,9 +626,16 @@ def assignment_edit(request, id):
 @superuser_required
 def assignment_delete(request, id):
     assignment = get_object_or_404(Assignment, id=id)
-    if request.method != 'POST':
+    try:
+        with transaction.atomic():
+            assignment.delete()
+    except ProtectedError:
+        messages.error(request, 'Bu vazifani o‘chirib bo‘lmaydi: unga bog‘liq ma’lumotlar mavjud.')
         return redirect('assignments_list')
-    assignment.delete()
+    except DatabaseError:
+        logger.exception('Assignment delete failed for assignment %s', id)
+        messages.error(request, 'Vazifani o‘chirishda ma’lumotlar bazasi xatosi yuz berdi.')
+        return redirect('assignments_list')
     return redirect('assignments_list')
 
 
@@ -947,11 +955,17 @@ def teacher_assignment_delete(request, id):
     assignment = get_object_or_404(Assignment, id=id)
     if not owns_course_or_superuser(request.user, assignment.lesson.course):
         return redirect('/')
-    if request.method != 'POST':
-        return redirect('teacher_lesson_assignments', assignment.lesson.id)
-
     lesson_id = assignment.lesson.id
-    assignment.delete()
+    try:
+        with transaction.atomic():
+            assignment.delete()
+    except ProtectedError:
+        messages.error(request, 'Bu vazifani o‘chirib bo‘lmaydi: unga bog‘liq ma’lumotlar mavjud.')
+        return redirect('teacher_lesson_assignments', lesson_id)
+    except DatabaseError:
+        logger.exception('Assignment delete failed for assignment %s', id)
+        messages.error(request, 'Vazifani o‘chirishda ma’lumotlar bazasi xatosi yuz berdi.')
+        return redirect('teacher_lesson_assignments', lesson_id)
 
     return redirect('teacher_lesson_assignments', lesson_id)
 
