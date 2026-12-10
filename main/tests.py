@@ -2033,6 +2033,9 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_student_dashboard_shows_top_students_by_course(self):
+        self.student.userprofile.class_name = '9-A'
+        self.student.userprofile.save(update_fields=['class_name'])
+
         course = Course.objects.create(
             title='Python',
             description='Python kursi',
@@ -2066,9 +2069,83 @@ class AdminStudentCountTests(TestCase):
         rankings = response.context['course_rankings']
         self.assertEqual(len(rankings), 1)
         self.assertEqual(rankings[0]['course'], course)
+        self.assertEqual(rankings[0]['class_name'], '9-A')
         self.assertContains(response, 'TOP Talabalar')
         self.assertContains(response, 'Python')
+        self.assertContains(response, 'Sinf: <strong>9-A</strong>')
         self.assertContains(response, '96.0%')
+
+    def test_student_dashboard_limits_course_ranking_to_top_five_classmates(self):
+        self.student.userprofile.class_name = '9-A'
+        self.student.userprofile.save(update_fields=['class_name'])
+
+        course = Course.objects.create(
+            title='Python',
+            description='Python kursi',
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='1-dars',
+            video_url='',
+            content='Dars',
+        )
+        quiz = Quiz.objects.create(
+            title='Python testi',
+            lesson=lesson,
+        )
+
+        classmates = [(self.student, 96)]
+        for index, score in enumerate((80, 81, 82, 83, 84, 85), start=1):
+            classmate = User.objects.create_user(
+                username=f'classmate-{index}',
+            )
+            profile, _ = UserProfile.objects.get_or_create(user=classmate)
+            profile.role = 'student'
+            profile.class_name = '9-A'
+            profile.save()
+            classmates.append((classmate, score))
+
+        other_class_student = User.objects.create_user(
+            username='other-class-student',
+        )
+        other_class_profile, _ = UserProfile.objects.get_or_create(
+            user=other_class_student,
+        )
+        other_class_profile.role = 'student'
+        other_class_profile.class_name = '9-B'
+        other_class_profile.save()
+        classmates.append((other_class_student, 100))
+
+        for classmate, score in classmates:
+            CourseEnrollment.objects.create(
+                student=classmate,
+                course=course,
+                status='approved',
+            )
+            QuizAttempt.objects.create(
+                user=classmate,
+                quiz=quiz,
+                status='submitted',
+                percentage=score,
+            )
+
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('student_dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        ranked_students = response.context['course_rankings'][0]['students']
+        self.assertEqual(len(ranked_students), 5)
+        self.assertEqual(
+            [row['user'].username for row in ranked_students],
+            [
+                'student',
+                'classmate-6',
+                'classmate-5',
+                'classmate-4',
+                'classmate-3',
+            ],
+        )
+        self.assertNotContains(response, 'other-class-student')
 
     def test_notifications_redirect_to_role_question_pages(self):
         users_and_targets = (

@@ -35,6 +35,7 @@
         {% for course_ranking in course_rankings %}
         <article class="course-ranking-card">
             <h2>🏆 {{ course_ranking.course.title }} — TOP Talabalar</h2>
+            <p>Sinf: <strong>{{ course_ranking.class_name }}</strong></p>
             <div class="course-ranking-table-wrap">
                 <table class="course-ranking-table">
                     <thead>

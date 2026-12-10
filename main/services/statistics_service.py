@@ -416,11 +416,23 @@ def student_dashboard_statistics(student):
     ).select_related("course")
 
     course_rankings = []
+    student_profile = getattr(student, "userprofile", None)
+    class_name = (
+        student_profile.class_name.strip()
+        if student_profile
+        else ""
+    )
+
     for enrollment in approved_enrollments:
+        if not class_name:
+            continue
+
         course = enrollment.course
         enrolled_students = CourseEnrollment.objects.filter(
             course=course,
             status="approved",
+            student__userprofile__role="student",
+            student__userprofile__class_name__iexact=class_name,
         ).select_related(
             "student",
             "student__userprofile",
@@ -485,6 +497,7 @@ def student_dashboard_statistics(student):
         if ranking:
             course_rankings.append({
                 "course": course,
+                "class_name": class_name,
                 "students": ranking[:5],
             })
 
