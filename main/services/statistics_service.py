@@ -170,6 +170,7 @@ def build_results_ranking():
     }
     students_by_class = {}
     it_top_students = []
+    it_club_top_students = []
 
     for student in ranking:
         profile = student_profiles.get(student["user"].id)
@@ -177,13 +178,25 @@ def build_results_ranking():
             continue
 
         class_name = profile.class_name.strip()
-        if not class_name:
-            continue
-
         ranked_student = {
             **student,
             "class_name": class_name,
         }
+
+        club_names = {
+            club.strip().casefold()
+            for club in (profile.club_memberships or "").split(",")
+            if club.strip()
+        }
+        if any(
+            club == "it" or club.startswith("it ")
+            for club in club_names
+        ):
+            it_club_top_students.append(ranked_student)
+
+        if not class_name:
+            continue
+
         class_key = class_name.casefold()
         class_group = students_by_class.setdefault(
             class_key,
@@ -246,6 +259,7 @@ def build_results_ranking():
         "top_test_students": top_test_students,
         "class_top_students": class_top_students,
         "it_top_students": it_top_students[:5],
+        "it_club_top_students": it_club_top_students[:5],
         "avg_percentage": avg_percentage,
 
         "certificate_candidates": certificate_candidates,

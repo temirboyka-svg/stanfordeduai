@@ -1202,6 +1202,7 @@ class AdminStudentCountTests(TestCase):
         for class_name, prefix, highest_score in (
             ('9-A', 'class-a', 95),
             ('IT 9-A', 'it', 100),
+            ('10-B', 'it-club', 100),
         ):
             for index in range(6):
                 user = User.objects.create_user(
@@ -1211,6 +1212,9 @@ class AdminStudentCountTests(TestCase):
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.role = 'student'
                 profile.class_name = class_name
+                profile.club_memberships = (
+                    'IT' if prefix == 'it-club' else ''
+                )
                 profile.save()
                 score = highest_score - index * 5
                 Result.objects.create(
@@ -1251,9 +1255,33 @@ class AdminStudentCountTests(TestCase):
             'it-6',
             [student['user'].username for student in it_top_students],
         )
+        self.assertContains(
+            results_response,
+            'IT to‘garagidagi TOP-5 o‘quvchilar',
+        )
+        it_club_top_students = results_response.context[
+            'it_club_top_students'
+        ]
+        self.assertEqual(len(it_club_top_students), 5)
+        self.assertEqual(
+            it_club_top_students[0]['user'].username,
+            'it-club-1',
+        )
+        self.assertNotIn(
+            'it-club-6',
+            [student['user'].username for student in it_club_top_students],
+        )
+        self.assertNotIn(
+            'it-1',
+            [student['user'].username for student in it_club_top_students],
+        )
 
         students_response = self.client.get(reverse('students_list'))
         self.assertNotContains(students_response, 'IT sinfidagi TOP-5')
+        self.assertNotContains(
+            students_response,
+            'IT to‘garagidagi TOP-5',
+        )
 
     @override_settings(
         AI_PROVIDER='auto',
