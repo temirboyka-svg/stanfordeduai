@@ -116,13 +116,13 @@
       </div>
       <div class="schedule-grid schedule-grid-assignment">
         <div class="schedule-field">
-          <label for="assignment-select">Vazifa nomi</label>
-          <select name="assignment_template" id="assignment-select">
-            <option value="">Kursdagi vazifadan tanlang</option>
+          <label for="assignment-select">Vazifalar</label>
+          <select name="assignment_templates" id="assignment-select" multiple size="6">
             {% for assignment in assignments %}
-              <option value="{{ assignment.id }}" data-lesson="{{ assignment.lesson_id }}" {% if schedule.assignment_template_id == assignment.id %}selected{% endif %}>{{ assignment.title }}</option>
+              <option value="{{ assignment.id }}" data-lesson="{{ assignment.lesson_id }}" {% if assignment.id|stringformat:'s' in selected_assignment_ids %}selected{% endif %}>{{ assignment.title }}</option>
             {% endfor %}
           </select>
+          <small>Bir nechta vazifani tanlash uchun Ctrl (Mac’da Cmd) tugmasini bosib turing.</small>
         </div>
         <div class="schedule-field">
           <label for="deadline-days">Muddat (kun)</label>
@@ -162,7 +162,9 @@
   }
 
   function resetHiddenSelection(select) {
-    if (select.selectedOptions.length && select.selectedOptions[0].hidden) select.value = '';
+    Array.from(select.options).forEach(function (option) {
+      if (option.selected && option.hidden) option.selected = false;
+    });
   }
 
   function applyCourse() {

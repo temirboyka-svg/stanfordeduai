@@ -40,6 +40,7 @@ def generate_schedule_assignments(schedule, weeks=1):
         return 0
 
     created_count = 0
+    templates = list(schedule.assignment_templates.all())
     first_date = schedule.schedule_date or next_weekday_date(schedule.weekday)
     period_start = schedule.start_time or PERIOD_TIMES.get(schedule.period, (time(8, 0), time(8, 45)))[0]
 
@@ -51,67 +52,71 @@ def generate_schedule_assignments(schedule, weeks=1):
         scheduled_for = first_date + timedelta(days=7 * week)
         available_at = _aware_datetime(scheduled_for, period_start)
         deadline = available_at + timedelta(days=max(schedule.deadline_days, 1))
-        exists = Assignment.objects.filter(
-            schedule=schedule,
+        expected_template_ids = {
+            template.id for template in templates
+        }
+        if not templates:
+            expected_template_ids.add(None)
+        for stale_assignment in schedule.assignments.filter(
             scheduled_for=scheduled_for,
-        ).exists()
-        if exists:
-            assignment = Assignment.objects.get(
+        ):
+            if stale_assignment.schedule_template_id not in expected_template_ids:
+                if not AssignmentSubmission.objects.filter(
+                    assignment=stale_assignment,
+                ).exists():
+                    stale_assignment.delete()
+
+        for template in templates or [None]:
+            if template:
+                values = {
+                    'title': template.title,
+                    'description': template.description,
+                    'assignment_type': template.assignment_type,
+                    'score': template.score,
+                    'level': template.level,
+                }
+            else:
+                values = {
+                    'title': schedule.assignment_title.strip() or (
+                        f"{schedule.subject} — {schedule.class_name}"
+                    ),
+                    'description': schedule.assignment_description.strip() or (
+                        f"{schedule.subject} darsi bo'yicha uyga vazifa"
+                    ),
+                    'assignment_type': 'text',
+                    'score': 5,
+                    'level': 'easy',
+                }
+
+            assignment = Assignment.objects.filter(
                 schedule=schedule,
                 scheduled_for=scheduled_for,
-            )
-            if schedule.assignment_template_id:
-                template = schedule.assignment_template
-                assignment.title = template.title
-                assignment.description = template.description
-                assignment.assignment_type = template.assignment_type
-                assignment.score = template.score
-                assignment.level = template.level
-            assignment.available_at = available_at
-            assignment.deadline = deadline
-            assignment.target_class_name = schedule.class_name
-            assignment.save(update_fields=[
-                'title',
-                'description',
-                'assignment_type',
-                'score',
-                'level',
-                'available_at',
-                'deadline',
-                'target_class_name',
-            ])
-            continue
+                schedule_template=template,
+            ).first()
+            if assignment:
+                for field, value in values.items():
+                    setattr(assignment, field, value)
+                assignment.available_at = available_at
+                assignment.deadline = deadline
+                assignment.target_class_name = schedule.class_name
+                assignment.save(update_fields=[
+                    *values.keys(),
+                    'available_at',
+                    'deadline',
+                    'target_class_name',
+                ])
+                continue
 
-        if schedule.assignment_template_id:
-            template = schedule.assignment_template
-            title = template.title
-            description = template.description
-            assignment_type = template.assignment_type
-            score = template.score
-            level = template.level
-        else:
-            title = schedule.assignment_title.strip() or (
-                f"{schedule.subject} — {schedule.class_name}"
+            Assignment.objects.create(
+                lesson=schedule.lesson,
+                **values,
+                target_class_name=schedule.class_name,
+                available_at=available_at,
+                deadline=deadline,
+                schedule=schedule,
+                schedule_template=template,
+                scheduled_for=scheduled_for,
             )
-            description = schedule.assignment_description.strip() or (
-                f"{schedule.subject} darsi bo'yicha uyga vazifa"
-            )
-            assignment_type = 'text'
-            score = 5
-            level = 'easy'
-        Assignment.objects.create(
-            lesson=schedule.lesson,
-            title=title,
-            description=description,
-            assignment_type=assignment_type,
-            score=score,
-            level=level,
-            target_class_name=schedule.class_name,
-            available_at=available_at,
-            deadline=deadline,
-            schedule=schedule,
-            scheduled_for=scheduled_for,
-        )
-        created_count += 1
+            created_count += 1
 
     return created_count

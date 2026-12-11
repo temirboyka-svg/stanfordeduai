@@ -3147,6 +3147,95 @@ class AdminStudentCountTests(TestCase):
 
 
 class ScheduleDeadlineTest(TestCase):
+    def test_schedule_can_create_multiple_selected_assignments(self):
+        teacher = User.objects.create_user(
+            username='multi_schedule_teacher',
+            password='test',
+        )
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        course = Course.objects.create(
+            title='C++',
+            description='C++ kursi',
+            teacher=teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='C++ dasturlash tiliga kirish',
+            video_url='https://example.com/video',
+            content='Mavzu',
+        )
+        templates = [
+            Assignment.objects.create(
+                lesson=lesson,
+                title=title,
+                description=f'{title} tavsifi',
+                assignment_type='text',
+            )
+            for title in ('Birinchi vazifa', 'Ikkinchi vazifa')
+        ]
+        self.client.force_login(teacher)
+
+        form_response = self.client.get(reverse('schedule_add'))
+        self.assertContains(
+            form_response,
+            'name="assignment_templates"',
+        )
+        self.assertContains(form_response, 'multiple')
+
+        response = self.client.post(
+            reverse('schedule_add'),
+            {
+                'weekday': '5',
+                'schedule_date': '2026-12-11',
+                'period': '1',
+                'start_time': '08:00',
+                'end_time': '08:45',
+                'course': str(course.id),
+                'class_name': '7-B',
+                'lesson': str(lesson.id),
+                'assignment_templates': [
+                    str(template.id) for template in templates
+                ],
+                'deadline_days': '3',
+                'auto_assignment': 'on',
+                'is_active': 'on',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        schedule = ClassSchedule.objects.get(teacher=teacher)
+        self.assertSetEqual(
+            set(schedule.assignment_templates.values_list('id', flat=True)),
+            {template.id for template in templates},
+        )
+        scheduled_assignments = list(
+            schedule.assignments.filter(scheduled_for=date(2026, 12, 11))
+        )
+        self.assertSetEqual(
+            {assignment.schedule_template_id for assignment in scheduled_assignments},
+            {template.id for template in templates},
+        )
+        self.assertEqual(len(scheduled_assignments), 2)
+
+        edit_response = self.client.get(
+            reverse('schedule_edit', args=[schedule.id])
+        )
+        self.assertCountEqual(
+            edit_response.context['selected_assignment_ids'],
+            [str(template.id) for template in templates],
+        )
+
+        student = User.objects.create_user(username='multi_schedule_student')
+        student.userprofile.class_name = '7-B'
+        student.userprofile.save()
+        self.client.force_login(student)
+        student_response = self.client.get(reverse('student_schedule'))
+        self.assertEqual(
+            len(student_response.context['schedule_cards'][0]['assignments']),
+            2,
+        )
+
     def test_one_day_deadline_starts_from_schedule_date(self):
         teacher = User.objects.create_user(
             username='schedule_teacher',

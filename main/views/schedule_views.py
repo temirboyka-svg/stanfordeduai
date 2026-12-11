@@ -50,15 +50,31 @@ def _parse_schedule_post(request, schedule=None):
 
     course_id = request.POST.get('course')
     lesson_id = request.POST.get('lesson')
-    assignment_id = request.POST.get('assignment_template')
     course = get_object_or_404(Course, id=course_id) if course_id else None
     lesson = get_object_or_404(Lesson, id=lesson_id) if lesson_id else None
-    assignment_template = get_object_or_404(Assignment, id=assignment_id) if assignment_id else None
+    assignment_ids = list(dict.fromkeys(
+        assignment_id
+        for assignment_id in request.POST.getlist('assignment_templates')
+        if assignment_id
+    ))
+    assignment_templates = list(
+        Assignment.objects.filter(
+            id__in=assignment_ids,
+            schedule__isnull=True,
+        )
+    )
 
     if lesson and course and lesson.course_id != course.id:
         raise ValueError('Tanlangan mavzu kursga tegishli emas.')
-    if assignment_template and lesson and assignment_template.lesson_id != lesson.id:
-        raise ValueError('Tanlangan vazifa mavzuga tegishli emas.')
+    if len(assignment_templates) != len(assignment_ids):
+        raise ValueError('Tanlangan vazifalardan biri topilmadi.')
+    if assignment_templates and not lesson:
+        raise ValueError('Vazifalarni tanlashdan oldin mavzuni tanlang.')
+    if any(
+        assignment.lesson_id != lesson.id
+        for assignment in assignment_templates
+    ):
+        raise ValueError('Tanlangan vazifalar mavzuga tegishli emas.')
 
     if schedule is None:
         schedule = ClassSchedule()
@@ -71,17 +87,30 @@ def _parse_schedule_post(request, schedule=None):
     schedule.subject = course.title if course else request.POST.get('subject', '').strip()
     schedule.class_name = request.POST.get('class_name', '').strip()
     schedule.lesson = lesson
-    schedule.assignment_template = assignment_template
     schedule.auto_assignment = request.POST.get('auto_assignment') == 'on'
-    if assignment_template:
-        schedule.assignment_title = assignment_template.title
-        schedule.assignment_description = assignment_template.description
+    if assignment_templates:
+        schedule.assignment_title = assignment_templates[0].title
+        schedule.assignment_description = assignment_templates[0].description
     else:
         schedule.assignment_title = request.POST.get('assignment_title', '').strip()
         schedule.assignment_description = request.POST.get('assignment_description', '').strip()
     schedule.deadline_days = int(request.POST.get('deadline_days') or 7)
     schedule.is_active = request.POST.get('is_active') == 'on'
-    return schedule
+    return schedule, assignment_templates
+
+
+def _selected_assignment_ids(request, schedule=None):
+    if request.method == 'POST':
+        return request.POST.getlist('assignment_templates')
+    if schedule:
+        return [
+            str(assignment_id)
+            for assignment_id in schedule.assignment_templates.values_list(
+                'id',
+                flat=True,
+            )
+        ]
+    return []
 
 
 @login_required
@@ -94,7 +123,6 @@ def schedule_list(request):
         'course',
         'lesson',
         'lesson__course',
-        'assignment_template',
     )
     if not (request.user.is_superuser or is_admin(request.user)):
         schedules = schedules.filter(teacher=request.user)
@@ -117,10 +145,12 @@ def schedule_add(request):
             teacher = get_object_or_404(User, id=request.POST.get('teacher'))
 
         try:
-            schedule = _parse_schedule_post(request)
+            schedule, assignment_templates = _parse_schedule_post(request)
             schedule.teacher = teacher
             schedule.full_clean()
             schedule.save()
+            schedule.assignment_templates.set(assignment_templates)
+            generate_schedule_assignments(schedule)
         except Exception as exc:
             messages.error(request, f'Dars jadvalini saqlab bo‘lmadi: {exc}')
         else:
@@ -132,7 +162,17 @@ def schedule_add(request):
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
         'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
-        'assignments': Assignment.objects.select_related('lesson', 'lesson__course').order_by('lesson__course__title', 'lesson__order', 'title'),
+        'assignments': Assignment.objects.filter(
+            schedule__isnull=True,
+        ).select_related(
+            'lesson',
+            'lesson__course',
+        ).order_by(
+            'lesson__course__title',
+            'lesson__order',
+            'title',
+        ),
+        'selected_assignment_ids': _selected_assignment_ids(request),
         'classes': _schedule_classes(),
         'weekday_choices': ClassSchedule.WEEKDAY_CHOICES,
         'period_choices': ClassSchedule.PERIOD_CHOICES,
@@ -155,10 +195,15 @@ def schedule_edit(request, schedule_id):
             teacher = get_object_or_404(User, id=request.POST.get('teacher'))
 
         try:
-            schedule = _parse_schedule_post(request, schedule)
+            schedule, assignment_templates = _parse_schedule_post(
+                request,
+                schedule,
+            )
             schedule.teacher = teacher
             schedule.full_clean()
             schedule.save()
+            schedule.assignment_templates.set(assignment_templates)
+            generate_schedule_assignments(schedule)
         except Exception as exc:
             messages.error(request, f'Dars jadvalini yangilab bo‘lmadi: {exc}')
         else:
@@ -170,7 +215,17 @@ def schedule_edit(request, schedule_id):
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
         'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
-        'assignments': Assignment.objects.select_related('lesson', 'lesson__course').order_by('lesson__course__title', 'lesson__order', 'title'),
+        'assignments': Assignment.objects.filter(
+            schedule__isnull=True,
+        ).select_related(
+            'lesson',
+            'lesson__course',
+        ).order_by(
+            'lesson__course__title',
+            'lesson__order',
+            'title',
+        ),
+        'selected_assignment_ids': _selected_assignment_ids(request, schedule),
         'classes': _schedule_classes(),
         'weekday_choices': ClassSchedule.WEEKDAY_CHOICES,
         'period_choices': ClassSchedule.PERIOD_CHOICES,
@@ -218,7 +273,10 @@ def student_schedule(request):
 
     schedule_cards = []
     if class_name:
-        schedules = schedules.select_related('course', 'assignment_template').prefetch_related('assignments')
+        schedules = schedules.select_related('course').prefetch_related(
+            'assignment_templates',
+            'assignments',
+        )
         for schedule in schedules:
             assignments = []
             if schedule.schedule_date:
@@ -229,10 +287,15 @@ def student_schedule(request):
                     ).order_by('deadline', 'title')
                 )
 
-            if not assignments and schedule.assignment_template_id:
-                template = schedule.assignment_template
-                if not template.target_class_name or template.target_class_name.lower() == class_name.lower():
-                    assignments = [template]
+            if not assignments:
+                assignments = [
+                    template
+                    for template in schedule.assignment_templates.all()
+                    if (
+                        not template.target_class_name
+                        or template.target_class_name.lower() == class_name.lower()
+                    )
+                ]
 
             assignment_items = []
             for assignment in assignments:

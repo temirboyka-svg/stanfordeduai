@@ -450,7 +450,7 @@ def assignments_list(request):
 
     assignments = Assignment.objects.exclude(
         schedule__isnull=False,
-        schedule__assignment_template__isnull=False,
+        schedule__assignment_templates__isnull=False,
     ).select_related(
         'lesson',
         'lesson__course'
@@ -679,7 +679,7 @@ def admin_lesson_assignments(request, lesson_id):
     lesson = get_object_or_404(Lesson, pk=lesson_id)
     assignments = Assignment.objects.filter(lesson=lesson).exclude(
         schedule__isnull=False,
-        schedule__assignment_template__isnull=False,
+        schedule__assignment_templates__isnull=False,
     )
 
     return render(
@@ -776,7 +776,7 @@ def teacher_lesson_assignments(request, id):
 
     assignments = Assignment.objects.filter(lesson=lesson).exclude(
         schedule__isnull=False,
-        schedule__assignment_template__isnull=False,
+        schedule__assignment_templates__isnull=False,
     )
 
     return render(

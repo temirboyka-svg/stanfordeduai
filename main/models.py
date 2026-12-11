@@ -364,12 +364,10 @@ class ClassSchedule(models.Model):
         blank=True,
         related_name='schedule_entries',
     )
-    assignment_template = models.ForeignKey(
+    assignment_templates = models.ManyToManyField(
         'Assignment',
-        on_delete=models.SET_NULL,
-        null=True,
         blank=True,
-        related_name='schedule_templates',
+        related_name='class_schedules',
     )
     auto_assignment = models.BooleanField(
         default=True,
@@ -634,6 +632,14 @@ class Assignment(models.Model):
         null=True,
         blank=True,
         related_name='assignments',
+    )
+
+    schedule_template = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='scheduled_assignments',
     )
 
     scheduled_for = models.DateField(
