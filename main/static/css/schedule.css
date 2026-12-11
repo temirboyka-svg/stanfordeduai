@@ -404,6 +404,45 @@
   white-space: nowrap;
 }
 
+.schedule-filter-form {
+  align-items: flex-end;
+  border-bottom: 1px solid #e3e9f4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 28px;
+}
+
+.schedule-filter-form label {
+  color: #64748b;
+  display: grid;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 5px;
+  min-width: 160px;
+}
+
+.schedule-filter-form select {
+  background: #f8faff;
+  border: 1px solid #d7e0ef;
+  border-radius: 10px;
+  color: #1e293b;
+  font-size: 14px;
+  height: 40px;
+  padding: 0 10px;
+}
+
+.schedule-filter-reset {
+  align-items: center;
+  color: #b91c1c;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+  height: 40px;
+  text-decoration: none;
+}
+
 .schedule-list-table-wrap {
   overflow-x: auto;
 }

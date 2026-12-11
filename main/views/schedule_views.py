@@ -127,8 +127,40 @@ def schedule_list(request):
     if not (request.user.is_superuser or is_admin(request.user)):
         schedules = schedules.filter(teacher=request.user)
 
+    is_manager = request.user.is_superuser or is_admin(request.user)
+    teacher_options = _schedule_teachers() if is_manager else []
+    class_options = sorted(
+        {
+            value for value in schedules.values_list('class_name', flat=True)
+            if value
+        },
+        key=str.lower,
+    )
+
+    selected_weekday = request.GET.get('weekday', '').strip()
+    selected_class = request.GET.get('class_name', '').strip()
+    selected_teacher = request.GET.get('teacher', '').strip()
+
+    if selected_weekday.isdigit():
+        schedules = schedules.filter(weekday=int(selected_weekday))
+    else:
+        selected_weekday = ''
+    if selected_class:
+        schedules = schedules.filter(class_name=selected_class)
+    if is_manager and selected_teacher.isdigit():
+        schedules = schedules.filter(teacher_id=int(selected_teacher))
+    else:
+        selected_teacher = ''
+
     return render(request, 'schedule/schedule_list.html', {
         'schedules': schedules,
+        'weekday_choices': ClassSchedule.WEEKDAY_CHOICES,
+        'class_options': class_options,
+        'teacher_options': teacher_options,
+        'selected_weekday': selected_weekday,
+        'selected_class': selected_class,
+        'selected_teacher': selected_teacher,
+        'has_filters': bool(selected_weekday or selected_class or selected_teacher),
         'can_add_schedule': True,
         'base_template': _manage_base_template(request.user),
     })

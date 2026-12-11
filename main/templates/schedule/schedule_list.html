@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/schedule.css' %}?v=20261211-1">
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}?v=20261212-1">
 {% endblock %}
 
 {% block content %}
@@ -49,6 +49,43 @@
         {{ schedules|length }} ta dars
       </span>
     </div>
+
+    <form method="get" class="schedule-filter-form">
+      <label>
+        <span>Hafta kuni</span>
+        <select name="weekday" onchange="this.form.submit()">
+          <option value="">Barchasi</option>
+          {% for value, label in weekday_choices %}
+            <option value="{{ value }}" {% if selected_weekday == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Sinf</span>
+        <select name="class_name" onchange="this.form.submit()">
+          <option value="">Barchasi</option>
+          {% for value in class_options %}
+            <option value="{{ value }}" {% if selected_class == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if teacher_options %}
+        <label>
+          <span>O‘qituvchi</span>
+          <select name="teacher" onchange="this.form.submit()">
+            <option value="">Barchasi</option>
+            {% for t in teacher_options %}
+              <option value="{{ t.id }}" {% if selected_teacher == t.id|stringformat:"s" %}selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+      {% if has_filters %}
+        <a href="{% url request.resolver_match.url_name %}" class="schedule-filter-reset">
+          <i class="fas fa-xmark" aria-hidden="true"></i> Tozalash
+        </a>
+      {% endif %}
+    </form>
 
     {% if schedules %}
       <div class="schedule-list-table-wrap">
@@ -133,8 +170,13 @@
         <span class="schedule-list-empty-icon">
           <i class="fas fa-calendar-plus" aria-hidden="true"></i>
         </span>
-        <h3>Hozircha dars jadvali yo‘q</h3>
-        <p>Birinchi darsni qo‘shib, jadvalingizni shu yerdan boshqaring.</p>
+        {% if has_filters %}
+          <h3>Tanlangan filtr bo‘yicha dars topilmadi</h3>
+          <p>Filtrlarni o‘zgartiring yoki tozalang.</p>
+        {% else %}
+          <h3>Hozircha dars jadvali yo‘q</h3>
+          <p>Birinchi darsni qo‘shib, jadvalingizni shu yerdan boshqaring.</p>
+        {% endif %}
         <a href="{% url 'schedule_add' %}" class="schedule-list-button schedule-list-button-primary">
           <i class="fas fa-plus" aria-hidden="true"></i>
           Jadval qo‘shish
