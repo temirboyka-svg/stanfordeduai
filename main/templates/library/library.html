@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kutubxona | Stanford EduAI</title>
-    <link rel="stylesheet" href="{% static 'css/library.css' %}">
+    <link rel="stylesheet" href="{% static 'css/library.css' %}?v=20261212-1">
 </head>
 <body>
     <header class="library-nav">
@@ -19,37 +19,93 @@
 
     <main class="library-page">
         <section class="library-hero">
-            <span class="eyebrow">Raqamli bilimlar olami</span>
-            <h1>Elektron kutubxona</h1>
-            <p>O‘qish uchun kitob tanlang va uni brauzerda oching.</p>
+            <div class="library-hero-copy">
+                <span class="eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    RAQAMLI BILIMLAR OLAMI
+                </span>
+                <h1>Bilim sari <span>yangi sahifa</span> oching</h1>
+                <p>
+                    G‘oyalaringizni boyiting, yangi ko‘nikmalarni kashf eting.
+                    O‘zingizga mos kitobni tanlab, mutolaaga hoziroq kirishing.
+                </p>
+                <a class="hero-button" href="#book-collection">
+                    Kutubxonani ko‘rish <span aria-hidden="true">↓</span>
+                </a>
+            </div>
+            <div class="library-hero-art" aria-hidden="true">
+                <span class="art-orbit orbit-outer"></span>
+                <span class="art-orbit orbit-inner"></span>
+                <span class="floating-note note-top">✦ &nbsp;Yangi g‘oyalar</span>
+                <div class="hero-book hero-book-back"></div>
+                <div class="hero-book hero-book-front">
+                    <span class="hero-book-mark">S</span>
+                    <span class="hero-book-rule"></span>
+                    <span class="hero-book-label">BILIM<br>SARI YO‘L</span>
+                </div>
+                <span class="floating-note note-bottom">O‘qi. O‘rgan. O‘s.</span>
+            </div>
         </section>
 
         {% if books %}
-            <section class="book-grid" aria-label="Elektron kitoblar">
+            <section
+                class="library-collection"
+                id="book-collection"
+                aria-labelledby="collection-title">
+                <div class="collection-heading">
+                    <div>
+                        <span class="collection-kicker">MUTOLAA UCHUN</span>
+                        <h2 id="collection-title">O‘qish uchun kitoblar</h2>
+                        <p>Bir kitob — yangi imkoniyatlar sari qadam.</p>
+                    </div>
+                    <span class="collection-count">
+                        <strong>{{ books|length }}</strong>
+                        <span>ta kitob</span>
+                    </span>
+                </div>
+                <div class="book-grid" aria-label="Elektron kitoblar">
                 {% for book in books %}
                     <article class="book-card">
                         <a class="book-cover" href="{% url 'ebook_detail' book.id %}">
                             {% if book.cover %}
-                                <img src="{{ book.cover.url }}" alt="{{ book.title }} kitob muqovasi">
+                                <img
+                                    src="{{ book.cover.url }}"
+                                    alt="{{ book.title }} kitob muqovasi"
+                                    loading="lazy">
                             {% else %}
-                                <span class="cover-placeholder" aria-hidden="true">PDF</span>
+                                <span class="cover-placeholder" aria-hidden="true">
+                                    <span class="placeholder-icon">⌑</span>
+                                    <span>ELEKTRON KITOB</span>
+                                </span>
                             {% endif %}
+                            <span class="cover-badge">PDF KITOB</span>
                         </a>
                         <div class="book-card-content">
                             <span class="book-format">ELEKTRON KITOB</span>
                             <h2><a href="{% url 'ebook_detail' book.id %}">{{ book.title }}</a></h2>
-                            {% if book.author %}<p class="book-author">{{ book.author }}</p>{% endif %}
+                            {% if book.author %}
+                                <p class="book-author">
+                                    <span aria-hidden="true">✍</span>{{ book.author }}
+                                </p>
+                            {% endif %}
                             {% if book.description %}<p class="book-description">{{ book.description|truncatewords:24 }}</p>{% endif %}
-                            <a class="primary-button" href="{% url 'ebook_detail' book.id %}">Kitobni o‘qish</a>
+                            <a
+                                class="primary-button"
+                                href="{% url 'ebook_detail' book.id %}"
+                                aria-label="{{ book.title }} kitobini o‘qish">
+                                Kitobni o‘qish <span aria-hidden="true">→</span>
+                            </a>
                         </div>
                     </article>
                 {% endfor %}
+                </div>
             </section>
         {% else %}
-            <section class="empty-state">
-                <span class="cover-placeholder" aria-hidden="true">PDF</span>
-                <h2>Hozircha kitoblar yo‘q</h2>
-                <p>Yangi elektron kitoblar qo‘shilganda shu sahifada ko‘rinadi.</p>
+            <section class="empty-state" id="book-collection">
+                <span class="empty-icon" aria-hidden="true">✧</span>
+                <span class="collection-kicker">MUTOLAA MASKANI</span>
+                <h2>Yangi kitoblar yo‘lda</h2>
+                <p>Hozircha kutubxonada kitob yo‘q. Yangi nashrlar qo‘shilishi bilan shu yerda paydo bo‘ladi.</p>
             </section>
         {% endif %}
     </main>
