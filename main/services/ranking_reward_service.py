@@ -2,14 +2,13 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from quiz.models import QuizAttempt
-
 from main.models import (
     AssignmentSubmission,
     CourseEnrollment,
     RankingRewardAward,
     RankingRewardCampaign,
 )
+from quiz.models import QuizAttempt
 
 
 def normalize_submission_percentage(submission):
@@ -36,28 +35,6 @@ def calculate_course_ranking(campaign):
     for enrollment in enrollments:
         student = enrollment.student
 
-        quiz_attempts = QuizAttempt.objects.filter(
-            user=student,
-            quiz__lesson__course=campaign.course,
-            status='submitted',
-        ).filter(
-            Q(finished_at__gte=campaign.start_at, finished_at__lte=campaign.end_at)
-            | Q(
-                finished_at__isnull=True,
-                started_at__gte=campaign.start_at,
-                started_at__lte=campaign.end_at,
-            )
-        )
-        quiz_percentages = [
-            float(attempt.percentage)
-            for attempt in quiz_attempts
-        ]
-        test_average = (
-            sum(quiz_percentages) / len(quiz_percentages)
-            if quiz_percentages
-            else 0
-        )
-
         submissions = AssignmentSubmission.objects.filter(
             student=student,
             assignment__lesson__course=campaign.course,
@@ -83,18 +60,34 @@ def calculate_course_ranking(campaign):
             else 0
         )
 
+        quiz_percentages = list(
+            QuizAttempt.objects.filter(
+                user=student,
+                quiz__lesson__course=campaign.course,
+                status='submitted',
+                finished_at__gte=campaign.start_at,
+                finished_at__lte=campaign.end_at,
+            ).values_list('percentage', flat=True)
+        )
+        test_average = (
+            sum(float(percentage) for percentage in quiz_percentages)
+            / len(quiz_percentages)
+            if quiz_percentages
+            else 0
+        )
+
         if quiz_percentages and assignment_percentages:
-            total_score = test_average * 0.6 + assignment_average * 0.4
+            score = test_average * 0.6 + assignment_average * 0.4
         elif quiz_percentages:
-            total_score = test_average
+            score = test_average
         elif assignment_percentages:
-            total_score = assignment_average
+            score = assignment_average
         else:
             continue
 
         ranking.append({
             'student': student,
-            'score': round(total_score, 2),
+            'score': round(score, 2),
         })
 
     ranking.sort(
@@ -135,7 +128,8 @@ def process_ranking_reward_campaign(campaign):
                 'reason': (
                     f"{campaign.target_class_name} sinfi, "
                     f"{campaign.course.title} kursi bo‘yicha "
-                    f"TOP {row['rank']} natija — ustoz e’tirofi "
+                    f"TOP {row['rank']} natija — tanlangan davrda "
+                    f"test va vazifalar natijalari uchun "
                     f"+2 ball."
                 ),
             },

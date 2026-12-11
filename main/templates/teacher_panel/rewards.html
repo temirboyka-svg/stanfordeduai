@@ -1,0 +1,137 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+<style>
+    .reward-page { max-width: 1100px; margin: 0 auto; }
+    .reward-page h1 { margin-bottom: 8px; }
+    .reward-note { color: #64748b; margin: 0 0 20px; }
+    .reward-panel, .reward-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+        padding: 20px;
+        margin: 16px 0;
+    }
+    .reward-class-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .reward-class-form label, .reward-card label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .reward-class-form select, .reward-card input {
+        border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px;
+    }
+    .reward-students { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .reward-card h3 { margin: 0 0 8px; }
+    .reward-status { display: inline-block; border-radius: 999px; padding: 6px 10px; margin: 8px 0; font-weight: 600; }
+    button.reward-status { border: 0; }
+    .reward-status.pending { color: #92400e; background: #fef3c7; }
+    .reward-status.approved { color: #166534; background: #dcfce7; }
+    .reward-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .reward-actions button, .reward-class-form button {
+        border: 0; border-radius: 9px; padding: 10px 14px; color: #fff;
+        background: #4f46e5; cursor: pointer; font-weight: 700;
+    }
+    .reward-actions button:last-child { background: #0f766e; }
+    .reward-actions button:disabled { background: #15803d; cursor: default; }
+    .reward-table-wrap { overflow-x: auto; }
+    .reward-table { width: 100%; border-collapse: collapse; }
+    .reward-table th, .reward-table td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    @media (prefers-color-scheme: dark) {
+        .reward-panel, .reward-card { color: #e2e8f0; background: #111827; border-color: #334155; }
+        .reward-note { color: #94a3b8; }
+        .reward-table th, .reward-table td { border-color: #334155; }
+    }
+</style>
+
+<main class="reward-page">
+    <h1>🎁 Rag‘bat — Ustoz e’tirofi</h1>
+    <p class="reward-note">Sinfni tanlab o‘quvchiga 1 yoki 2 ball uchun so‘rov yuboring. Ball mentor tasdiqlagandan keyin hisoblanadi.</p>
+    {% if messages %}
+    <div class="reward-panel" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="reward-panel">
+        <form method="get" class="reward-class-form">
+            <div>
+                <label for="reward-class">Sinf</label>
+                <select id="reward-class" name="class_name" onchange="this.form.submit()">
+                    <option value="">Sinfni tanlang</option>
+                    {% for class_name in class_names %}
+                    <option value="{{ class_name }}" {% if class_name == selected_class %}selected{% endif %}>{{ class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">O‘quvchilarni ko‘rsatish</button>
+        </form>
+
+        {% if selected_class %}
+            <h2>{{ selected_class }} sinfi</h2>
+            {% if student_rows %}
+            <div class="reward-students">
+                {% for row in student_rows %}
+                <article class="reward-card">
+                    <h3>{{ row.profile.user.get_full_name|default:row.profile.user.username }}</h3>
+                    <p>{{ row.profile.user.username }} · Ustoz e’tirofi</p>
+                    {% if row.latest_reward.status == 'pending' %}
+                    <button class="reward-status pending" type="button" disabled>⏳ Koordinator tasdig‘ini kutmoqda (+{{ row.latest_reward.reward_points }})</button>
+                    {% elif row.latest_reward.status == 'approved' %}
+                    <button class="reward-status approved" type="button" disabled>✅ Ball qo‘yildi: +{{ row.latest_reward.reward_points }}</button>
+                    <p>Koordinator: {{ row.latest_reward.approved_by.get_full_name|default:row.latest_reward.approved_by.username }}</p>
+                    {% endif %}
+
+                    {% if not row.latest_reward or row.latest_reward.status == 'approved' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="class_name" value="{{ selected_class }}">
+                        <input type="hidden" name="student_id" value="{{ row.profile.user_id }}">
+                        <label for="reason-{{ row.profile.user_id }}">Izoh (ixtiyoriy)</label>
+                        <input id="reason-{{ row.profile.user_id }}" type="text" name="reason" maxlength="500" placeholder="Rag‘bat sababi">
+                        <div class="reward-actions">
+                            <button type="submit" name="reward_points" value="1">{% if row.latest_reward %}Yana {% endif %}1 ball</button>
+                            <button type="submit" name="reward_points" value="2">{% if row.latest_reward %}Yana {% endif %}2 ball</button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>Bu sinfda sizning kurslaringizga yozilgan o‘quvchilar topilmadi.</p>
+            {% endif %}
+        {% else %}
+            <p>Sinf tanlang — o‘quvchilar ro‘yxati shu yerda chiqadi.</p>
+        {% endif %}
+    </section>
+
+    <section class="reward-panel">
+        <h2>Yuborilgan rag‘batlar</h2>
+        {% if reward_history %}
+        <div class="reward-table-wrap">
+            <table class="reward-table">
+                <thead>
+                    <tr><th>Sana</th><th>O‘quvchi</th><th>Sinf</th><th>Rag‘bat</th><th>Ball</th><th>Holat</th><th>Izoh</th></tr>
+                </thead>
+                <tbody>
+                    {% for reward in reward_history %}
+                    <tr>
+                        <td>{{ reward.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ reward.student.get_full_name|default:reward.student.username }}</td>
+                        <td>{{ reward.class_name }}</td>
+                        <td>{{ reward.get_reward_type_display }}</td>
+                        <td>+{{ reward.reward_points }}</td>
+                        <td>
+                            {{ reward.get_status_display }}
+                            {% if reward.approved_by %}<br>{{ reward.approved_by.get_full_name|default:reward.approved_by.username }}{% endif %}
+                        </td>
+                        <td>{{ reward.reason|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Hozircha rag‘bat so‘rovlari yo‘q.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

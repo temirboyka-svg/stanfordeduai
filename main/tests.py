@@ -27,9 +27,11 @@ from main.models import (
     LessonMaterial,
     LessonMaterialProgress,
     LessonProgress,
+    MentorStudent,
     Result,
     UserProfile,
     RankingRewardCampaign,
+    TeacherRecognitionReward,
     Certificate,
     EBook,
     ClassSchedule,
@@ -1226,6 +1228,25 @@ class RankingRewardCampaignTests(TestCase):
                 score=percentage,
                 finished_at=timezone.now() - timedelta(days=1),
             )
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Haftalik vazifa',
+            description='',
+            score=100,
+        )
+        for student, score in zip(
+            self.students[:5],
+            (80, 95, 60, 100, 70),
+        ):
+            submission = AssignmentSubmission.objects.create(
+                assignment=assignment,
+                student=student,
+                score=score,
+                status='checked',
+            )
+            AssignmentSubmission.objects.filter(id=submission.id).update(
+                created_at=timezone.now() - timedelta(days=1),
+            )
 
     def test_completed_campaign_rewards_exactly_top_five(self):
         end_at = timezone.now()
@@ -1242,12 +1263,17 @@ class RankingRewardCampaignTests(TestCase):
 
         self.assertEqual(len(ranking), 5)
         self.assertEqual(ranking[0]['student'], self.students[0])
+        self.assertEqual(ranking[0]['score'], 92)
+        self.assertNotIn(
+            self.students[5],
+            [row['student'] for row in ranking],
+        )
         self.assertEqual(campaign.awards.count(), 5)
         self.assertTrue(
             all(award.reward_points == 2 for award in campaign.awards.all())
         )
 
-    def test_assignment_ranking_ignores_other_classes_assignments(self):
+    def test_ranking_combines_tests_and_ignores_other_classes_assignments(self):
         now = timezone.now()
         campaign = RankingRewardCampaign.objects.create(
             course=self.course,
@@ -1256,7 +1282,7 @@ class RankingRewardCampaignTests(TestCase):
             start_at=now - timedelta(days=1),
             end_at=now + timedelta(days=1),
         )
-        student = self.students[1]
+        student = self.students[5]
         same_class_assignment = Assignment.objects.create(
             lesson=self.lesson,
             title='10-A vazifasi',
@@ -1290,7 +1316,36 @@ class RankingRewardCampaignTests(TestCase):
             row for row in ranking if row['student'] == student
         )
 
-        self.assertEqual(student_result['score'], 94)
+        self.assertEqual(student_result['score'], 70)
+
+    def test_quiz_only_student_is_ranked_within_campaign_dates(self):
+        now = timezone.now()
+        campaign = RankingRewardCampaign.objects.create(
+            course=self.course,
+            teacher=self.teacher,
+            target_class_name='10-A',
+            start_at=now - timedelta(hours=1),
+            end_at=now + timedelta(hours=1),
+        )
+        quiz_attempts = QuizAttempt.objects.filter(
+            quiz__lesson__course=self.course,
+        )
+        quiz_attempts.update(
+            status='submitted',
+            percentage=0,
+            finished_at=now,
+        )
+        quiz_attempts.filter(user=self.students[5]).update(
+            percentage=50,
+        )
+        quiz_attempts.filter(user=self.students[4]).update(
+            finished_at=now - timedelta(hours=2),
+        )
+
+        ranking = calculate_course_ranking(campaign)
+
+        self.assertEqual(ranking[0]['student'], self.students[5])
+        self.assertEqual(ranking[0]['score'], 50)
 
     def test_campaign_uses_teacher_selected_duration(self):
         self.client.force_login(self.teacher)
@@ -1351,6 +1406,149 @@ class RankingRewardCampaignTests(TestCase):
         self.assertEqual(scheduled_campaign.status, 'active')
         self.assertEqual(completed_campaign.status, 'completed')
         self.assertEqual(completed_campaign.awards.count(), 5)
+
+
+class TeacherRecognitionRewardWorkflowTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='recognition_teacher',
+            password='password',
+        )
+        self.teacher.userprofile.role = 'teacher'
+        self.teacher.userprofile.save()
+        self.mentor = User.objects.create_user(
+            username='recognition_mentor',
+            password='password',
+        )
+        self.mentor.userprofile.role = 'mentor'
+        self.mentor.userprofile.save()
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='Rag‘bat kursi',
+            description='',
+            image='courses/reward.png',
+        )
+        self.student = self.create_enrolled_student(
+            'recognition_student',
+            '10-A',
+        )
+        self.other_student = self.create_enrolled_student(
+            'recognition_other_student',
+            '11-A',
+        )
+        MentorStudent.objects.create(
+            mentor=self.mentor,
+            student=self.student,
+        )
+
+    def create_enrolled_student(self, username, class_name):
+        student = User.objects.create_user(
+            username=username,
+            password='password',
+        )
+        student.userprofile.role = 'student'
+        student.userprofile.class_name = class_name
+        student.userprofile.save()
+        CourseEnrollment.objects.create(
+            student=student,
+            course=self.course,
+            status='approved',
+        )
+        return student
+
+    def test_teacher_class_selection_lists_only_that_class(self):
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse('teacher_rewards'),
+            {'class_name': '10-A'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.student.username)
+        self.assertNotContains(response, self.other_student.username)
+
+    def test_teacher_cannot_submit_invalid_points_or_wrong_class_student(self):
+        self.client.force_login(self.teacher)
+        url = reverse('teacher_rewards')
+
+        for student_id, points in (
+            (self.student.id, '3'),
+            (self.other_student.id, '1'),
+        ):
+            with self.subTest(student_id=student_id, points=points):
+                response = self.client.post(
+                    url,
+                    {
+                        'class_name': '10-A',
+                        'student_id': student_id,
+                        'reward_points': points,
+                    },
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertFalse(
+                    TeacherRecognitionReward.objects.exists(),
+                )
+
+    def test_reward_requires_mentor_approval_before_student_receives_points(self):
+        self.client.force_login(self.teacher)
+        response = self.client.post(
+            reverse('teacher_rewards'),
+            {
+                'class_name': '10-A',
+                'student_id': self.student.id,
+                'reward_points': '2',
+                'reason': 'Darsdagi faollik',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        reward = TeacherRecognitionReward.objects.get()
+        self.assertEqual(reward.reward_points, 2)
+        self.assertEqual(reward.status, 'pending')
+
+        self.client.force_login(self.mentor)
+        response = self.client.get(reverse('mentor_reward_approvals'))
+        self.assertContains(response, self.student.username)
+        self.client.post(
+            reverse('approve_teacher_reward', args=[reward.id]),
+        )
+        reward.refresh_from_db()
+        self.assertEqual(reward.status, 'approved')
+        self.assertEqual(reward.approved_by, self.mentor)
+
+        self.client.force_login(self.teacher)
+        teacher_response = self.client.get(
+            reverse('teacher_rewards'),
+            {'class_name': '10-A'},
+        )
+        self.assertContains(teacher_response, 'Ball qo‘yildi')
+        self.assertContains(teacher_response, self.mentor.username)
+
+        self.client.force_login(self.student)
+        student_response = self.client.get(reverse('student_rewards'))
+        self.assertContains(
+            student_response,
+            'Koordinator tasdiqladi — ball qo‘yildi',
+        )
+        self.assertEqual(student_response.context['approved_total'], 2)
+
+    def test_mentor_cannot_approve_unassigned_student_reward(self):
+        reward = TeacherRecognitionReward.objects.create(
+            teacher=self.teacher,
+            student=self.other_student,
+            class_name='11-A',
+            reward_points=1,
+        )
+        self.client.force_login(self.mentor)
+
+        response = self.client.post(
+            reverse('approve_teacher_reward', args=[reward.id]),
+        )
+
+        self.assertEqual(response.status_code, 404)
+        reward.refresh_from_db()
+        self.assertEqual(reward.status, 'pending')
 
 
 class AssignmentDeadlinePenaltyTests(TestCase):

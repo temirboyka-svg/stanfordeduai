@@ -6,6 +6,8 @@ from main.views.mentor_views import (
     mentor_questions,
     answer_question,
     mentor_notifications,
+    mentor_reward_approvals,
+    approve_teacher_reward,
 )
 from main.views.assignment_views import (
     mentor_assignments,
@@ -14,6 +16,8 @@ from main.views.assignment_views import (
 
 urlpatterns = [
     path('mentor-dashboard/', mentor_dashboard, name='mentor_dashboard'),
+    path('mentor-dashboard/rewards/', mentor_reward_approvals, name='mentor_reward_approvals'),
+    path('mentor-dashboard/rewards/<int:reward_id>/approve/', approve_teacher_reward, name='approve_teacher_reward'),
     path('my-students/', my_students, name='my_students'),
     path('mentor/student/<int:user_id>/', student_profile, name='student_profile'),
     path('mentor-dashboard/assignments/', mentor_assignments, name='mentor_assignments'),

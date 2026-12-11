@@ -4,6 +4,7 @@ from django.db.models import Q
 from main.services.statistics_service import (
     student_dashboard_statistics,
 )
+from main.models import TeacherRecognitionReward
 
 
 
@@ -26,6 +27,29 @@ def student_dashboard(request):
 
     )
 
+
+@student_required
+def student_rewards(request):
+    rewards = TeacherRecognitionReward.objects.filter(
+        student=request.user,
+    ).select_related(
+        'teacher',
+        'approved_by',
+    )
+    approved_total = sum(
+        reward.reward_points
+        for reward in rewards
+        if reward.status == 'approved'
+    )
+    return render(
+        request,
+        'student_panel/rewards.html',
+        {
+            'rewards': rewards,
+            'approved_total': approved_total,
+            'pending_count': rewards.filter(status='pending').count(),
+        },
+    )
 
 
 @login_required

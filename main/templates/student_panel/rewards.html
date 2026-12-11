@@ -1,0 +1,48 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+<main class="student-dashboard">
+    <h1 class="title">🎁 Rag‘bat ballarim</h1>
+    <div class="stats-grid">
+        <div class="card">
+            <h2>{{ approved_total }}</h2>
+            <p>Koordinator tasdiqlagan ballar</p>
+        </div>
+        <div class="card">
+            <h2>{{ pending_count }}</h2>
+            <p>Tasdiq kutayotgan rag‘batlar</p>
+        </div>
+    </div>
+
+    {% if rewards %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Sana</th><th>Rag‘bat</th><th>Ball</th><th>O‘qituvchi</th><th>Holat</th><th>Izoh</th></tr>
+            </thead>
+            <tbody>
+                {% for reward in rewards %}
+                <tr>
+                    <td>{{ reward.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ reward.get_reward_type_display }}</td>
+                    <td>+{{ reward.reward_points }}</td>
+                    <td>{{ reward.teacher.get_full_name|default:reward.teacher.username }}</td>
+                    <td>
+                        {% if reward.status == 'approved' %}
+                            ✅ Koordinator tasdiqladi — ball qo‘yildi
+                            {% if reward.approved_by %}<br><small>{{ reward.approved_by.get_full_name|default:reward.approved_by.username }}</small>{% endif %}
+                        {% else %}
+                            ⏳ Koordinator tasdig‘ini kutmoqda — ball hali qo‘shilmadi
+                        {% endif %}
+                    </td>
+                    <td>{{ reward.reason|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Hozircha sizga rag‘bat berilmagan.</p>
+    {% endif %}
+</main>
+{% endblock %}

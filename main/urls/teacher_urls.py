@@ -6,6 +6,7 @@ from main.views.teacher_views import (
     teacher_courses,
     teacher_course_detail,
     start_ranking_reward_campaign,
+    teacher_rewards,
     teacher_lesson_add,
     teacher_lesson_edit,
     teacher_lesson_delete,
@@ -62,6 +63,7 @@ urlpatterns = [
     path('teacher-dashboard/courses/', teacher_courses, name='teacher_courses'),
     path('teacher-dashboard/course/<int:id>/', teacher_course_detail, name='teacher_course_detail'),
     path('teacher-dashboard/course/<int:course_id>/ranking-reward/start/', start_ranking_reward_campaign, name='start_ranking_reward_campaign'),
+    path('teacher-dashboard/rewards/', teacher_rewards, name='teacher_rewards'),
 
     # Lessons
     path('teacher-dashboard/course/<int:course_id>/lesson/add/', teacher_lesson_add, name='teacher_lesson_add'),

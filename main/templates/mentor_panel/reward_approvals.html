@@ -1,0 +1,71 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+<main class="container py-4">
+    <h1>🎁 Rag‘batlarni tasdiqlash</h1>
+    <p>Faqat sizga biriktirilgan o‘quvchilarning “Ustoz e’tirofi” so‘rovlarini tasdiqlashingiz mumkin.</p>
+    {% if messages %}
+    <div class="alert alert-info" role="status">
+        {% for message in messages %}<p class="mb-1">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="card shadow-sm p-3 mb-4">
+        <h2>Kutilayotgan so‘rovlar</h2>
+        {% if pending_rewards %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>O‘quvchi</th><th>Sinf</th><th>O‘qituvchi</th><th>Rag‘bat</th><th>Izoh</th><th>Amal</th></tr>
+                </thead>
+                <tbody>
+                    {% for reward in pending_rewards %}
+                    <tr>
+                        <td>{{ reward.student.get_full_name|default:reward.student.username }}</td>
+                        <td>{{ reward.class_name }}</td>
+                        <td>{{ reward.teacher.get_full_name|default:reward.teacher.username }}</td>
+                        <td>{{ reward.get_reward_type_display }} · +{{ reward.reward_points }}</td>
+                        <td>{{ reward.reason|default:"—" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'approve_teacher_reward' reward.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-success" type="submit">Tasdiqlash</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Tasdiqlanishi kutilayotgan rag‘bat yo‘q.</p>
+        {% endif %}
+    </section>
+
+    <section class="card shadow-sm p-3">
+        <h2>Siz tasdiqlagan rag‘batlar</h2>
+        {% if approved_rewards %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Sana</th><th>O‘quvchi</th><th>O‘qituvchi</th><th>Rag‘bat</th><th>Holat</th></tr>
+                </thead>
+                <tbody>
+                    {% for reward in approved_rewards %}
+                    <tr>
+                        <td>{{ reward.approved_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ reward.student.get_full_name|default:reward.student.username }}</td>
+                        <td>{{ reward.teacher.get_full_name|default:reward.teacher.username }}</td>
+                        <td>{{ reward.get_reward_type_display }} · +{{ reward.reward_points }}</td>
+                        <td>✅ Ball qo‘yildi</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Siz hali rag‘bat tasdiqlamagansiz.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

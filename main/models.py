@@ -1111,7 +1111,7 @@ class RankingRewardAward(models.Model):
         default=2,
     )
     reason = models.TextField(
-        default='Ustoz e’tirofi uchun 1 haftalik kurs reytingida TOP 5.',
+        default='Tanlangan davrda test va vazifalar natijalari bo‘yicha TOP 5 rag‘bati.',
     )
     awarded_at = models.DateTimeField(
         auto_now_add=True,
@@ -1121,6 +1121,67 @@ class RankingRewardAward(models.Model):
         unique_together = (
             'campaign',
             'student',
+        )
+
+
+class TeacherRecognitionReward(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'Koordinator tasdig‘ini kutmoqda'),
+        ('approved', 'Koordinator tasdiqladi'),
+    )
+
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='recognition_rewards_given',
+    )
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='recognition_rewards_received',
+    )
+    class_name = models.CharField(
+        max_length=100,
+    )
+    reward_points = models.PositiveSmallIntegerField(
+        choices=((1, '1 ball'), (2, '2 ball')),
+    )
+    reward_type = models.CharField(
+        max_length=40,
+        default='teacher_recognition',
+        choices=(('teacher_recognition', 'Ustoz e’tirofi'),),
+    )
+    reason = models.TextField(
+        blank=True,
+        default='',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+    )
+    approved_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_recognition_rewards',
+    )
+    approved_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return (
+            f'{self.student.username}: +{self.reward_points} '
+            f'({self.get_reward_type_display()})'
         )
 
 

@@ -1,14 +1,84 @@
 from .common import *
+from django.db import transaction
+from django.views.decorators.http import require_POST
 from main.permissions import superuser_required, mentor_required, mentor_or_superuser_required
 from main.services.statistics_service import mentor_dashboard_statistics
 from main.telegram_utils import send_telegram_message_to_user
-from main.models import RankingRewardAward, RankingRewardCampaign
+from main.models import (
+    MentorStudent,
+    RankingRewardAward,
+    RankingRewardCampaign,
+    TeacherRecognitionReward,
+)
 
 
 @mentor_required
 def mentor_dashboard(request):
     context = mentor_dashboard_statistics(request.user)
     return render(request, "mentor_panel/mentor_dashboard.html", context)
+
+
+@mentor_required
+def mentor_reward_approvals(request):
+    assigned_student_ids = MentorStudent.objects.filter(
+        mentor=request.user,
+    ).values_list('student_id', flat=True)
+    pending_rewards = TeacherRecognitionReward.objects.filter(
+        student_id__in=assigned_student_ids,
+        status='pending',
+    ).select_related(
+        'teacher',
+        'student',
+    )
+    approved_rewards = TeacherRecognitionReward.objects.filter(
+        student_id__in=assigned_student_ids,
+        status='approved',
+        approved_by=request.user,
+    ).select_related(
+        'teacher',
+        'student',
+    )[:50]
+    return render(
+        request,
+        'mentor_panel/reward_approvals.html',
+        {
+            'pending_rewards': pending_rewards,
+            'approved_rewards': approved_rewards,
+        },
+    )
+
+
+@mentor_required
+@require_POST
+def approve_teacher_reward(request, reward_id):
+    assigned_student_ids = MentorStudent.objects.filter(
+        mentor=request.user,
+    ).values_list('student_id', flat=True)
+    with transaction.atomic():
+        reward = get_object_or_404(
+            TeacherRecognitionReward.objects.select_for_update().filter(
+                student_id__in=assigned_student_ids,
+            ),
+            pk=reward_id,
+        )
+        if reward.status != 'pending':
+            messages.info(request, 'Bu rag‘bat avval tasdiqlangan.')
+        else:
+            reward.status = 'approved'
+            reward.approved_by = request.user
+            reward.approved_at = timezone.now()
+            reward.save(
+                update_fields=[
+                    'status',
+                    'approved_by',
+                    'approved_at',
+                ],
+            )
+            messages.success(
+                request,
+                'Rag‘bat tasdiqlandi va o‘quvchining balliga qo‘shildi.',
+            )
+    return redirect('mentor_reward_approvals')
 
 
 @superuser_required
