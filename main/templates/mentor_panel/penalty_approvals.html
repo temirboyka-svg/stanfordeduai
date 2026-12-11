@@ -1,0 +1,73 @@
+{% extends 'mentor_panel/mentor_base.html' %}
+
+{% block content %}
+<main class="container py-4">
+    <h1>⚠️ Jarimalarni tasdiqlash</h1>
+    <p>Faqat sizga biriktirilgan o‘quvchilarning jarima so‘rovlarini tasdiqlashingiz mumkin.</p>
+    {% if messages %}
+    <div class="alert alert-info" role="status">
+        {% for message in messages %}<p class="mb-1">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="card shadow-sm p-3 mb-4">
+        <h2>Kutilayotgan jarimalar</h2>
+        {% if pending_penalties %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>O‘quvchi</th><th>Sinf</th><th>O‘qituvchi</th><th>Sabab</th><th>Ball</th><th>Izoh</th><th>Amal</th></tr>
+                </thead>
+                <tbody>
+                    {% for penalty in pending_penalties %}
+                    <tr>
+                        <td>{{ penalty.student.get_full_name|default:penalty.student.username }}</td>
+                        <td>{{ penalty.class_name }}</td>
+                        <td>{{ penalty.teacher.get_full_name|default:penalty.teacher.username }}</td>
+                        <td>{{ penalty.get_reason_code_display }}</td>
+                        <td>-{{ penalty.penalty_points }}</td>
+                        <td>{{ penalty.details|default:"—" }}</td>
+                        <td>
+                            <form method="post" action="{% url 'approve_teacher_penalty' penalty.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-danger" type="submit">Tasdiqlash</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Tasdiqlanishi kutilayotgan jarima yo‘q.</p>
+        {% endif %}
+    </section>
+
+    <section class="card shadow-sm p-3">
+        <h2>Siz tasdiqlagan jarimalar</h2>
+        {% if approved_penalties %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Sana</th><th>O‘quvchi</th><th>O‘qituvchi</th><th>Sabab</th><th>Ball</th><th>Holat</th></tr>
+                </thead>
+                <tbody>
+                    {% for penalty in approved_penalties %}
+                    <tr>
+                        <td>{{ penalty.approved_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ penalty.student.get_full_name|default:penalty.student.username }}</td>
+                        <td>{{ penalty.teacher.get_full_name|default:penalty.teacher.username }}</td>
+                        <td>{{ penalty.get_reason_code_display }}</td>
+                        <td>-{{ penalty.penalty_points }}</td>
+                        <td>✅ Mentor tasdiqladi</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Siz hali jarima tasdiqlamagansiz.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

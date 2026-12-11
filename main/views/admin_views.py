@@ -123,6 +123,25 @@ def admin_penalties(request):
                 row['penalty'].penalty_points
                 for row in deadline_rows
             ),
+            'teacher_penalty_rows': TeacherManualPenalty.objects.filter(
+                status='approved',
+            ).select_related(
+                'student',
+                'teacher',
+                'approved_by',
+            ),
+            'teacher_penalty_total': sum(
+                penalty.penalty_points
+                for penalty in TeacherManualPenalty.objects.filter(
+                    status='approved',
+                )
+            ),
+            'pending_teacher_penalty_rows': TeacherManualPenalty.objects.filter(
+                status='pending',
+            ).select_related(
+                'student',
+                'teacher',
+            ),
         },
     )
 

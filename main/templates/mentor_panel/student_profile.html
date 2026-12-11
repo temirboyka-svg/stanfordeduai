@@ -62,6 +62,46 @@
     {% endif %}
 </div>
 
+<div class="card shadow p-4 mt-4">
+    <h3>⚠️ O‘qituvchi qo‘llagan jarimalar</h3>
+    <h2 style="color:#dc2626;">-{{ manual_penalty_total }} ball</h2>
+    {% if manual_penalties %}
+    <div class="table-responsive">
+        <table class="table table-bordered mt-3">
+            <thead>
+                <tr>
+                    <th>Sana</th>
+                    <th>Sabab</th>
+                    <th>Ball</th>
+                    <th>Holat</th>
+                    <th>Izoh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for penalty in manual_penalties %}
+                <tr>
+                    <td>{{ penalty.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ penalty.get_reason_code_display }}</td>
+                    <td>-{{ penalty.penalty_points }}</td>
+                    <td>
+                        {% if penalty.status == 'approved' %}
+                        Mentor tasdiqladi
+                        {% if penalty.approved_by %}<br>{{ penalty.approved_by.get_full_name|default:penalty.approved_by.username }}{% endif %}
+                        {% else %}
+                        Mentor tasdig‘ini kutmoqda
+                        {% endif %}
+                    </td>
+                    <td>{{ penalty.details|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>O‘qituvchi qo‘llagan jarimalar yo‘q.</p>
+    {% endif %}
+</div>
+
 {% if reward_awards %}
 <div class="card shadow p-4 mt-4">
     <h3>🏆 Test va vazifalar bo‘yicha kurs reytingi rag‘batlari</h3>

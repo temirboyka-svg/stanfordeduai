@@ -41,5 +41,55 @@
         </div>
     </section>
 
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4">O‘qituvchi qo‘llagan jarimalar</h2>
+            <p class="text-danger fw-bold">Tasdiqlangan: -{{ teacher_penalty_total }} ball</p>
+            {% if pending_teacher_penalty_rows or teacher_penalty_rows %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>O‘quvchi</th>
+                            <th>Sinf</th>
+                            <th>O‘qituvchi</th>
+                            <th>Sabab</th>
+                            <th>Ball</th>
+                            <th>Holat</th>
+                            <th>Mentor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for penalty in pending_teacher_penalty_rows %}
+                        <tr>
+                            <td>{{ penalty.student.get_full_name|default:penalty.student.username }}</td>
+                            <td>{{ penalty.class_name }}</td>
+                            <td>{{ penalty.teacher.get_full_name|default:penalty.teacher.username }}</td>
+                            <td>{{ penalty.get_reason_code_display }}</td>
+                            <td>-{{ penalty.penalty_points }}</td>
+                            <td>Mentor tasdig‘ini kutmoqda</td>
+                            <td>—</td>
+                        </tr>
+                        {% endfor %}
+                        {% for penalty in teacher_penalty_rows %}
+                        <tr>
+                            <td>{{ penalty.student.get_full_name|default:penalty.student.username }}</td>
+                            <td>{{ penalty.class_name }}</td>
+                            <td>{{ penalty.teacher.get_full_name|default:penalty.teacher.username }}</td>
+                            <td>{{ penalty.get_reason_code_display }}</td>
+                            <td>-{{ penalty.penalty_points }}</td>
+                            <td>Mentor tasdiqladi</td>
+                            <td>{{ penalty.approved_by.get_full_name|default:penalty.approved_by.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="mb-0">O‘qituvchi qo‘llagan jarimalar yo‘q.</p>
+            {% endif %}
+        </div>
+    </section>
+
 </div>
 {% endblock %}

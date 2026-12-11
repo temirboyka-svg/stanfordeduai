@@ -8,6 +8,7 @@ from main.models import (
     MentorStudent,
     RankingRewardAward,
     RankingRewardCampaign,
+    TeacherManualPenalty,
     TeacherRecognitionReward,
 )
 
@@ -79,6 +80,69 @@ def approve_teacher_reward(request, reward_id):
                 'Rag‘bat tasdiqlandi va o‘quvchining balliga qo‘shildi.',
             )
     return redirect('mentor_reward_approvals')
+
+
+@mentor_required
+def mentor_penalty_approvals(request):
+    assigned_student_ids = MentorStudent.objects.filter(
+        mentor=request.user,
+    ).values_list('student_id', flat=True)
+    pending_penalties = TeacherManualPenalty.objects.filter(
+        student_id__in=assigned_student_ids,
+        status='pending',
+    ).select_related(
+        'teacher',
+        'student',
+    )
+    approved_penalties = TeacherManualPenalty.objects.filter(
+        student_id__in=assigned_student_ids,
+        status='approved',
+        approved_by=request.user,
+    ).select_related(
+        'teacher',
+        'student',
+    )[:50]
+    return render(
+        request,
+        'mentor_panel/penalty_approvals.html',
+        {
+            'pending_penalties': pending_penalties,
+            'approved_penalties': approved_penalties,
+        },
+    )
+
+
+@mentor_required
+@require_POST
+def approve_teacher_penalty(request, penalty_id):
+    assigned_student_ids = MentorStudent.objects.filter(
+        mentor=request.user,
+    ).values_list('student_id', flat=True)
+    with transaction.atomic():
+        penalty = get_object_or_404(
+            TeacherManualPenalty.objects.select_for_update().filter(
+                student_id__in=assigned_student_ids,
+            ),
+            pk=penalty_id,
+        )
+        if penalty.status != 'pending':
+            messages.info(request, 'Bu jarima avval tasdiqlangan.')
+        else:
+            penalty.status = 'approved'
+            penalty.approved_by = request.user
+            penalty.approved_at = timezone.now()
+            penalty.save(
+                update_fields=[
+                    'status',
+                    'approved_by',
+                    'approved_at',
+                ],
+            )
+            messages.success(
+                request,
+                'Jarima tasdiqlandi va o‘quvchi hisobiga qo‘shildi.',
+            )
+    return redirect('mentor_penalty_approvals')
 
 
 @superuser_required
@@ -207,6 +271,17 @@ def student_profile(request, user_id):
         'campaign',
         'campaign__course',
     ).order_by('-awarded_at')
+    manual_penalties = TeacherManualPenalty.objects.filter(
+        student=student,
+    ).select_related(
+        'teacher',
+        'approved_by',
+    )
+    manual_penalty_total = sum(
+        penalty.penalty_points
+        for penalty in manual_penalties
+        if penalty.status == 'approved'
+    )
     certificate_awards = Certificate.objects.filter(
         user=student,
     ).select_related('course').order_by('-issued_at')
@@ -225,6 +300,8 @@ def student_profile(request, user_id):
             'discipline_penalty_total': discipline_penalty_total,
             'deadline_penalty_total': deadline_penalty_total,
             'reward_awards': reward_awards,
+            'manual_penalties': manual_penalties,
+            'manual_penalty_total': manual_penalty_total,
             'certificate_awards': certificate_awards,
         }
     )

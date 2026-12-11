@@ -1,0 +1,130 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+<style>
+    .penalty-page { max-width: 1150px; margin: 0 auto; }
+    .penalty-panel, .penalty-student {
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .06); padding: 20px; margin: 16px 0;
+    }
+    .penalty-summary { display: flex; flex-wrap: wrap; gap: 12px; }
+    .penalty-summary strong { color: #b91c1c; }
+    .penalty-class-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .penalty-class-form label, .penalty-student label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .penalty-class-form select, .penalty-student select, .penalty-student input {
+        width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 12px;
+    }
+    .penalty-students { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .penalty-student h3 { margin-top: 0; }
+    .penalty-student button, .penalty-class-form button {
+        border: 0; border-radius: 9px; padding: 10px 14px; color: #fff;
+        background: #b91c1c; cursor: pointer; font-weight: 700;
+    }
+    .penalty-table-wrap { overflow-x: auto; }
+    .penalty-table { width: 100%; border-collapse: collapse; }
+    .penalty-table th, .penalty-table td { border-bottom: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    .penalty-pending { color: #92400e; font-weight: 600; }
+    .penalty-approved { color: #166534; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+        .penalty-panel, .penalty-student { color: #e2e8f0; background: #111827; border-color: #334155; }
+        .penalty-table th, .penalty-table td { border-color: #334155; }
+    }
+</style>
+
+<main class="penalty-page">
+    <h1>⚠️ O‘quvchilar uchun jarimalar</h1>
+    <p>Jadvaldagi sababni tanlang. Jarima ballari o‘zgarmaydi va mentor tasdiqlagandan keyin hisobga olinadi.</p>
+    {% if messages %}
+    <div class="penalty-panel" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="penalty-panel">
+        <div class="penalty-summary">
+            <p>Tasdiqlangan jarimalar: <strong>-{{ approved_penalty_total }} ball</strong></p>
+            <p>Tasdiq kutayotgan so‘rovlar: <strong>{{ pending_penalty_count }}</strong></p>
+        </div>
+        <form method="get" class="penalty-class-form">
+            <div>
+                <label for="penalty-class">Sinf</label>
+                <select id="penalty-class" name="class_name" onchange="this.form.submit()">
+                    <option value="">Sinfni tanlang</option>
+                    {% for class_name in class_names %}
+                    <option value="{{ class_name }}" {% if class_name == selected_class %}selected{% endif %}>{{ class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">O‘quvchilarni ko‘rsatish</button>
+        </form>
+
+        {% if selected_class %}
+        <h2>{{ selected_class }} sinfi</h2>
+        {% if student_profiles %}
+        <div class="penalty-students">
+            {% for profile in student_profiles %}
+            <article class="penalty-student">
+                <h3>{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+                <p>{{ profile.user.username }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="class_name" value="{{ selected_class }}">
+                    <input type="hidden" name="student_id" value="{{ profile.user_id }}">
+                    <label for="reason-{{ profile.user_id }}">Jarima sababi</label>
+                    <select id="reason-{{ profile.user_id }}" name="reason_code" required>
+                        <option value="">Sababni tanlang</option>
+                        {% for code, label, points in penalty_options %}
+                        <option value="{{ code }}">{{ label }} (−{{ points }} ball)</option>
+                        {% endfor %}
+                    </select>
+                    <label for="details-{{ profile.user_id }}" style="margin-top:10px;">Izoh (ixtiyoriy)</label>
+                    <input id="details-{{ profile.user_id }}" type="text" name="details" maxlength="500" placeholder="Holat tafsiloti">
+                    <button type="submit" style="margin-top:12px;">Jarima so‘rovini yuborish</button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>Bu sinfda sizning kurslaringizga yozilgan o‘quvchilar topilmadi.</p>
+        {% endif %}
+        {% else %}
+        <p>Sinfni tanlang — o‘quvchilar ro‘yxati shu yerda chiqadi.</p>
+        {% endif %}
+    </section>
+
+    <section class="penalty-panel">
+        <h2>Yuborilgan jarimalar</h2>
+        {% if penalty_history %}
+        <div class="penalty-table-wrap">
+            <table class="penalty-table">
+                <thead>
+                    <tr><th>Sana</th><th>O‘quvchi</th><th>Sinf</th><th>Sabab</th><th>Ball</th><th>Holat</th><th>Izoh</th></tr>
+                </thead>
+                <tbody>
+                    {% for penalty in penalty_history %}
+                    <tr>
+                        <td>{{ penalty.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ penalty.student.get_full_name|default:penalty.student.username }}</td>
+                        <td>{{ penalty.class_name }}</td>
+                        <td>{{ penalty.get_reason_code_display }}</td>
+                        <td>-{{ penalty.penalty_points }}</td>
+                        <td>
+                            {% if penalty.status == 'approved' %}
+                            <span class="penalty-approved">Mentor tasdiqladi</span>
+                            {% if penalty.approved_by %}<br>{{ penalty.approved_by.get_full_name|default:penalty.approved_by.username }}{% endif %}
+                            {% else %}
+                            <span class="penalty-pending">Mentor tasdig‘ini kutmoqda</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ penalty.details|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>Hozircha jarima so‘rovlari yo‘q.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

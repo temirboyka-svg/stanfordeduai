@@ -11,6 +11,7 @@ from .models import ChatAttachment
 from .models import CourseEnrollment
 from .models import ClassSchedule
 from .models import TeacherRecognitionReward
+from .models import TeacherManualPenalty
 
 from .models import (
     LessonQuestion,
@@ -62,6 +63,7 @@ admin.site.register(LessonAnswer)
 
 admin.site.register(MentorNotification)
 admin.site.register(TeacherRecognitionReward)
+admin.site.register(TeacherManualPenalty)
 
 @admin.register(AssignmentSubmission)
 class AssignmentSubmissionAdmin(admin.ModelAdmin):

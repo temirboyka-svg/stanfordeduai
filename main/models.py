@@ -3,6 +3,44 @@ from django.contrib.auth.models import User
 from django.utils.text import slugify
 
 
+TEACHER_MANUAL_PENALTY_REASON_OPTIONS = (
+    ('late_arrival', 'Kech qolish', 1),
+    ('without_uniform', 'Formasiz kelish', 2),
+    ('excess_cash', 'Ortiqcha pul olib kelish', 3),
+    ('academic_irresponsibility', 'Akademik mas’uliyatsizlik', 3),
+    ('littering', 'Atrof-muhitni ifloslantirish', 4),
+    ('wasting_time', 'Vaqtni behuda sarflash', 4),
+    ('excessive_makeup', 'Ortiqcha pardoz-andoz', 4),
+    ('wearing_jewelry', 'Tilla taqinchoqlar taqish', 4),
+    ('without_school_supplies', 'O‘quv-qurolsiz kelish', 4),
+    ('excessive_snacks', 'Ortiqcha yegulik sotib olish', 5),
+    ('breaking_rules', 'Ichki tartib-qoidani buzish', 6),
+    ('unexcused_absence', 'Ogohlantirishsiz darsga kelmaslik', 6),
+    ('academic_cheating', 'Akademik g‘irromlik', 6),
+    ('smartphone_use', 'Smartfondan foydalanish', 7),
+    ('disrupting_lesson', 'Darsga halaqit berish', 7),
+    ('property_damage', 'Boshqalar mulkiga zarar yetkazish', 8),
+    ('lying', 'Yolg‘on gapirish', 8),
+    ('document_forgery', 'Baho va hujjatlarni soxtalashtirish', 8),
+    ('fighting', 'Boshqalar bilan urushish', 9),
+    ('nickname_mocking', 'Laqab to‘qish', 10),
+    ('swearing', 'So‘kinish', 10),
+    ('violence', 'Zo‘ravonlik alomatlari', 10),
+    ('harmful_habits', 'Zararli odatlarni amalga oshirish', 11),
+    ('insulting', 'Haqoratlash', 11),
+    ('leaving_school', 'Maktab hududini ruxsatsiz tark etish', 12),
+    ('disrespect', 'Ustozlar va boshqalarga hurmatsizlik', 12),
+)
+TEACHER_MANUAL_PENALTY_REASON_CHOICES = tuple(
+    (code, label)
+    for code, label, _ in TEACHER_MANUAL_PENALTY_REASON_OPTIONS
+)
+TEACHER_MANUAL_PENALTY_POINTS = {
+    code: points
+    for code, _, points in TEACHER_MANUAL_PENALTY_REASON_OPTIONS
+}
+
+
 
 class Test(models.Model):
 
@@ -1182,6 +1220,64 @@ class TeacherRecognitionReward(models.Model):
         return (
             f'{self.student.username}: +{self.reward_points} '
             f'({self.get_reward_type_display()})'
+        )
+
+
+class TeacherManualPenalty(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'Mentor tasdig‘ini kutmoqda'),
+        ('approved', 'Mentor tasdiqladi'),
+    )
+
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='manual_penalties_given',
+    )
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='manual_penalties_received',
+    )
+    class_name = models.CharField(
+        max_length=100,
+    )
+    reason_code = models.CharField(
+        max_length=64,
+        choices=TEACHER_MANUAL_PENALTY_REASON_CHOICES,
+    )
+    penalty_points = models.PositiveSmallIntegerField()
+    details = models.TextField(
+        blank=True,
+        default='',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+    )
+    approved_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_manual_penalties',
+    )
+    approved_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return (
+            f'{self.student.username}: -{self.penalty_points} '
+            f'({self.get_reason_code_display()})'
         )
 
 

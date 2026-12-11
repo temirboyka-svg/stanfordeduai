@@ -1,0 +1,48 @@
+{% extends 'student_panel/student_base.html' %}
+
+{% block content %}
+<main class="student-dashboard">
+    <h1 class="title">⚠️ Mening jarimalarim</h1>
+    <div class="stats-grid">
+        <div class="card">
+            <h2>-{{ approved_total }}</h2>
+            <p>Mentor tasdiqlagan jarima ballari</p>
+        </div>
+        <div class="card">
+            <h2>{{ pending_count }}</h2>
+            <p>Tasdiq kutayotgan so‘rovlar</p>
+        </div>
+    </div>
+
+    {% if penalties %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>Sana</th><th>Sabab</th><th>Ball</th><th>O‘qituvchi</th><th>Holat</th><th>Izoh</th></tr>
+            </thead>
+            <tbody>
+                {% for penalty in penalties %}
+                <tr>
+                    <td>{{ penalty.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ penalty.get_reason_code_display }}</td>
+                    <td>-{{ penalty.penalty_points }}</td>
+                    <td>{{ penalty.teacher.get_full_name|default:penalty.teacher.username }}</td>
+                    <td>
+                        {% if penalty.status == 'approved' %}
+                        ✅ Mentor tasdiqladi — jarima hisobga olindi
+                        {% if penalty.approved_by %}<br><small>{{ penalty.approved_by.get_full_name|default:penalty.approved_by.username }}</small>{% endif %}
+                        {% else %}
+                        ⏳ Mentor tasdig‘ini kutmoqda — hali hisobga olinmadi
+                        {% endif %}
+                    </td>
+                    <td>{{ penalty.details|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Hozircha sizga jarima qo‘llanmagan.</p>
+    {% endif %}
+</main>
+{% endblock %}

@@ -1,10 +1,16 @@
 from .common import *
 from django.db import transaction
+from django.db.models import Sum
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from urllib.parse import urlencode
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
-from main.models import TeacherRecognitionReward
+from main.models import (
+    TEACHER_MANUAL_PENALTY_OPTIONS,
+    TEACHER_MANUAL_PENALTY_POINTS,
+    TeacherManualPenalty,
+    TeacherRecognitionReward,
+)
 from main.services.statistics_service import teacher_dashboard_statistics
 from quiz.forms import AnswerOptionForm, QuestionForm, QuizForm
 from quiz.services.question_service import QuestionService
@@ -182,17 +188,21 @@ def start_ranking_reward_campaign(request, course_id):
     return redirect('teacher_course_detail', course.id)
 
 
-@teacher_or_superuser_required
-def teacher_rewards(request):
-    eligible_profiles = UserProfile.objects.filter(
+def _teacher_eligible_student_profiles(user):
+    profiles = UserProfile.objects.filter(
         role='student',
         user__courseenrollment__status='approved',
     ).exclude(class_name='')
-    if not request.user.is_superuser:
-        eligible_profiles = eligible_profiles.filter(
-            user__courseenrollment__course__teacher=request.user,
+    if not user.is_superuser:
+        profiles = profiles.filter(
+            user__courseenrollment__course__teacher=user,
         )
-    eligible_profiles = eligible_profiles.distinct()
+    return profiles.distinct()
+
+
+@teacher_or_superuser_required
+def teacher_rewards(request):
+    eligible_profiles = _teacher_eligible_student_profiles(request.user)
     class_names = list(
         eligible_profiles.values_list(
             'class_name',
@@ -298,6 +308,101 @@ def teacher_rewards(request):
             'selected_class': selected_profile,
             'student_rows': student_rows,
             'reward_history': reward_history,
+        },
+    )
+
+
+@teacher_or_superuser_required
+def teacher_penalties(request):
+    eligible_profiles = _teacher_eligible_student_profiles(request.user)
+    class_names = list(
+        eligible_profiles.values_list(
+            'class_name',
+            flat=True,
+        ).distinct().order_by('class_name')
+    )
+    selected_class = request.POST.get(
+        'class_name',
+        request.GET.get('class_name', ''),
+    ).strip()
+
+    if request.method == 'POST':
+        student_id = request.POST.get('student_id')
+        reason_code = request.POST.get('reason_code', '')
+        profile = None
+        if student_id and student_id.isdecimal():
+            profile = eligible_profiles.filter(
+                user_id=student_id,
+                class_name__iexact=selected_class,
+            ).first()
+        penalty_points = TEACHER_MANUAL_PENALTY_POINTS.get(reason_code)
+        if not profile:
+            messages.error(
+                request,
+                'Tanlangan sinfdagi faol o‘quvchini tanlang.',
+            )
+        elif penalty_points is None:
+            messages.error(request, 'Jarima sababini ro‘yxatdan tanlang.')
+        else:
+            TeacherManualPenalty.objects.create(
+                teacher=request.user,
+                student=profile.user,
+                class_name=profile.class_name,
+                reason_code=reason_code,
+                penalty_points=penalty_points,
+                details=(request.POST.get('details') or '').strip(),
+            )
+            messages.success(
+                request,
+                'Jarima so‘rovi yuborildi. U mentor tasdiqlagandan keyin hisobga olinadi.',
+            )
+        return redirect(
+            f'{reverse("teacher_penalties")}?'
+            f'{urlencode({"class_name": selected_class})}'
+        )
+
+    selected_profile = next(
+        (
+            name for name in class_names
+            if name.casefold() == selected_class.casefold()
+        ),
+        None,
+    )
+    student_profiles = []
+    if selected_profile:
+        student_profiles = eligible_profiles.filter(
+            class_name__iexact=selected_profile,
+        ).select_related('user').order_by(
+            'user__last_name',
+            'user__first_name',
+            'user__username',
+        )
+
+    penalty_history = TeacherManualPenalty.objects.filter(
+        teacher=request.user,
+    ).select_related(
+        'student',
+        'approved_by',
+    )[:100]
+    penalty_totals = TeacherManualPenalty.objects.filter(
+        teacher=request.user,
+        status='approved',
+    ).aggregate(total=Sum('penalty_points'))
+    pending_count = TeacherManualPenalty.objects.filter(
+        teacher=request.user,
+        status='pending',
+    ).count()
+    return render(
+        request,
+        'teacher_panel/penalties.html',
+        {
+            'class_names': class_names,
+            'selected_class': selected_profile,
+            'student_profiles': student_profiles,
+            'penalty_options': TEACHER_MANUAL_PENALTY_OPTIONS,
+            'penalty_history': penalty_history,
+            'approved_penalty_total': penalty_totals['total'] or 0,
+            'pending_penalty_count': pending_count,
         },
     )
 

@@ -32,6 +32,7 @@ from main.models import (
     UserProfile,
     RankingRewardCampaign,
     TeacherRecognitionReward,
+    TeacherManualPenalty,
     Certificate,
     EBook,
     ClassSchedule,
@@ -1549,6 +1550,146 @@ class TeacherRecognitionRewardWorkflowTests(TestCase):
         self.assertEqual(response.status_code, 404)
         reward.refresh_from_db()
         self.assertEqual(reward.status, 'pending')
+
+
+class TeacherManualPenaltyWorkflowTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='penalty_teacher',
+            password='password',
+        )
+        self.teacher.userprofile.role = 'teacher'
+        self.teacher.userprofile.save()
+        self.mentor = User.objects.create_user(
+            username='penalty_mentor',
+            password='password',
+        )
+        self.mentor.userprofile.role = 'mentor'
+        self.mentor.userprofile.save()
+        self.admin = User.objects.create_superuser(
+            username='penalty_admin',
+            email='penalty-admin@example.com',
+            password='password',
+        )
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='Jarima kursi',
+            description='',
+            image='courses/penalty.png',
+        )
+        self.student = self.create_enrolled_student(
+            'penalty_student',
+            '10-A',
+        )
+        self.other_student = self.create_enrolled_student(
+            'penalty_other_student',
+            '11-A',
+        )
+        MentorStudent.objects.create(
+            mentor=self.mentor,
+            student=self.student,
+        )
+
+    def create_enrolled_student(self, username, class_name):
+        student = User.objects.create_user(
+            username=username,
+            password='password',
+        )
+        student.userprofile.role = 'student'
+        student.userprofile.class_name = class_name
+        student.userprofile.save()
+        CourseEnrollment.objects.create(
+            student=student,
+            course=self.course,
+            status='approved',
+        )
+        return student
+
+    def test_penalty_points_are_fixed_and_approval_is_visible_to_all_roles(self):
+        self.client.force_login(self.teacher)
+        response = self.client.post(
+            reverse('teacher_penalties'),
+            {
+                'class_name': '10-A',
+                'student_id': self.student.id,
+                'reason_code': 'without_uniform',
+                'penalty_points': '99',
+                'details': 'Forma olib kelinmagan',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        penalty = TeacherManualPenalty.objects.get()
+        self.assertEqual(penalty.penalty_points, 2)
+        self.assertEqual(penalty.status, 'pending')
+
+        self.client.force_login(self.mentor)
+        mentor_response = self.client.get(
+            reverse('mentor_penalty_approvals'),
+        )
+        self.assertContains(mentor_response, 'Formasiz kelish')
+        self.client.post(
+            reverse('approve_teacher_penalty', args=[penalty.id]),
+        )
+        penalty.refresh_from_db()
+        self.assertEqual(penalty.status, 'approved')
+        self.assertEqual(penalty.approved_by, self.mentor)
+
+        teacher_response = self.client.get(
+            reverse('teacher_penalties'),
+            {'class_name': '10-A'},
+        )
+        self.assertContains(teacher_response, 'Mentor tasdiqladi')
+        self.assertContains(teacher_response, self.mentor.username)
+
+        self.client.force_login(self.student)
+        student_response = self.client.get(reverse('student_penalties'))
+        self.assertContains(
+            student_response,
+            'Mentor tasdiqladi — jarima hisobga olindi',
+        )
+        self.assertEqual(student_response.context['approved_total'], 2)
+
+        self.client.force_login(self.admin)
+        admin_response = self.client.get(reverse('admin_penalties'))
+        self.assertContains(admin_response, self.student.username)
+        self.assertContains(admin_response, 'Mentor tasdiqladi')
+
+    def test_teacher_cannot_submit_unknown_reason_or_wrong_class_student(self):
+        self.client.force_login(self.teacher)
+        for student_id, reason_code in (
+            (self.student.id, 'custom_reason'),
+            (self.other_student.id, 'without_uniform'),
+        ):
+            with self.subTest(student_id=student_id, reason_code=reason_code):
+                response = self.client.post(
+                    reverse('teacher_penalties'),
+                    {
+                        'class_name': '10-A',
+                        'student_id': student_id,
+                        'reason_code': reason_code,
+                    },
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertFalse(TeacherManualPenalty.objects.exists())
+
+    def test_mentor_cannot_confirm_penalty_for_unassigned_student(self):
+        penalty = TeacherManualPenalty.objects.create(
+            teacher=self.teacher,
+            student=self.other_student,
+            class_name='11-A',
+            reason_code='without_uniform',
+            penalty_points=2,
+        )
+        self.client.force_login(self.mentor)
+
+        response = self.client.post(
+            reverse('approve_teacher_penalty', args=[penalty.id]),
+        )
+
+        self.assertEqual(response.status_code, 404)
+        penalty.refresh_from_db()
+        self.assertEqual(penalty.status, 'pending')
 
 
 class AssignmentDeadlinePenaltyTests(TestCase):

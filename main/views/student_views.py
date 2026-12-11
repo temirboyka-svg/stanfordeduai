@@ -5,6 +5,7 @@ from main.services.statistics_service import (
     student_dashboard_statistics,
 )
 from main.models import TeacherRecognitionReward
+from main.models import TeacherManualPenalty
 
 
 
@@ -48,6 +49,30 @@ def student_rewards(request):
             'rewards': rewards,
             'approved_total': approved_total,
             'pending_count': rewards.filter(status='pending').count(),
+        },
+    )
+
+
+@student_required
+def student_penalties(request):
+    penalties = TeacherManualPenalty.objects.filter(
+        student=request.user,
+    ).select_related(
+        'teacher',
+        'approved_by',
+    )
+    approved_total = sum(
+        penalty.penalty_points
+        for penalty in penalties
+        if penalty.status == 'approved'
+    )
+    return render(
+        request,
+        'student_panel/penalties.html',
+        {
+            'penalties': penalties,
+            'approved_total': approved_total,
+            'pending_count': penalties.filter(status='pending').count(),
         },
     )
 
