@@ -94,6 +94,7 @@
             <tr>
               <th scope="col">Hafta kuni</th>
               <th scope="col">Sana</th>
+              <th scope="col">Dars raqami</th>
               <th scope="col">Vaqt</th>
               <th scope="col">Fan</th>
               <th scope="col">Mavzu</th>
@@ -113,6 +114,9 @@
                   <span class="schedule-list-primary-text">
                     {{ item.schedule_date|date:"d.m.Y"|default:"—" }}
                   </span>
+                </td>
+                <td data-label="Dars raqami">
+                  <span class="schedule-class-chip">{{ item.period|default:"—" }}{% if item.period %}-dars{% endif %}</span>
                 </td>
                 <td data-label="Vaqt">
                   <span class="schedule-time">
