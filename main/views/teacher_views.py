@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from urllib.parse import urlencode
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
 from main.models import (
-    TEACHER_MANUAL_PENALTY_OPTIONS,
+    TEACHER_MANUAL_PENALTY_REASON_OPTIONS,
     TEACHER_MANUAL_PENALTY_POINTS,
     TeacherManualPenalty,
     TeacherRecognitionReward,
@@ -399,7 +399,7 @@ def teacher_penalties(request):
             'class_names': class_names,
             'selected_class': selected_profile,
             'student_profiles': student_profiles,
-            'penalty_options': TEACHER_MANUAL_PENALTY_OPTIONS,
+            'penalty_options': TEACHER_MANUAL_PENALTY_REASON_OPTIONS,
             'penalty_history': penalty_history,
             'approved_penalty_total': penalty_totals['total'] or 0,
             'pending_penalty_count': pending_count,
