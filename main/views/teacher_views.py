@@ -150,6 +150,13 @@ def start_ranking_reward_campaign(request, course_id):
     if not class_name:
         messages.error(request, "Rag‘bat uchun sinfni tanlang.")
         return redirect('teacher_course_detail', course.id)
+    if not UserProfile.objects.filter(
+        user__courseenrollment__course=course,
+        user__courseenrollment__status='approved',
+        class_name__iexact=class_name,
+    ).exists():
+        messages.error(request, "Tanlangan sinfda tasdiqlangan o‘quvchilar topilmadi.")
+        return redirect('teacher_course_detail', course.id)
     if not start_at or not end_at:
         messages.error(request, "Boshlanish va tugash vaqtini to‘liq kiriting.")
         return redirect('teacher_course_detail', course.id)

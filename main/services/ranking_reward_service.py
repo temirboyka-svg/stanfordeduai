@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -60,6 +61,14 @@ def calculate_course_ranking(campaign):
         submissions = AssignmentSubmission.objects.filter(
             student=student,
             assignment__lesson__course=campaign.course,
+        ).filter(
+            Q(assignment__target_class_name='')
+            | Q(
+                assignment__target_class_name__iexact=(
+                    campaign.target_class_name
+                )
+            )
+        ).filter(
             status='checked',
             created_at__gte=campaign.start_at,
             created_at__lte=campaign.end_at,
@@ -96,7 +105,11 @@ def calculate_course_ranking(campaign):
     return ranking[:5]
 
 
+@transaction.atomic
 def process_ranking_reward_campaign(campaign):
+    campaign = RankingRewardCampaign.objects.select_for_update().get(
+        pk=campaign.pk,
+    )
     now = timezone.now()
     if campaign.status == 'scheduled' and now >= campaign.start_at:
         campaign.status = 'active'

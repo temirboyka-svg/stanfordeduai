@@ -123,8 +123,8 @@ Dars topilmadi
 </div>
 
 <div class="card" style="margin-top:24px;">
-    <h2>🏆 Haftalik kurs reytingi — ustoz e’tirofi</h2>
-    <p>Sinfdagi kurs reytingining eng yuqori 5 o‘quvchisiga kampaniya yakunlanganda +2 rag‘bat balli beriladi.</p>
+    <h2>🏆 Kurs reytingi — ustoz e’tirofi</h2>
+    <p>Tanlangan vaqt oralig‘idagi test natijasi 60%, sinfga tegishli tekshirilgan masalalar natijasi 40% hisoblanadi. TOP 5 o‘quvchiga yakunda +2 rag‘bat balli beriladi.</p>
 
     <form method="post" action="{% url 'start_ranking_reward_campaign' course.id %}">
         {% csrf_token %}
@@ -145,6 +145,7 @@ Dars topilmadi
             <div>
                 <label for="reward-end">Tugash muddati</label>
                 <input id="reward-end" type="datetime-local" name="end_at" required>
+                <small>Tugash vaqtini o‘zingiz belgilang; u boshlanish vaqtidan keyin bo‘lishi kerak.</small>
             </div>
         </div>
         <button type="submit" class="btn" style="margin-top:16px;">▶ Rag‘batni boshlash</button>

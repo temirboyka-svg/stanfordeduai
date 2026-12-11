@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
@@ -1174,6 +1175,11 @@ class RankingRewardCampaignTests(TestCase):
             username='reward_teacher',
             password='password',
         )
+        teacher_profile, _ = UserProfile.objects.get_or_create(
+            user=self.teacher,
+        )
+        teacher_profile.role = 'teacher'
+        teacher_profile.save()
         self.course = Course.objects.create(
             teacher=self.teacher,
             title='Reyting kursi',
@@ -1222,12 +1228,13 @@ class RankingRewardCampaignTests(TestCase):
             )
 
     def test_completed_campaign_rewards_exactly_top_five(self):
+        end_at = timezone.now()
         campaign = RankingRewardCampaign.objects.create(
             course=self.course,
             teacher=self.teacher,
             target_class_name='10-A',
-            start_at=timezone.now() - timedelta(days=7),
-            end_at=timezone.now() - timedelta(hours=1),
+            start_at=end_at - timedelta(days=7),
+            end_at=end_at,
             status='active',
         )
 
@@ -1239,6 +1246,111 @@ class RankingRewardCampaignTests(TestCase):
         self.assertTrue(
             all(award.reward_points == 2 for award in campaign.awards.all())
         )
+
+    def test_assignment_ranking_ignores_other_classes_assignments(self):
+        now = timezone.now()
+        campaign = RankingRewardCampaign.objects.create(
+            course=self.course,
+            teacher=self.teacher,
+            target_class_name='10-A',
+            start_at=now - timedelta(days=1),
+            end_at=now + timedelta(days=1),
+        )
+        student = self.students[1]
+        same_class_assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='10-A vazifasi',
+            description='',
+            score=100,
+            target_class_name='10-a',
+        )
+        other_class_assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='11-A vazifasi',
+            description='',
+            score=100,
+            target_class_name='11-A',
+        )
+        for assignment, score in (
+            (same_class_assignment, 100),
+            (other_class_assignment, 0),
+        ):
+            submission = AssignmentSubmission.objects.create(
+                assignment=assignment,
+                student=student,
+                score=score,
+                status='checked',
+            )
+            AssignmentSubmission.objects.filter(id=submission.id).update(
+                created_at=now,
+            )
+
+        ranking = calculate_course_ranking(campaign)
+        student_result = next(
+            row for row in ranking if row['student'] == student
+        )
+
+        self.assertEqual(student_result['score'], 94)
+
+    def test_campaign_uses_teacher_selected_duration(self):
+        self.client.force_login(self.teacher)
+        start_at = timezone.localtime(
+            timezone.now() + timedelta(days=2)
+        ).replace(second=0, microsecond=0)
+        start_value = start_at.strftime('%Y-%m-%dT%H:%M')
+        url = reverse(
+            'start_ranking_reward_campaign',
+            args=[self.course.id],
+        )
+        selected_duration = timedelta(days=3, hours=5)
+        response = self.client.post(
+            url,
+            {
+                'target_class_name': '10-A',
+                'start_at': start_value,
+                'end_at': (
+                    start_at + selected_duration
+                ).strftime('%Y-%m-%dT%H:%M'),
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        campaign = RankingRewardCampaign.objects.get()
+        self.assertEqual(
+            campaign.end_at - campaign.start_at,
+            selected_duration,
+        )
+
+    def test_due_campaign_command_activates_and_finalizes_campaigns(self):
+        now = timezone.now()
+        scheduled_start = now - timedelta(minutes=1)
+        scheduled_campaign = RankingRewardCampaign.objects.create(
+            course=self.course,
+            teacher=self.teacher,
+            target_class_name='10-A',
+            start_at=scheduled_start,
+            end_at=scheduled_start + timedelta(days=7),
+        )
+        completed_end = now - timedelta(minutes=1)
+        completed_campaign = RankingRewardCampaign.objects.create(
+            course=self.course,
+            teacher=self.teacher,
+            target_class_name='10-A',
+            start_at=completed_end - timedelta(days=7),
+            end_at=completed_end,
+            status='active',
+        )
+
+        call_command(
+            'process_due_ranking_campaigns',
+            stdout=io.StringIO(),
+        )
+
+        scheduled_campaign.refresh_from_db()
+        completed_campaign.refresh_from_db()
+        self.assertEqual(scheduled_campaign.status, 'active')
+        self.assertEqual(completed_campaign.status, 'completed')
+        self.assertEqual(completed_campaign.awards.count(), 5)
 
 
 class AssignmentDeadlinePenaltyTests(TestCase):
