@@ -2916,6 +2916,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertNotContains(response, 'name="available_at"')
         self.assertNotContains(response, 'name="deadline"')
+        self.assertNotContains(response, 'name="target_class_name"')
 
     def test_teacher_assignment_edit_form_hides_schedule_timing_fields(self):
         course = Course.objects.create(
@@ -2945,6 +2946,7 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'name="available_at"')
         self.assertNotContains(response, 'name="deadline"')
+        self.assertNotContains(response, 'name="target_class_name"')
 
     def test_teacher_assignment_post_cannot_set_schedule_timing(self):
         course = Course.objects.create(
@@ -2967,6 +2969,7 @@ class AdminStudentCountTests(TestCase):
             "level": "easy",
             "available_at": "2026-12-01T10:40",
             "deadline": "2026-12-02T13:40",
+            "target_class_name": "9-Z",
         }
 
         response = self.client.post(
@@ -2981,6 +2984,7 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertIsNone(assignment.available_at)
         self.assertIsNone(assignment.deadline)
+        self.assertEqual(assignment.target_class_name, "")
 
         response = self.client.post(
             reverse("teacher_assignment_edit", args=[assignment.id]),
@@ -2991,6 +2995,7 @@ class AdminStudentCountTests(TestCase):
         assignment.refresh_from_db()
         self.assertIsNone(assignment.available_at)
         self.assertIsNone(assignment.deadline)
+        self.assertEqual(assignment.target_class_name, "")
 
     @override_settings(
         AI_PROVIDER="groq",

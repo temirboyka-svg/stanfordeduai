@@ -793,15 +793,6 @@ def teacher_assignment_add(request, lesson_id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
-    class_names = UserProfile.objects.filter(
-        class_name__isnull=False,
-    ).exclude(
-        class_name='',
-    ).values_list(
-        'class_name',
-        flat=True,
-    ).distinct().order_by('class_name')
-
     if request.method == 'POST':
         raw_editor_content = request.POST.get("combined_html", "")
         try:
@@ -814,7 +805,6 @@ def teacher_assignment_add(request, lesson_id):
                 'teacher_panel/assignment_add.html',
                 {
                     'lesson': lesson,
-                    'class_names': class_names,
                     'editor_content': sanitize_assignment_html(
                         raw_editor_content
                     ),
@@ -828,10 +818,6 @@ def teacher_assignment_add(request, lesson_id):
             assignment_type=request.POST.get('assignment_type'),
             score=request.POST.get('score') or 5,
             level=request.POST.get('level'),
-            target_class_name=request.POST.get(
-                "target_class_name",
-                "",
-            ).strip(),
         )
 
         return redirect('teacher_lesson_assignments', lesson.id)
@@ -841,7 +827,6 @@ def teacher_assignment_add(request, lesson_id):
         'teacher_panel/assignment_add.html',
         {
             'lesson': lesson,
-            'class_names': class_names,
             'editor_content': '',
         }
     )
@@ -854,14 +839,6 @@ def teacher_assignment_edit(request, id):
     if not owns_course_or_superuser(request.user, assignment.lesson.course):
         return redirect('/')
 
-    class_names = UserProfile.objects.filter(
-        class_name__isnull=False,
-    ).exclude(
-        class_name='',
-    ).values_list(
-        'class_name',
-        flat=True,
-    ).distinct().order_by('class_name')
     editor_content = build_assignment_editor_content(
         assignment.title,
         assignment.description,
@@ -879,7 +856,6 @@ def teacher_assignment_edit(request, id):
                 'teacher_panel/assignment_edit.html',
                 {
                     'assignment': assignment,
-                    'class_names': class_names,
                     'editor_content': sanitize_assignment_html(
                         raw_editor_content
                     ),
@@ -891,10 +867,6 @@ def teacher_assignment_edit(request, id):
         assignment.score = request.POST.get('score') or 5
         assignment.level = request.POST.get('level')
         assignment.assignment_type = request.POST.get('assignment_type')
-        assignment.target_class_name = request.POST.get(
-            "target_class_name",
-            "",
-        ).strip()
         assignment.save()
 
         return redirect('teacher_lesson_assignments', assignment.lesson.id)
@@ -904,7 +876,6 @@ def teacher_assignment_edit(request, id):
         'teacher_panel/assignment_edit.html',
         {
             'assignment': assignment,
-            'class_names': class_names,
             'editor_content': editor_content,
         }
     )
