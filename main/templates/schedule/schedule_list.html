@@ -1,48 +1,146 @@
 {% extends base_template %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}?v=20261211-1">
+{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-3">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>📅 Dars jadvali</h2>
-    <div class="d-flex gap-2">
-      <a href="{% url 'schedule_generate' %}" class="btn btn-outline-primary">Vazifalarni tayyorlash</a>
-      <a href="{% url 'schedule_add' %}" class="btn btn-success">+ Jadval qo‘shish</a>
+<main class="schedule-list-page">
+  <header class="schedule-list-hero">
+    <div class="schedule-list-heading">
+      <span class="schedule-list-kicker">
+        <i class="fas fa-calendar-days" aria-hidden="true"></i>
+        Darslarni boshqarish
+      </span>
+      <h1>Dars jadvali</h1>
+      <p>Haftalik darslar, o‘qituvchilar va avtomatik vazifalarni bir joyda boshqaring.</p>
     </div>
-  </div>
+    <div class="schedule-list-actions">
+      <a href="{% url 'schedule_generate' %}" class="schedule-list-button schedule-list-button-secondary">
+        <i class="fas fa-rotate" aria-hidden="true"></i>
+        Vazifalarni tayyorlash
+      </a>
+      <a href="{% url 'schedule_add' %}" class="schedule-list-button schedule-list-button-primary">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        Jadval qo‘shish
+      </a>
+    </div>
+  </header>
 
   {% if messages %}
-    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    <div class="schedule-list-messages" aria-live="polite">
+      {% for message in messages %}
+        <div class="schedule-list-message schedule-message-{{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
   {% endif %}
 
-  <div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-      <thead class="table-light">
-        <tr><th>Hafta kuni</th><th>Sana</th><th>Vaqt</th><th>Fan</th><th>Mavzu</th><th>Sinf</th><th>O‘qituvchi</th><th>Avtomatik vazifa</th><th>Amallar</th></tr>
-      </thead>
-      <tbody>
-      {% for item in schedules %}
-        <tr>
-          <td><strong>{{ item.get_weekday_display }}</strong></td>
-          <td>{{ item.schedule_date|date:"d.m.Y"|default:"—" }}</td>
-          <td>{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</td>
-          <td>{{ item.course.title|default:item.subject }}</td>
-          <td>{{ item.lesson.title|default:"—" }}</td>
-          <td>{{ item.class_name }}</td>
-          <td>{{ item.teacher.get_full_name|default:item.teacher.username }}</td>
-          <td>{% if item.auto_assignment and item.lesson %}Ha{% else %}Yo‘q{% endif %}</td>
-          <td>
-            <a class="btn btn-sm btn-primary" href="{% url 'schedule_edit' item.id %}">Tahrirlash</a>
-            <form method="post" action="{% url 'schedule_delete' item.id %}" class="d-inline">
-              {% csrf_token %}
-              <button class="btn btn-sm btn-danger" onclick="return confirm('Jadval o‘chirilsinmi?')">O‘chirish</button>
-            </form>
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="9" class="text-center">Dars jadvali hali qo‘shilmagan.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+  <section class="schedule-list-card" aria-labelledby="schedule-list-title">
+    <div class="schedule-list-card-heading">
+      <div>
+        <h2 id="schedule-list-title">Rejalashtirilgan darslar</h2>
+        <p>Jadval ma’lumotlarini ko‘rish va tahrirlash</p>
+      </div>
+      <span class="schedule-list-count">
+        <i class="fas fa-list-check" aria-hidden="true"></i>
+        {{ schedules|length }} ta dars
+      </span>
+    </div>
+
+    {% if schedules %}
+      <div class="schedule-list-table-wrap">
+        <table class="schedule-list-table">
+          <thead>
+            <tr>
+              <th scope="col">Hafta kuni</th>
+              <th scope="col">Sana</th>
+              <th scope="col">Vaqt</th>
+              <th scope="col">Fan</th>
+              <th scope="col">Mavzu</th>
+              <th scope="col">Sinf</th>
+              <th scope="col">O‘qituvchi</th>
+              <th scope="col">Avtomatik vazifa</th>
+              <th scope="col">Amallar</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in schedules %}
+              <tr>
+                <td data-label="Hafta kuni">
+                  <span class="schedule-day-chip">{{ item.get_weekday_display }}</span>
+                </td>
+                <td data-label="Sana">
+                  <span class="schedule-list-primary-text">
+                    {{ item.schedule_date|date:"d.m.Y"|default:"—" }}
+                  </span>
+                </td>
+                <td data-label="Vaqt">
+                  <span class="schedule-time">
+                    {% if item.start_time and item.end_time %}
+                      {{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </span>
+                </td>
+                <td data-label="Fan">{{ item.course.title|default:item.subject }}</td>
+                <td data-label="Mavzu">{{ item.lesson.title|default:"—" }}</td>
+                <td data-label="Sinf">
+                  <span class="schedule-class-chip">{{ item.class_name }}</span>
+                </td>
+                <td data-label="O‘qituvchi">
+                  {{ item.teacher.get_full_name|default:item.teacher.username }}
+                </td>
+                <td data-label="Avtomatik vazifa">
+                  {% if item.auto_assignment and item.lesson %}
+                    <span class="schedule-status schedule-status-active">
+                      <i class="fas fa-check" aria-hidden="true"></i> Yoqilgan
+                    </span>
+                  {% else %}
+                    <span class="schedule-status schedule-status-inactive">
+                      <i class="fas fa-minus" aria-hidden="true"></i> O‘chirilgan
+                    </span>
+                  {% endif %}
+                </td>
+                <td data-label="Amallar">
+                  <div class="schedule-row-actions">
+                    <a class="schedule-row-button schedule-row-button-edit"
+                       href="{% url 'schedule_edit' item.id %}">
+                      <i class="fas fa-pen" aria-hidden="true"></i>
+                      Tahrirlash
+                    </a>
+                    <form method="post" action="{% url 'schedule_delete' item.id %}">
+                      {% csrf_token %}
+                      <button class="schedule-row-button schedule-row-button-delete"
+                              type="submit"
+                              onclick="return confirm('Jadval o‘chirilsinmi?')">
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                        O‘chirish
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="schedule-list-empty">
+        <span class="schedule-list-empty-icon">
+          <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+        </span>
+        <h3>Hozircha dars jadvali yo‘q</h3>
+        <p>Birinchi darsni qo‘shib, jadvalingizni shu yerdan boshqaring.</p>
+        <a href="{% url 'schedule_add' %}" class="schedule-list-button schedule-list-button-primary">
+          <i class="fas fa-plus" aria-hidden="true"></i>
+          Jadval qo‘shish
+        </a>
+      </div>
+    {% endif %}
+  </section>
+</main>
 {% endblock %}
