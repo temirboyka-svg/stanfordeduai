@@ -223,8 +223,15 @@ def lesson_detail_view(request, lesson_id):
         or is_admin(request.user)
         or is_teacher(request.user)
     ):
-        from main.services.deadline_service import recompute_student_assignment_penalties
+        from main.services.deadline_service import (
+            recompute_student_assignment_penalties,
+        )
+        from main.services.discipline_service import (
+            recompute_lesson_discipline_penalty,
+        )
         recompute_student_assignment_penalties(request.user)
+        if is_student(request.user):
+            recompute_lesson_discipline_penalty(request.user, lesson)
 
     student_submissions = list(
         AssignmentSubmission.objects.filter(

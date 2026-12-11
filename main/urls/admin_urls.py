@@ -1,6 +1,7 @@
 from django.urls import path
 from main.views.admin_views import (
     admin_dashboard,
+    admin_penalties,
     students_list, student_add, student_edit, student_delete,
     student_profile, student_import, students_export, student_password_reset,
     mentors_list, mentor_add, mentor_edit, mentor_delete,
@@ -42,6 +43,7 @@ urlpatterns = [
     path('admin-dashboard/schedule/<int:schedule_id>/delete/', schedule_delete, name='schedule_delete'),
     path('admin-dashboard/schedule/generate/', schedule_generate, name='schedule_generate'),
     path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
+    path('admin-dashboard/penalties/', admin_penalties, name='admin_penalties'),
 
     # Students
     path('admin-dashboard/students/', students_list, name='students_list'),

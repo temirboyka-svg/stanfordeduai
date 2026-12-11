@@ -78,6 +78,56 @@ def admin_dashboard(request):
 
 
 @superuser_required
+def admin_penalties(request):
+    from main.services.deadline_service import (
+        recompute_student_assignment_penalties,
+    )
+    from main.services.discipline_service import (
+        recompute_student_discipline_penalties,
+    )
+
+    students = User.objects.filter(
+        userprofile__role='student',
+        courseenrollment__status='approved',
+    ).distinct().order_by('username')
+    discipline_rows = []
+    deadline_rows = []
+
+    for student in students:
+        discipline_rows.extend(
+            {
+                'student': student,
+                'penalty': penalty,
+            }
+            for penalty in recompute_student_discipline_penalties(student)
+        )
+        deadline_rows.extend(
+            {
+                'student': student,
+                'penalty': penalty,
+            }
+            for penalty in recompute_student_assignment_penalties(student)
+        )
+
+    return render(
+        request,
+        'admin_panel/penalties.html',
+        {
+            'discipline_rows': discipline_rows,
+            'deadline_rows': deadline_rows,
+            'discipline_penalty_total': sum(
+                row['penalty'].penalty_points
+                for row in discipline_rows
+            ),
+            'deadline_penalty_total': sum(
+                row['penalty'].penalty_points
+                for row in deadline_rows
+            ),
+        },
+    )
+
+
+@superuser_required
 def students_list(request):
     filters = _student_filters(request)
     return render(

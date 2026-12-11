@@ -656,6 +656,48 @@ body:has(.student-dashboard) .main{
     }
 }
 
+.student-penalties{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap:16px;
+    margin:20px 0 28px;
+}
+
+.student-penalty-card{
+    min-width:0;
+    padding:20px;
+    border:1px solid #e1e8f2;
+    border-radius:15px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(30,49,82,.06);
+}
+
+.student-penalty-card h2{
+    margin:0 0 8px;
+    color:#14213d;
+    font-size:18px;
+}
+
+.student-penalty-total{
+    margin:0 0 12px;
+    color:#dc2626;
+    font-size:21px;
+    font-weight:750;
+}
+
+.student-penalty-card table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.student-penalty-card th,
+.student-penalty-card td{
+    padding:9px 8px;
+    border-bottom:1px solid #e9eef5;
+    text-align:left;
+    vertical-align:top;
+}
+
 @media(max-width:480px){
     body:has(.sidebar) .main{
         padding:20px 14px;

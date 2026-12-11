@@ -31,7 +31,9 @@
 
 <div class="card shadow p-4 mt-4">
     <h3>⚠️ Akademik mas’uliyatsizlik</h3>
-    <h2 style="color:#dc2626;">-{{ discipline_penalty_total }} ball</h2>
+    <h2 style="color:#dc2626;">
+        {% if discipline_penalty_total %}-{{ discipline_penalty_total }}{% else %}0{% endif %} ball
+    </h2>
     <p>Test va masala bajarilish natijasiga ko‘ra jami ayrilgan ball.</p>
 
     {% if discipline_penalties %}
@@ -63,7 +65,9 @@
 {% if deadline_penalties %}
 <div class="card shadow p-4 mt-4">
     <h3>⏰ Muddat o‘tgan vazifalar</h3>
-    <h2 style="color:#dc2626;">-{{ deadline_penalty_total }} ball</h2>
+    <h2 style="color:#dc2626;">
+        {% if deadline_penalty_total %}-{{ deadline_penalty_total }}{% else %}0{% endif %} ball
+    </h2>
     <table class="table table-bordered">
         <thead>
             <tr>

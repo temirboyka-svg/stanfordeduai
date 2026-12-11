@@ -4,9 +4,9 @@ from quiz.models import QuizAttempt
 
 from main.models import (
     AcademicDisciplinePenalty,
-    Assignment,
     AssignmentSubmission,
 )
+from main.services.lesson_progression import get_lesson_assignments
 
 
 QUIZ_PENALTY_POINTS = 1
@@ -44,12 +44,12 @@ def get_lesson_discipline_status(user, lesson):
         else 0
     )
     quiz_requirement_met = (
-        bool(quizzes)
-        and passed_quiz_count >= required_quiz_count
+        not quizzes
+        or passed_quiz_count >= required_quiz_count
     )
 
     assignments = list(
-        Assignment.objects.filter(lesson=lesson)
+        get_lesson_assignments(lesson, user)
     )
     checked_assignment_ids = set(
         AssignmentSubmission.objects.filter(
@@ -59,24 +59,20 @@ def get_lesson_discipline_status(user, lesson):
         ).values_list("assignment_id", flat=True)
     )
     solved_assignment_count = len(checked_assignment_ids)
-    required_assignment_count = (
-        (len(assignments) + 1) // 2
-        if assignments
-        else 0
-    )
+    required_assignment_count = min(2, len(assignments))
     assignment_requirement_met = (
-        bool(assignments)
-        and solved_assignment_count >= required_assignment_count
+        not assignments
+        or solved_assignment_count >= required_assignment_count
     )
 
     failed_reasons = []
-    if not quiz_requirement_met:
+    if quizzes and not quiz_requirement_met:
         failed_reasons.append(
-            "Test 50% dan kam bajarilgani uchun -1 ball"
+            "Testlarda 50% mezoni bajarilmagani uchun -1 ball"
         )
-    if not assignment_requirement_met:
+    if assignments and not assignment_requirement_met:
         failed_reasons.append(
-            "Masala 50% dan kam yechilgani uchun -2 ball"
+            "Kerakli miqdorda masala ishlanmagani uchun -2 ball"
         )
 
     penalty_points = 0

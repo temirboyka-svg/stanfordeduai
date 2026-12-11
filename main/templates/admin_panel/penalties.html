@@ -1,0 +1,83 @@
+{% extends 'admin_panel/dashboard.html' %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <h1 class="mb-4">⚠️ Jarimalar</h1>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4">Akademik jarimalar</h2>
+            <p class="text-danger fw-bold">
+                {% if discipline_penalty_total %}-{{ discipline_penalty_total }}{% else %}0{% endif %} ball
+            </p>
+            {% if discipline_rows %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>O‘quvchi</th>
+                            <th>Kurs</th>
+                            <th>Dars</th>
+                            <th>Ayirish</th>
+                            <th>Sabab</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in discipline_rows %}
+                        <tr>
+                            <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                            <td>{{ row.penalty.lesson.course.title }}</td>
+                            <td>{{ row.penalty.lesson.title }}</td>
+                            <td>-{{ row.penalty.penalty_points }} ball</td>
+                            <td>{{ row.penalty.reason }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="mb-0">Hozircha akademik jarimalar yo‘q.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h4">Muddati o‘tgan vazifalar</h2>
+            <p class="text-danger fw-bold">
+                {% if deadline_penalty_total %}-{{ deadline_penalty_total }}{% else %}0{% endif %} ball
+            </p>
+            {% if deadline_rows %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>O‘quvchi</th>
+                            <th>Kurs</th>
+                            <th>Vazifa</th>
+                            <th>Muddat</th>
+                            <th>Ayirish</th>
+                            <th>Sabab</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in deadline_rows %}
+                        <tr>
+                            <td>{{ row.student.get_full_name|default:row.student.username }}</td>
+                            <td>{{ row.penalty.assignment.lesson.course.title }}</td>
+                            <td>{{ row.penalty.assignment.title }}</td>
+                            <td>{{ row.penalty.assignment.deadline|date:"d.m.Y H:i" }}</td>
+                            <td>-{{ row.penalty.penalty_points }} ball</td>
+                            <td>{{ row.penalty.reason }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="mb-0">Hozircha muddati o‘tgan vazifa jarimalari yo‘q.</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

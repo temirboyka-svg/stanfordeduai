@@ -92,13 +92,29 @@ def student_assignments(request):
         Q(available_at__isnull=True)
         | Q(available_at__lte=timezone.now())
     ).distinct()
-    from main.services.deadline_service import recompute_student_assignment_penalties
-    recompute_student_assignment_penalties(request.user)
+    from main.services.deadline_service import (
+        recompute_student_assignment_penalties,
+    )
+    from main.services.discipline_service import (
+        recompute_student_discipline_penalties,
+    )
+    deadline_penalties = recompute_student_assignment_penalties(request.user)
+    discipline_penalties = recompute_student_discipline_penalties(request.user)
 
     return render(
         request,
         'student_panel/assignments.html',
         {
-            'assignments': assignments
+            'assignments': assignments,
+            'deadline_penalties': deadline_penalties,
+            'deadline_penalty_total': sum(
+                penalty.penalty_points
+                for penalty in deadline_penalties
+            ),
+            'discipline_penalties': discipline_penalties,
+            'discipline_penalty_total': sum(
+                penalty.penalty_points
+                for penalty in discipline_penalties
+            ),
         }
     )

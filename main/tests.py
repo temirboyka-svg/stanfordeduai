@@ -570,9 +570,88 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertTrue(status["penalty_applied"])
         self.assertEqual(status["penalty_points"], 3)
-        self.assertIn("Test 50% dan kam bajarilgani uchun -1 ball", status["reason"])
-        self.assertIn("Masala 50% dan kam yechilgani uchun -2 ball", status["reason"])
+        self.assertIn("Testlarda 50% mezoni bajarilmagani uchun -1 ball", status["reason"])
+        self.assertIn("Kerakli miqdorda masala ishlanmagani uchun -2 ball", status["reason"])
         self.assertIn("Jami -3 ball", status["reason"])
+
+    def test_one_checked_assignment_does_not_meet_two_assignment_minimum(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title='Bir dars testi',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            is_passed=True,
+            percentage=50,
+            score=5,
+        )
+        assignments = [
+            Assignment.objects.create(
+                lesson=self.lesson,
+                title=f'Masala {number}',
+                description='',
+                score=5,
+            )
+            for number in range(4)
+        ]
+        AssignmentSubmission.objects.create(
+            assignment=assignments[0],
+            student=self.student,
+            score=5,
+            status='checked',
+        )
+
+        status = get_lesson_discipline_status(
+            self.student,
+            self.lesson,
+        )
+
+        self.assertEqual(status['required_assignment_count'], 2)
+        self.assertEqual(status['solved_assignment_count'], 1)
+        self.assertEqual(status['penalty_points'], 2)
+
+    def test_lesson_without_tests_or_assignments_has_no_discipline_penalty(self):
+        status = get_lesson_discipline_status(
+            self.student,
+            self.lesson,
+        )
+
+        self.assertFalse(status['penalty_applied'])
+        self.assertEqual(status['penalty_points'], 0)
+
+    def test_student_assignments_page_shows_both_penalty_lists(self):
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        Quiz.objects.create(
+            lesson=self.lesson,
+            title='Bir dars testi',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Muddati o‘tgan masala',
+            description='',
+            deadline=timezone.now() - timedelta(days=1),
+        )
+        self.client.force_login(self.student)
+
+        response = self.client.get(reverse('student_assignments'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Akademik jarimalar')
+        self.assertContains(response, 'Muddati o‘tgan vazifalar')
+        self.assertContains(response, assignment.title)
+        self.assertContains(response, '-3 ball')
 
     def test_50_percent_quiz_and_assignments_do_not_apply_penalty(self):
         quiz = Quiz.objects.create(
@@ -1174,6 +1253,42 @@ class AdminStudentCountTests(TestCase):
             course=course,
             status='approved',
         )
+
+    def test_admin_can_view_academic_and_deadline_penalty_lists(self):
+        course = Course.objects.create(
+            teacher=self.teacher,
+            title='Penalty course',
+            description='Penalty course description',
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title='Penalty lesson',
+            video_url='https://example.com/video',
+            content='',
+        )
+        self.approve_student_course(course)
+        Quiz.objects.create(
+            lesson=lesson,
+            title='Penalty quiz',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title='Late assignment',
+            description='',
+            deadline=timezone.now() - timedelta(days=1),
+        )
+
+        response = self.client.get(reverse('admin_penalties'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.student.username)
+        self.assertContains(response, 'Akademik jarimalar')
+        self.assertContains(response, 'Muddati o‘tgan vazifalar')
+        self.assertContains(response, assignment.title)
+        self.assertContains(response, '-3 ball')
 
     def test_student_list_filters_by_profile_and_user_fields(self):
         profile = self.student.userprofile
