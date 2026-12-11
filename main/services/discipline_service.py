@@ -9,10 +9,6 @@ from main.models import (
 from main.services.lesson_progression import get_lesson_assignments
 
 
-QUIZ_PENALTY_POINTS = 1
-ASSIGNMENT_PENALTY_POINTS = 2
-
-
 def get_lesson_discipline_status(user, lesson):
     quizzes = list(lesson.quizzes.filter(is_active=True))
     passed_quiz_count = 0
@@ -65,23 +61,54 @@ def get_lesson_discipline_status(user, lesson):
         or solved_assignment_count >= required_assignment_count
     )
 
+    now = timezone.now()
+    due_schedule_assignments = [
+        assignment
+        for assignment in assignments
+        if (
+            assignment.schedule_id
+            and assignment.deadline
+            and assignment.deadline <= now
+        )
+    ]
+    missed_deadline_assignments = [
+        assignment
+        for assignment in due_schedule_assignments
+        if not AssignmentSubmission.objects.filter(
+            assignment=assignment,
+            student=user,
+            created_at__lte=assignment.deadline,
+        ).exists()
+    ]
+    deadline_requirement_met = not missed_deadline_assignments
+
     failed_reasons = []
+    if missed_deadline_assignments:
+        missed_titles = ", ".join(
+            assignment.title
+            for assignment in missed_deadline_assignments
+        )
+        failed_reasons.append(
+            f"Jadval muddatida bajarilmagan vazifalar: {missed_titles}"
+        )
     if quizzes and not quiz_requirement_met:
         failed_reasons.append(
-            "Testlarda 50% mezoni bajarilmagani uchun -1 ball"
+            "Testlarning 50% mezoni bajarilmadi"
         )
     if assignments and not assignment_requirement_met:
         failed_reasons.append(
-            "Kerakli miqdorda masala ishlanmagani uchun -2 ball"
+            f"Kamida {required_assignment_count} ta masala ishlanmadi"
         )
 
-    penalty_points = 0
-    if not quiz_requirement_met:
-        penalty_points += QUIZ_PENALTY_POINTS
-    if not assignment_requirement_met:
-        penalty_points += ASSIGNMENT_PENALTY_POINTS
-
-    penalty_applied = penalty_points > 0
+    penalty_applied = (
+        bool(due_schedule_assignments)
+        and bool(quizzes)
+        and bool(assignments)
+        and not deadline_requirement_met
+        and not quiz_requirement_met
+        and not assignment_requirement_met
+    )
+    penalty_points = 3 if penalty_applied else 0
     reason = "; ".join(failed_reasons)
     if penalty_points:
         reason += f". Jami -{penalty_points} ball."
@@ -95,6 +122,9 @@ def get_lesson_discipline_status(user, lesson):
         "assignment_count": len(assignments),
         "solved_assignment_count": solved_assignment_count,
         "required_assignment_count": required_assignment_count,
+        "due_schedule_assignment_count": len(due_schedule_assignments),
+        "missed_deadline_count": len(missed_deadline_assignments),
+        "deadline_requirement_met": deadline_requirement_met,
         "quiz_results": quiz_results,
     }
 

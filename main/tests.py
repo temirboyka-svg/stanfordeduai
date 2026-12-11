@@ -19,6 +19,7 @@ from main.models import (
     Assignment,
     AssignmentSubmission,
     AcademicDisciplinePenalty,
+    AssignmentDeadlinePenalty,
     Course,
     CourseEnrollment,
     Lesson,
@@ -547,8 +548,17 @@ class AcademicDisciplinePenaltyTests(TestCase):
             video_url='https://example.com/video',
             content='',
         )
+        self.schedule = ClassSchedule.objects.create(
+            teacher=self.teacher,
+            course=self.course,
+            weekday=1,
+            period=1,
+            subject='Matematika',
+            class_name='10-A',
+            lesson=self.lesson,
+        )
 
-    def test_missing_50_percent_quiz_and_assignment_results_apply_three_point_penalty(self):
+    def test_five_missed_assignments_and_other_failures_apply_only_three_points(self):
         Quiz.objects.create(
             lesson=self.lesson,
             title='Bir dars testi',
@@ -556,12 +566,14 @@ class AcademicDisciplinePenaltyTests(TestCase):
             time_limit=30,
             is_active=True,
         )
-        for number in range(4):
+        for number in range(5):
             Assignment.objects.create(
                 lesson=self.lesson,
                 title=f'Masala {number + 1}',
                 description='',
                 score=5,
+                schedule=self.schedule,
+                deadline=timezone.now() - timedelta(days=1),
             )
 
         status = get_lesson_discipline_status(
@@ -571,11 +583,25 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertTrue(status["penalty_applied"])
         self.assertEqual(status["penalty_points"], 3)
-        self.assertIn("Testlarda 50% mezoni bajarilmagani uchun -1 ball", status["reason"])
-        self.assertIn("Kerakli miqdorda masala ishlanmagani uchun -2 ball", status["reason"])
+        self.assertEqual(status['missed_deadline_count'], 5)
+        self.assertIn("Testlarning 50% mezoni bajarilmadi", status["reason"])
+        self.assertIn("Kamida 2 ta masala ishlanmadi", status["reason"])
         self.assertIn("Jami -3 ball", status["reason"])
+        penalty = recompute_lesson_discipline_penalty(
+            self.student,
+            self.lesson,
+        )
+        self.assertEqual(penalty.penalty_points, 3)
+        self.assertEqual(
+            AcademicDisciplinePenalty.objects.filter(
+                user=self.student,
+                lesson=self.lesson,
+                is_active=True,
+            ).count(),
+            1,
+        )
 
-    def test_one_checked_assignment_does_not_meet_two_assignment_minimum(self):
+    def test_missing_assignment_requirement_without_missed_deadline_has_no_penalty(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,
             title='Bir dars testi',
@@ -614,7 +640,8 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertEqual(status['required_assignment_count'], 2)
         self.assertEqual(status['solved_assignment_count'], 1)
-        self.assertEqual(status['penalty_points'], 2)
+        self.assertFalse(status['penalty_applied'])
+        self.assertEqual(status['penalty_points'], 0)
 
     def test_lesson_without_tests_or_assignments_has_no_discipline_penalty(self):
         status = get_lesson_discipline_status(
@@ -625,7 +652,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertFalse(status['penalty_applied'])
         self.assertEqual(status['penalty_points'], 0)
 
-    def test_student_assignments_page_shows_both_penalty_lists(self):
+    def test_student_assignments_page_shows_one_combined_lesson_penalty(self):
         CourseEnrollment.objects.create(
             student=self.student,
             course=self.course,
@@ -642,6 +669,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
             lesson=self.lesson,
             title='Muddati o‘tgan masala',
             description='',
+            schedule=self.schedule,
             deadline=timezone.now() - timedelta(days=1),
         )
         self.client.force_login(self.student)
@@ -650,7 +678,6 @@ class AcademicDisciplinePenaltyTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Akademik jarimalar')
-        self.assertContains(response, 'Muddati o‘tgan vazifalar')
         self.assertContains(response, assignment.title)
         self.assertContains(response, '-3 ball')
 
@@ -697,7 +724,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertFalse(status["penalty_applied"])
         self.assertEqual(status["penalty_points"], 0)
 
-    def test_quiz_below_50_applies_one_point(self):
+    def test_quiz_below_50_alone_does_not_apply_combined_penalty(self):
         Quiz.objects.create(
             lesson=self.lesson,
             title='Quiz',
@@ -727,10 +754,10 @@ class AcademicDisciplinePenaltyTests(TestCase):
             self.lesson,
         )
 
-        self.assertTrue(status["penalty_applied"])
-        self.assertEqual(status["penalty_points"], 1)
+        self.assertFalse(status["penalty_applied"])
+        self.assertEqual(status["penalty_points"], 0)
 
-    def test_assignments_below_50_applies_two_points(self):
+    def test_missing_assignment_requirement_alone_does_not_apply_combined_penalty(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,
             title='Quiz',
@@ -759,8 +786,58 @@ class AcademicDisciplinePenaltyTests(TestCase):
             self.lesson,
         )
 
-        self.assertTrue(status["penalty_applied"])
-        self.assertEqual(status["penalty_points"], 2)
+        self.assertFalse(status["penalty_applied"])
+        self.assertEqual(status["penalty_points"], 0)
+
+    def test_missed_deadline_alone_does_not_apply_combined_penalty(self):
+        quiz = Quiz.objects.create(
+            lesson=self.lesson,
+            title='Quiz',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        QuizAttempt.objects.create(
+            user=self.student,
+            quiz=quiz,
+            status='submitted',
+            is_passed=True,
+            percentage=50,
+            score=5,
+        )
+        deadline = timezone.now() - timedelta(days=1)
+        assignments = [
+            Assignment.objects.create(
+                lesson=self.lesson,
+                title=f'Masala {number}',
+                description='',
+                score=5,
+                schedule=self.schedule,
+                deadline=deadline,
+            )
+            for number in range(2)
+        ]
+        for assignment in assignments:
+            submission = AssignmentSubmission.objects.create(
+                assignment=assignment,
+                student=self.student,
+                status='checked',
+                score=5,
+            )
+            AssignmentSubmission.objects.filter(id=submission.id).update(
+                created_at=deadline + timedelta(minutes=1),
+            )
+
+        status = get_lesson_discipline_status(
+            self.student,
+            self.lesson,
+        )
+
+        self.assertEqual(status['missed_deadline_count'], 2)
+        self.assertTrue(status['quiz_requirement_met'])
+        self.assertTrue(status['assignment_requirement_met'])
+        self.assertFalse(status['penalty_applied'])
+        self.assertEqual(status['penalty_points'], 0)
 
     def test_dismissed_penalty_stays_cleared_until_requirements_are_met(self):
         quiz = Quiz.objects.create(
@@ -770,12 +847,18 @@ class AcademicDisciplinePenaltyTests(TestCase):
             time_limit=30,
             is_active=True,
         )
-        assignment = Assignment.objects.create(
-            lesson=self.lesson,
-            title='Masala',
-            description='',
-            score=5,
-        )
+        deadline = timezone.now() - timedelta(hours=1)
+        assignments = [
+            Assignment.objects.create(
+                lesson=self.lesson,
+                title=f'Masala {number}',
+                description='',
+                score=5,
+                schedule=self.schedule,
+                deadline=deadline,
+            )
+            for number in range(2)
+        ]
         penalty = AcademicDisciplinePenalty.objects.create(
             user=self.student,
             lesson=self.lesson,
@@ -798,12 +881,18 @@ class AcademicDisciplinePenaltyTests(TestCase):
             percentage=50,
             score=5,
         )
-        AssignmentSubmission.objects.create(
-            assignment=assignment,
-            student=self.student,
-            status='checked',
-            score=5,
-        )
+        submissions = []
+        for assignment in assignments:
+            submission = AssignmentSubmission.objects.create(
+                assignment=assignment,
+                student=self.student,
+                status='checked',
+                score=5,
+            )
+            AssignmentSubmission.objects.filter(id=submission.id).update(
+                created_at=deadline - timedelta(minutes=1),
+            )
+            submissions.append(submission)
         self.assertIsNone(
             recompute_lesson_discipline_penalty(self.student, self.lesson)
         )
@@ -812,6 +901,8 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertFalse(penalty.is_active)
 
         attempt.delete()
+        for submission in submissions:
+            submission.delete()
         self.assertIsNotNone(
             recompute_lesson_discipline_penalty(self.student, self.lesson)
         )
@@ -831,10 +922,18 @@ class AcademicDisciplinePenaltyTests(TestCase):
             time_limit=30,
             is_active=True,
         )
+        Assignment.objects.create(
+            lesson=self.lesson,
+            title='Jadvaldagi muddatli masala',
+            description='',
+            score=5,
+            schedule=self.schedule,
+            deadline=timezone.now() - timedelta(days=1),
+        )
         penalty = AcademicDisciplinePenalty.objects.create(
             user=self.student,
             lesson=self.lesson,
-            penalty_points=1,
+            penalty_points=3,
             reason='Test bajarilmadi.',
         )
         self.client.force_login(self.teacher)
@@ -851,7 +950,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
         with zipfile.ZipFile(io.BytesIO(export_response.content)) as workbook:
             worksheet = workbook.read('xl/worksheets/sheet1.xml')
         self.assertIn(b'discipline_student', worksheet)
-        self.assertIn(b'Test 50%', worksheet)
+        self.assertIn(b'Testlarning 50%', worksheet)
 
         clear_response = self.client.post(
             reverse('teacher_statistics'),
@@ -899,6 +998,31 @@ class AcademicDisciplinePenaltyTests(TestCase):
             video_url='https://example.com/other-video',
             content='',
         )
+        other_schedule = ClassSchedule.objects.create(
+            teacher=self.teacher,
+            course=other_course,
+            weekday=1,
+            period=2,
+            subject='Matematika',
+            class_name='11-A',
+            lesson=other_lesson,
+        )
+        Quiz.objects.create(
+            lesson=other_lesson,
+            title='Bajarilmagan boshqa test',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        Assignment.objects.create(
+            lesson=other_lesson,
+            title='Boshqa jadval masalasi',
+            description='',
+            score=5,
+            schedule=other_schedule,
+            target_class_name='11-A',
+            deadline=timezone.now() - timedelta(days=1),
+        )
         CourseEnrollment.objects.create(
             student=other_student,
             course=other_course,
@@ -907,35 +1031,61 @@ class AcademicDisciplinePenaltyTests(TestCase):
         student_penalty = AcademicDisciplinePenalty.objects.create(
             user=self.student,
             lesson=self.lesson,
-            penalty_points=1,
+            penalty_points=3,
             reason='Test bajarilmadi.',
+        )
+        Quiz.objects.create(
+            lesson=self.lesson,
+            title='Bajarilmagan test',
+            passing_score=50,
+            time_limit=30,
+            is_active=True,
+        )
+        ClassSchedule.objects.create(
+            teacher=self.teacher,
+            course=self.course,
+            weekday=1,
+            period=2,
+            subject='Matematika',
+            class_name='10-A',
+            lesson=self.lesson,
+        )
+        schedule = ClassSchedule.objects.get(
+            course=self.course,
+            period=2,
         )
         deadline_assignment = Assignment.objects.create(
             lesson=self.lesson,
             title='Muddati o‘tgan vazifa',
             description='',
             score=5,
+            schedule=schedule,
             target_class_name='10-A',
             deadline=timezone.now() - timedelta(days=1),
         )
-        deadline_penalty = recompute_assignment_deadline_penalty(
-            self.student,
-            deadline_assignment,
+        deadline_penalty = AssignmentDeadlinePenalty.objects.create(
+            student=self.student,
+            assignment=deadline_assignment,
         )
-        self.assertIsNotNone(deadline_penalty)
+        self.assertIsNone(
+            recompute_assignment_deadline_penalty(
+                self.student,
+                deadline_assignment,
+            )
+        )
         other_deadline_assignment = Assignment.objects.create(
             lesson=other_lesson,
             title='Boshqa muddatli vazifa',
             description='',
             score=5,
+            schedule=other_schedule,
             target_class_name='11-A',
             deadline=timezone.now() - timedelta(days=1),
         )
-        other_deadline_penalty = recompute_assignment_deadline_penalty(
-            other_student,
-            other_deadline_assignment,
+        other_deadline_penalty = AssignmentDeadlinePenalty.objects.create(
+            student=other_student,
+            assignment=other_deadline_assignment,
         )
-        self.assertIsNotNone(other_deadline_penalty)
         other_penalty = AcademicDisciplinePenalty.objects.create(
             user=other_student,
             lesson=other_lesson,
@@ -1012,7 +1162,7 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertFalse(student_penalty.is_active)
         self.assertTrue(student_penalty.is_dismissed)
         self.assertFalse(deadline_penalty.is_active)
-        self.assertTrue(deadline_penalty.is_dismissed)
+        self.assertFalse(deadline_penalty.is_dismissed)
         self.assertTrue(other_penalty.is_active)
         self.assertTrue(other_deadline_penalty.is_active)
         self.assertFalse(other_deadline_penalty.is_dismissed)
@@ -1117,7 +1267,7 @@ class AssignmentDeadlinePenaltyTests(TestCase):
             content='',
         )
 
-    def test_missed_deadline_creates_three_point_penalty(self):
+    def test_missed_deadline_does_not_create_per_assignment_penalty(self):
         assignment = Assignment.objects.create(
             lesson=self.lesson,
             title='Muddatli vazifa',
@@ -1127,16 +1277,23 @@ class AssignmentDeadlinePenaltyTests(TestCase):
             available_at=timezone.now() - timedelta(days=2),
             deadline=timezone.now() - timedelta(days=1),
         )
+        legacy_penalty = AssignmentDeadlinePenalty.objects.create(
+            student=self.student,
+            assignment=assignment,
+            penalty_points=3,
+        )
 
         penalty = recompute_assignment_deadline_penalty(
             self.student,
             assignment,
         )
 
-        self.assertIsNotNone(penalty)
-        self.assertEqual(penalty.penalty_points, 3)
+        self.assertIsNone(penalty)
+        legacy_penalty.refresh_from_db()
+        self.assertFalse(legacy_penalty.is_active)
+        self.assertEqual(legacy_penalty.penalty_points, 0)
 
-    def test_dismissed_deadline_penalty_stays_hidden_until_resolved(self):
+    def test_dismissed_legacy_deadline_penalty_stays_hidden(self):
         deadline = timezone.now() - timedelta(hours=1)
         assignment = Assignment.objects.create(
             lesson=self.lesson,
@@ -1146,9 +1303,18 @@ class AssignmentDeadlinePenaltyTests(TestCase):
             target_class_name='10-A',
             deadline=deadline,
         )
+        penalty = AssignmentDeadlinePenalty.objects.create(
+            student=self.student,
+            assignment=assignment,
+        )
         penalty = recompute_assignment_deadline_penalty(
             self.student,
             assignment,
+        )
+        self.assertIsNone(penalty)
+        penalty = AssignmentDeadlinePenalty.objects.get(
+            student=self.student,
+            assignment=assignment,
         )
         penalty.is_active = False
         penalty.is_dismissed = True
@@ -1181,7 +1347,7 @@ class AssignmentDeadlinePenaltyTests(TestCase):
         )
         penalty.refresh_from_db()
         self.assertFalse(penalty.is_active)
-        self.assertFalse(penalty.is_dismissed)
+        self.assertTrue(penalty.is_dismissed)
 
     def test_on_time_submission_removes_deadline_penalty(self):
         assignment = Assignment.objects.create(
@@ -1274,7 +1440,7 @@ class AdminStudentCountTests(TestCase):
             )
             self.assertEqual(response.status_code, 200)
 
-    def test_admin_can_view_academic_and_deadline_penalty_lists(self):
+    def test_admin_can_view_combined_lesson_penalty(self):
         course = Course.objects.create(
             teacher=self.teacher,
             title='Penalty course',
@@ -1294,10 +1460,20 @@ class AdminStudentCountTests(TestCase):
             time_limit=30,
             is_active=True,
         )
+        schedule = ClassSchedule.objects.create(
+            teacher=self.teacher,
+            course=course,
+            weekday=1,
+            period=1,
+            subject='Matematika',
+            class_name='10-A',
+            lesson=lesson,
+        )
         assignment = Assignment.objects.create(
             lesson=lesson,
             title='Late assignment',
             description='',
+            schedule=schedule,
             deadline=timezone.now() - timedelta(days=1),
         )
 
@@ -1306,7 +1482,6 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.student.username)
         self.assertContains(response, 'Akademik jarimalar')
-        self.assertContains(response, 'Muddati o‘tgan vazifalar')
         self.assertContains(response, assignment.title)
         self.assertContains(response, '-3 ball')
 

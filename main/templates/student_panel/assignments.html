@@ -37,31 +37,6 @@
         {% endif %}
     </div>
 
-    <div class="student-penalty-card">
-        <h2>Muddati o‘tgan vazifalar</h2>
-        <p class="student-penalty-total">
-            {% if deadline_penalty_total %}-{{ deadline_penalty_total }}{% else %}0{% endif %} ball
-        </p>
-        {% if deadline_penalties %}
-        <table>
-            <thead>
-                <tr><th>Vazifa</th><th>Muddat</th><th>Ball</th><th>Sabab</th></tr>
-            </thead>
-            <tbody>
-                {% for penalty in deadline_penalties %}
-                <tr>
-                    <td>{{ penalty.assignment.title }}</td>
-                    <td>{{ penalty.assignment.deadline|date:"d.m.Y H:i" }}</td>
-                    <td>-{{ penalty.penalty_points }}</td>
-                    <td>{{ penalty.reason }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p>Muddati o‘tgan vazifa jarimasi yo‘q.</p>
-        {% endif %}
-    </div>
 </section>
 
 <div class="assignment-grid">
