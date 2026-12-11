@@ -305,7 +305,10 @@ class Lesson(models.Model):
         max_length=200
     )
 
-    video_url = models.URLField()
+    video_url = models.URLField(
+        blank=True,
+        default='',
+    )
 
     content = models.TextField()
 
@@ -530,6 +533,30 @@ class LessonMaterial(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class LessonMaterialProgress(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='lesson_material_progress',
+    )
+    material = models.ForeignKey(
+        LessonMaterial,
+        on_delete=models.CASCADE,
+        related_name='reading_progress',
+    )
+    furthest_page = models.PositiveIntegerField(default=0)
+    page_count = models.PositiveIntegerField(default=0)
+    file_name = models.CharField(max_length=255, blank=True)
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'material')
 
 
 class EBook(models.Model):

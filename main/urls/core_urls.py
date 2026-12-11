@@ -6,7 +6,7 @@ from main.views.course_views import courses, course_detail, enroll_course
 from main.views.lesson_views import python_course_view
 from main.views.lesson_views import (
     lesson_detail_view,
-    mark_lesson_video_completed,
+    record_lesson_guide_progress_view,
     compiler_view,
     online_compiler_view,
     online_compiler_run_view,
@@ -51,9 +51,9 @@ urlpatterns = [
     # Lessons
     path('lesson/<int:lesson_id>/', lesson_detail_view, name='lesson_detail'),
     path(
-        'lesson/<int:lesson_id>/video-completed/',
-        mark_lesson_video_completed,
-        name='mark_lesson_video_completed',
+        'lesson/<int:lesson_id>/guide-progress/',
+        record_lesson_guide_progress_view,
+        name='record_lesson_guide_progress',
     ),
     path('chat-updates/<int:lesson_id>/', chat_updates, name='chat_updates'),
 

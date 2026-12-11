@@ -12,9 +12,9 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from PIL import Image, UnidentifiedImageError
-from main.video_utils import (
-    has_completed_lesson_video,
-    requires_video_completion,
+from main.services.lesson_guide import (
+    has_completed_lesson_guides,
+    requires_guide_completion,
 )
 from main.permissions import (
     can_access_course,
@@ -71,7 +71,7 @@ def _validated_assignment_score(value):
     return score if 0 <= score <= 5 else None
 
 
-def _video_completion_redirect(request, lesson):
+def _guide_completion_redirect(request, lesson):
     if not can_access_course(request.user, lesson.course):
         messages.warning(
             request,
@@ -86,12 +86,12 @@ def _video_completion_redirect(request, lesson):
         )
         return redirect('course_detail', course_id=lesson.course_id)
     if (
-        requires_video_completion(request.user, lesson)
-        and not has_completed_lesson_video(request.user, lesson)
+        requires_guide_completion(request.user, lesson)
+        and not has_completed_lesson_guides(request.user, lesson)
     ):
         messages.warning(
             request,
-            "Vazifani ishlashdan oldin dars videosini oxirigacha ko‘ring.",
+            "Vazifani ishlashdan oldin PDF qo‘llanmaning barcha sahifalarini o‘qing.",
         )
         return redirect('lesson_detail', lesson_id=lesson.id)
     return None
@@ -307,7 +307,7 @@ def add_assignment_submission(request, assignment_id):
         if assignment.available_at and timezone.now() < assignment.available_at:
             messages.error(request, "Bu vazifa hali boshlanmagan.")
             return redirect('student_assignments')
-    blocked_response = _video_completion_redirect(
+    blocked_response = _guide_completion_redirect(
         request,
         assignment.lesson,
     )
@@ -660,7 +660,7 @@ def assignment_detail(request, assignment_id):
         ):
             messages.error(request, "Bu vazifa hali boshlanmagan.")
             return redirect('student_assignments')
-    blocked_response = _video_completion_redirect(
+    blocked_response = _guide_completion_redirect(
         request,
         assignment.lesson,
     )

@@ -17,7 +17,8 @@ content="width=device-width, initial-scale=1.0">
 </title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261129-4">
-<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261203-1">
+<link rel="stylesheet" href="{% static 'css/lessondetail.css' %}?v=20261211-1">
+<link rel="stylesheet" href="{% static 'css/lesson_guide.css' %}?v=20261211-1">
 <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=4">
 {% if lesson.course.show_cpp_compiler or lesson.course.show_compiler %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
@@ -60,32 +61,57 @@ Boshqaruv paneliga qaytish
 </div>
 {% endif %}
 
-<div class="video-box">
+{% if guide_materials %}
+<section class="lesson-guide-section" aria-labelledby="lesson-guide-heading">
+    <h2 id="lesson-guide-heading">📖 Dars qo‘llanmasi</h2>
+    <form class="guide-csrf-form" hidden>{% csrf_token %}</form>
+    {% if enforce_guide_read %}
+    <p class="guide-lock-status" id="guide-lock-status" role="status" aria-live="polite">
+        Test va vazifalar ochilishi uchun PDF qo‘llanmaning barcha sahifalarini ketma-ket o‘qing.
+    </p>
+    {% endif %}
 
-
-<iframe
-    id="lesson-video"
-    width="100%"
-    height="500"
-    src="{{ video_url }}"
-    title="YouTube video player"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allowfullscreen>
-</iframe>
-
-{% if enforce_video_watch %}
-<p id="video-watch-status" class="video-watch-status" role="status">
-    Test va vazifalar ochilishi uchun videoni oxirigacha ko‘ring.
+    {% for material in guide_materials %}
+    <article
+        class="guide-reader"
+        data-guide-reader
+        data-pdf-url="{{ material.file.url }}"
+        data-material-id="{{ material.id }}"
+        data-progress-url="{% url 'record_lesson_guide_progress' lesson.id %}"
+        data-track-progress="{{ can_track_guide_progress|yesno:'true,false' }}"
+        data-start-page="{{ material.reading_furthest_page }}"
+        data-recorded-page-count="{{ material.reading_page_count }}"
+        data-completed="{{ material.reading_completed|yesno:'true,false' }}">
+        <h3>{{ material.title }}</h3>
+        <div class="guide-book" aria-label="{{ material.title }} PDF kitob">
+            <div class="guide-page-wrap">
+                <canvas class="guide-page" aria-label="Qo‘llanma sahifasi"></canvas>
+            </div>
+        </div>
+        <div class="guide-reader-controls">
+            <button type="button" class="guide-page-button" data-page-previous disabled>
+                ← Oldingi
+            </button>
+            <span class="guide-page-count" aria-live="polite">PDF yuklanmoqda…</span>
+            <button type="button" class="guide-page-button" data-page-next disabled>
+                Keyingi →
+            </button>
+        </div>
+        <p class="guide-reader-status" role="status" aria-live="polite"></p>
+        {% if material.reading_completed %}
+        <p class="guide-completed-badge">✅ Qo‘llanma o‘qib bo‘lingan</p>
+        {% endif %}
+        <p class="guide-download">
+            <a href="{{ material.file.url }}" download>PDF faylni yuklab olish</a>
+        </p>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<p class="guide-missing-note">
+    Bu darsga PDF qo‘llanma yuklanmagan. O‘qish talabi qo‘llanishi uchun o‘qituvchi PDF fayl biriktirishi kerak.
 </p>
-<form
-    id="video-completion-form"
-    data-completion-url="{% url 'mark_lesson_video_completed' lesson.id %}"
-    hidden>
-    {% csrf_token %}
-</form>
 {% endif %}
-
 
 {% if quiz %}
 
@@ -136,15 +162,15 @@ Boshqaruv paneliga qaytish
 
     <div class="quiz-right">
 
-        {% if enforce_video_watch %}
-        <p class="video-watch-status" id="quiz-video-lock-note">
-            Testni boshlashdan oldin videoni oxirigacha ko‘ring.
+        {% if enforce_guide_read %}
+        <p class="guide-lock-status" id="quiz-guide-lock-note">
+            Testni boshlashdan oldin PDF qo‘llanmaning oxirgi sahifasigacha o‘qing.
         </p>
         {% endif %}
 
         <div
             id="quiz-actions"
-            {% if enforce_video_watch %}data-video-gated hidden{% endif %}>
+            {% if enforce_guide_read %}data-guide-gated hidden{% endif %}>
         {% if quiz_attempt %}
 
             {% if quiz_attempt.status == "started" %}
@@ -268,7 +294,7 @@ class="tab-btn">
     id="assignments-tab-button"
     data-tab-target="assignments"
     class="tab-btn"
-    {% if enforce_video_watch %}data-video-gated disabled aria-disabled="true"{% endif %}>
+    {% if enforce_guide_read %}data-guide-gated disabled aria-disabled="true"{% endif %}>
 
 Vazifalar
 
@@ -536,15 +562,15 @@ style="display:none;">
 
 <h3>📌 Vazifalar</h3>
 
-{% if enforce_video_watch %}
-<p id="assignments-video-lock-note" class="video-watch-status">
-    Vazifalarni ishlashdan oldin videoni oxirigacha ko‘ring.
+{% if enforce_guide_read %}
+<p id="assignments-guide-lock-note" class="guide-lock-status">
+    Vazifalarni ishlashdan oldin PDF qo‘llanmaning oxirgi sahifasigacha o‘qing.
 </p>
 {% endif %}
 
 <div
     id="assignment-gated-content"
-    {% if enforce_video_watch %}data-video-gated hidden{% endif %}>
+    {% if enforce_guide_read %}data-guide-gated hidden{% endif %}>
 
 <div class="progress-box">
 
@@ -1225,6 +1251,9 @@ Ortga qaytish
 
 
 
+{% if guide_materials %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+{% endif %}
 <script>
 const USER_ROLE = "{{ request.user.userprofile.role }}";
 const LESSON_ID = "{{ lesson.id }}";
@@ -1234,8 +1263,8 @@ const LESSON_ID = "{{ lesson.id }}";
 {% if lesson.course.show_compiler or lesson.course.show_cpp_compiler %}
 <script src="{% static 'js/inline_code_compiler.js' %}?v=20261202-2"></script>
 {% endif %}
-{% if enforce_video_watch %}
-<script src="{% static 'js/lesson_video.js' %}?v=20261129-4"></script>
+{% if guide_materials %}
+<script src="{% static 'js/lesson_guide.js' %}?v=20261211-1"></script>
 {% endif %}
 
 

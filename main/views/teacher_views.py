@@ -183,7 +183,6 @@ def teacher_lesson_add(request, course_id):
         Lesson.objects.create(
             course=course,
             title=request.POST.get('title'),
-            video_url=request.POST.get('video_url'),
             content=request.POST.get('content'),
             qr_image=request.POST.get('qr_image'),
             order=request.POST.get('order') or 1
@@ -206,7 +205,6 @@ def teacher_lesson_edit(request, id):
 
     if request.method == 'POST':
         lesson.title = request.POST.get('title')
-        lesson.video_url = request.POST.get('video_url')
         lesson.content = request.POST.get('content')
         lesson.qr_image = request.POST.get('qr_image')
         lesson.order = request.POST.get('order') or lesson.order

@@ -629,7 +629,7 @@ class QuizAttemptRulesTests(TestCase):
         )
         self.client.force_login(self.teacher)
 
-    @patch("quiz.views.student._video_completion_redirect", return_value=None)
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
     def test_only_two_attempts_can_be_started(self, _video_check):
         first_response = self.client.get(
             reverse("quiz:quiz_start", args=[self.quiz.id])
@@ -665,7 +665,7 @@ class QuizAttemptRulesTests(TestCase):
             2,
         )
 
-    @patch("quiz.views.student._video_completion_redirect", return_value=None)
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
     def test_expired_quiz_finishes_even_before_last_question(self, _video_check):
         Question.objects.create(
             quiz=self.quiz,

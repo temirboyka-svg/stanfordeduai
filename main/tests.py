@@ -22,8 +22,9 @@ from main.models import (
     Course,
     CourseEnrollment,
     Lesson,
+    LessonMaterial,
+    LessonMaterialProgress,
     LessonProgress,
-    LessonVideoCompletion,
     Result,
     UserProfile,
     RankingRewardCampaign,
@@ -1254,6 +1255,25 @@ class AdminStudentCountTests(TestCase):
             status='approved',
         )
 
+    def add_pdf_guide(self, lesson, filename='materials/guide.pdf'):
+        return LessonMaterial.objects.create(
+            lesson=lesson,
+            title='Dars qo‘llanmasi',
+            file=filename,
+        )
+
+    def complete_pdf_guide(self, lesson, material, page_count):
+        for page_number in range(1, page_count + 1):
+            response = self.client.post(
+                reverse('record_lesson_guide_progress', args=[lesson.id]),
+                {
+                    'material_id': material.id,
+                    'page_number': page_number,
+                    'page_count': page_count,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+
     def test_admin_can_view_academic_and_deadline_penalty_lists(self):
         course = Course.objects.create(
             teacher=self.teacher,
@@ -1783,7 +1803,7 @@ class AdminStudentCountTests(TestCase):
             reverse('course_detail', args=[course.id]),
         )
         video_response = self.client.post(
-            reverse('mark_lesson_video_completed', args=[lesson.id])
+            reverse('record_lesson_guide_progress', args=[lesson.id])
         )
         self.assertEqual(video_response.status_code, 403)
 
@@ -1877,7 +1897,7 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(
             self.client.post(
                 reverse(
-                    'mark_lesson_video_completed',
+                    'record_lesson_guide_progress',
                     args=[next_lesson.id],
                 )
             ).status_code,
@@ -2578,102 +2598,132 @@ class AdminStudentCountTests(TestCase):
         self.assertTrue(course.show_cpp_compiler)
         self.assertTrue(course.show_java_compiler)
 
-    def test_youtube_lesson_embed_disables_seeking_controls(self):
+    def test_pdf_guide_replaces_video_in_lesson(self):
         self.client.force_login(self.student)
         course = Course.objects.create(
-            title='Video course',
+            title='Guide course',
             description='',
-            image='courses/video-course.jpg',
+            image='courses/guide-course.jpg',
             teacher=self.teacher,
         )
         lesson = Lesson.objects.create(
             course=course,
-            title='Video lesson',
+            title='Guide lesson',
             video_url='https://youtu.be/dQw4w9WgXcQ',
             content='',
         )
         self.approve_student_course(course)
+        self.add_pdf_guide(lesson)
 
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context['is_youtube_video'])
-        self.assertContains(response, 'controls=0')
-        self.assertContains(response, 'disablekb=1')
-        self.assertContains(response, 'enablejsapi=1')
-        self.assertContains(response, 'js/lesson_video.js')
+        self.assertTrue(response.context['enforce_guide_read'])
+        self.assertContains(response, 'data-guide-reader')
+        self.assertContains(response, 'data-guide-gated disabled')
+        self.assertContains(response, 'pdf.js/3.11.174/pdf.min.js')
+        self.assertNotContains(response, 'lesson-video')
 
-    def test_video_completion_endpoint_unlocks_youtube_lesson(self):
+    def test_guide_progress_must_be_sequential_and_unlocks_lesson(self):
         self.client.force_login(self.student)
         course = Course.objects.create(
-            title='Video course',
+            title='Guide course',
             description='',
-            image='courses/video-course.jpg',
+            image='courses/guide-course.jpg',
             teacher=self.teacher,
         )
         lesson = Lesson.objects.create(
             course=course,
-            title='Video lesson',
-            video_url='https://youtu.be/dQw4w9WgXcQ',
+            title='Guide lesson',
             content='',
         )
         self.approve_student_course(course)
+        material = self.add_pdf_guide(lesson)
+        additional_material = self.add_pdf_guide(
+            lesson,
+            filename='materials/additional-guide.pdf',
+        )
+        progress_url = reverse(
+            'record_lesson_guide_progress',
+            args=[lesson.id],
+        )
 
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
         )
-        self.assertFalse(response.context['video_completed'])
-        self.assertTrue(response.context['enforce_video_watch'])
-        self.assertContains(response, 'data-video-gated disabled')
+        self.assertFalse(response.context['guide_completed'])
+        self.assertTrue(response.context['enforce_guide_read'])
 
         response = self.client.post(
-            reverse('mark_lesson_video_completed', args=[lesson.id])
+            progress_url,
+            {
+                'material_id': material.id,
+                'page_number': 2,
+                'page_count': 2,
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.client.post(
+            progress_url,
+            {
+                'material_id': material.id,
+                'page_number': 1,
+                'page_count': 2,
+            },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()['success'])
+        self.assertFalse(response.json()['completed'])
+
+        response = self.client.post(
+            progress_url,
+            {
+                'material_id': material.id,
+                'page_number': 2,
+                'page_count': 2,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['completed'])
+        self.assertFalse(response.json()['all_guides_completed'])
         self.assertTrue(
-            LessonVideoCompletion.objects.filter(
+            LessonMaterialProgress.objects.get(
                 user=self.student,
-                lesson=lesson,
-            ).exists()
+                material=material,
+            ).completed_at
         )
 
+        self.complete_pdf_guide(lesson, additional_material, 2)
+        self.assertTrue(
+            LessonMaterialProgress.objects.get(
+                user=self.student,
+                material=additional_material,
+            ).completed_at
+        )
         response = self.client.get(
             reverse('lesson_detail', args=[lesson.id])
         )
-        self.assertTrue(response.context['video_completed'])
-        self.assertFalse(response.context['enforce_video_watch'])
-        self.assertNotContains(response, 'data-video-gated disabled')
-        self.assertTrue(response.context['video_completion_required'])
-        self.assertContains(response, 'controls=1')
-        self.assertNotContains(response, 'disablekb=1')
-        self.assertNotContains(response, 'js/lesson_video.js')
+        self.assertTrue(response.context['guide_completed'])
+        self.assertFalse(response.context['enforce_guide_read'])
+        self.assertNotContains(response, 'data-guide-gated disabled')
 
-        self.client.logout()
-        self.client.force_login(self.student)
-        response = self.client.get(
-            reverse('lesson_detail', args=[lesson.id])
-        )
-        self.assertTrue(response.context['video_completed'])
-        self.assertFalse(response.context['enforce_video_watch'])
-        self.assertNotContains(response, 'data-video-gated disabled')
-
-    def test_quiz_cannot_start_before_video_completion(self):
+    def test_quiz_cannot_start_before_reading_pdf_guide(self):
         self.client.force_login(self.student)
         course = Course.objects.create(
-            title='Video course',
+            title='Guide course',
             description='',
-            image='courses/video-course.jpg',
+            image='courses/guide-course.jpg',
             teacher=self.teacher,
         )
         lesson = Lesson.objects.create(
             course=course,
-            title='Video lesson',
-            video_url='https://youtu.be/dQw4w9WgXcQ',
+            title='Guide lesson',
+            video_url='',
             content='',
         )
+        guide = self.add_pdf_guide(lesson)
         self.approve_student_course(course)
         quiz = Quiz.objects.create(
             lesson=lesson,
@@ -2695,10 +2745,7 @@ class AdminStudentCountTests(TestCase):
             ).exists()
         )
 
-        LessonVideoCompletion.objects.create(
-            user=self.student,
-            lesson=lesson,
-        )
+        self.complete_pdf_guide(lesson, guide, 1)
         response = self.client.get(
             reverse('quiz:quiz_start', args=[quiz.id])
         )
@@ -2711,20 +2758,21 @@ class AdminStudentCountTests(TestCase):
             reverse('quiz:quiz_play', args=[attempt.id]),
         )
 
-    def test_assignment_cannot_be_submitted_before_video_completion(self):
+    def test_assignment_cannot_be_submitted_before_reading_pdf_guide(self):
         self.client.force_login(self.student)
         course = Course.objects.create(
-            title='Video course',
+            title='Guide course',
             description='',
-            image='courses/video-course.jpg',
+            image='courses/guide-course.jpg',
             teacher=self.teacher,
         )
         lesson = Lesson.objects.create(
             course=course,
-            title='Video lesson',
-            video_url='https://youtu.be/dQw4w9WgXcQ',
+            title='Guide lesson',
+            video_url='',
             content='',
         )
+        guide = self.add_pdf_guide(lesson)
         self.approve_student_course(course)
         assignment = Assignment.objects.create(
             lesson=lesson,
@@ -2749,14 +2797,12 @@ class AdminStudentCountTests(TestCase):
             ).exists()
         )
 
-        LessonVideoCompletion.objects.create(
-            user=self.student,
-            lesson=lesson,
-        )
+        self.complete_pdf_guide(lesson, guide, 1)
         response = self.client.get(
             reverse('add_assignment_submission', args=[assignment.id])
         )
         self.assertEqual(response.status_code, 200)
+
     @override_settings(
         AI_PROVIDER="openrouter",
         OPENROUTER_API_KEY="test-key",
@@ -2764,12 +2810,12 @@ class AdminStudentCountTests(TestCase):
     )
     @patch("main.services.ai_assignment_grader.requests.post")
     @patch(
-        "main.views.assignment_views.requires_video_completion",
+        "main.views.assignment_views.requires_guide_completion",
         return_value=False,
     )
     def test_assignment_submission_is_immediately_ai_graded(
         self,
-        _requires_video_completion,
+        _requires_guide_completion,
         post,
     ):
         self.client.force_login(self.student)
@@ -2846,12 +2892,12 @@ class AdminStudentCountTests(TestCase):
     )
     @patch("main.services.ai_assignment_grader.requests.post")
     @patch(
-        "main.views.assignment_views.requires_video_completion",
+        "main.views.assignment_views.requires_guide_completion",
         return_value=False,
     )
     def test_assignment_allows_three_attempts_with_progressive_score_reduction(
         self,
-        _requires_video_completion,
+        _requires_guide_completion,
         post,
     ):
         self.client.force_login(self.student)
@@ -2902,7 +2948,7 @@ class AdminStudentCountTests(TestCase):
             self.assertEqual(response.status_code, 302)
             if attempt_number < 3:
                 with patch(
-                    "main.views.lesson_views.requires_video_completion",
+                    "main.views.lesson_views.requires_guide_completion",
                     return_value=False,
                 ), patch(
                     "main.views.lesson_views.can_access_lesson_by_progress",
@@ -2950,12 +2996,12 @@ class AdminStudentCountTests(TestCase):
     )
     @patch("main.services.ai_assignment_grader.requests.post")
     @patch(
-        "main.views.assignment_views.requires_video_completion",
+        "main.views.assignment_views.requires_guide_completion",
         return_value=False,
     )
     def test_submission_is_kept_for_teacher_if_ai_service_fails(
         self,
-        _requires_video_completion,
+        _requires_guide_completion,
         post,
     ):
         self.client.force_login(self.student)

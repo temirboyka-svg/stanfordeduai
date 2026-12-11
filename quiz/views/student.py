@@ -11,9 +11,9 @@ from django.urls import reverse
 from django.utils import timezone
 from main.permissions import can_access_course
 from main.services.lesson_progression import can_access_lesson_by_progress
-from main.video_utils import (
-    has_completed_lesson_video,
-    requires_video_completion,
+from main.services.lesson_guide import (
+    has_completed_lesson_guides,
+    requires_guide_completion,
 )
 
 from quiz.models import (
@@ -31,7 +31,7 @@ def _attempt_remaining_seconds(attempt):
     return max(0, attempt.quiz.time_limit * 60 - int(elapsed))
 
 
-def _video_completion_redirect(request, lesson):
+def _guide_completion_redirect(request, lesson):
     if not can_access_course(request.user, lesson.course):
         messages.warning(
             request,
@@ -46,12 +46,12 @@ def _video_completion_redirect(request, lesson):
         )
         return redirect("course_detail", course_id=lesson.course_id)
     if (
-        requires_video_completion(request.user, lesson)
-        and not has_completed_lesson_video(request.user, lesson)
+        requires_guide_completion(request.user, lesson)
+        and not has_completed_lesson_guides(request.user, lesson)
     ):
         messages.warning(
             request,
-            "Testni ishlashdan oldin dars videosini oxirigacha ko‘ring.",
+            "Testni ishlashdan oldin PDF qo‘llanmaning barcha sahifalarini o‘qing.",
         )
         return redirect("lesson_detail", lesson_id=lesson.id)
     return None
@@ -75,7 +75,7 @@ def quiz_start(request, quiz_id):
 
     )
 
-    blocked_response = _video_completion_redirect(request, quiz.lesson)
+    blocked_response = _guide_completion_redirect(request, quiz.lesson)
     if blocked_response:
         return blocked_response
 
@@ -188,7 +188,7 @@ def quiz_play(request, attempt_id):
 
     quiz = attempt.quiz
 
-    blocked_response = _video_completion_redirect(request, quiz.lesson)
+    blocked_response = _guide_completion_redirect(request, quiz.lesson)
     if blocked_response:
         return blocked_response
 
@@ -436,7 +436,7 @@ def quiz_finish(request, attempt_id):
         user=request.user,
     )
 
-    blocked_response = _video_completion_redirect(
+    blocked_response = _guide_completion_redirect(
         request,
         attempt.quiz.lesson,
     )
@@ -494,7 +494,7 @@ def quiz_review(request, attempt_id):
 
     )
 
-    blocked_response = _video_completion_redirect(
+    blocked_response = _guide_completion_redirect(
         request,
         attempt.quiz.lesson,
     )
@@ -616,8 +616,8 @@ def save_answer_api(request):
         )
 
     if (
-        requires_video_completion(request.user, attempt.quiz.lesson)
-        and not has_completed_lesson_video(
+        requires_guide_completion(request.user, attempt.quiz.lesson)
+        and not has_completed_lesson_guides(
             request.user,
             attempt.quiz.lesson,
         )
@@ -625,7 +625,7 @@ def save_answer_api(request):
         return JsonResponse(
             {
                 "success": False,
-                "message": "Dars videosini oxirigacha ko‘ring.",
+                "message": "PDF qo‘llanmaning barcha sahifalarini o‘qing.",
             },
             status=403,
         )

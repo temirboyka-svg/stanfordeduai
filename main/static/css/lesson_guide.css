@@ -1,0 +1,164 @@
+.lesson-guide-section {
+    margin: 24px 0;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid #dbe4f0;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #f8fbff, #edf3fa);
+}
+
+.lesson-guide-section > h2 {
+    margin: 0 0 18px;
+    color: #172554;
+}
+
+.guide-lock-status,
+.guide-missing-note {
+    padding: 13px 16px;
+    border: 1px solid #facc15;
+    border-radius: 12px;
+    background: #fffbeb;
+    color: #854d0e;
+}
+
+.guide-unlocked-status {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.guide-reader {
+    max-width: 880px;
+    margin: 18px auto;
+    padding: clamp(14px, 2.5vw, 24px);
+    border: 1px solid #d8e1ed;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+}
+
+.guide-reader h3 {
+    margin: 0 0 14px;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.guide-book {
+    display: flex;
+    justify-content: center;
+    padding: clamp(12px, 3vw, 28px);
+    overflow: hidden;
+    border-radius: 12px;
+    background:
+        linear-gradient(90deg, rgba(15, 23, 42, .22), transparent 8%, transparent 92%, rgba(15, 23, 42, .22)),
+        linear-gradient(135deg, #334155, #64748b);
+    perspective: 1400px;
+}
+
+.guide-page-wrap {
+    display: grid;
+    min-width: 0;
+    min-height: 320px;
+    place-items: center;
+    padding: 10px;
+    overflow: hidden;
+    border-radius: 3px 8px 8px 3px;
+    background: #fff;
+    box-shadow: 8px 8px 20px rgba(0, 0, 0, .28), inset 8px 0 12px rgba(15, 23, 42, .09);
+    transform-origin: left center;
+    transition: transform .24s ease, box-shadow .24s ease;
+    touch-action: pan-y;
+}
+
+.guide-page {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+}
+
+.guide-turning-forward .guide-page-wrap {
+    transform: rotateY(-7deg);
+    box-shadow: 14px 8px 24px rgba(0, 0, 0, .3);
+}
+
+.guide-turning-back .guide-page-wrap {
+    transform: rotateY(7deg);
+}
+
+.guide-reader-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.guide-page-button {
+    min-height: 42px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.guide-page-button:disabled {
+    background: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.guide-page-count {
+    color: #334155;
+    font-weight: 700;
+    text-align: center;
+}
+
+.guide-reader-status {
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    color: #475569;
+}
+
+.guide-completed-badge {
+    margin: 10px 0 0;
+    color: #15803d;
+    font-weight: 700;
+}
+
+.guide-download {
+    margin: 12px 0 0;
+    text-align: right;
+}
+
+.guide-download a {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .guide-book {
+        padding: 8px;
+    }
+
+    .guide-page-wrap {
+        min-height: 260px;
+        padding: 6px;
+    }
+
+    .guide-reader-controls {
+        gap: 6px;
+    }
+
+    .guide-page-button {
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+
+    .guide-page-count {
+        font-size: 13px;
+    }
+}

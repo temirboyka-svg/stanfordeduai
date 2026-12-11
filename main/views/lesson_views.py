@@ -10,11 +10,12 @@ import logging
 import requests
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from urllib.parse import urlencode, urlparse, urlunsplit
-from main.video_utils import (
-    has_completed_lesson_video,
-    requires_video_completion,
-    youtube_video_id,
+from urllib.parse import urlparse
+from main.services.lesson_guide import (
+    get_lesson_guide_materials,
+    has_completed_lesson_guides,
+    record_guide_page_progress,
+    requires_guide_completion,
 )
 
 logger = logging.getLogger(__name__)
@@ -114,42 +115,17 @@ def lesson_detail_view(request, lesson_id):
         )
         return redirect('course_detail', course_id=lesson.course_id)
 
-    video_id = youtube_video_id(lesson.video_url)
-    is_youtube_video = bool(video_id)
-    video_completion_required = requires_video_completion(
+    guide_completion_required = requires_guide_completion(
         request.user,
         lesson,
     )
-    video_completed = (
-        not video_completion_required
-        or has_completed_lesson_video(request.user, lesson)
+    guide_completed = (
+        not guide_completion_required
+        or has_completed_lesson_guides(request.user, lesson)
     )
-    enforce_video_watch = (
-        video_completion_required and not video_completed
+    enforce_guide_read = (
+        guide_completion_required and not guide_completed
     )
-    video_url = lesson.video_url
-
-    if video_id:
-        lock_video_seeking = enforce_video_watch
-        embed_params = {
-            "controls": "0" if lock_video_seeking else "1",
-            "playsinline": "1",
-            "rel": "0",
-        }
-        if lock_video_seeking:
-            embed_params.update({
-                "disablekb": "1",
-                "enablejsapi": "1",
-                "origin": request.build_absolute_uri("/").rstrip("/"),
-            })
-        video_url = urlunsplit((
-            "https",
-            "www.youtube.com",
-            f"/embed/{video_id}",
-            urlencode(embed_params),
-            "",
-        ))
-
 
     request.session['lesson_id'] = lesson.id
 
@@ -216,6 +192,27 @@ def lesson_detail_view(request, lesson_id):
     materials = LessonMaterial.objects.filter(
         lesson=lesson
     )
+    guide_materials = list(get_lesson_guide_materials(lesson))
+    guide_progress = {
+        progress.material_id: progress
+        for progress in LessonMaterialProgress.objects.filter(
+            user=request.user,
+            material__in=guide_materials,
+        )
+    }
+    for material in guide_materials:
+        progress = guide_progress.get(material.id)
+        if progress and progress.file_name != material.file.name:
+            progress = None
+        material.reading_furthest_page = (
+            progress.furthest_page if progress else 0
+        )
+        material.reading_page_count = (
+            progress.page_count if progress else 0
+        )
+        material.reading_completed = bool(
+            progress and progress.completed_at
+        )
 
     assignments = list(get_lesson_assignments(lesson, request.user))
     if not (
@@ -327,11 +324,11 @@ def lesson_detail_view(request, lesson_id):
         'lessons/lesson_detail.html',
         {
             'lesson': lesson,
-            'video_url': video_url,
-            'is_youtube_video': is_youtube_video,
-            'video_completion_required': video_completion_required,
-            'video_completed': video_completed,
-            'enforce_video_watch': enforce_video_watch,
+            'guide_materials': guide_materials,
+            'guide_completion_required': guide_completion_required,
+            'guide_completed': guide_completed,
+            'enforce_guide_read': enforce_guide_read,
+            'can_track_guide_progress': is_student(request.user),
             'questions': questions,
             'materials': materials,
             'assignments': assignments,
@@ -357,11 +354,16 @@ def lesson_detail_view(request, lesson_id):
 
 @login_required(login_url='/login/')
 @require_POST
-def mark_lesson_video_completed(request, lesson_id):
+def record_lesson_guide_progress_view(request, lesson_id):
     lesson = get_object_or_404(Lesson, id=lesson_id)
     if not can_access_course(request.user, lesson.course):
         return JsonResponse(
             {'success': False, 'error': 'Course enrollment is not approved.'},
+            status=403,
+        )
+    if not is_student(request.user):
+        return JsonResponse(
+            {'success': False, 'error': 'Faqat o‘quvchilar o‘qish holatini saqlashi mumkin.'},
             status=403,
         )
     if not can_access_lesson_by_progress(request.user, lesson):
@@ -372,19 +374,43 @@ def mark_lesson_video_completed(request, lesson_id):
             },
             status=403,
         )
-    if not requires_video_completion(request.user, lesson):
+    try:
+        material_id = int(request.POST.get('material_id', ''))
+        page_number = int(request.POST.get('page_number', ''))
+        page_count = int(request.POST.get('page_count', ''))
+    except (TypeError, ValueError):
         return JsonResponse(
-            {'success': False, 'error': 'Video completion is not required.'},
+            {'success': False, 'error': 'Sahifa ma’lumotlari noto‘g‘ri.'},
             status=400,
         )
 
-    from main.models import LessonVideoCompletion
-
-    LessonVideoCompletion.objects.get_or_create(
-        user=request.user,
+    material = get_object_or_404(
+        LessonMaterial,
+        id=material_id,
         lesson=lesson,
     )
-    return JsonResponse({'success': True})
+    try:
+        progress = record_guide_page_progress(
+            request.user,
+            material,
+            page_number,
+            page_count,
+        )
+    except ValueError as error:
+        return JsonResponse(
+            {'success': False, 'error': str(error)},
+            status=400,
+        )
+
+    return JsonResponse({
+        'success': True,
+        'completed': bool(progress.completed_at),
+        'all_guides_completed': has_completed_lesson_guides(
+            request.user,
+            lesson,
+        ),
+        'furthest_page': progress.furthest_page,
+    })
 
 
 @login_required(login_url='/login/')
@@ -649,8 +675,6 @@ def lesson_add(request, course_id=None):
 
             title=request.POST.get("title"),
 
-            video_url=request.POST.get("video_url"),
-
             content=request.POST.get("content"),
 
             qr_image=request.POST.get("qr_image") or None,
@@ -702,10 +726,6 @@ def lesson_edit(request, id):
 
         lesson.title = request.POST.get(
             'title'
-        )
-
-        lesson.video_url = request.POST.get(
-            'video_url'
         )
 
         lesson.content = request.POST.get(
