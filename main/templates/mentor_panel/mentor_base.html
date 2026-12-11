@@ -25,18 +25,22 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
 
 <link rel="stylesheet" href="{% static 'css/mentor.css' %}?v=20261201-3">
+<link rel="stylesheet" href="{% static 'css/role_layout.css' %}?v=1">
 
 
 
 </head>
 
-<body>
+<body class="role-layout">
 
-<div class="sidebar">
+<div class="sidebar" id="role-sidebar">
 
 <div class="logo">
 
 👨‍🏫 Mentor Panel
+<button class="sidebar-toggle" type="button" aria-label="Menyuni ochish" aria-controls="role-sidebar" aria-expanded="false" data-sidebar-toggle>
+<i class="fas fa-bars" aria-hidden="true"></i>
+</button>
 
 </div>
 
@@ -94,6 +98,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 {% endblock %}
 
 </div>
+
+<script src="{% static 'js/responsive_sidebar.js' %}?v=1" defer></script>
 
 </body>
 </html>
