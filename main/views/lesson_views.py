@@ -215,6 +215,15 @@ def lesson_detail_view(request, lesson_id):
         )
 
     assignments = list(get_lesson_assignments(lesson, request.user))
+    requested_assignment_id = request.GET.get('assignment')
+    initial_assignment_id = next(
+        (
+            str(task.id)
+            for task in assignments
+            if str(task.id) == requested_assignment_id
+        ),
+        '',
+    )
     if not (
         request.user.is_superuser
         or is_admin(request.user)
@@ -332,6 +341,10 @@ def lesson_detail_view(request, lesson_id):
             'questions': questions,
             'materials': materials,
             'assignments': assignments,
+            'initial_assignment_id': initial_assignment_id,
+            'assignment_open_notice': bool(
+                initial_assignment_id and is_student(request.user)
+            ),
             'submissions': submissions,
             'replies': replies,
             'total_score': total_score,

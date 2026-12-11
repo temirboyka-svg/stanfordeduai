@@ -30,7 +30,7 @@
           {% else %}
             <p><strong>Vazifa muddati:</strong> Belgilanmagan</p>
           {% endif %}
-          <a href="{% url 'assignment_detail' assignment.id %}" class="btn">
+          <a href="{% url 'lesson_detail' assignment.lesson_id %}?assignment={{ assignment.id }}#assignments" class="btn">
             Vazifani ochish
           </a>
         </div>

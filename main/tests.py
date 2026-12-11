@@ -685,6 +685,45 @@ class AcademicDisciplinePenaltyTests(TestCase):
         self.assertContains(response, assignment.title)
         self.assertContains(response, '-3 ball')
 
+    def test_student_assignment_button_opens_selected_lesson_task(self):
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        assignment = Assignment.objects.create(
+            lesson=self.lesson,
+            title='Darsdagi vazifa',
+            description='Topshiriq tavsifi',
+        )
+        self.client.force_login(self.student)
+        lesson_url = reverse('lesson_detail', args=[self.lesson.id])
+
+        assignments_response = self.client.get(
+            reverse('student_assignments')
+        )
+
+        self.assertContains(
+            assignments_response,
+            f'href="{lesson_url}?assignment={assignment.id}#assignments"',
+        )
+
+        lesson_response = self.client.get(
+            lesson_url,
+            {'assignment': assignment.id},
+        )
+
+        self.assertEqual(lesson_response.status_code, 200)
+        self.assertEqual(
+            lesson_response.context['initial_assignment_id'],
+            str(assignment.id),
+        )
+        self.assertTrue(lesson_response.context['assignment_open_notice'])
+        self.assertContains(
+            lesson_response,
+            'Vazifani shu sahifadagi “Vazifalar” bo‘limida bajaring.',
+        )
+
     def test_50_percent_quiz_and_assignments_do_not_apply_penalty(self):
         quiz = Quiz.objects.create(
             lesson=self.lesson,
@@ -4022,6 +4061,17 @@ class ScheduleDeadlineTest(TestCase):
             len(student_response.context['schedule_cards'][0]['assignments']),
             2,
         )
+        scheduled_items = student_response.context['schedule_cards'][0][
+            'assignments'
+        ]
+        for item in scheduled_items:
+            self.assertContains(
+                student_response,
+                (
+                    f'href="{reverse("lesson_detail", args=[lesson.id])}'
+                    f'?assignment={item["assignment"].id}#assignments"'
+                ),
+            )
 
     def test_one_day_deadline_starts_from_schedule_date(self):
         teacher = User.objects.create_user(

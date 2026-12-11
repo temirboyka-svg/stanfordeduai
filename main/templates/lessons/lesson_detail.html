@@ -294,6 +294,7 @@ class="tab-btn">
     id="assignments-tab-button"
     data-tab-target="assignments"
     class="tab-btn"
+    data-initial-assignment="{{ initial_assignment_id }}"
     {% if enforce_guide_read %}data-guide-gated disabled aria-disabled="true"{% endif %}>
 
 Vazifalar
@@ -559,6 +560,12 @@ name="attachment">
 <div id="assignments"
 class="tab-content"
 style="display:none;">
+
+{% if assignment_open_notice %}
+<p class="guide-lock-status" role="status">
+    Vazifani shu sahifadagi “Vazifalar” bo‘limida bajaring. Agar PDF qo‘llanma bo‘lsa, topshirishdan oldin barcha sahifalarini o‘qing.
+</p>
+{% endif %}
 
 <h3>📌 Vazifalar</h3>
 
@@ -1259,7 +1266,7 @@ const USER_ROLE = "{{ request.user.userprofile.role }}";
 const LESSON_ID = "{{ lesson.id }}";
 </script>
 
-<script src="{% static 'js/lesson_detail.js' %}?v=20261202-1"></script>
+<script src="{% static 'js/lesson_detail.js' %}?v=20261212-1"></script>
 {% if lesson.course.show_compiler or lesson.course.show_cpp_compiler %}
 <script src="{% static 'js/inline_code_compiler.js' %}?v=20261202-2"></script>
 {% endif %}

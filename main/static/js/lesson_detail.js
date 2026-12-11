@@ -590,3 +590,31 @@ document.querySelectorAll('.tab-btn[data-tab-target]').forEach(function(button){
         showTab(button.dataset.tabTarget);
     });
 });
+
+document.addEventListener('DOMContentLoaded', function(){
+    const assignmentsButton = document.getElementById(
+        'assignments-tab-button'
+    );
+    const assignmentId = assignmentsButton
+        ? assignmentsButton.dataset.initialAssignment
+        : '';
+    if(!assignmentId){
+        return;
+    }
+
+    const assignmentButton = Array.from(
+        document.querySelectorAll('.assignment-btn[data-assignment-target]')
+    ).find(function(button){
+        return button.dataset.assignmentTarget === assignmentId;
+    });
+    if(!assignmentButton){
+        return;
+    }
+
+    showTab('assignments');
+    showAssignment(assignmentId);
+    setCurrentAssignment(assignmentId);
+    document.getElementById('assignments').scrollIntoView({
+        block: 'start'
+    });
+});
