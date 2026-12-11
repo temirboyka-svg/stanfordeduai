@@ -31,8 +31,6 @@ class="btn">
 <th>Ball</th>
 <th>Daraja</th>
 <th>Sinf</th>
-<th>Boshlanish</th>
-<th>Muddat</th>
 <th>Amal</th>
 
 </tr>
@@ -47,8 +45,6 @@ class="btn">
 
 <td>{{ assignment.get_level_display }}</td>
 <td>{{ assignment.target_class_name|default:"Barcha sinflar" }}</td>
-<td>{{ assignment.available_at|date:"d.m.Y H:i"|default:"—" }}</td>
-<td>{{ assignment.deadline|date:"d.m.Y H:i"|default:"—" }}</td>
 
 <td>
 
@@ -76,7 +72,7 @@ class="btn">
 
 <tr>
 
-<td colspan="8">
+<td colspan="5">
 
 Vazifalar topilmadi
 

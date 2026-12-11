@@ -85,30 +85,17 @@
 
         </div>
 
-        <div class="form-grid">
-            <div class="form-group">
-                <label for="assignment-target-class">Sinf</label>
-                <select name="target_class_name" id="assignment-target-class">
-                    <option value="">Barcha sinflar</option>
-                    {% for class_name in class_names %}
-                    <option value="{{ class_name }}">{{ class_name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="assignment-available-at">Dars / vazifa boshlanish vaqti</label>
-                <input type="datetime-local" name="available_at" id="assignment-available-at">
-            </div>
+        <div class="form-group">
+            <label for="assignment-target-class">Sinf</label>
+            <select name="target_class_name" id="assignment-target-class">
+                <option value="">Barcha sinflar</option>
+                {% for class_name in class_names %}
+                <option value="{{ class_name }}">{{ class_name }}</option>
+                {% endfor %}
+            </select>
         </div>
 
         <div class="form-group">
-            <label for="assignment-deadline">Vazifa topshirish muddati</label>
-            <input type="datetime-local" name="deadline" id="assignment-deadline">
-            <small>Muddati o‘tgan va topshirilmagan vazifa uchun -3 akademik ball qo‘yiladi.</small>
-        </div>
-
-        <div class="form-group">
-
             <label>Vazifa turi</label>
 
             <select name="assignment_type" id="assignment-type">
@@ -150,7 +137,6 @@
             </select>
 
         </div>
-
     </div>
 
     <button

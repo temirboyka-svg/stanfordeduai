@@ -2912,8 +2912,85 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'data-ai-question-count')
         self.assertContains(
             response,
-            "/static/js/ai_assignment_generator.js?v=2",
+            "/static/js/ai_assignment_generator.js?v=3",
         )
+        self.assertNotContains(response, 'name="available_at"')
+        self.assertNotContains(response, 'name="deadline"')
+
+    def test_teacher_assignment_edit_form_hides_schedule_timing_fields(self):
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="For sikli",
+        )
+        assignment = Assignment.objects.create(
+            lesson=lesson,
+            title="Variables",
+            description="Explain a Python variable.",
+            assignment_type="text",
+        )
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse("teacher_assignment_edit", args=[assignment.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'name="available_at"')
+        self.assertNotContains(response, 'name="deadline"')
+
+    def test_teacher_assignment_post_cannot_set_schedule_timing(self):
+        course = Course.objects.create(
+            title="Python course",
+            description="",
+            image="courses/python-course.jpg",
+            teacher=self.teacher,
+        )
+        lesson = Lesson.objects.create(
+            course=course,
+            title="Python lesson",
+            video_url="https://example.com/video",
+            content="For sikli",
+        )
+        self.client.force_login(self.teacher)
+        assignment_data = {
+            "combined_html": "<h2>Vazifa nomi</h2><p>Vazifa tavsifi</p>",
+            "assignment_type": "text",
+            "score": "5",
+            "level": "easy",
+            "available_at": "2026-12-01T10:40",
+            "deadline": "2026-12-02T13:40",
+        }
+
+        response = self.client.post(
+            reverse("teacher_assignment_add", args=[lesson.id]),
+            assignment_data,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        assignment = Assignment.objects.get(
+            lesson=lesson,
+            title="Vazifa nomi",
+        )
+        self.assertIsNone(assignment.available_at)
+        self.assertIsNone(assignment.deadline)
+
+        response = self.client.post(
+            reverse("teacher_assignment_edit", args=[assignment.id]),
+            assignment_data,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        assignment.refresh_from_db()
+        self.assertIsNone(assignment.available_at)
+        self.assertIsNone(assignment.deadline)
 
     @override_settings(
         AI_PROVIDER="groq",
