@@ -27,8 +27,10 @@
 }
 
 .guide-reader {
-    max-width: 880px;
-    margin: 18px auto;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    margin: 18px 0;
     padding: clamp(14px, 2.5vw, 24px);
     border: 1px solid #d8e1ed;
     border-radius: 18px;
@@ -45,8 +47,12 @@
 .guide-book {
     display: flex;
     justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    max-height: 80vh;
+    box-sizing: border-box;
     padding: clamp(12px, 3vw, 28px);
-    overflow: hidden;
+    overflow: auto;
     border-radius: 12px;
     background:
         linear-gradient(90deg, rgba(15, 23, 42, .22), transparent 8%, transparent 92%, rgba(15, 23, 42, .22)),
@@ -56,11 +62,13 @@
 
 .guide-page-wrap {
     display: grid;
-    min-width: 0;
+    width: 100%;
+    min-width: 100%;
     min-height: 320px;
-    place-items: center;
+    box-sizing: border-box;
+    place-items: start center;
     padding: 10px;
-    overflow: hidden;
+    overflow: visible;
     border-radius: 3px 8px 8px 3px;
     background: #fff;
     box-shadow: 8px 8px 20px rgba(0, 0, 0, .28), inset 8px 0 12px rgba(15, 23, 42, .09);
@@ -142,6 +150,7 @@
 @media (max-width: 600px) {
     .guide-book {
         padding: 8px;
+        max-height: 75vh;
     }
 
     .guide-page-wrap {

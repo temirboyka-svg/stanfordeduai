@@ -109,12 +109,10 @@
             try{
                 const page = await pdf.getPage(pageNumber);
                 const baseViewport = page.getViewport({scale: 1});
-                const maxWidth = Math.max(240, pageWrap.clientWidth - 28);
-                const maxHeight = Math.max(300, window.innerHeight * 0.62);
+                const maxWidth = Math.max(240, pageWrap.clientWidth - 24);
                 const scale = Math.min(
                     maxWidth / baseViewport.width,
-                    maxHeight / baseViewport.height,
-                    1.5
+                    2.5
                 );
                 const viewport = page.getViewport({scale: scale});
                 const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
