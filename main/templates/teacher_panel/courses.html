@@ -26,6 +26,9 @@
             <td>
                 <div class="action-buttons">
                     <a href="{% url 'teacher_course_detail' course.id %}" class="btn">
+                        Darslarni boshqarish
+                    </a>
+                    <a href="{% url 'teacher_course_edit' course.id %}" class="btn">
                         Kursni tahrirlash
                     </a>
                     <a href="{% url 'course_detail' course.id %}" class="btn course-view-btn">

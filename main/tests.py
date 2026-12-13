@@ -1930,6 +1930,62 @@ class AdminStudentCountTests(TestCase):
             )
             self.assertEqual(response.status_code, 200)
 
+    def test_teacher_can_view_and_edit_owned_course_details(self):
+        course = Course.objects.create(
+            teacher=self.teacher,
+            title='C++ dars',
+            description='Boshlang‘ich kurs',
+            image='courses/cpp.png',
+            show_cpp_compiler=True,
+        )
+        self.teacher.userprofile.refresh_from_db()
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(reverse('teacher_courses'))
+        self.assertEqual(response.status_code, 200, response.get('Location'))
+        self.assertContains(response, 'C++ dars')
+        self.assertContains(response, reverse('teacher_course_edit', args=[course.id]))
+        self.assertContains(response, reverse('course_detail', args=[course.id]))
+        response = self.client.post(
+            reverse('teacher_course_edit', args=[course.id]),
+            {'title': 'C++ asoslari', 'description': 'Yangilangan tavsif', 'teacher': self.student.id},
+        )
+        self.assertRedirects(response, reverse('teacher_course_detail', args=[course.id]))
+        course.refresh_from_db()
+        self.assertEqual(course.title, 'C++ asoslari')
+        self.assertEqual(course.description, 'Yangilangan tavsif')
+        self.assertEqual(course.teacher, self.teacher)
+        self.assertTrue(course.show_cpp_compiler)
+
+    def test_teacher_cannot_edit_another_teachers_course(self):
+        course = Course.objects.create(
+            title='Boshqa kurs', description='Tavsif', teacher=self.admin,
+        )
+        self.teacher.userprofile.refresh_from_db()
+        self.client.force_login(self.teacher)
+        response = self.client.post(
+            reverse('teacher_course_edit', args=[course.id]),
+            {'title': 'O‘zgartirilgan', 'description': 'Tavsif'},
+        )
+        self.assertRedirects(response, '/')
+        course.refresh_from_db()
+        self.assertEqual(course.title, 'Boshqa kurs')
+
+    def test_teacher_course_edit_rejects_empty_name(self):
+        course = Course.objects.create(
+            title='C++ dars', description='Tavsif', teacher=self.teacher,
+        )
+        self.teacher.userprofile.refresh_from_db()
+        self.client.force_login(self.teacher)
+        response = self.client.post(
+            reverse('teacher_course_edit', args=[course.id]),
+            {'title': '   ', 'description': 'Tavsif'},
+        )
+        self.assertEqual(response.status_code, 200, response.get('Location'))
+        self.assertTrue(response.context['form'].has_error('title', 'required'))
+        course.refresh_from_db()
+        self.assertEqual(course.title, 'C++ dars')
+
     def test_admin_can_view_combined_lesson_penalty(self):
         course = Course.objects.create(
             teacher=self.teacher,

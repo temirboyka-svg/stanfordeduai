@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from urllib.parse import urlencode
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
+from main.forms import TeacherCourseForm
 from main.models import (
     TEACHER_MANUAL_PENALTY_REASON_OPTIONS,
     TEACHER_MANUAL_PENALTY_POINTS,
@@ -104,6 +105,28 @@ def teacher_courses(request):
         request,
         'teacher_panel/courses.html',
         {'courses': courses}
+    )
+
+
+@teacher_or_superuser_required
+def teacher_course_edit(request, id):
+    course = get_object_or_404(Course, id=id)
+    if not owns_course_or_superuser(request.user, course):
+        return redirect('/')
+
+    form = TeacherCourseForm(
+        request.POST if request.method == 'POST' else None,
+        instance=course,
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Kurs ma’lumotlari saqlandi.')
+        return redirect('teacher_course_detail', course.id)
+
+    return render(
+        request,
+        'teacher_panel/course_edit.html',
+        {'course': course, 'form': form},
     )
 
 

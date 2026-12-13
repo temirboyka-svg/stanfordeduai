@@ -1,6 +1,22 @@
 from django import forms
 
-from main.models import EBook
+from main.models import Course, EBook
+
+
+class TeacherCourseForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = ('title', 'description')
+        labels = {
+            'title': 'Kurs nomi',
+            'description': 'Kurs tavsifi',
+        }
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'lesson-edit-input'}),
+            'description': forms.Textarea(
+                attrs={'class': 'lesson-edit-textarea', 'rows': 8}
+            ),
+        }
 
 
 class EBookForm(forms.ModelForm):

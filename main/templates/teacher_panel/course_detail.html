@@ -12,6 +12,13 @@
 
 <br>
 
+<a href="{% url 'teacher_course_edit' course.id %}" class="btn">
+✏️ Kursni tahrirlash
+</a>
+<a href="{% url 'course_detail' course.id %}" class="btn">
+👁 Kursni ko'rish
+</a>
+
 <a
 href="{% url 'teacher_lesson_add' course.id %}"
 class="btn">

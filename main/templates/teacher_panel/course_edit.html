@@ -1,0 +1,13 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+<div class="card lesson-edit-card">
+    <h1>Kursni tahrirlash</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">💾 Saqlash</button>
+        <a href="{% url 'teacher_course_detail' course.id %}" class="btn">↩ Ortga</a>
+    </form>
+</div>
+{% endblock %}
