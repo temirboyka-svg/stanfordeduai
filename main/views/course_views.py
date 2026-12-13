@@ -2,6 +2,7 @@ from .common import *
 from main.permissions import can_access_course, superuser_required
 from main.services.certificate_service import get_course_certificate_status
 from main.services.lesson_progression import get_unlocked_lesson_ids
+from main.models import CourseExam, CourseExamClassPermission
 from django.views.decorators.http import require_POST
 
 
@@ -55,6 +56,37 @@ def course_detail(request, course_id):
         if can_open_lessons
         else set()
     )
+    lesson_list = list(lessons)
+    class_name = getattr(
+        getattr(request.user, 'userprofile', None),
+        'class_name',
+        '',
+    ).strip()
+    course_exam_groups = []
+    for offset in range(0, len(lesson_list), 4):
+        group_number = offset // 4 + 1
+        group_lessons = lesson_list[offset:offset + 4]
+        exam = CourseExam.objects.filter(
+            course=course,
+            group_number=group_number,
+        ).first()
+        can_start_exam = bool(
+            enrollment
+            and enrollment.status == 'approved'
+            and class_name
+            and exam
+            and exam.is_active
+            and CourseExamClassPermission.objects.filter(
+                exam=exam,
+                class_name__iexact=class_name,
+            ).exists()
+        )
+        course_exam_groups.append({
+            'lessons': group_lessons,
+            'exam': exam,
+            'can_start_exam': can_start_exam,
+            'is_complete': len(group_lessons) == 4,
+        })
 
     return render(
         request,
@@ -67,6 +99,7 @@ def course_detail(request, course_id):
             'can_open_lessons': can_open_lessons,
             'unlocked_lesson_ids': unlocked_lesson_ids,
             'certificate_status': certificate_status,
+            'course_exam_groups': course_exam_groups,
         }
     )
 

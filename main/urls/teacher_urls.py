@@ -56,6 +56,14 @@ from main.views.library_views import (
     teacher_ebook_delete,
 )
 from main.views.schedule_views import schedule_list, schedule_add, schedule_edit, schedule_delete, schedule_generate
+from main.views.exam_views import (
+    teacher_course_exams,
+    teacher_exam_add,
+    teacher_exam_edit,
+    teacher_exam_delete,
+    teacher_exam_grant_class,
+    teacher_exam_revoke_class,
+)
 
 urlpatterns = [
     path('teacher-dashboard/schedule/', schedule_list, name='teacher_schedule'),
@@ -65,6 +73,36 @@ urlpatterns = [
     path('teacher-dashboard/courses/', teacher_courses, name='teacher_courses'),
     path('teacher-dashboard/course/<int:id>/', teacher_course_detail, name='teacher_course_detail'),
     path('teacher-dashboard/course/<int:id>/edit/', teacher_course_edit, name='teacher_course_edit'),
+    path(
+        'teacher-dashboard/course/<int:course_id>/exams/',
+        teacher_course_exams,
+        name='teacher_course_exams',
+    ),
+    path(
+        'teacher-dashboard/course/<int:course_id>/exam/add/',
+        teacher_exam_add,
+        name='teacher_exam_add',
+    ),
+    path(
+        'teacher-dashboard/exam/<int:exam_id>/edit/',
+        teacher_exam_edit,
+        name='teacher_exam_edit',
+    ),
+    path(
+        'teacher-dashboard/exam/<int:exam_id>/delete/',
+        teacher_exam_delete,
+        name='teacher_exam_delete',
+    ),
+    path(
+        'teacher-dashboard/exam/<int:exam_id>/grant-class/',
+        teacher_exam_grant_class,
+        name='teacher_exam_grant_class',
+    ),
+    path(
+        'teacher-dashboard/exam/<int:exam_id>/revoke-class/<int:permission_id>/',
+        teacher_exam_revoke_class,
+        name='teacher_exam_revoke_class',
+    ),
     path('teacher-dashboard/course/<int:course_id>/ranking-reward/start/', start_ranking_reward_campaign, name='start_ranking_reward_campaign'),
     path('teacher-dashboard/rewards/', teacher_rewards, name='teacher_rewards'),
     path('teacher-dashboard/penalties/', teacher_penalties, name='teacher_penalties'),

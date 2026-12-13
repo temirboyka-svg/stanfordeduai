@@ -36,6 +36,9 @@ from main.models import (
     Certificate,
     EBook,
     ClassSchedule,
+    CourseExam,
+    CourseExamAttempt,
+    CourseExamClassPermission,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -61,9 +64,183 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from main.services.schedule_service import generate_schedule_assignments
+from quiz.models import AnswerOption, Question as QuizQuestion
 from quiz.models import Quiz, QuizAttempt
 from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
+
+
+class CourseExamTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='exam_teacher',
+            password='password',
+        )
+        teacher_profile, _ = UserProfile.objects.get_or_create(user=self.teacher)
+        teacher_profile.role = 'teacher'
+        teacher_profile.save()
+        self.teacher.userprofile.role = 'teacher'
+        self.teacher.userprofile.save()
+
+        self.student = User.objects.create_user(
+            username='exam_student',
+            password='password',
+        )
+        student_profile, _ = UserProfile.objects.get_or_create(user=self.student)
+        student_profile.role = 'student'
+        student_profile.class_name = 'C++ 1'
+        student_profile.save()
+        self.student.userprofile.class_name = 'C++ 1'
+        self.student.userprofile.save()
+
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='C++ dars',
+            description='Kurs',
+            image='courses/exam-course.jpg',
+        )
+        self.lessons = [
+            Lesson.objects.create(
+                course=self.course,
+                title=f'Dars {number}',
+                content='Dars mazmuni',
+                order=number,
+            )
+            for number in range(1, 5)
+        ]
+        for lesson in self.lessons:
+            quiz = Quiz.objects.create(
+                lesson=lesson,
+                title=f'{lesson.title} testi',
+                is_active=True,
+            )
+            for question_number in range(3):
+                question = QuizQuestion.objects.create(
+                    quiz=quiz,
+                    title=f'{lesson.title} savoli {question_number}',
+                    question_type='single',
+                    is_active=True,
+                )
+                for option_number in range(4):
+                    AnswerOption.objects.create(
+                        question=question,
+                        text=f'Javob {option_number}',
+                        is_correct=(option_number == 0),
+                    )
+            for assignment_number in range(2):
+                Assignment.objects.create(
+                    lesson=lesson,
+                    title=f'{lesson.title} masalasi {assignment_number}',
+                    description='Masala sharti',
+                    assignment_type='code',
+                )
+
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        self.exam = CourseExam.objects.create(
+            course=self.course,
+            group_number=1,
+            title='Birinchi imtihon',
+        )
+
+    def test_student_cannot_start_without_teacher_class_permission(self):
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            reverse('course_exam_start', args=[self.exam.id]),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('course_detail', args=[self.course.id]),
+        )
+        self.assertFalse(CourseExamAttempt.objects.exists())
+
+    def test_teacher_grants_class_and_student_submits_random_exam(self):
+        self.client.force_login(self.teacher)
+        manager_response = self.client.get(
+            reverse('teacher_course_exams', args=[self.course.id]),
+        )
+        self.assertEqual(manager_response.status_code, 200)
+        self.assertContains(manager_response, 'C++ 1')
+
+        self.client.post(
+            reverse('teacher_exam_grant_class', args=[self.exam.id]),
+            {'class_name': 'C++ 1'},
+        )
+        self.assertTrue(
+            CourseExamClassPermission.objects.filter(
+                exam=self.exam,
+                class_name='C++ 1',
+            ).exists()
+        )
+
+        self.client.force_login(self.student)
+        start_response = self.client.post(
+            reverse('course_exam_start', args=[self.exam.id]),
+        )
+        attempt = CourseExamAttempt.objects.get(exam=self.exam, student=self.student)
+        self.assertRedirects(
+            start_response,
+            reverse('course_exam_attempt', args=[attempt.id]),
+        )
+        self.assertEqual(len(attempt.question_ids), 10)
+        self.assertEqual(len(attempt.assignment_ids), 5)
+
+        submitted_answers = {}
+        for question in QuizQuestion.objects.filter(id__in=attempt.question_ids):
+            correct_option = question.options.get(is_correct=True)
+            submitted_answers[f'question_{question.id}'] = str(correct_option.id)
+        for assignment_id in attempt.assignment_ids:
+            submitted_answers[f'assignment_{assignment_id}'] = 'Yechim'
+
+        submit_response = self.client.post(
+            reverse('course_exam_attempt', args=[attempt.id]),
+            submitted_answers,
+        )
+
+        attempt.refresh_from_db()
+        self.assertRedirects(
+            submit_response,
+            reverse('course_exam_attempt', args=[attempt.id]),
+        )
+        self.assertEqual(attempt.status, 'submitted')
+        self.assertEqual(attempt.correct_answers, 10)
+        self.assertEqual(attempt.percentage, 100)
+
+    def test_teacher_can_create_update_and_delete_exam(self):
+        self.client.force_login(self.teacher)
+        self.exam.delete()
+
+        add_response = self.client.post(
+            reverse('teacher_exam_add', args=[self.course.id]),
+            {'group_number': '1', 'title': 'Yangi imtihon'},
+        )
+        exam = CourseExam.objects.get(course=self.course, group_number=1)
+        self.assertRedirects(
+            add_response,
+            reverse('teacher_course_exams', args=[self.course.id]),
+        )
+
+        edit_response = self.client.post(
+            reverse('teacher_exam_edit', args=[exam.id]),
+            {'title': 'Yangilangan imtihon', 'is_active': 'on'},
+        )
+        exam.refresh_from_db()
+        self.assertEqual(exam.title, 'Yangilangan imtihon')
+        self.assertTrue(exam.is_active)
+
+        delete_response = self.client.post(
+            reverse('teacher_exam_delete', args=[exam.id]),
+        )
+        self.assertFalse(CourseExam.objects.filter(id=exam.id).exists())
+        self.assertRedirects(
+            delete_response,
+            reverse('teacher_course_exams', args=[self.course.id]),
+        )
 
 
 class EBookLibraryTests(TestCase):

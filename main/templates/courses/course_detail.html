@@ -445,7 +445,8 @@ Sun'iy intellekt yordamida ishlash.
 
 <div class="lessons-grid">
 
-{% for lesson in lessons %}
+{% for group in course_exam_groups %}
+{% for lesson in group.lessons %}
 
 <div class="lesson-card">
 
@@ -482,15 +483,27 @@ Ochish
 {% endif %}
 
 </div>
+{% endfor %}
 
+{% if group.exam and group.is_complete %}
+<div class="lesson-card exam-card">
+    <div class="lesson-number">📝</div>
+    <h3>{{ group.exam.title }}</h3>
+    <p>Ushbu 4 ta darsdan tasodifiy 10 ta test va 5 ta masala.</p>
+    {% if is_course_teacher %}
+    <a class="btn" href="{% url 'teacher_course_exams' course.id %}">Boshqarish</a>
+    {% elif group.can_start_exam %}
+    <form method="post" action="{% url 'course_exam_start' group.exam.id %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">Imtihonni boshlash</button>
+    </form>
+    {% else %}
+    <span class="lesson-locked" role="status">🔒 O‘qituvchi sinfingizga ruxsat bergach ochiladi</span>
+    {% endif %}
+</div>
+{% endif %}
 {% empty %}
-
-<p>
-
-Bu kurs uchun darslar mavjud emas.
-
-</p>
-
+<p>Bu kurs uchun darslar mavjud emas.</p>
 {% endfor %}
 
 </div>

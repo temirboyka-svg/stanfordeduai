@@ -1383,3 +1383,91 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+
+class CourseExam(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='exams',
+    )
+    group_number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('group_number',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('course', 'group_number'),
+                name='unique_course_exam_group',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.course.title} — {self.title}'
+
+
+class CourseExamClassPermission(models.Model):
+    exam = models.ForeignKey(
+        CourseExam,
+        on_delete=models.CASCADE,
+        related_name='class_permissions',
+    )
+    class_name = models.CharField(max_length=100)
+    granted_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('class_name',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('exam', 'class_name'),
+                name='unique_exam_class_permission',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.exam} — {self.class_name}'
+
+
+class CourseExamAttempt(models.Model):
+    STATUS_CHOICES = (
+        ('started', 'Boshlangan'),
+        ('submitted', 'Topshirilgan'),
+    )
+
+    exam = models.ForeignKey(
+        CourseExam,
+        on_delete=models.CASCADE,
+        related_name='attempts',
+    )
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='course_exam_attempts',
+    )
+    question_ids = models.JSONField(default=list)
+    assignment_ids = models.JSONField(default=list)
+    answers = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='started',
+    )
+    correct_answers = models.PositiveIntegerField(default=0)
+    percentage = models.FloatField(default=0)
+    started_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('-started_at',)
+
+    def __str__(self):
+        return f'{self.student} — {self.exam}'

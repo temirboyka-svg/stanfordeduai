@@ -1,0 +1,76 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1>📝 {{ course.title }} — imtihonlar</h1>
+    <p>Har bir imtihon kursdagi ketma-ket 4 ta darsning testlari va masalalaridan tuziladi.</p>
+
+    <h2>Yangi imtihon</h2>
+    <form method="post" action="{% url 'teacher_exam_add' course.id %}">
+        {% csrf_token %}
+        <label for="exam-group">4 ta dars guruhi</label>
+        <select id="exam-group" name="group_number" required>
+            <option value="">Guruhni tanlang</option>
+            {% for group in groups %}
+                {% if not group.exists %}
+                <option value="{{ group.number }}">
+                    {{ group.number }}-imtihon: {{ group.lessons.0.title }} – {{ group.lessons.3.title }}
+                    ({{ group.question_count }} test, {{ group.assignment_count }} masala)
+                </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <label for="exam-title">Imtihon nomi</label>
+        <input id="exam-title" type="text" name="title" maxlength="200" required>
+        <button class="btn" type="submit">Imtihon yaratish</button>
+    </form>
+
+    {% for exam in exams %}
+    <section class="card" style="margin-top:20px;">
+        <h2>{{ exam.title }} — {{ exam.group_number }}-guruh</h2>
+        <form method="post" action="{% url 'teacher_exam_edit' exam.id %}">
+            {% csrf_token %}
+            <label for="exam-title-{{ exam.id }}">Nomi</label>
+            <input id="exam-title-{{ exam.id }}" type="text" name="title" value="{{ exam.title }}" maxlength="200" required>
+            <label>
+                <input type="checkbox" name="is_active" {% if exam.is_active %}checked{% endif %}>
+                Imtihon faol
+            </label>
+            <button class="btn" type="submit">Saqlash</button>
+        </form>
+        <form method="post" action="{% url 'teacher_exam_delete' exam.id %}" style="margin-top:10px;">
+            {% csrf_token %}
+            <button class="btn" type="submit" onclick="return confirm('Imtihon va unga tegishli urinishlar o‘chirilsinmi?')">Imtihonni o‘chirish</button>
+        </form>
+
+        <h3>Sinfga imtihonni ochish</h3>
+        <form method="post" action="{% url 'teacher_exam_grant_class' exam.id %}">
+            {% csrf_token %}
+            <label for="exam-class-{{ exam.id }}">Sinf</label>
+            <select id="exam-class-{{ exam.id }}" name="class_name" required>
+                <option value="">Sinfni tanlang</option>
+                {% for class_name in class_names %}
+                <option value="{{ class_name }}">{{ class_name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn" type="submit">Tanlangan sinfga ruxsat berish</button>
+        </form>
+        <ul>
+            {% for permission in exam.class_permissions.all %}
+            <li>
+                {{ permission.class_name }} sinfiga ruxsat berilgan
+                <form method="post" action="{% url 'teacher_exam_revoke_class' exam.id permission.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Ruxsatni bekor qilish</button>
+                </form>
+            </li>
+            {% empty %}
+            <li>Hozircha hech bir sinfga ruxsat berilmagan.</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% empty %}
+    <p>Hozircha imtihon yaratilmagan.</p>
+    {% endfor %}
+</div>
+{% endblock %}
