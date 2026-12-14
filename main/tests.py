@@ -81,6 +81,31 @@ from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
 
 
+class CppCourseGuideTests(SimpleTestCase):
+    def test_guides_render_cpp_code_and_examples_separately(self):
+        from reportlab.platypus import Paragraph
+        path = Path(__file__).parent / 'data' / 'cpp_course_guides_01_04.json'
+        lessons = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual([lesson['order'] for lesson in lessons], [1, 2, 3, 4])
+        for lesson in lessons:
+            with self.subTest(lesson=lesson['order']):
+                guide = '\n\n'.join(lesson['guide'])
+                blocks = list(_guide_blocks(guide))
+                self.assertTrue(any(kind == 'cpp' for kind, _ in blocks))
+                self.assertTrue(any(kind == 'note' for kind, _ in blocks))
+                with patch('main.services.python_course_import.Paragraph', wraps=Paragraph) as paragraph:
+                    pdf = _guide_pdf({'title': lesson['title'], 'guide': guide}, language='cpp')
+                self.assertTrue(pdf.startswith(b'%PDF-'))
+                self.assertGreaterEqual(len(re.findall(rb'/Type\s*/Page\b', pdf)), 2)
+                self.assertTrue(any(call.args[0] == 'C++ KODI' for call in paragraph.call_args_list))
+                self.assertTrue(any(
+                    call.args[1].name == 'PythonCourseCode'
+                    and '#include&nbsp;&lt;iostream&gt;' in call.args[0]
+                    and '&nbsp;&nbsp;&nbsp;&nbsp;cout' in call.args[0]
+                    for call in paragraph.call_args_list
+                ))
+
+
 class PythonCourseFirstGroupTests(SimpleTestCase):
     def test_examples_keep_actual_input_and_output_lines(self):
         examples = (

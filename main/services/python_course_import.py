@@ -47,7 +47,9 @@ def _validate_group(group):
         raise ValueError('Loyiha ma’lumotlari to‘liq emas.')
 
 
-def _guide_pdf(lesson):
+def _guide_pdf(lesson, *, language='python'):
+    if language not in {'python', 'cpp'}:
+        raise ValueError(f"Noma'lum qo'llanma tili: {language}")
     font_dir = Path(reportlab.__file__).parent / 'fonts'
     for name, filename in (
         ('PythonCourseVera', 'Vera.ttf'),
@@ -82,7 +84,7 @@ def _guide_pdf(lesson):
         'label': ParagraphStyle(
             'PythonCourseLabel', fontName='PythonCourseVeraBold',
             fontSize=8, leading=12, textColor=colors.HexColor('#365e83'),
-            spaceBefore=5, spaceAfter=3, keepWithNext=True,
+            spaceBefore=5, spaceAfter=12, keepWithNext=True,
         ),
         'code': ParagraphStyle(
             'PythonCourseCode', fontName='Courier', fontSize=9.3, leading=14,
@@ -117,12 +119,15 @@ def _guide_pdf(lesson):
                     doc.pagesize[0] - doc.rightMargin, doc.height + doc.topMargin + 15)
         canvas.setFont('PythonCourseVera', 8)
         canvas.setFillColor(colors.HexColor('#64748b'))
-        canvas.drawString(doc.leftMargin, doc.pagesize[1] - 33, 'PYTHON DARSI')
+        canvas.drawString(
+            doc.leftMargin, doc.pagesize[1] - 33,
+            'PYTHON DARSI' if language == 'python' else 'C++ DARSI',
+        )
         canvas.drawRightString(doc.pagesize[0] - doc.rightMargin, 30, str(doc.page))
         canvas.restoreState()
 
     story = [Paragraph(escape(lesson['title']), styles['title'])]
-    labels = {'python': 'PYTHON KODI', 'input': 'KIRISH', 'output': 'NATIJA'}
+    labels = {'python': 'PYTHON KODI', 'cpp': 'C++ KODI', 'input': 'KIRISH', 'output': 'NATIJA'}
     for kind, text in _guide_blocks(lesson['guide']):
         if kind == 'heading':
             story.append(Paragraph(_guide_inline(text), styles['section']))
@@ -130,12 +135,13 @@ def _guide_pdf(lesson):
             story.append(Paragraph(_guide_inline(text), styles['note']))
         elif kind in labels:
             story.append(Paragraph(labels[kind], styles['label']))
-            if kind == 'python':
+            if kind in {'python', 'cpp'}:
                 style = styles['code'] if text.isascii() else styles['unicode_code']
                 lines = []
                 for line in text.split('\n'):
                     escaped = escape(line.expandtabs(4)).replace(' ', '&nbsp;')
-                    if line.lstrip().startswith('#'):
+                    if ((kind == 'python' and line.lstrip().startswith('#'))
+                            or (kind == 'cpp' and line.lstrip().startswith('//'))):
                         escaped = f'<font color="#557965">{escaped}</font>'
                     lines.append(escaped or '&nbsp;')
                 story.append(Paragraph('<br/>'.join(lines), style))
@@ -170,7 +176,7 @@ def _guide_inline(text):
 
 
 def _guide_blocks(guide):
-    """Parse ## headings, > notes and fenced python/input/output blocks; allow plain text."""
+    """Parse ## headings, > notes and fenced python/cpp/input/output blocks; allow plain text."""
     lines = guide.splitlines()
     index = 0
     while index < len(lines):
@@ -186,7 +192,7 @@ def _guide_blocks(guide):
             index += 1
         elif line.startswith('```'):
             kind = line[3:]
-            if kind not in {'python', 'input', 'output'}:
+            if kind not in {'python', 'cpp', 'input', 'output'}:
                 raise ValueError(f"Noma'lum qo'llanma bloki: {line}")
             index += 1
             block = []
