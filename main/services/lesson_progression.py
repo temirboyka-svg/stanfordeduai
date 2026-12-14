@@ -1,6 +1,7 @@
 from django.db.models import Q
 from django.utils import timezone
 
+from main.constants import MAX_STUDENT_ASSIGNMENTS_PER_LESSON
 from main.models import Assignment, AssignmentSubmission, Lesson
 from main.permissions import is_admin, is_student, is_teacher
 from quiz.models import Quiz, QuizAttempt
@@ -26,7 +27,7 @@ def get_lesson_assignments(lesson, user):
         | Q(target_class_name__iexact=class_name),
         Q(available_at__isnull=True)
         | Q(available_at__lte=timezone.now()),
-    )
+    ).order_by("id")[:MAX_STUDENT_ASSIGNMENTS_PER_LESSON]
 
 
 def is_lesson_mastered(user, lesson):

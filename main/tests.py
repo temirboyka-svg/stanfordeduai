@@ -149,6 +149,30 @@ class CourseExamTests(TestCase):
             title='Birinchi imtihon',
         )
 
+    def test_students_see_only_five_assignments_per_lesson(self):
+        lesson = self.lessons[0]
+        for assignment_number in range(8):
+            Assignment.objects.create(
+                lesson=lesson,
+                title=f'{lesson.title} qo‘shimcha masalasi {assignment_number}',
+                description='Masala sharti',
+                assignment_type='code',
+            )
+
+        self.client.force_login(self.student)
+        student_response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id]),
+        )
+        self.assertEqual(student_response.status_code, 200)
+        self.assertEqual(len(student_response.context['assignments']), 5)
+
+        self.client.force_login(self.teacher)
+        teacher_response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id]),
+        )
+        self.assertEqual(teacher_response.status_code, 200)
+        self.assertEqual(len(teacher_response.context['assignments']), 10)
+
     def test_student_cannot_start_without_teacher_class_permission(self):
         self.client.force_login(self.student)
 
