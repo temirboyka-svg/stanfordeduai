@@ -84,9 +84,11 @@ from main.forms import EBookForm
 class CppCourseGuideTests(SimpleTestCase):
     def test_guides_render_cpp_code_and_examples_separately(self):
         from reportlab.platypus import Paragraph
-        path = Path(__file__).parent / 'data' / 'cpp_course_guides_01_04.json'
-        lessons = json.loads(path.read_text(encoding='utf-8'))
-        self.assertEqual([lesson['order'] for lesson in lessons], [1, 2, 3, 4])
+        directory = Path(__file__).parent / 'data'
+        first = json.loads((directory / 'cpp_course_guides_01_04.json').read_text(encoding='utf-8'))
+        second = json.loads((directory / 'cpp_course_guides_05_08.json').read_text(encoding='utf-8'))
+        lessons = first + second['lessons']
+        self.assertEqual([lesson['order'] for lesson in lessons], list(range(1, 9)))
         for lesson in lessons:
             with self.subTest(lesson=lesson['order']):
                 guide = '\n\n'.join(lesson['guide'])

@@ -1,0 +1,118 @@
+{
+  "lessons": [
+    {
+      "order": 5,
+      "title": "5. Shart operatorlari — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Taqqoslash natijasini tushunib, `if`, `else if` va `else` yordamida dastur qaysi yo'ldan borishini tanlaysiz.",
+        "## 1. Taqqoslash belgilari",
+        "Shart rost (`true`) yoki yolg'on (`false`) bo'lishi mumkin. `<` kichik, `>` katta, `<=` kichik yoki teng, `>=` katta yoki teng, `==` teng, `!=` teng emas degani. Masalan, `4 < 7` rost, `5 != 5` yolg'on.",
+        "`=` qiymat tayinlaydi, `==` esa tenglikni tekshiradi. Taqqoslash natijasini `bool` turidagi o'zgaruvchida saqlash ham mumkin.",
+        "## 2. if va else",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n > 0) {\n        cout << \"Musbat\\n\";\n    } else {\n        cout << \"Musbat emas\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n5\n```",
+        "```output\nMusbat\n```",
+        "Shart rost bo'lsa birinchi blok, aks holda `else` bloki ishlaydi. `0` va `-3` uchun `Musbat emas` chiqadi. Nol musbat ham, manfiy ham emas.",
+        "## 3. Uchta holat",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n > 0) {\n        cout << \"Musbat\\n\";\n    } else if (n < 0) {\n        cout << \"Manfiy\\n\";\n    } else {\n        cout << \"Nol\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n0\n```",
+        "```output\nNol\n```",
+        "Shartlar yuqoridan pastga tekshiriladi. Birinchi rost shartning bloki bajariladi, qolganlari tekshirilmaydi. Hech biri rost bo'lmasa, `else` bajariladi; bunday zanjirda ko'pi bilan bitta tarmoq ishlaydi.",
+        "## 4. Juftlik va chegaralar",
+        "Butun `n` uchun `n % 2 == 0` juftlikni tekshiradi; aks holda son toq. Bu tekshiruv manfiy sonlarda ham ishlaydi. `n >= 10` shartini 9, 10 va 11 da tekshiring: faqat 9 uchun yolg'on.",
+        "> Yodda tuting: `if (n = 10)` qiymat tayinlaydi. Tenglikni tekshirish uchun `if (n == 10)` yozing.",
+        "## Mustaqil tekshirib ko'ring",
+        "Ishora dasturini `3`, `-2` va `0` bilan alohida ishga tushiring. Har safar qaysi tarmoq ishlaganini tushuntiring. So'ng dars testi va masalalarini bajaring."
+      ]
+    },
+    {
+      "order": 6,
+      "title": "6. Shart operatorlari — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Ishora, ikki sondan kattasini topish, juftlik va chegara shartlarini kodda tekshirasiz.",
+        "## 1. Son ishorasi",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n > 0) {\n        cout << \"Musbat\\n\";\n    } else if (n < 0) {\n        cout << \"Manfiy\\n\";\n    } else {\n        cout << \"Nol\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n-2\n```",
+        "```output\nManfiy\n```",
+        "`3` kiritsangiz `Musbat`, `0` kiritsangiz `Nol` chiqadi. Har bir qiymatni alohida ishga tushirib tekshiring.",
+        "## 2. Ikki sonning kattasi",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    if (a > b) {\n        cout << a << \"\\n\";\n    } else {\n        cout << b << \"\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n5 5\n```",
+        "```output\n5\n```",
+        "`5 2`, `2 5` va `5 5` holatlarining uchalasida ham natija 5. Tenglikda `else` ishlaydi va bir xil qiymatni chiqaradi.",
+        "## 3. Juft yoki toq",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n % 2 == 0) {\n        cout << \"Juft\\n\";\n    } else {\n        cout << \"Toq\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n-3\n```",
+        "```output\nToq\n```",
+        "`0` va `-4` juft; `7` va `-3` toq. Manfiy son uchun `n % 2 == 1` ga tayanmang: C++ da `-3 % 2` natijasi `-1`. Toqlikni `n % 2 != 0` bilan tekshirish mumkin.",
+        "> `n >= 10` — kamida 10 degani. 9, 10 va 11 ni sinab, chegara ham kiritilganiga ishonch hosil qiling.",
+        "## Mustaqil tekshirib ko'ring",
+        "Ikki sonni taqqoslash dasturini birinchisi katta, ikkinchisi katta va teng holatlarda sinang. `n = 10` bilan `n == 10` farqini tushuntiring."
+      ]
+    },
+    {
+      "order": 7,
+      "title": "7. Mantiqiy operatorlar — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "`&&`, `||` va `!` orqali shartlarni birlashtirib, oraliq va xavfsiz qoldiq hisobini tushunasiz.",
+        "## 1. VA, YOKI va inkor",
+        "`A && B` faqat ikkala shart rost bo'lganda rost. `A || B` kamida bittasi rost bo'lsa rost; ikkalasi yolg'on bo'lsa yolg'on. `!A` qiymatni teskarisiga o'zgartiradi: `!true` — `false`.",
+        "Masalan, `n >= 1 && n <= 10` ifodasi 1 va 10 chegaralarini ham o'z ichiga oladi. `n < 1 || n > 10` esa shu yopiq oraliqdan tashqarini bildiradi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n >= 1 && n <= 10) {\n        cout << \"Oraliqda\\n\";\n    } else {\n        cout << \"Tashqarida\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n10\n```",
+        "```output\nOraliqda\n```",
+        "## 2. Qavs va chegaralar",
+        "`!` operatori `&&` dan, `&&` esa `||` dan oldin bajariladi. Shunga qaramay, murakkab shartda guruhlash uchun qavs yozish tushunarliroq: `(a > 0 && b > 0) || a == 0`.",
+        "`1 <= n <= 10` matematik ko'rinishni C++ da oraliq testi sifatida ishlatmang: avvalgi taqqoslash natijasi keyingi taqqoslashga o'tadi. Ikkita shartni `&&` bilan bog'lang.",
+        "## 3. Qisqa tutashuv",
+        "`A && B` da `A` yolg'on bo'lsa, `B` hisoblanmaydi. `A || B` da `A` rost bo'lsa, `B` hisoblanmaydi. Shuning uchun avval bo'luvchini tekshirish muhim:",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    if (b != 0 && a % b == 0) {\n        cout << \"Boladi\\n\";\n    } else {\n        cout << \"Bolmaydi\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n12 0\n```",
+        "```output\nBolmaydi\n```",
+        "Bu misolda `a` va `b` qiymatlari -1000 dan 1000 gacha deb olinadi. `b` nol bo'lsa, ikkinchi shart — qoldiq amali — hisoblanmaydi. Boshqa tartibda yozmang.",
+        "> Kengroq `int` diapazonida faqat nolni tekshirish yetarli emas: eng kichik `int` ni -1 ga bo'lish yoki qoldiq olish ham ifodalanmaydi. Chegaralarni masala shartidan aniqlang.",
+        "## Mustaqil tekshirib ko'ring",
+        "`n > 5 && n < 10` uchun 5, 7 va 10 ni tekshiring. `!(n >= 1 && n <= 10)` qaysi qiymatlarda rost bo'lishini ayting."
+      ]
+    },
+    {
+      "order": 8,
+      "title": "8. Mantiqiy operatorlar — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Yopiq oraliq, uning tashqarisi va bir nechta shartni birlashtirishni misollar orqali mashq qilasiz.",
+        "## 1. Yopiq oraliq",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    if (n >= 5 && n <= 10) {\n        cout << \"Ha\\n\";\n    } else {\n        cout << \"Yoq\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n5\n```",
+        "```output\nHa\n```",
+        "4 va 11 uchun `Yoq`, 5 va 10 uchun `Ha` chiqadi. `n < 5 || n > 10` shu oraliqning tashqarisini bildiradi; u `!(n >= 5 && n <= 10)` ga teng.",
+        "## 2. Bo'linishni tekshirish",
+        "Quyidagi misolda kirish sonlari -1000 dan 1000 gacha deb olinadi:",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    if (b != 0 && a % b == 0) {\n        cout << \"Ha\\n\";\n    } else {\n        cout << \"Yoq\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n12 0\n```",
+        "```output\nYoq\n```",
+        "`12 3` uchun `Ha`, `13 3` uchun `Yoq`. Nol bo'lganda `&&` qisqa tutashadi va `%` bajarilmaydi. To'liq `int` diapazoni uchun eng kichik sonni -1 ga bo'lish holati ham alohida tekshiriladi.",
+        "## 3. YOKI shartini yozish",
+        "Son 2 yoki 3 ga tengligini `n == 2 || n == 3` bilan tekshiring. `n == 2 || 3` xato mantiq beradi: 3 rost qiymatga aylanadi, natijada ifoda doim rost bo'ladi.",
+        "## 4. Loyiha bilan bog'lanish",
+        "Tanlov loyihasida ball kamida 70, davomat kamida 80 va rozilik 1 bo'lsa qabul qilinadi. Uchta shart `&&` bilan bog'lanadi. Masalan, `70 80 1` qabul qilinadi; `70 79 1` qabul qilinmaydi.",
+        "> Chegaralarni tekshiring: `>= 70` ga aynan 70 ham, `>= 80` ga aynan 80 ham kiradi.",
+        "## Mustaqil tekshirib ko'ring",
+        "Oraliq dasturini 4, 5, 10 va 11 bilan sinang. Loyiha uchun `85 90 1`, `75 78 1` va `70 80 0` holatlarini qo'lda hisoblab ko'ring."
+      ]
+    }
+  ],
+  "question_update": {
+    "id": 115,
+    "original_title": "b nol bo‘lishi mumkin. Qaysi shart a ning b ga bo‘linishini xavfsiz tekshiradi?",
+    "title": "a va b -1000 dan 1000 gacha bo‘lgan int sonlar; b nol bo‘lishi mumkin. Qaysi shart a ning b ga bo‘linishini xavfsiz tekshiradi?"
+  },
+  "project_update": {
+    "id": 2,
+    "original_theory": "Loyiha taqqoslash operatorlari, if/else shartlari va mantiqiy AND (&&) operatorini qo‘llaydi. && ifodasida barcha shartlar rost bo‘lsagina umumiy natija rost bo‘ladi.\r\n\r\nMasalan, tanlovga kirish uchun test bali ham, davomat ham belgilangan chegaradan yuqori bo‘lishi kerak.",
+    "theory": "Loyiha taqqoslash operatorlari, if/else shartlari va mantiqiy AND (&&) operatorini qo‘llaydi. && bilan bog‘langan barcha shartlar rost bo‘lsagina umumiy natija rost bo‘ladi.\n\nTanlovga kirish uchun test bali kamida 70, davomat kamida 80 va ota-ona roziligi 1 bo‘lishi kerak. Chegaradagi 70 va 80 ham qabul qilinadi: 70 80 1 uchun “Qabul qilindi”, 70 79 1 yoki 70 80 0 uchun “Qabul qilinmadi”."
+  }
+}
