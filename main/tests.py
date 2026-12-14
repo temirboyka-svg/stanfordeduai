@@ -40,6 +40,7 @@ from main.models import (
     CourseExamAttempt,
     CourseExamClassPermission,
     CourseProject,
+    CourseProjectClassPermission,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -262,8 +263,10 @@ class CourseProjectTests(TestCase):
         )
         student_profile, _ = UserProfile.objects.get_or_create(user=self.student)
         student_profile.role = 'student'
+        student_profile.class_name = 'C++ 1'
         student_profile.save()
         self.student.userprofile.role = 'student'
+        self.student.userprofile.class_name = 'C++ 1'
         self.student.userprofile.save()
 
         self.course = Course.objects.create(
@@ -298,10 +301,72 @@ class CourseProjectTests(TestCase):
     def test_student_sees_project_instructions_but_not_solution(self):
         self.client.force_login(self.student)
 
-        response = self.client.get(
+        blocked_response = self.client.get(
+            reverse('course_project_detail', args=[self.project.id]),
+        )
+        self.assertRedirects(
+            blocked_response,
+            reverse('course_detail', args=[self.course.id]),
+        )
+
+        course_response = self.client.get(
+            reverse('course_detail', args=[self.course.id]),
+        )
+        self.assertContains(course_response, self.project.title)
+        self.assertContains(
+            course_response,
+            'O‘qituvchi sinfingizga ruxsat bergach ochiladi',
+        )
+        self.assertNotContains(
+            course_response,
             reverse('course_project_detail', args=[self.project.id]),
         )
 
+        self.client.force_login(self.teacher)
+        manager_response = self.client.get(
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+        self.assertContains(manager_response, 'C++ 1')
+        self.client.post(
+            reverse('teacher_project_grant_class', args=[self.project.id]),
+            {'class_name': 'C++ 1'},
+        )
+        permission = CourseProjectClassPermission.objects.get(
+            project=self.project,
+            class_name='C++ 1',
+        )
+
+        other_student = User.objects.create_user(
+            username='other_project_student',
+            password='password',
+        )
+        other_profile, _ = UserProfile.objects.get_or_create(
+            user=other_student,
+        )
+        other_profile.role = 'student'
+        other_profile.class_name = 'C++ 2'
+        other_profile.save()
+        other_student.userprofile.role = 'student'
+        other_student.userprofile.class_name = 'C++ 2'
+        other_student.userprofile.save()
+        CourseEnrollment.objects.create(
+            student=other_student,
+            course=self.course,
+            status='approved',
+        )
+        self.client.force_login(other_student)
+        other_class_response = self.client.get(
+            reverse('course_project_detail', args=[self.project.id]),
+        )
+        self.assertRedirects(
+            other_class_response,
+            reverse('course_detail', args=[self.course.id]),
+        )
+
+        self.client.force_login(self.student)
+        response = self.client.get(
+            reverse('course_project_detail', args=[self.project.id]),
+        )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.project.theory)
         self.assertContains(response, self.project.description)
@@ -311,8 +376,27 @@ class CourseProjectTests(TestCase):
         course_response = self.client.get(
             reverse('course_detail', args=[self.course.id]),
         )
-        self.assertContains(course_response, self.project.title)
+        self.assertContains(
+            course_response,
+            reverse('course_project_detail', args=[self.project.id]),
+        )
         self.assertNotContains(course_response, 'TEACHER_ONLY_SECRET')
+
+        self.client.force_login(self.teacher)
+        self.client.post(
+            reverse(
+                'teacher_project_revoke_class',
+                args=[self.project.id, permission.id],
+            ),
+        )
+        self.client.force_login(self.student)
+        revoked_response = self.client.get(
+            reverse('course_project_detail', args=[self.project.id]),
+        )
+        self.assertRedirects(
+            revoked_response,
+            reverse('course_detail', args=[self.course.id]),
+        )
 
     def test_teacher_can_read_and_crud_project_solution(self):
         for number in range(5, 9):

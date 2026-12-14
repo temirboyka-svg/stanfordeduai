@@ -8,7 +8,9 @@ from main.models import (
     Course,
     CourseEnrollment,
     CourseProject,
+    CourseProjectClassPermission,
     Lesson,
+    UserProfile,
 )
 from main.permissions import is_student, owns_course_or_superuser, teacher_or_superuser_required
 from main.services.project_templates import get_course_project_template
@@ -51,7 +53,9 @@ def teacher_course_projects(request, course_id):
     )
     group_count = len(lessons) // LESSONS_PER_COURSE_GROUP
     projects = list(
-        CourseProject.objects.filter(course=course)
+        CourseProject.objects.filter(course=course).prefetch_related(
+            'class_permissions',
+        )
     )
     existing_groups = {project.group_number for project in projects}
     groups = []
@@ -74,6 +78,15 @@ def teacher_course_projects(request, course_id):
         for group in groups
         if not group['exists']
     }
+    class_names = UserProfile.objects.filter(
+        user__courseenrollment__course=course,
+        user__courseenrollment__status='approved',
+    ).exclude(
+        class_name='',
+    ).values_list(
+        'class_name',
+        flat=True,
+    ).distinct().order_by('class_name')
 
     return render(
         request,
@@ -83,6 +96,7 @@ def teacher_course_projects(request, course_id):
             'projects': projects,
             'groups': groups,
             'project_templates': project_templates,
+            'class_names': class_names,
         },
     )
 
@@ -166,6 +180,53 @@ def teacher_project_delete(request, project_id):
     return redirect('teacher_course_projects', course_id)
 
 
+@teacher_or_superuser_required
+@require_POST
+def teacher_project_grant_class(request, project_id):
+    project = get_object_or_404(
+        CourseProject.objects.select_related('course'),
+        id=project_id,
+    )
+    if not owns_course_or_superuser(request.user, project.course):
+        return redirect('/')
+
+    class_name = request.POST.get('class_name', '').strip()
+    class_exists = UserProfile.objects.filter(
+        user__courseenrollment__course=project.course,
+        user__courseenrollment__status='approved',
+        class_name__iexact=class_name,
+    ).exists()
+    if not class_name or not class_exists:
+        messages.error(request, 'Kursga tasdiqlangan o‘quvchilari bor sinfni tanlang.')
+    else:
+        CourseProjectClassPermission.objects.get_or_create(
+            project=project,
+            class_name=class_name,
+            defaults={'granted_by': request.user},
+        )
+        messages.success(request, f'{class_name} sinfiga loyiha ochildi.')
+    return redirect('teacher_course_projects', project.course_id)
+
+
+@teacher_or_superuser_required
+@require_POST
+def teacher_project_revoke_class(request, project_id, permission_id):
+    project = get_object_or_404(
+        CourseProject.objects.select_related('course'),
+        id=project_id,
+    )
+    if not owns_course_or_superuser(request.user, project.course):
+        return redirect('/')
+    permission = get_object_or_404(
+        CourseProjectClassPermission,
+        id=permission_id,
+        project=project,
+    )
+    permission.delete()
+    messages.success(request, 'Sinfning loyiha ruxsati bekor qilindi.')
+    return redirect('teacher_course_projects', project.course_id)
+
+
 @login_required
 def course_project_detail(request, project_id):
     project = get_object_or_404(
@@ -183,10 +244,22 @@ def course_project_detail(request, project_id):
         course=project.course,
         status='approved',
     ).exists()
-    if not enrollment:
+    class_name = getattr(
+        getattr(request.user, 'userprofile', None),
+        'class_name',
+        '',
+    ).strip()
+    has_class_permission = bool(
+        class_name
+        and CourseProjectClassPermission.objects.filter(
+            project=project,
+            class_name__iexact=class_name,
+        ).exists()
+    )
+    if not enrollment or not has_class_permission:
         messages.warning(
             request,
-            'Loyihani ko‘rish uchun kursga yozilishingiz tasdiqlangan bo‘lishi kerak.',
+            'Loyihani ochish uchun o‘qituvchingiz sinfingizga ruxsat berishi kerak.',
         )
         return redirect('course_detail', project.course_id)
 

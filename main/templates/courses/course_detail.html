@@ -510,10 +510,10 @@ Ochish
         <p>Shu 4 ta darsda o‘rganganlaringizdan foydalanib amaliy loyiha bajaring.</p>
         {% if is_course_teacher %}
         <a class="btn" href="{% url 'teacher_course_projects' course.id %}">Loyihani boshqarish va yechimni ko‘rish</a>
-        {% elif enrollment and enrollment.status == 'approved' %}
+        {% elif group.can_open_project %}
         <a class="btn" href="{% url 'course_project_detail' group.project.id %}">Loyihani ochish</a>
         {% else %}
-        <span class="lesson-locked" role="status">🔒 Kursga yozilgandan keyin ochiladi</span>
+        <span class="lesson-locked" role="status">🔒 O‘qituvchi sinfingizga ruxsat bergach ochiladi</span>
         {% endif %}
     </div>
     {% endif %}

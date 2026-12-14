@@ -69,6 +69,8 @@ from main.views.project_views import (
     teacher_project_add,
     teacher_project_edit,
     teacher_project_delete,
+    teacher_project_grant_class,
+    teacher_project_revoke_class,
 )
 
 urlpatterns = [
@@ -103,6 +105,16 @@ urlpatterns = [
         'teacher-dashboard/project/<int:project_id>/delete/',
         teacher_project_delete,
         name='teacher_project_delete',
+    ),
+    path(
+        'teacher-dashboard/project/<int:project_id>/grant-class/',
+        teacher_project_grant_class,
+        name='teacher_project_grant_class',
+    ),
+    path(
+        'teacher-dashboard/project/<int:project_id>/revoke-class/<int:permission_id>/',
+        teacher_project_revoke_class,
+        name='teacher_project_revoke_class',
     ),
     path(
         'teacher-dashboard/course/<int:course_id>/exam/add/',

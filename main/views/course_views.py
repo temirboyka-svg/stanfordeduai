@@ -6,6 +6,7 @@ from main.models import (
     CourseExam,
     CourseExamClassPermission,
     CourseProject,
+    CourseProjectClassPermission,
 )
 from main.constants import LESSONS_PER_COURSE_GROUP
 from django.views.decorators.http import require_POST
@@ -93,11 +94,22 @@ def course_detail(request, course_id):
                 class_name__iexact=class_name,
             ).exists()
         )
+        can_open_project = bool(
+            enrollment
+            and enrollment.status == 'approved'
+            and class_name
+            and project
+            and CourseProjectClassPermission.objects.filter(
+                project=project,
+                class_name__iexact=class_name,
+            ).exists()
+        )
         course_exam_groups.append({
             'lessons': group_lessons,
             'exam': exam,
             'project': project,
             'can_start_exam': can_start_exam,
+            'can_open_project': can_open_project,
             'is_complete': (
                 len(group_lessons) == LESSONS_PER_COURSE_GROUP
             ),

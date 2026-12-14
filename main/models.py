@@ -1498,3 +1498,31 @@ class CourseProject(models.Model):
 
     def __str__(self):
         return f'{self.course.title} — {self.title}'
+
+
+class CourseProjectClassPermission(models.Model):
+    project = models.ForeignKey(
+        CourseProject,
+        on_delete=models.CASCADE,
+        related_name='class_permissions',
+    )
+    class_name = models.CharField(max_length=100)
+    granted_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    granted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('class_name',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('project', 'class_name'),
+                name='unique_project_class_permission',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.project} — {self.class_name}'

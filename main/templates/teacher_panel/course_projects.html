@@ -114,6 +114,42 @@
             </div>
         </form>
 
+        <section class="project-access">
+            <div class="project-access__header">
+                <div>
+                    <h3>Sinf bo‘yicha kirish ruxsati</h3>
+                    <p>Ruxsat berilmaguncha loyiha o‘quvchilar uchun yopiq bo‘ladi.</p>
+                </div>
+                <span class="project-access__count">{{ project.class_permissions.all|length }} ta sinfga ochilgan</span>
+            </div>
+            <form class="project-access__form" method="post" action="{% url 'teacher_project_grant_class' project.id %}">
+                {% csrf_token %}
+                <label class="project-field" for="project-class-{{ project.id }}">
+                    <span>Sinfni tanlang</span>
+                    <select class="project-control" id="project-class-{{ project.id }}" name="class_name" required>
+                        <option value="">Tasdiqlangan sinflardan tanlang</option>
+                        {% for class_name in class_names %}
+                        <option value="{{ class_name }}">{{ class_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button class="project-button" type="submit">Shu sinfga ochish</button>
+            </form>
+            <div class="project-access__classes">
+                {% for permission in project.class_permissions.all %}
+                <span class="project-class-chip">
+                    {{ permission.class_name }}
+                    <form method="post" action="{% url 'teacher_project_revoke_class' project.id permission.id %}">
+                        {% csrf_token %}
+                        <button type="submit" aria-label="{{ permission.class_name }} ruxsatini bekor qilish">×</button>
+                    </form>
+                </span>
+                {% empty %}
+                <p class="project-access__empty">Hozircha birorta sinfga ruxsat berilmagan.</p>
+                {% endfor %}
+            </div>
+        </section>
+
         <form method="post" action="{% url 'teacher_project_delete' project.id %}" onsubmit="return confirm('Loyiha o‘chirilsinmi?')">
             {% csrf_token %}
             <button class="project-button project-button--danger" type="submit">Loyihani o‘chirish</button>
