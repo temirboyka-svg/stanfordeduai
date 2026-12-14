@@ -8,6 +8,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase, override_setti
 from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import Mock, patch
+import ast
 import io
 import json
 import os
@@ -71,7 +72,7 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from main.services.schedule_service import generate_schedule_assignments
-from main.services.python_course_import import _guide_pdf, import_python_course_group
+from main.services.python_course_import import _guide_blocks, _guide_pdf, import_python_course_group
 from main.services.lesson_guide import has_completed_lesson_guides, record_guide_page_progress
 from main.views.exam_views import _assignment_pool, _question_pool
 from quiz.models import AnswerOption, Question as QuizQuestion
@@ -107,6 +108,67 @@ class PythonCourseFirstGroupTests(SimpleTestCase):
                 with self.subTest(lesson=lesson['order']):
                     pdf = _guide_pdf(lesson)
                     self.assertGreaterEqual(len(re.findall(rb'/Type\s*/Page\b', pdf)), 2)
+
+    def test_guides_have_valid_distinct_code_blocks_and_notes(self):
+        directory = Path(__file__).parent / 'data'
+        for number in range(1, 8):
+            group = json.loads(
+                (directory / f'python_course_group_{number:02d}.json')
+                .read_text(encoding='utf-8')
+            )
+            for lesson in group['lessons']:
+                with self.subTest(lesson=lesson['order']):
+                    blocks = list(_guide_blocks(lesson['guide']))
+                    self.assertTrue(any(kind == 'heading' for kind, _ in blocks))
+                    self.assertTrue(any(kind == 'note' for kind, _ in blocks))
+                    code_blocks = [text for kind, text in blocks if kind == 'python']
+                    self.assertTrue(code_blocks)
+                    for code in code_blocks:
+                        ast.parse(code)
+
+    def test_pdf_styles_code_notes_and_examples_without_losing_indentation(self):
+        from reportlab.platypus import Paragraph
+        lesson = {
+            'title': 'Sinov',
+            'guide': (
+                '## Tushuncha\n\nIzoh matni.\n\n'
+                '```python\nif x < 3:\n    print("A  B")\n# izoh\n```\n\n'
+                '```input\n3\n```\n\n```output\nA  B\n```\n\n'
+                '> `x < 3` shartini tekshiring.'
+            ),
+        }
+        with patch('main.services.python_course_import.Paragraph', wraps=Paragraph) as paragraph:
+            pdf = _guide_pdf(lesson)
+        self.assertTrue(pdf.startswith(b'%PDF-'))
+        calls = paragraph.call_args_list
+        code = next(call for call in calls if call.args[1].name == 'PythonCourseCode')
+        self.assertIn('if&nbsp;x&nbsp;&lt;&nbsp;3:', code.args[0])
+        self.assertIn('&nbsp;&nbsp;&nbsp;&nbsp;print("A&nbsp;&nbsp;B")', code.args[0])
+        self.assertIn('<font color="#557965">#&nbsp;izoh</font>', code.args[0])
+        self.assertTrue(any(call.args[1].name == 'PythonCourseNote' for call in calls))
+        self.assertEqual(
+            sum(call.args[1].name == 'PythonCourseExample' for call in calls), 2,
+        )
+        self.assertTrue(any(
+            call.args[1].name == 'PythonCourseExample' and call.args[0] == 'A&nbsp;&nbsp;B'
+            for call in calls
+        ))
+
+    def test_unclosed_or_unknown_guide_blocks_are_rejected(self):
+        for guide in ('```python\nprint(1)', '```unknown\ntext\n```', '```python\n```'):
+            with self.subTest(guide=guide), self.assertRaises(ValueError):
+                list(_guide_blocks(guide))
+
+    def test_pdf_preserves_unicode_in_code_blocks(self):
+        from reportlab.platypus import Paragraph
+        lesson = {'title': 'Sinov', 'guide': '```python\nprint("o‘quvchi")\n```'}
+        with patch('main.services.python_course_import.Paragraph', wraps=Paragraph) as paragraph:
+            _guide_pdf(lesson)
+        code = next(
+            call for call in paragraph.call_args_list
+            if call.args[1].name == 'PythonCourseUnicodeCode'
+        )
+        self.assertIn('o‘quvchi', code.args[0])
 
     def test_updated_code_questions_match_their_correct_options(self):
         cases = {

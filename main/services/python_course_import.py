@@ -1,4 +1,5 @@
 import io
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -9,11 +10,10 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Paragraph, SimpleDocTemplate
 
 from main.models import Assignment, Course, CourseExam, CourseProject, Lesson, LessonMaterial
 from quiz.models import AnswerOption, Question, Quiz
@@ -48,31 +48,165 @@ def _validate_group(group):
 
 
 def _guide_pdf(lesson):
-    font_path = Path(reportlab.__file__).parent / 'fonts' / 'Vera.ttf'
-    if not font_path.is_file():
-        raise ValueError('PDF yaratish uchun Vera shrift fayli topilmadi.')
-    if 'PythonCourseVera' not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont('PythonCourseVera', str(font_path)))
+    font_dir = Path(reportlab.__file__).parent / 'fonts'
+    for name, filename in (
+        ('PythonCourseVera', 'Vera.ttf'),
+        ('PythonCourseVeraBold', 'VeraBd.ttf'),
+    ):
+        font_path = font_dir / filename
+        if not font_path.is_file():
+            raise ValueError(f'PDF yaratish uchun {filename} shrift fayli topilmadi.')
+        if name not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont(name, str(font_path)))
     output = io.BytesIO()
-    document = SimpleDocTemplate(output, title=lesson['title'])
-    heading = ParagraphStyle(
-        'PythonCourseHeading', fontName='PythonCourseVera',
-        fontSize=15, leading=20, textColor=colors.HexColor('#1e40af'),
-        alignment=TA_LEFT,
+    document = SimpleDocTemplate(
+        output, title=lesson['title'], leftMargin=54, rightMargin=54,
+        topMargin=58, bottomMargin=54,
     )
-    body = ParagraphStyle(
-        'PythonCourseBody', fontName='PythonCourseVera',
-        fontSize=10.5, leading=16, spaceAfter=8,
-    )
-    story = [Paragraph(escape(lesson['title']), heading), Spacer(1, 14)]
-    for paragraph in lesson['guide'].split('\n\n'):
-        lines = []
-        for line in paragraph.split('\n'):
-            indentation = len(line) - len(line.lstrip(' '))
-            lines.append('&nbsp;' * indentation + escape(line[indentation:]))
-        story.append(Paragraph('<br/>'.join(lines), body))
-    document.build(story)
+    styles = {
+        'title': ParagraphStyle(
+            'PythonCourseHeading', fontName='PythonCourseVeraBold',
+            fontSize=18, leading=25, textColor=colors.HexColor('#16365d'),
+            spaceAfter=16,
+        ),
+        'section': ParagraphStyle(
+            'PythonCourseSection', fontName='PythonCourseVeraBold',
+            fontSize=12.5, leading=18, textColor=colors.HexColor('#175492'),
+            spaceBefore=12, spaceAfter=7, keepWithNext=True,
+        ),
+        'body': ParagraphStyle(
+            'PythonCourseBody', fontName='PythonCourseVera',
+            fontSize=10.5, leading=16.5, textColor=colors.HexColor('#243247'),
+            spaceAfter=9,
+        ),
+        'label': ParagraphStyle(
+            'PythonCourseLabel', fontName='PythonCourseVeraBold',
+            fontSize=8, leading=12, textColor=colors.HexColor('#365e83'),
+            spaceBefore=5, spaceAfter=3, keepWithNext=True,
+        ),
+        'code': ParagraphStyle(
+            'PythonCourseCode', fontName='Courier', fontSize=9.3, leading=14,
+            textColor=colors.HexColor('#142a43'), backColor=colors.HexColor('#edf4fb'),
+            borderColor=colors.HexColor('#d2e3f2'), borderWidth=0.5,
+            borderPadding=9, spaceAfter=10,
+        ),
+        'unicode_code': ParagraphStyle(
+            'PythonCourseUnicodeCode', fontName='PythonCourseVera',
+            fontSize=9.3, leading=14, textColor=colors.HexColor('#142a43'),
+            backColor=colors.HexColor('#edf4fb'), borderColor=colors.HexColor('#d2e3f2'),
+            borderWidth=0.5, borderPadding=9, spaceAfter=10,
+        ),
+        'example': ParagraphStyle(
+            'PythonCourseExample', fontName='PythonCourseVera',
+            fontSize=10, leading=15, textColor=colors.HexColor('#244436'),
+            backColor=colors.HexColor('#f0f8f2'), borderColor=colors.HexColor('#d8eadd'),
+            borderWidth=0.5, borderPadding=9, spaceAfter=10,
+        ),
+        'note': ParagraphStyle(
+            'PythonCourseNote', fontName='PythonCourseVera',
+            fontSize=10.5, leading=16.5, textColor=colors.HexColor('#553d1a'),
+            backColor=colors.HexColor('#fff8e6'), borderColor=colors.HexColor('#f1dfa9'),
+            borderWidth=0.5, borderPadding=10, spaceAfter=10,
+        ),
+    }
+
+    def page_decoration(canvas, doc):
+        canvas.saveState()
+        canvas.setStrokeColor(colors.HexColor('#d9e6f2'))
+        canvas.line(doc.leftMargin, doc.height + doc.topMargin + 15,
+                    doc.pagesize[0] - doc.rightMargin, doc.height + doc.topMargin + 15)
+        canvas.setFont('PythonCourseVera', 8)
+        canvas.setFillColor(colors.HexColor('#64748b'))
+        canvas.drawString(doc.leftMargin, doc.pagesize[1] - 33, 'PYTHON DARSI')
+        canvas.drawRightString(doc.pagesize[0] - doc.rightMargin, 30, str(doc.page))
+        canvas.restoreState()
+
+    story = [Paragraph(escape(lesson['title']), styles['title'])]
+    labels = {'python': 'PYTHON KODI', 'input': 'KIRISH', 'output': 'NATIJA'}
+    for kind, text in _guide_blocks(lesson['guide']):
+        if kind == 'heading':
+            story.append(Paragraph(_guide_inline(text), styles['section']))
+        elif kind == 'note':
+            story.append(Paragraph(_guide_inline(text), styles['note']))
+        elif kind in labels:
+            story.append(Paragraph(labels[kind], styles['label']))
+            if kind == 'python':
+                style = styles['code'] if text.isascii() else styles['unicode_code']
+                lines = []
+                for line in text.split('\n'):
+                    escaped = escape(line.expandtabs(4)).replace(' ', '&nbsp;')
+                    if line.lstrip().startswith('#'):
+                        escaped = f'<font color="#557965">{escaped}</font>'
+                    lines.append(escaped or '&nbsp;')
+                story.append(Paragraph('<br/>'.join(lines), style))
+            else:
+                story.append(Paragraph(
+                    '<br/>'.join(
+                        escape(line.expandtabs(4)).replace(' ', '&nbsp;') or '&nbsp;'
+                        for line in text.split('\n')
+                    ),
+                    styles['example'],
+                ))
+        else:
+            story.append(Paragraph(
+                '<br/>'.join(_guide_inline(line) for line in text.split('\n')),
+                styles['body'],
+            ))
+    document.build(story, onFirstPage=page_decoration, onLaterPages=page_decoration)
     return output.getvalue()
+
+
+def _guide_inline(text):
+    parts = re.split(r'(`[^`\n]+`)', text)
+    rendered = []
+    for part in parts:
+        if part.startswith('`') and part.endswith('`') and len(part) > 2:
+            value = part[1:-1]
+            font = 'Courier' if value.isascii() else 'PythonCourseVera'
+            rendered.append(f'<font name="{font}" color="#174f7d">{escape(value)}</font>')
+        else:
+            rendered.append(escape(part))
+    return ''.join(rendered)
+
+
+def _guide_blocks(guide):
+    """Parse ## headings, > notes and fenced python/input/output blocks; allow plain text."""
+    lines = guide.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if not line.strip():
+            index += 1
+            continue
+        if line.startswith('## '):
+            yield 'heading', line[3:]
+            index += 1
+        elif line.startswith('> '):
+            yield 'note', line[2:]
+            index += 1
+        elif line.startswith('```'):
+            kind = line[3:]
+            if kind not in {'python', 'input', 'output'}:
+                raise ValueError(f"Noma'lum qo'llanma bloki: {line}")
+            index += 1
+            block = []
+            while index < len(lines) and lines[index] != '```':
+                block.append(lines[index])
+                index += 1
+            if index == len(lines):
+                raise ValueError(f"Qo'llanma bloki yopilmagan: {kind}")
+            if not block:
+                raise ValueError(f"Qo'llanma bloki bo'sh: {kind}")
+            yield kind, '\n'.join(block)
+            index += 1
+        else:
+            paragraph = []
+            while index < len(lines) and lines[index].strip() and not lines[index].startswith(
+                ('## ', '> ', '```')
+            ):
+                paragraph.append(lines[index])
+                index += 1
+            yield 'body', '\n'.join(paragraph)
 
 
 def _course_image():
