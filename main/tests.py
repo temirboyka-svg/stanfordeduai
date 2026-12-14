@@ -329,6 +329,10 @@ class CourseProjectTests(TestCase):
         )
         self.assertEqual(manager_response.status_code, 200)
         self.assertContains(manager_response, 'TEACHER_ONLY_SECRET')
+        self.assertEqual(
+            manager_response.context['project_templates']['2']['title'],
+            'Mini loyiha: Tanlovga qabulni tekshirish',
+        )
 
         add_response = self.client.post(
             reverse('teacher_project_add', args=[self.course.id]),

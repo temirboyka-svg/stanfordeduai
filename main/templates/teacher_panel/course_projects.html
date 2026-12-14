@@ -1,61 +1,158 @@
 {% extends 'teacher_panel/teacher_base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/course_projects.css' %}?v=1">
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1>💻 {{ course.title }} — amaliy loyihalar</h1>
-    <p>Har bir loyiha ketma-ket 4 ta dars mavzusini mustahkamlash uchun beriladi. Yechim faqat o‘qituvchi sahifasida ko‘rinadi.</p>
+<div class="project-manager">
+    <header class="project-manager__header">
+        <div>
+            <span class="project-eyebrow">KURS MATERIALLARI</span>
+            <h1>💻 Amaliy loyihalar</h1>
+            <p>{{ course.title }} kursidagi har 4 dars uchun loyiha va o‘qituvchi yechimlari.</p>
+        </div>
+        <a class="project-back-link" href="{% url 'teacher_course_detail' course.id %}">← Kursga qaytish</a>
+    </header>
 
-    <h2>Yangi loyiha</h2>
-    <form method="post" action="{% url 'teacher_project_add' course.id %}">
-        {% csrf_token %}
-        <label for="project-group">4 ta dars guruhi</label>
-        <select id="project-group" name="group_number" required>
-            <option value="">Guruhni tanlang</option>
-            {% for group in groups %}
-                {% if not group.exists %}
-                <option value="{{ group.number }}">
-                    {{ group.number }}-loyiha: {{ group.lessons.0.title }} – {{ group.lessons.3.title }}
-                </option>
-                {% endif %}
-            {% endfor %}
-        </select>
-        <label for="project-title">Loyiha nomi</label>
-        <input id="project-title" type="text" name="title" maxlength="200" required>
-        <label for="project-theory">Loyiha nazariyasi</label>
-        <textarea id="project-theory" name="theory" rows="5" required></textarea>
-        <label for="project-description">O‘quvchiga beriladigan topshiriq va izoh</label>
-        <textarea id="project-description" name="description" rows="8" required></textarea>
-        <label for="project-solution">Yechim (faqat o‘qituvchiga ko‘rinadi)</label>
-        <textarea id="project-solution" name="solution" rows="12" required></textarea>
-        <button class="btn" type="submit">Loyiha yaratish</button>
-    </form>
+    <section class="project-panel project-panel--create">
+        <div class="project-panel__heading">
+            <div class="project-icon">＋</div>
+            <div>
+                <h2>Yangi loyiha yaratish</h2>
+                <p>Guruhni tanlang — loyiha maydonlari avtomatik to‘ldiriladi. Kerak bo‘lsa, matnlarni tahrirlang.</p>
+            </div>
+        </div>
 
-    {% for project in projects %}
-    <section class="card" style="margin-top:24px;">
-        <h2>{{ project.group_number }}-guruh: {{ project.title }}</h2>
-        <form method="post" action="{% url 'teacher_project_edit' project.id %}">
+        <form class="project-form" method="post" action="{% url 'teacher_project_add' course.id %}">
             {% csrf_token %}
-            <label for="project-title-{{ project.id }}">Loyiha nomi</label>
-            <input id="project-title-{{ project.id }}" type="text" name="title" value="{{ project.title }}" maxlength="200" required>
-            <label for="project-theory-{{ project.id }}">Loyiha nazariyasi</label>
-            <textarea id="project-theory-{{ project.id }}" name="theory" rows="5" required>{{ project.theory }}</textarea>
-            <label for="project-description-{{ project.id }}">O‘quvchiga beriladigan topshiriq va izoh</label>
-            <textarea id="project-description-{{ project.id }}" name="description" rows="8" required>{{ project.description }}</textarea>
-            <label for="project-solution-{{ project.id }}">Yechim — faqat sizga ko‘rinadi</label>
-            <textarea id="project-solution-{{ project.id }}" name="solution" rows="14" required>{{ project.solution }}</textarea>
-            <label>
-                <input type="checkbox" name="is_active" {% if project.is_active %}checked{% endif %}>
-                O‘quvchilarga loyiha ko‘rsatilsin
+            <label class="project-field" for="project-group">
+                <span>4 ta dars guruhi</span>
+                <select class="project-control" id="project-group" name="group_number" required>
+                    <option value="">Guruhni tanlang</option>
+                    {% for group in groups %}
+                        {% if not group.exists %}
+                        <option value="{{ group.number }}">
+                            {{ group.number }}-guruh · {{ group.lessons.0.title }} — {{ group.lessons.3.title }}
+                        </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
             </label>
-            <button class="btn" type="submit">Loyihani saqlash</button>
-        </form>
-        <form method="post" action="{% url 'teacher_project_delete' project.id %}" style="margin-top:10px;">
-            {% csrf_token %}
-            <button class="btn" type="submit" onclick="return confirm('Loyiha o‘chirilsinmi?')">Loyihani o‘chirish</button>
+
+            <label class="project-field" for="project-title">
+                <span>Loyiha nomi</span>
+                <input class="project-control" id="project-title" type="text" name="title" maxlength="200" required>
+            </label>
+
+            <label class="project-field project-field--wide" for="project-theory">
+                <span>Loyiha nazariyasi</span>
+                <small>O‘quvchiga kerak bo‘ladigan asosiy tushunchalar va qoidalar.</small>
+                <textarea class="project-control" id="project-theory" name="theory" rows="5" required></textarea>
+            </label>
+
+            <label class="project-field project-field--wide" for="project-description">
+                <span>Topshiriq va loyiha izohi</span>
+                <small>Bu qism o‘quvchiga ko‘rinadi. Yozing: maqsad, vazifalar va kutilgan natija.</small>
+                <textarea class="project-control" id="project-description" name="description" rows="8" required></textarea>
+            </label>
+
+            <label class="project-field project-field--wide project-field--solution" for="project-solution">
+                <span>🔒 Amaliy yechim — faqat o‘qituvchiga ko‘rinadi</span>
+                <small>O‘quvchi sahifasiga bu maydon yuborilmaydi.</small>
+                <textarea class="project-control project-code" id="project-solution" name="solution" rows="12" required></textarea>
+            </label>
+
+            <div class="project-form__footer">
+                <span id="project-template-status" class="project-template-status" aria-live="polite">
+                    Avtomatik shablonni yuklash uchun darslar guruhini tanlang.
+                </span>
+                <button class="project-button" type="submit">Loyihani yaratish</button>
+            </div>
         </form>
     </section>
+
+    {% for project in projects %}
+    <article class="project-panel project-panel--existing">
+        <div class="project-panel__heading">
+            <div class="project-icon project-icon--saved">✓</div>
+            <div>
+                <span class="project-eyebrow">{{ project.group_number }}-GURUH</span>
+                <h2>{{ project.title }}</h2>
+                <p>O‘quvchi nazariya va topshiriqni ko‘radi. Yechim faqat ushbu o‘qituvchi sahifasida.</p>
+            </div>
+            <span class="project-status {% if project.is_active %}project-status--active{% else %}project-status--inactive{% endif %}">
+                {% if project.is_active %}Faol{% else %}Yashirilgan{% endif %}
+            </span>
+        </div>
+
+        <form class="project-form" method="post" action="{% url 'teacher_project_edit' project.id %}">
+            {% csrf_token %}
+            <label class="project-field" for="project-title-{{ project.id }}">
+                <span>Loyiha nomi</span>
+                <input class="project-control" id="project-title-{{ project.id }}" type="text" name="title" value="{{ project.title }}" maxlength="200" required>
+            </label>
+            <label class="project-field project-field--wide" for="project-theory-{{ project.id }}">
+                <span>Loyiha nazariyasi</span>
+                <textarea class="project-control" id="project-theory-{{ project.id }}" name="theory" rows="5" required>{{ project.theory }}</textarea>
+            </label>
+            <label class="project-field project-field--wide" for="project-description-{{ project.id }}">
+                <span>O‘quvchiga beriladigan topshiriq va izoh</span>
+                <textarea class="project-control" id="project-description-{{ project.id }}" name="description" rows="8" required>{{ project.description }}</textarea>
+            </label>
+            <label class="project-field project-field--wide project-field--solution" for="project-solution-{{ project.id }}">
+                <span>🔒 Amaliy yechim — faqat sizga ko‘rinadi</span>
+                <textarea class="project-control project-code" id="project-solution-{{ project.id }}" name="solution" rows="14" required>{{ project.solution }}</textarea>
+            </label>
+            <div class="project-form__footer">
+                <label class="project-toggle">
+                    <input type="checkbox" name="is_active" {% if project.is_active %}checked{% endif %}>
+                    <span>O‘quvchilarga loyiha ko‘rsatilsin</span>
+                </label>
+                <button class="project-button" type="submit">O‘zgarishlarni saqlash</button>
+            </div>
+        </form>
+
+        <form method="post" action="{% url 'teacher_project_delete' project.id %}" onsubmit="return confirm('Loyiha o‘chirilsinmi?')">
+            {% csrf_token %}
+            <button class="project-button project-button--danger" type="submit">Loyihani o‘chirish</button>
+        </form>
+    </article>
     {% empty %}
-    <p>Hozircha loyiha kiritilmagan.</p>
+    <div class="project-empty">
+        <span>🧩</span>
+        <h2>Hozircha loyiha yo‘q</h2>
+        <p>Yangi loyiha yaratish uchun yuqoridan 4 ta dars guruhini tanlang.</p>
+    </div>
     {% endfor %}
 </div>
+
+{{ project_templates|json_script:"course-project-templates" }}
+<script>
+    (function () {
+        const groupSelect = document.getElementById('project-group');
+        const templateElement = document.getElementById('course-project-templates');
+        if (!groupSelect || !templateElement) return;
+
+        const templates = JSON.parse(templateElement.textContent);
+        const fields = {
+            title: document.getElementById('project-title'),
+            theory: document.getElementById('project-theory'),
+            description: document.getElementById('project-description'),
+            solution: document.getElementById('project-solution')
+        };
+        const status = document.getElementById('project-template-status');
+
+        groupSelect.addEventListener('change', function () {
+            const projectTemplate = templates[groupSelect.value];
+            if (!projectTemplate) return;
+
+            Object.keys(fields).forEach(function (fieldName) {
+                fields[fieldName].value = projectTemplate[fieldName];
+            });
+            status.textContent = 'Guruhga mos loyiha shabloni yuklandi. Maydonlarni tahrirlashingiz mumkin.';
+        });
+    }());
+</script>
 {% endblock %}

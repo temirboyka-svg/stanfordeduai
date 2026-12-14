@@ -11,6 +11,7 @@ from main.models import (
     Lesson,
 )
 from main.permissions import is_student, owns_course_or_superuser, teacher_or_superuser_required
+from main.services.project_templates import get_course_project_template
 
 
 def _project_form_values(request, project=None):
@@ -63,7 +64,16 @@ def teacher_course_projects(request, course_id):
             'number': group_number,
             'lessons': group_lessons,
             'exists': group_number in existing_groups,
+            'template': get_course_project_template(
+                group_number,
+                group_lessons,
+            ),
         })
+    project_templates = {
+        str(group['number']): group['template']
+        for group in groups
+        if not group['exists']
+    }
 
     return render(
         request,
@@ -72,6 +82,7 @@ def teacher_course_projects(request, course_id):
             'course': course,
             'projects': projects,
             'groups': groups,
+            'project_templates': project_templates,
         },
     )
 
