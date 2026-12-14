@@ -144,7 +144,7 @@
                     {{ permission.class_name }}
                     <form method="post" action="{% url 'teacher_project_revoke_class' project.id permission.id %}">
                         {% csrf_token %}
-                        <button type="submit" aria-label="{{ permission.class_name }} ruxsatini bekor qilish">×</button>
+                        <button type="submit" title="Sinf uchun ruxsatni bekor qilish">Yopish</button>
                     </form>
                 </span>
                 {% empty %}

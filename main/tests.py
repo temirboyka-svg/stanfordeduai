@@ -336,6 +336,11 @@ class CourseProjectTests(TestCase):
             project=self.project,
             class_name='C++ 1',
         )
+        self.client.force_login(self.teacher)
+        permission_manager_response = self.client.get(
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+        self.assertContains(permission_manager_response, 'Yopish')
 
         other_student = User.objects.create_user(
             username='other_project_student',
@@ -389,6 +394,12 @@ class CourseProjectTests(TestCase):
                 'teacher_project_revoke_class',
                 args=[self.project.id, permission.id],
             ),
+        )
+        self.assertFalse(
+            CourseProjectClassPermission.objects.filter(
+                project=self.project,
+                class_name='C++ 1',
+            ).exists()
         )
         self.client.force_login(self.student)
         revoked_response = self.client.get(
