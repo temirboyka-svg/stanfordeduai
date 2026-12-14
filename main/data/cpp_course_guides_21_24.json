@@ -1,0 +1,131 @@
+{
+  "lessons": [
+    {
+      "order": 21,
+      "title": "21. Funksiyalarni qayta yuklash — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Bir nom ostida turli parametrli funksiyalar yozish, mos variant qanday tanlanishini va standart argumentni o'rganasiz.",
+        "## 1. Bir nom, turli parametrlar",
+        "Funksiyani qayta yuklash (overload) — bitta nom bilan parametrlar soni yoki turlari farqli funksiyalar e'lon qilish. Masalan, bir xil yig'indi amali butun va kasrli sonlarga qo'llanadi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint yigindi(int a, int b) {\n    return a + b;\n}\n\ndouble yigindi(double a, double b) {\n    return a + b;\n}\n\nint main() {\n    cout << yigindi(2, 7) << \"\\n\";\n    cout << yigindi(1.5, 2.25) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n9\n3.75\n```",
+        "`2` va `7` — `int` argumentlar; `1.5` va `2.25` — `double`. Kompilyator aniq mos keladigan parametrlarni tanlaydi. Bu misolda hisoblar o'z turlarining chegarasida.",
+        "## 2. Qanday farq yetarli?",
+        "`yuza(int tomon)` va `yuza(int eni, int boyi)` parametrlar soni bilan farqlanadi. `f(int)` va `f(double)` parametr turi bilan farqlanadi. Parametrning faqat nomi (`x` yoki `son`) farq qilsa, yangi overload hosil bo'lmaydi.",
+        "> `int f(int)` va `double f(int)` ni faqat qaytarish turi bilan farqlab overload qilish mumkin emas: parametrlar ro'yxati bir xil. Bu e'lonlar bir scope ichida xato.",
+        "## 3. Standart argument",
+        "Standart qiymat argument berilmaganida qo'llanadi. Quyidagi dasturda daraja ko'rsatilmasa kvadrat hisoblanadi; ko'rsatilgan daraja esa standart qiymat o'rniga ishlaydi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nlong long daraja(int asos, int n = 2) {\n    long long natija = 1;\n    for (int i = 0; i < n; i++) {\n        natija *= asos;\n    }\n    return natija;\n}\n\nint main() {\n    cout << daraja(4) << \"\\n\";\n    cout << daraja(2, 3) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n16\n8\n```",
+        "Bu misolda `n >= 0` va hisoblash natijasi `long long` ga sig'adi deb olinadi. `n = 0` da sikl bajarilmaydi va natija 1 bo'ladi. Standart qiymatlarni oxirgi parametrlardan boshlab yozing.",
+        "Agar prototip `long long daraja(int, int = 2);` bo'lsa, shu scope dagi keyingi ta'rifda `= 2` ni takrorlamang: `long long daraja(int asos, int n)`. Standart qiymat bir marta ko'rsatiladi.",
+        "## 4. Noaniq chaqiruv",
+        "`f(int)` va `f(int, int = 0)` ikkalasi mavjud bo'lsa, `f(1)` ga ikkalasi ham mos keladi. Kompilyator chaqiruvni noaniq deb rad etadi; parametrlarni yoki chaqiruv dizaynini o'zgartirish kerak.",
+        "## Mustaqil tekshirib ko'ring",
+        "`yuza(int)` kvadrat yuzini, `yuza(int, int)` to'rtburchak yuzini qaytarsin. 3 va 3, 4 uchun mos ravishda 9 va 12 natijalarni sinang."
+      ]
+    },
+    {
+      "order": 22,
+      "title": "22. Funksiyalarni qayta yuklash — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Parametr turlari va soni turlicha bo'lgan overloadlarni yozib, standart argumentli chaqiruvlarni sinaysiz.",
+        "## 1. Ikki turdagi yig'indi",
+        "```cpp\n#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint yigindi(int a, int b) {\n    return a + b;\n}\n\ndouble yigindi(double a, double b) {\n    return a + b;\n}\n\nint main() {\n    int a, b;\n    double x, y;\n    cin >> a >> b >> x >> y;\n    cout << yigindi(a, b) << \"\\n\";\n    cout << fixed << setprecision(2) << yigindi(x, y) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n2 7 1.5 2.25\n```",
+        "```output\n9\n3.75\n```",
+        "O'zgaruvchilarning e'lon qilingan turi overload tanlashga yordam beradi. `fixed << setprecision(2)` kasrli natijani ikki xona bilan chiqaradi; hisoblash natijasi butun va kasrli turlarga mos chegarada bo'lsin.",
+        "## 2. Parametrlar soni",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint yuza(int tomon) {\n    return tomon * tomon;\n}\n\nint yuza(int eni, int boyi) {\n    return eni * boyi;\n}\n\nint main() {\n    cout << yuza(3) << \"\\n\";\n    cout << yuza(3, 4) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n9\n12\n```",
+        "`yuza(3)` bitta parametrli, `yuza(3, 4)` esa ikki parametrli funksiyani chaqiradi. Tomonlar va ularning ko'paytmasi `int` ga sig'ishi kerak.",
+        "## 3. Qadamni berish yoki qoldirish",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint siljit(int son, int qadam = 1) {\n    return son + qadam;\n}\n\nint main() {\n    cout << siljit(8) << \"\\n\";\n    cout << siljit(8, 4) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n9\n12\n```",
+        "Birinchi chaqiruvda `qadam` 1; ikkinchisida 4. Mos chegarada manfiy son yoki qadamni ham sinab ko'ring.",
+        "> `f(int)` va `f(int, int = 0)` birga bo'lsa, `f(1)` noaniq. Faqat qaytarish turini o'zgartirish bilan ham ikkita overload yasab bo'lmaydi.",
+        "## 4. Tekshiruv tartibi",
+        "Chaqiruvdagi argumentlar soni va turlarini yozib chiqing. Keyin qaysi parametrlar aniq mosligini aniqlang. `kichik(int, int)` va `kichik(double, double)` funksiyalarini tuzib, teng va turlicha qiymatlarni tekshiring.",
+        "Uch parametrli funksiya o'rtacha qaytarganda kasr qismini saqlash uchun `double` va `3.0` dan foydalaning. Yig'indi hosil bo'lishidan oldin sonlar chegarasini ham hisobga oling.",
+        "## Mustaqil tekshirib ko'ring",
+        "`siljit(5)` va `siljit(5, 0)` natijalarini yozing. Javoblar 6 va 5 bo'lishi kerak. `yuza(4)` va `yuza(4, 5)` chaqiruvlarini solishtiring."
+      ]
+    },
+    {
+      "order": 23,
+      "title": "23. Rekursiya — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Rekursiya, to'xtash sharti, kichrayuvchi qadam va chaqiruv stekini misollarda tushunasiz.",
+        "## 1. Rekursiya nima?",
+        "Rekursiv funksiya o'zini kichikroq masala uchun chaqiradi. U ikki zarur qismga ega: bevosita javob beradigan to'xtash holati va shu holatga yaqinlashadigan rekursiv qadam. Chaqiruvlar qaytganida oldingi hisoblar davom etadi.",
+        "## 2. Faktorial",
+        "`n!` — 1 dan `n` gacha sonlarning ko'paytmasi. Alohida kelishuv: `0! = 1`. Masalan, `4! = 4 * 3 * 2 * 1 = 24`.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nlong long faktorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * faktorial(n - 1);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    cout << faktorial(n) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n4\n```",
+        "```output\n24\n```",
+        "Ushbu dasturda `0 <= n <= 20`: shu oraliqda javob `long long` ga sig'adi. `n = 0` va `n = 1` uchun javob 1. Manfiy sonlar uchun faktorial ushbu masalada aniqlanmagan.",
+        "## 3. Qaytishlarni kuzatish",
+        "`faktorial(4)` avval `faktorial(3)` ni kutadi. U o'z navbatida 2 ni, keyin 1 ni chaqiradi. `faktorial(1)` 1 qaytaradi; keyin 2, 6 va 24 navbat bilan hisoblanadi. Har chaqiruv o'zining `n` qiymatini chaqiruv stekida saqlaydi.",
+        "## 4. Yig'indi va nol",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint yigindi(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return n + yigindi(n - 1);\n}\n\nint main() {\n    cout << yigindi(3) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n6\n```",
+        "`yigindi(3) = 3 + 2 + 1 + yigindi(0) = 6`. Bu misol kichik nomanfiy `n` uchun: har qadam 0 ga yaqinlashadi. Katta `n` da stek chegarasi muammo bo'lishi mumkin.",
+        "> To'xtash sharti bo'lmasa yoki qadam unga yaqinlashmasa, funksiya tugamasligi va stek to'lishi mumkin. Rekursiya chuqurligi katta bo'lsa, siklni ham ko'rib chiqing.",
+        "## 5. Takroriy hisoblash",
+        "Oddiy Fibonacci rekursiyasida `fib(n) = fib(n-1) + fib(n-2)`, `fib(0) = 0`, `fib(1) = 1`. Bir xil kichik qiymatlar ko'p marta hisoblanadi. Katta `n` uchun oraliq javoblarni saqlash (memoizatsiya) yoki sikl yordam beradi.",
+        "## Mustaqil tekshirib ko'ring",
+        "`yigindi(0)` va `yigindi(4)` ni qo'lda hisoblang. Har chaqiruvdan qaysi qiymat qaytayotganini yozing: javoblar 0 va 10."
+      ]
+    },
+    {
+      "order": 24,
+      "title": "24. Rekursiya — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Daraja, raqamlar yig'indisi, EKUB va massiv yig'indisini rekursiya bilan hisoblashni mashq qilasiz.",
+        "## 1. Daraja",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nlong long daraja(long long a, int n) {\n    if (n == 0) {\n        return 1;\n    }\n    return a * daraja(a, n - 1);\n}\n\nint main() {\n    long long a;\n    int n;\n    cin >> a >> n;\n    cout << daraja(a, n) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n2 5\n```",
+        "```output\n32\n```",
+        "`0 <= n <= 30`; barcha oraliq hisoblar va javob `long long` ga sig'ishi kafolatlanadi. `n = 0` uchun bu masalada natija 1, shu jumladan `0 0` uchun ham. Har qadamda `n` bittaga kamayadi.",
+        "## 2. Raqamlar yig'indisi",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint raqamYigindi(int n) {\n    if (n == 0) {\n        return 0;\n    }\n    return n % 10 + raqamYigindi(n / 10);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    cout << raqamYigindi(n) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n4207\n```",
+        "```output\n13\n```",
+        "`0 <= n <= 1000000000`. `n % 10` oxirgi raqamni ajratadi, `n / 10` esa uni olib tashlaydi. `0` kiritilsa, javob ham 0. Masalan, `500` ning raqamlar yig'indisi 5.",
+        "## 3. Rekursiv EKUB",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint ekub(int a, int b) {\n    if (b == 0) {\n        return a;\n    }\n    return ekub(b, a % b);\n}\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << ekub(a, b) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n48 18\n```",
+        "```output\n6\n```",
+        "Kirishda `1 <= a, b <= 1000000000`. Qadamlar: `(48,18)`, `(18,12)`, `(12,6)`, `(6,0)`. Ikkinchi son 0 ga yetganda birinchi son EKUB bo'ladi.",
+        "## 4. Massiv yig'indisi",
+        "Kichik massivda `sum(a, n, i)` deb `i` indeksdan boshlab qolgan qiymatlarni qo'shish mumkin. `i == n` bo'lsa 0 qaytaring, aks holda `a[i] + sum(a, n, i + 1)` qaytaring. Hisoblashda yig'indiga yetarli `long long` turidan foydalaning; bo'sh massiv uchun natija 0.",
+        "> Har bir funksiyani avval to'xtash holatida, keyin bir va bir nechta qadam bilan sinang. Juda katta massivda rekursiya stekni to'ldirishi mumkin.",
+        "## 5. Loyiha bilan bog'lanish",
+        "Kutubxonadagi javonlarda kitoblar tartibini hisoblash loyihasida `joylash(n)` faktorialni rekursiv topadi; `joylash(n, m)` ikki javon uchun shu natijalarni ko'paytiradi. Parametrlar soni turlicha bo'lgani uchun ular overload bo'la oladi.",
+        "## Mustaqil tekshirib ko'ring",
+        "`daraja(5, 0)`, `raqamYigindi(0)` va `ekub(6, 6)` natijalarini tekshiring. Kutilgan javoblar: 1, 0 va 6."
+      ]
+    }
+  ],
+  "question_update": {
+    "id": 253,
+    "original_title": "int kv(int x, int n=2); chaqiruv kv(4) nimaga teng?",
+    "title": "kv(int x, int n=2) funksiyasi x sonining n-darajasini qaytaradi. kv(4) nimaga teng?"
+  },
+  "assignment_update": {
+    "id": 207,
+    "original_description": "raqamYigindi(n) musbat butun son raqamlari yig‘indisini rekursiv qaytarsin. 0≤n≤10^9.\nNamuna: 4207 → 13",
+    "description": "raqamYigindi(n) nomanfiy butun son raqamlari yig‘indisini rekursiv qaytarsin. 0≤n≤10^9; n=0 uchun javob 0.\nNamuna: 4207 → 13"
+  },
+  "project": {
+    "group_number": 6,
+    "title": "Mini loyiha: Kutubxona javonlarini tartiblash",
+    "theory": "21–24-darslardagi overload va rekursiyadan foydalaning. n ta turli kitobni bir javonda n! usulda joylashtirish mumkin: 0! = 1, n! = n × (n−1)!. Ikki javondagi joylashishlar mustaqil bo‘lsa, ularning sonlari ko‘paytiriladi.\n\nBitta parametrli joylash(n) faktorialni rekursiv hisoblaydi. Ikki parametrli joylash(n, m) har ikki javon uchun shu funksiyani chaqirib, natijalarni ko‘paytiradi. Ular parametrlar soni bilan farqlanuvchi overloadlardir.",
+    "description": "Kutubxonada ikkita mustaqil javon bor. Birinchi javonda n ta, ikkinchisida m ta o‘zaro turli kitob joylashadi. Kitoblar o‘z javonida qoladi. Har javonning ichki tartibini alohida o‘zgartirish mumkin.\n\nKirish: bitta satrda n va m butun sonlari, 0 ≤ n, m ≤ 10.\nChiqish: bir satrda n!, m! va ikkala javon uchun jami mustaqil tartiblar sonini bo‘sh joy bilan ajratib chiqaring. Bo‘sh javon uchun bitta tartib bor: 0! = 1. Hisoblash uchun bir va ikki parametrli joylash overloadlarini, faktorial uchun rekursiyani ishlating.\n\nKirish:\n2 3\n\nChiqish:\n2 6 12",
+    "solution": "#include <iostream>\nusing namespace std;\n\nlong long joylash(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * joylash(n - 1);\n}\n\nlong long joylash(int n, int m) {\n    return joylash(n) * joylash(m);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    cout << joylash(n) << \" \" << joylash(m) << \" \" << joylash(n, m) << \"\\n\";\n    return 0;\n}"
+  }
+}

@@ -90,8 +90,10 @@ class CppCourseGuideTests(SimpleTestCase):
         third = json.loads((directory / 'cpp_course_guides_09_12.json').read_text(encoding='utf-8'))
         fourth = json.loads((directory / 'cpp_course_guides_13_16.json').read_text(encoding='utf-8'))
         fifth = json.loads((directory / 'cpp_course_guides_17_20.json').read_text(encoding='utf-8'))
-        lessons = first + second['lessons'] + third['lessons'] + fourth['lessons'] + fifth['lessons']
-        self.assertEqual([lesson['order'] for lesson in lessons], list(range(1, 21)))
+        sixth = json.loads((directory / 'cpp_course_guides_21_24.json').read_text(encoding='utf-8'))
+        lessons = (first + second['lessons'] + third['lessons'] + fourth['lessons']
+                   + fifth['lessons'] + sixth['lessons'])
+        self.assertEqual([lesson['order'] for lesson in lessons], list(range(1, 25)))
         for lesson in lessons:
             with self.subTest(lesson=lesson['order']):
                 guide = '\n\n'.join(lesson['guide'])
