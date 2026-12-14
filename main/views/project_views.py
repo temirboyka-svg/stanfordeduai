@@ -1,6 +1,12 @@
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
+from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from main.constants import LESSONS_PER_COURSE_GROUP
@@ -9,10 +15,12 @@ from main.models import (
     CourseEnrollment,
     CourseProject,
     CourseProjectClassPermission,
+    CourseProjectSubmission,
     Lesson,
     UserProfile,
 )
 from main.permissions import is_student, owns_course_or_superuser, teacher_or_superuser_required
+from main.services.compiler_service import CompilerServiceError, run_compiler
 from main.services.project_templates import get_course_project_template
 
 
@@ -42,6 +50,30 @@ def _has_project_content(values):
     return all(values.values())
 
 
+def _student_has_project_access(user, project):
+    if not is_student(user):
+        return False
+    enrollment = CourseEnrollment.objects.filter(
+        student=user,
+        course=project.course,
+        status='approved',
+    ).exists()
+    class_name = getattr(
+        getattr(user, 'userprofile', None),
+        'class_name',
+        '',
+    ).strip()
+    return bool(
+        enrollment
+        and class_name
+        and project.is_active
+        and CourseProjectClassPermission.objects.filter(
+            project=project,
+            class_name__iexact=class_name,
+        ).exists()
+    )
+
+
 @teacher_or_superuser_required
 def teacher_course_projects(request, course_id):
     course = get_object_or_404(Course, id=course_id)
@@ -53,9 +85,9 @@ def teacher_course_projects(request, course_id):
     )
     group_count = len(lessons) // LESSONS_PER_COURSE_GROUP
     projects = list(
-        CourseProject.objects.filter(course=course).prefetch_related(
-            'class_permissions',
-        )
+        CourseProject.objects.filter(course=course).annotate(
+            submission_count=Count('submissions'),
+        ).prefetch_related('class_permissions')
     )
     existing_groups = {project.group_number for project in projects}
     groups = []
@@ -227,6 +259,73 @@ def teacher_project_revoke_class(request, project_id, permission_id):
     return redirect('teacher_course_projects', project.course_id)
 
 
+@teacher_or_superuser_required
+def teacher_project_submissions(request, project_id):
+    project = get_object_or_404(
+        CourseProject.objects.select_related('course'),
+        id=project_id,
+    )
+    if not owns_course_or_superuser(request.user, project.course):
+        return redirect('/')
+
+    submissions = CourseProjectSubmission.objects.filter(
+        project=project,
+    ).select_related(
+        'student',
+        'graded_by',
+    )
+    return render(
+        request,
+        'teacher_panel/project_submissions.html',
+        {
+            'project': project,
+            'submissions': submissions,
+        },
+    )
+
+
+@teacher_or_superuser_required
+@require_POST
+def teacher_grade_project_submission(request, submission_id):
+    submission = get_object_or_404(
+        CourseProjectSubmission.objects.select_related(
+            'project',
+            'project__course',
+        ),
+        id=submission_id,
+    )
+    if not owns_course_or_superuser(request.user, submission.project.course):
+        return redirect('/')
+
+    try:
+        score = int(request.POST.get('score', ''))
+    except (TypeError, ValueError):
+        score = -1
+    feedback = request.POST.get('teacher_feedback', '').strip()
+    if not 0 <= score <= 100:
+        messages.error(request, 'Bahoni 0 dan 100 gacha kiriting.')
+    elif len(feedback) > 5000:
+        messages.error(request, 'Izoh 5000 belgidan oshmasligi kerak.')
+    else:
+        submission.score = score
+        submission.teacher_feedback = feedback
+        submission.status = 'graded'
+        submission.graded_by = request.user
+        submission.graded_at = timezone.now()
+        submission.save(update_fields=(
+            'score',
+            'teacher_feedback',
+            'status',
+            'graded_by',
+            'graded_at',
+        ))
+        messages.success(request, 'Loyiha bahosi saqlandi.')
+    return redirect(
+        'teacher_project_submissions',
+        submission.project_id,
+    )
+
+
 @login_required
 def course_project_detail(request, project_id):
     project = get_object_or_404(
@@ -239,24 +338,7 @@ def course_project_detail(request, project_id):
             return redirect('teacher_course_projects', project.course_id)
         return redirect('course_detail', project.course_id)
 
-    enrollment = CourseEnrollment.objects.filter(
-        student=request.user,
-        course=project.course,
-        status='approved',
-    ).exists()
-    class_name = getattr(
-        getattr(request.user, 'userprofile', None),
-        'class_name',
-        '',
-    ).strip()
-    has_class_permission = bool(
-        class_name
-        and CourseProjectClassPermission.objects.filter(
-            project=project,
-            class_name__iexact=class_name,
-        ).exists()
-    )
-    if not enrollment or not has_class_permission:
+    if not _student_has_project_access(request.user, project):
         messages.warning(
             request,
             'Loyihani ochish uchun o‘qituvchingiz sinfingizga ruxsat berishi kerak.',
@@ -266,5 +348,83 @@ def course_project_detail(request, project_id):
     return render(
         request,
         'courses/project_detail.html',
-        {'project': project},
+        {
+            'project': project,
+            'submissions': CourseProjectSubmission.objects.filter(
+                project=project,
+                student=request.user,
+            ),
+            'backend_configured': bool(settings.JUDGE0_API_URL),
+            'starter_code': 'int main() {\n    \n    return 0;\n}',
+        },
     )
+
+
+@login_required
+@require_POST
+def course_project_submit(request, project_id):
+    project = get_object_or_404(
+        CourseProject.objects.select_related('course'),
+        id=project_id,
+        is_active=True,
+    )
+    if not _student_has_project_access(request.user, project):
+        return JsonResponse(
+            {'error': 'Loyihani topshirish uchun sinfingizga ruxsat kerak.'},
+            status=403,
+        )
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {'error': 'So‘rov ma’lumotlari noto‘g‘ri.'},
+            status=400,
+        )
+    if not isinstance(payload, dict):
+        return JsonResponse(
+            {'error': 'So‘rov ma’lumotlari noto‘g‘ri.'},
+            status=400,
+        )
+
+    source_code = payload.get('source_code')
+    stdin = payload.get('stdin', '')
+    if not isinstance(source_code, str) or not source_code.strip():
+        return JsonResponse({'error': 'Avval C++ kod yozing.'}, status=400)
+    if not isinstance(stdin, str):
+        return JsonResponse(
+            {'error': 'Kiritish ma’lumoti matn bo‘lishi kerak.'},
+            status=400,
+        )
+    if len(source_code) > 50000 or len(stdin) > 10000:
+        return JsonResponse(
+            {'error': 'Kod yoki kiritish ma’lumoti juda uzun.'},
+            status=413,
+        )
+
+    try:
+        result = run_compiler('cpp', source_code, stdin)
+    except CompilerServiceError as error:
+        return JsonResponse(
+            {'error': str(error)},
+            status=error.status_code,
+        )
+
+    submission = CourseProjectSubmission.objects.create(
+        project=project,
+        student=request.user,
+        source_code=source_code,
+        stdin=stdin,
+        stdout=result['stdout'],
+        stderr=result['stderr'],
+        compile_output=result['compile_output'],
+        compiler_status=result['status'],
+    )
+    return JsonResponse({
+        'submission_id': submission.id,
+        'stdout': result['stdout'],
+        'stderr': result['stderr'],
+        'compile_output': result['compile_output'],
+        'status': result['status'],
+        'submitted_at': submission.submitted_at.isoformat(),
+    })

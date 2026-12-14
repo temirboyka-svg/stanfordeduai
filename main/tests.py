@@ -41,6 +41,7 @@ from main.models import (
     CourseExamClassPermission,
     CourseProject,
     CourseProjectClassPermission,
+    CourseProjectSubmission,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -484,6 +485,133 @@ class CourseProjectTests(TestCase):
         )
 
         self.assertRedirects(response, '/')
+
+    def test_project_submission_requires_class_permission(self):
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            reverse('course_project_submit', args=[self.project.id]),
+            data=json.dumps({
+                'source_code': 'int main() { return 0; }',
+                'stdin': '',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(CourseProjectSubmission.objects.exists())
+
+    @override_settings(JUDGE0_API_URL='https://judge0.example')
+    @patch('main.views.project_views.run_compiler')
+    def test_student_submission_is_saved_and_teacher_can_grade_it(
+        self,
+        run_compiler_mock,
+    ):
+        CourseProjectClassPermission.objects.create(
+            project=self.project,
+            class_name='C++ 1',
+            granted_by=self.teacher,
+        )
+        run_compiler_mock.return_value = {
+            'stdout': 'To‘lov: 32400.00',
+            'stderr': '',
+            'compile_output': '',
+            'status': 'Accepted',
+            'time': '0.01',
+            'memory': 1024,
+        }
+
+        self.client.force_login(self.student)
+        submit_response = self.client.post(
+            reverse('course_project_submit', args=[self.project.id]),
+            data=json.dumps({
+                'source_code': 'int main() { return 0; }',
+                'stdin': 'Daftar 12000 3 10',
+            }),
+            content_type='application/json',
+        )
+
+        self.assertEqual(submit_response.status_code, 200)
+        submission = CourseProjectSubmission.objects.get()
+        self.assertEqual(submission.source_code, 'int main() { return 0; }')
+        self.assertEqual(submission.stdin, 'Daftar 12000 3 10')
+        self.assertEqual(submission.stdout, 'To‘lov: 32400.00')
+        self.assertEqual(submission.compiler_status, 'Accepted')
+        run_compiler_mock.assert_called_once_with(
+            'cpp',
+            'int main() { return 0; }',
+            'Daftar 12000 3 10',
+        )
+
+        self.client.force_login(self.teacher)
+        submissions_response = self.client.get(
+            reverse('teacher_project_submissions', args=[self.project.id]),
+        )
+        self.assertEqual(submissions_response.status_code, 200)
+        self.assertContains(submissions_response, 'To‘lov: 32400.00')
+        self.assertContains(submissions_response, 'Daftar 12000 3 10')
+
+        grade_response = self.client.post(
+            reverse(
+                'teacher_grade_project_submission',
+                args=[submission.id],
+            ),
+            {
+                'score': '92',
+                'teacher_feedback': 'Yaxshi bajarilgan.',
+            },
+        )
+        self.assertRedirects(
+            grade_response,
+            reverse('teacher_project_submissions', args=[self.project.id]),
+        )
+        submission.refresh_from_db()
+        self.assertEqual(submission.status, 'graded')
+        self.assertEqual(submission.score, 92)
+        self.assertEqual(submission.teacher_feedback, 'Yaxshi bajarilgan.')
+        self.assertEqual(submission.graded_by, self.teacher)
+
+        self.client.force_login(self.student)
+        profile_response = self.client.get(reverse('profile'))
+        self.assertEqual(profile_response.status_code, 200)
+        self.assertContains(profile_response, '92/100')
+        self.assertContains(profile_response, 'Yaxshi bajarilgan.')
+        self.assertContains(profile_response, self.project.title)
+
+    def test_other_teacher_cannot_view_or_grade_project_submission(self):
+        submission = CourseProjectSubmission.objects.create(
+            project=self.project,
+            student=self.student,
+            source_code='int main() { return 0; }',
+            stdout='Private output',
+        )
+        other_teacher = User.objects.create_user(
+            username='unauthorized_project_teacher',
+            password='password',
+        )
+        other_profile, _ = UserProfile.objects.get_or_create(user=other_teacher)
+        other_profile.role = 'teacher'
+        other_profile.save()
+        other_teacher.userprofile.role = 'teacher'
+        other_teacher.userprofile.save()
+        self.client.force_login(other_teacher)
+
+        list_response = self.client.get(
+            reverse('teacher_project_submissions', args=[self.project.id]),
+        )
+        grade_response = self.client.post(
+            reverse(
+                'teacher_grade_project_submission',
+                args=[submission.id],
+            ),
+            {'score': '100', 'teacher_feedback': ''},
+        )
+
+        self.assertRedirects(list_response, '/')
+        self.assertRedirects(grade_response, '/')
+        submission.refresh_from_db()
+        self.assertEqual(submission.status, 'pending')
+        self.assertIsNone(submission.score)
 
 
 class EBookLibraryTests(TestCase):

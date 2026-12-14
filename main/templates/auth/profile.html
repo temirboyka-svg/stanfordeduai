@@ -145,6 +145,44 @@ alt="Profil rasmi">
 
 </div>
 
+{% if profile.role == 'student' %}
+<section class="project-profile-results">
+    <div class="project-profile-results__heading">
+        <div>
+            <span>AMALIYOT</span>
+            <h2>Amaliy loyiha natijalari</h2>
+        </div>
+        <span>{{ project_submissions|length }} ta topshiriq</span>
+    </div>
+    {% for submission in project_submissions %}
+    <article class="project-profile-result">
+        <div>
+            <h3>{{ submission.project.title }}</h3>
+            <p>{{ submission.project.course.title }} · {{ submission.submitted_at|date:"d.m.Y H:i" }}</p>
+        </div>
+        {% if submission.status == 'graded' %}
+        <span class="project-profile-score">{{ submission.score }}/100</span>
+        {% else %}
+        <span class="project-profile-pending">Baholash kutilmoqda</span>
+        {% endif %}
+        {% if submission.status == 'graded' and submission.teacher_feedback %}
+        <div class="project-profile-feedback">
+            <b>O‘qituvchi izohi:</b> {{ submission.teacher_feedback|linebreaksbr }}
+        </div>
+        {% endif %}
+        {% if submission.stdout %}
+        <details>
+            <summary>Dastur natijasini ko‘rish</summary>
+            <pre>{{ submission.stdout }}</pre>
+        </details>
+        {% endif %}
+    </article>
+    {% empty %}
+    <p class="project-profile-empty">Siz hali amaliy loyiha topshirmagansiz.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
 <div class="telegram-box">
 
     <h3>📲 Telegram integratsiyasi</h3>

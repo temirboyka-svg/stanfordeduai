@@ -1,29 +1,220 @@
+{% load static %}
 <!doctype html>
 <html lang="uz">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ project.title }} — Amaliy loyiha</title>
-    <style>
-        body { margin: 0; background: #f5f7fb; color: #172033; font: 16px/1.6 Arial, sans-serif; }
-        main { max-width: 900px; margin: 32px auto; padding: 20px; }
-        section { background: white; border: 1px solid #dce2ec; border-radius: 10px; padding: 20px; margin: 18px 0; }
-        .project-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/project_workspace.css' %}?v=1">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
 </head>
 <body>
-<main>
+<header class="workspace-header">
     <a href="{% url 'course_detail' project.course_id %}">← Kursga qaytish</a>
-    <h1>💻 {{ project.title }}</h1>
-    <p>Ushbu loyiha oxirgi 4 ta darsdagi bilimlarni amalda qo‘llash uchun tayyorlandi.</p>
-    <section>
-        <h2>📘 Loyiha nazariyasi</h2>
-        <div class="project-text">{{ project.theory|linebreaksbr }}</div>
+    <a href="{% url 'profile' %}">Profilim</a>
+</header>
+
+<main class="project-workspace-page">
+    <section class="project-intro">
+        <span class="project-label">C++ AMALIY LOYIHA</span>
+        <h1>💻 {{ project.title }}</h1>
+        <p>Yechimingizni shu sahifada yozing, sinab ko‘ring va natijani o‘qituvchiga yuboring.</p>
     </section>
-    <section>
-        <h2>🧩 Loyiha topshirig‘i va izohi</h2>
-        <div class="project-text">{{ project.description|linebreaksbr }}</div>
+
+    {% if not backend_configured %}
+    <p class="workspace-alert" role="alert">
+        C++ compiler hozir sozlanmagan. Natijani ishga tushirish va yuborish uchun serverda Judge0 xizmati kerak.
+    </p>
+    {% endif %}
+
+    <div class="project-brief-grid">
+        <section class="brief-card">
+            <h2>📘 Loyiha nazariyasi</h2>
+            <div>{{ project.theory|linebreaksbr }}</div>
+        </section>
+        <section class="brief-card">
+            <h2>🧩 Topshiriq va izoh</h2>
+            <div>{{ project.description|linebreaksbr }}</div>
+        </section>
+    </div>
+
+    <section class="coding-workspace">
+        <div class="editor-column">
+            <div class="workspace-section-heading">
+                <div>
+                    <span class="project-label">KOD MUHARRIRI</span>
+                    <h2>C++ yechimingiz</h2>
+                </div>
+                <span class="language-pill">C++17</span>
+            </div>
+            <div id="cpp-editor" aria-label="C++ kod muharriri"></div>
+            <div class="workspace-actions">
+                <button class="run-code-button" id="run-project-code" type="button" {% if not backend_configured %}disabled{% endif %}>
+                    ▶ Sinab ko‘rish
+                </button>
+                <button class="submit-project-button" id="submit-project" type="button" {% if not backend_configured %}disabled{% endif %}>
+                    📤 Natijani o‘qituvchiga yuborish
+                </button>
+                <span id="submit-status" aria-live="polite"></span>
+            </div>
+        </div>
+
+        <aside class="console-column">
+            <div class="workspace-section-heading">
+                <div>
+                    <span class="project-label">DASTUR KONSOLI</span>
+                    <h2>Kiritish va natija</h2>
+                </div>
+                <span class="console-dot" aria-hidden="true"></span>
+            </div>
+            <label for="project-stdin">Dasturga beriladigan qiymatlar</label>
+            <textarea id="project-stdin" placeholder="Masalan: Daftar 12000 3 10"></textarea>
+            <label for="project-output">Ishga tushirish natijasi</label>
+            <pre id="project-output" role="status" aria-live="polite">Kod natijasi shu yerda ko‘rinadi.</pre>
+            <p class="console-hint">“Natijani yuborish” bosilganda kod serverda qayta ishga tushadi va natija saqlanadi.</p>
+        </aside>
+    </section>
+
+    <section class="submission-history">
+        <div class="workspace-section-heading">
+            <div>
+                <span class="project-label">SAQLANGAN ISHLAR</span>
+                <h2>Mening natijalarim</h2>
+            </div>
+            <span class="submission-count">{{ submissions|length }} ta</span>
+        </div>
+        {% for submission in submissions %}
+        <article class="submission-card">
+            <div class="submission-card__header">
+                <span>{{ submission.submitted_at|date:"d.m.Y H:i" }}</span>
+                {% if submission.status == 'graded' %}
+                <span class="submission-score">⭐ {{ submission.score }}/100</span>
+                {% else %}
+                <span class="submission-pending">⏳ O‘qituvchi baholashi kutilmoqda</span>
+                {% endif %}
+            </div>
+            <p><b>Compiler holati:</b> {{ submission.compiler_status|default:"Natija qayd etildi" }}</p>
+            {% if submission.stdout %}
+            <h3>Dastur chiqishi</h3>
+            <pre>{{ submission.stdout }}</pre>
+            {% endif %}
+            {% if submission.compile_output %}
+            <h3>Kompilyatsiya xabari</h3>
+            <pre>{{ submission.compile_output }}</pre>
+            {% endif %}
+            {% if submission.stderr %}
+            <h3>Dastur xabari</h3>
+            <pre>{{ submission.stderr }}</pre>
+            {% endif %}
+            {% if submission.status == 'graded' and submission.teacher_feedback %}
+            <div class="teacher-feedback">
+                <b>O‘qituvchi izohi:</b>
+                <p>{{ submission.teacher_feedback|linebreaksbr }}</p>
+            </div>
+            {% endif %}
+            <details>
+                <summary>Yuborilgan kodni ko‘rish</summary>
+                <pre>{{ submission.source_code }}</pre>
+            </details>
+        </article>
+        {% empty %}
+        <div class="history-empty">Hali topshirilgan loyiha yo‘q. Kodingizni yuborganingizdan keyin natijalar shu yerda saqlanadi.</div>
+        {% endfor %}
     </section>
 </main>
+
+<textarea id="project-starter-code" hidden>{{ starter_code }}</textarea>
+<form id="project-csrf" hidden>{% csrf_token %}</form>
+<script>
+    const projectEditor = ace.edit('cpp-editor');
+    projectEditor.setTheme('ace/theme/monokai');
+    projectEditor.session.setMode('ace/mode/c_cpp');
+    projectEditor.setOptions({
+        fontSize: 15,
+        showPrintMargin: false,
+        useSoftTabs: true,
+        tabSize: 4
+    });
+    projectEditor.setValue(
+        document.getElementById('project-starter-code').value,
+        -1
+    );
+
+    const projectOutput = document.getElementById('project-output');
+    const runButton = document.getElementById('run-project-code');
+    const submitButton = document.getElementById('submit-project');
+    const submitStatus = document.getElementById('submit-status');
+    const csrfToken = document.querySelector(
+        '#project-csrf [name=csrfmiddlewaretoken]'
+    ).value;
+
+    function showCompilerResult(result) {
+        const parts = [];
+        if (result.compile_output) parts.push('Kompilyatsiya:\n' + result.compile_output);
+        if (result.stdout) parts.push('Chiqish:\n' + result.stdout);
+        if (result.stderr) parts.push('Xatolik:\n' + result.stderr);
+        if (result.status) parts.push('Holat: ' + result.status);
+        projectOutput.textContent = parts.length
+            ? parts.join('\n\n')
+            : 'Dastur bajarildi, chiqish ma’lumoti yo‘q.';
+    }
+
+    async function sendCompilerRequest(url) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                source_code: projectEditor.getValue(),
+                stdin: document.getElementById('project-stdin').value
+            })
+        });
+    }
+
+    runButton.addEventListener('click', async function () {
+        runButton.disabled = true;
+        projectOutput.textContent = 'Compiler ishlayapti...';
+        try {
+            const response = await sendCompilerRequest(
+                "{% url 'online_compiler_run' 'cpp' %}"
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Compiler xatosi.');
+            showCompilerResult(result);
+        } catch (error) {
+            projectOutput.textContent = '❌ ' + error.message;
+        } finally {
+            runButton.disabled = false;
+        }
+    });
+
+    submitButton.addEventListener('click', async function () {
+        submitButton.disabled = true;
+        runButton.disabled = true;
+        submitStatus.textContent = 'Kod tekshirilib, natija saqlanmoqda...';
+        projectOutput.textContent = 'Natija o‘qituvchiga yuborilmoqda...';
+        try {
+            const response = await sendCompilerRequest(
+                "{% url 'course_project_submit' project.id %}"
+            );
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Natijani yuborib bo‘lmadi.');
+            showCompilerResult(result);
+            submitStatus.textContent = 'Natija saqlandi. O‘qituvchi baholagach profilingizda ko‘rinadi.';
+            window.setTimeout(function () {
+                window.location.reload();
+            }, 900);
+        } catch (error) {
+            submitStatus.textContent = '❌ ' + error.message;
+            projectOutput.textContent = '❌ ' + error.message;
+        } finally {
+            submitButton.disabled = false;
+            runButton.disabled = false;
+        }
+    });
+</script>
 </body>
 </html>

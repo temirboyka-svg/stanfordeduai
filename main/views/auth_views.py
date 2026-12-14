@@ -114,6 +114,12 @@ def profile_view(request):
     results = Result.objects.filter(
         user=request.user
     ).order_by('-created_at')
+    project_submissions = CourseProjectSubmission.objects.filter(
+        student=request.user,
+    ).select_related(
+        'project',
+        'project__course',
+    ).order_by('-submitted_at')[:10]
 
     profile, _ = UserProfile.objects.get_or_create(
         user=request.user
@@ -136,6 +142,7 @@ def profile_view(request):
         'auth/profile.html',
         {
             'results': results,
+            'project_submissions': project_submissions,
             'profile': profile,
             'completed_lessons': completed_lessons,
             'tests_count': tests_count,

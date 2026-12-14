@@ -260,6 +260,18 @@ textarea.project-code {
     color: #67748a;
 }
 
+.project-results-link {
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    border: 1px solid #d6e3fb;
+    border-radius: 9px;
+    background: #f1f6ff;
+    color: #315eb9;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
 .project-access {
     margin-top: 20px;
     padding: 18px;
@@ -350,6 +362,103 @@ textarea.project-code {
     line-height: 1;
 }
 
+.project-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.project-result-grid section {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e3eaf5;
+    border-radius: 11px;
+    background: #f9fbff;
+}
+
+.project-result-grid h3 {
+    margin: 0 0 10px;
+    color: #30425f;
+    font-size: 14px;
+}
+
+.project-result-grid label {
+    display: block;
+    margin-bottom: 5px;
+    color: #71809a;
+    font-size: 12px;
+}
+
+.project-result-grid pre,
+.project-student-code pre {
+    max-height: 250px;
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 8px;
+    background: #111d32;
+    color: #e5edfc;
+    font: 12px/1.6 Consolas, "Courier New", monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.project-student-code {
+    margin-top: 16px;
+}
+
+.project-student-code summary {
+    color: #315eb9;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.project-student-code pre {
+    margin-top: 10px;
+}
+
+.project-grade-form {
+    display: grid !important;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin-top: 18px !important;
+    padding: 16px;
+    border: 1px solid #dce8f8;
+    border-radius: 12px;
+    background: #f7faff;
+}
+
+.project-grade-form label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+    color: #344761;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.project-grade-form input,
+.project-grade-form textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d4dfed;
+    border-radius: 8px;
+    background: white;
+    color: #172033;
+    font: inherit;
+}
+
+.project-grade-form textarea {
+    resize: vertical;
+}
+
+.project-grade-form .project-button {
+    min-height: 42px;
+}
+
 .project-empty {
     padding: 44px 20px;
     border: 1px dashed #cbd6e7;
@@ -392,6 +501,14 @@ textarea.project-code {
 
     .project-access__form .project-button {
         width: 100%;
+    }
+
+    .project-result-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-grade-form {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .project-access__header {

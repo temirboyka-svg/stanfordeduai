@@ -1526,3 +1526,49 @@ class CourseProjectClassPermission(models.Model):
 
     def __str__(self):
         return f'{self.project} — {self.class_name}'
+
+
+class CourseProjectSubmission(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'O‘qituvchi baholashi kutilmoqda'),
+        ('graded', 'Baholandi'),
+    )
+
+    project = models.ForeignKey(
+        CourseProject,
+        on_delete=models.CASCADE,
+        related_name='submissions',
+    )
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='course_project_submissions',
+    )
+    source_code = models.TextField()
+    stdin = models.TextField(blank=True, default='')
+    stdout = models.TextField(blank=True, default='')
+    stderr = models.TextField(blank=True, default='')
+    compile_output = models.TextField(blank=True, default='')
+    compiler_status = models.CharField(max_length=100, blank=True, default='')
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='pending',
+    )
+    score = models.PositiveSmallIntegerField(null=True, blank=True)
+    teacher_feedback = models.TextField(blank=True, default='')
+    graded_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        related_name='graded_course_project_submissions',
+        null=True,
+        blank=True,
+    )
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    graded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('-submitted_at',)
+
+    def __str__(self):
+        return f'{self.student} — {self.project}'

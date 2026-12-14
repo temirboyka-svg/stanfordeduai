@@ -118,3 +118,121 @@ border-radius:50%;
 object-fit:cover;
 border:4px solid #2563eb;
 }
+
+.project-profile-results{
+margin-top:28px;
+padding:22px;
+border:1px solid #e0e7f1;
+border-radius:16px;
+background:#fff;
+box-shadow:0 5px 18px rgba(27,55,100,.06);
+}
+
+.project-profile-results__heading{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+margin-bottom:16px;
+}
+
+.project-profile-results__heading span:first-child{
+color:#4774d5;
+font-size:11px;
+font-weight:800;
+letter-spacing:.1em;
+}
+
+.project-profile-results__heading h2{
+margin:3px 0 0;
+color:#1c3155;
+font-size:21px;
+}
+
+.project-profile-results__heading > span{
+padding:6px 10px;
+border-radius:999px;
+background:#edf3ff;
+color:#315eb9;
+font-size:12px;
+font-weight:700;
+white-space:nowrap;
+}
+
+.project-profile-result{
+display:grid;
+grid-template-columns:minmax(0,1fr) auto;
+gap:10px 16px;
+padding:16px 0;
+border-top:1px solid #edf0f5;
+}
+
+.project-profile-result h3{
+margin:0;
+color:#263b60;
+font-size:16px;
+}
+
+.project-profile-result p{
+margin:3px 0 0;
+color:#738097;
+font-size:13px;
+}
+
+.project-profile-score,
+.project-profile-pending{
+align-self:center;
+padding:7px 10px;
+border-radius:999px;
+background:#e8f8ef;
+color:#137647;
+font-size:13px;
+font-weight:800;
+}
+
+.project-profile-pending{
+background:#fff5dc;
+color:#8d5b08;
+}
+
+.project-profile-feedback,
+.project-profile-result details{
+grid-column:1/-1;
+color:#4b5c77;
+font-size:14px;
+}
+
+.project-profile-result details summary{
+color:#315eb9;
+cursor:pointer;
+font-weight:700;
+}
+
+.project-profile-result pre{
+margin:8px 0 0;
+padding:12px;
+overflow:auto;
+border-radius:8px;
+background:#111d32;
+color:#e5edfc;
+white-space:pre-wrap;
+}
+
+.project-profile-empty{
+padding:14px;
+border:1px dashed #cbd6e7;
+border-radius:9px;
+color:#71809a;
+text-align:center;
+}
+
+@media(max-width:600px){
+    .project-profile-results{
+        padding:16px;
+    }
+
+    .project-profile-results__heading{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}

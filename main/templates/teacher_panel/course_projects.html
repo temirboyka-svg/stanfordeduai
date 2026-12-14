@@ -85,6 +85,9 @@
             <span class="project-status {% if project.is_active %}project-status--active{% else %}project-status--inactive{% endif %}">
                 {% if project.is_active %}Faol{% else %}Yashirilgan{% endif %}
             </span>
+            <a class="project-results-link" href="{% url 'teacher_project_submissions' project.id %}">
+                📥 Topshiriqlar: {{ project.submission_count }}
+            </a>
         </div>
 
         <form class="project-form" method="post" action="{% url 'teacher_project_edit' project.id %}">

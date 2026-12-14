@@ -6,53 +6,20 @@ from main.services.lesson_progression import (
     get_lesson_assignments,
 )
 import json
-import logging
 import requests
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from urllib.parse import urlparse
+from main.services.compiler_service import (
+    ONLINE_COMPILERS,
+    CompilerServiceError,
+    run_compiler,
+)
 from main.services.lesson_guide import (
     get_lesson_guide_materials,
     has_completed_lesson_guides,
     record_guide_page_progress,
     requires_guide_completion,
 )
-
-logger = logging.getLogger(__name__)
-
-
-ONLINE_COMPILERS = {
-    'python': {
-        'name': 'Python',
-        'mode': 'python',
-        'language_id': 92,
-        'initial_code': 'print("Salom, dunyo!")',
-    },
-    'cpp': {
-        'name': 'C++',
-        'mode': 'c_cpp',
-        'language_id': 54,
-        'initial_code': (
-            '#include <iostream>\n\n'
-            'int main() {\n'
-            '    std::cout << "Salom, dunyo!";\n'
-            '    return 0;\n'
-            '}'
-        ),
-    },
-    'java': {
-        'name': 'Java',
-        'mode': 'java',
-        'language_id': 62,
-        'initial_code': (
-            'public class Main {\n'
-            '    public static void main(String[] args) {\n'
-            '        System.out.println("Salom, dunyo!");\n'
-            '    }\n'
-            '}'
-        ),
-    },
-}
 
 @login_required(login_url='/login/')
 def python_course_view(request):
@@ -513,109 +480,14 @@ def online_compiler_run_view(request, language):
             status=413,
         )
 
-    api_url = settings.JUDGE0_API_URL
-    if not api_url:
-        return JsonResponse(
-            {'error': 'Compiler xizmati sozlanmagan (JUDGE0_API_URL).'},
-            status=503,
-        )
-
-    headers = {'Accept': 'application/json'}
-    if settings.JUDGE0_API_KEY:
-        headers['X-RapidAPI-Key'] = settings.JUDGE0_API_KEY
-        hostname = urlparse(api_url).hostname
-        if hostname and hostname.endswith('.rapidapi.com'):
-            headers['X-RapidAPI-Host'] = hostname
-
     try:
-        response = requests.post(
-            f'{api_url}/submissions',
-            params={
-                'base64_encoded': 'false',
-                'wait': 'true',
-            },
-            json={
-                'source_code': source_code,
-                'language_id': compiler['language_id'],
-                'stdin': stdin,
-                'cpu_time_limit': 2,
-                'wall_time_limit': 5,
-                'memory_limit': 256000,
-            },
-            headers=headers,
-            timeout=(3, 30),
-        )
-        response.raise_for_status()
-    except requests.Timeout:
-        logger.warning('Judge0 request timed out for %s.', language)
+        result = run_compiler(language, source_code, stdin)
+    except CompilerServiceError as error:
         return JsonResponse(
-            {'error': 'Compiler javobi vaqtida kelmadi.'},
-            status=504,
+            {'error': str(error)},
+            status=error.status_code,
         )
-    except requests.HTTPError as error:
-        response_status = (
-            error.response.status_code
-            if error.response is not None
-            else None
-        )
-        logger.warning(
-            'Judge0 returned HTTP %s for %s.',
-            response_status,
-            language,
-        )
-        if response_status in (401, 403):
-            message = (
-                'Compiler xizmati ruxsat bermadi. '
-                'JUDGE0_API_KEY va JUDGE0_API_URL sozlamalarini tekshiring.'
-            )
-        elif response_status == 429:
-            message = 'Compiler xizmatining so‘rovlar limiti tugadi.'
-        else:
-            message = (
-                f'Compiler xizmati HTTP {response_status} xatosini qaytardi.'
-            )
-        return JsonResponse({'error': message}, status=502)
-    except requests.ConnectionError:
-        logger.exception('Could not connect to Judge0 for %s.', language)
-        return JsonResponse(
-            {
-                'error': (
-                    'Compiler serveriga ulanib bo‘lmadi. '
-                    'JUDGE0_API_URL manzili va server internet aloqasini tekshiring.'
-                )
-            },
-            status=502,
-        )
-    except requests.RequestException:
-        logger.exception('Judge0 request failed for %s.', language)
-        return JsonResponse(
-            {'error': 'Compiler xizmatiga so‘rov yuborib bo‘lmadi.'},
-            status=502,
-        )
-
-    try:
-        result = response.json()
-    except ValueError:
-        return JsonResponse(
-            {'error': 'Compiler xizmati noto‘g‘ri javob qaytardi.'},
-            status=502,
-        )
-
-    if not isinstance(result, dict):
-        return JsonResponse(
-            {'error': 'Compiler xizmati noto‘g‘ri javob qaytardi.'},
-            status=502,
-        )
-
-    status = result.get('status')
-    return JsonResponse({
-        'stdout': result.get('stdout') or '',
-        'stderr': result.get('stderr') or '',
-        'compile_output': result.get('compile_output') or '',
-        'status': status.get('description', '') if isinstance(status, dict) else '',
-        'time': result.get('time'),
-        'memory': result.get('memory'),
-    })
+    return JsonResponse(result)
 
 
 @login_required(login_url='/login/')

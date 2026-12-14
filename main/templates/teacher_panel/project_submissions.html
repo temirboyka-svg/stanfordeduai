@@ -1,0 +1,94 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/course_projects.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="project-manager">
+    <header class="project-manager__header">
+        <div>
+            <span class="project-eyebrow">O‘QUVCHILAR ISHLARI</span>
+            <h1>{{ project.title }}</h1>
+            <p>{{ project.course.title }} · Yuborilgan kod va compiler natijalari</p>
+        </div>
+        <a class="project-back-link" href="{% url 'teacher_course_projects' project.course_id %}">← Loyihaga qaytish</a>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% for submission in submissions %}
+    <article class="project-panel project-submission-card">
+        <div class="project-panel__heading">
+            <div class="project-icon project-icon--saved">⌨</div>
+            <div>
+                <span class="project-eyebrow">
+                    {{ submission.submitted_at|date:"d.m.Y H:i" }}
+                </span>
+                <h2>{{ submission.student.get_full_name|default:submission.student.username }}</h2>
+                <p>@{{ submission.student.username }} · Sinf: {{ submission.student.userprofile.class_name|default:"Ko‘rsatilmagan" }}</p>
+            </div>
+            {% if submission.status == 'graded' %}
+            <span class="project-status project-status--active">{{ submission.score }}/100</span>
+            {% else %}
+            <span class="project-status project-status--inactive">Baholanmagan</span>
+            {% endif %}
+        </div>
+
+        <div class="project-result-grid">
+            <section>
+                <h3>Compiler holati: {{ submission.compiler_status|default:"Noma’lum" }}</h3>
+                <label>Kiritilgan qiymatlar</label>
+                <pre>{{ submission.stdin|default:"Kiritish berilmagan" }}</pre>
+            </section>
+            <section>
+                <h3>Dastur chiqishi</h3>
+                <pre>{{ submission.stdout|default:"Chiqish yo‘q" }}</pre>
+            </section>
+            {% if submission.compile_output %}
+            <section>
+                <h3>Kompilyatsiya xabari</h3>
+                <pre>{{ submission.compile_output }}</pre>
+            </section>
+            {% endif %}
+            {% if submission.stderr %}
+            <section>
+                <h3>Dastur xabari</h3>
+                <pre>{{ submission.stderr }}</pre>
+            </section>
+            {% endif %}
+        </div>
+
+        <details class="project-student-code">
+            <summary>O‘quvchi yuborgan C++ kodini ko‘rish</summary>
+            <pre>{{ submission.source_code }}</pre>
+        </details>
+
+        <form class="project-grade-form" method="post" action="{% url 'teacher_grade_project_submission' submission.id %}">
+            {% csrf_token %}
+            <label>
+                <span>Bahosi (0–100)</span>
+                <input type="number" name="score" min="0" max="100" required
+                    value="{% if submission.score != None %}{{ submission.score }}{% endif %}">
+            </label>
+            <label>
+                <span>O‘qituvchi izohi</span>
+                <textarea name="teacher_feedback" rows="3" maxlength="5000">{{ submission.teacher_feedback }}</textarea>
+            </label>
+            <button class="project-button" type="submit">Bahoni saqlash</button>
+        </form>
+    </article>
+    {% empty %}
+    <div class="project-empty">
+        <span>📭</span>
+        <h2>Hali ish topshirilmagan</h2>
+        <p>O‘quvchilar kod yuborgach, compiler natijalari va kodlari shu sahifada ko‘rinadi.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

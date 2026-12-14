@@ -1,0 +1,352 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: #f3f6fc;
+    color: #172033;
+    font: 15px/1.6 Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px max(22px, calc((100% - 1180px) / 2));
+    border-bottom: 1px solid #e4eaf3;
+    background: #fff;
+}
+
+.workspace-header a {
+    color: #315eb9;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.project-workspace-page {
+    display: grid;
+    max-width: 1220px;
+    gap: 22px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+}
+
+.project-intro {
+    padding: 4px 2px 0;
+}
+
+.project-label {
+    color: #4774d5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.project-intro h1 {
+    margin: 7px 0;
+    color: #102143;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.25;
+}
+
+.project-intro p {
+    margin: 0;
+    color: #65728a;
+}
+
+.workspace-alert {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid #f1d29a;
+    border-radius: 10px;
+    background: #fff8e9;
+    color: #835112;
+}
+
+.project-brief-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.brief-card,
+.coding-workspace,
+.submission-history {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e0e7f1;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(27, 55, 100, .05);
+}
+
+.brief-card h2 {
+    margin: 0 0 12px;
+    color: #1c3155;
+    font-size: 19px;
+}
+
+.brief-card div {
+    color: #43516a;
+    overflow-wrap: anywhere;
+}
+
+.coding-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+    gap: 18px;
+    padding: 14px;
+    background: #eef2f8;
+}
+
+.editor-column,
+.console-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 18px;
+    border: 1px solid #dfe6f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.workspace-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.workspace-section-heading h2 {
+    margin: 2px 0 0;
+    color: #1d3153;
+    font-size: 18px;
+}
+
+.language-pill,
+.submission-count {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #edf3ff;
+    color: #315eb9;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#cpp-editor {
+    width: 100%;
+    height: 480px;
+    overflow: hidden;
+    border: 1px solid #24344e;
+    border-radius: 9px;
+}
+
+.workspace-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.workspace-actions button {
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.run-code-button {
+    background: #334155;
+}
+
+.submit-project-button {
+    background: #2563c9;
+}
+
+.workspace-actions button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+#submit-status {
+    flex-basis: 100%;
+    color: #426185;
+    font-size: 13px;
+}
+
+.console-column label {
+    margin: 5px 0 6px;
+    color: #41516a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#project-stdin {
+    width: 100%;
+    min-height: 90px;
+    padding: 11px 12px;
+    border: 1px solid #d6dfec;
+    border-radius: 9px;
+    outline: none;
+    background: #fbfcff;
+    color: #172033;
+    font: 13px/1.5 Consolas, "Courier New", monospace;
+    resize: vertical;
+}
+
+#project-stdin:focus {
+    border-color: #5682e5;
+    box-shadow: 0 0 0 3px rgba(61, 118, 245, .12);
+}
+
+#project-output,
+.submission-card pre {
+    min-height: 180px;
+    max-height: 360px;
+    margin: 0;
+    padding: 13px;
+    overflow: auto;
+    border: 1px solid #24344e;
+    border-radius: 9px;
+    background: #111d32;
+    color: #e5edfc;
+    font: 13px/1.6 Consolas, "Courier New", monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.console-hint {
+    margin: 12px 0 0;
+    color: #71809a;
+    font-size: 12px;
+}
+
+.submission-history > .workspace-section-heading {
+    margin-bottom: 18px;
+}
+
+.submission-card {
+    margin-top: 14px;
+    padding: 17px;
+    border: 1px solid #e1e8f2;
+    border-radius: 12px;
+    background: #fbfcff;
+}
+
+.submission-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #64728a;
+    font-size: 13px;
+}
+
+.submission-score,
+.submission-pending {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #e8f8ef;
+    color: #137647;
+    font-weight: 800;
+}
+
+.submission-pending {
+    background: #fff5dc;
+    color: #8d5b08;
+}
+
+.submission-card h3 {
+    margin: 12px 0 6px;
+    color: #30425f;
+    font-size: 14px;
+}
+
+.submission-card p {
+    color: #4b5c77;
+}
+
+.submission-card pre {
+    min-height: 0;
+    max-height: 240px;
+}
+
+.submission-card details {
+    margin-top: 12px;
+}
+
+.submission-card summary {
+    color: #315eb9;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.teacher-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border-left: 3px solid #34a36b;
+    border-radius: 6px;
+    background: #effaf3;
+}
+
+.teacher-feedback p {
+    margin: 4px 0 0;
+}
+
+.history-empty {
+    padding: 20px;
+    border: 1px dashed #cbd6e7;
+    border-radius: 10px;
+    color: #71809a;
+    text-align: center;
+}
+
+@media (max-width: 860px) {
+    .coding-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-brief-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #cpp-editor {
+        height: 420px;
+    }
+}
+
+@media (max-width: 520px) {
+    .project-workspace-page {
+        padding: 18px 12px 36px;
+    }
+
+    .workspace-header {
+        padding: 12px;
+    }
+
+    .brief-card,
+    .editor-column,
+    .console-column,
+    .submission-history {
+        padding: 15px;
+    }
+
+    .workspace-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .workspace-actions button {
+        width: 100%;
+    }
+}
