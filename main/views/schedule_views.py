@@ -5,7 +5,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from datetime import date, datetime, timedelta, time
 from django.utils import timezone
 
-from main.models import Assignment, ClassSchedule, Course, Lesson, UserProfile
+from main.constants import LESSONS_PER_COURSE_GROUP
+from main.models import (
+    Assignment, ClassSchedule, Course, CourseExam, CourseProject, Lesson,
+    UserProfile,
+)
 from main.permissions import is_admin, is_teacher
 from main.services.schedule_service import generate_schedule_assignments
 
@@ -38,6 +42,36 @@ def _schedule_classes():
     return [(value, value) for value in sorted(set(values), key=str.lower)]
 
 
+def _schedule_topics(user):
+    courses = _schedule_courses(user)
+    topics = []
+    lesson_counts = {}
+    for lesson in Lesson.objects.filter(course__in=courses).select_related('course').order_by(
+        'course__title', 'course_id', 'order', 'id',
+    ):
+        lesson_counts[lesson.course_id] = lesson_counts.get(lesson.course_id, 0) + 1
+        topics.append((
+            lesson.course.title, lesson.course_id, lesson_counts[lesson.course_id], 0,
+            str(lesson.id), lesson.title,
+        ))
+    for model, prefix, label, rank in (
+        (CourseExam, 'exam', 'Imtihon', 1),
+        (CourseProject, 'project', 'Amaliy loyiha', 2),
+    ):
+        for item in model.objects.filter(course__in=courses).select_related('course').only(
+            'id', 'title', 'group_number', 'course_id', 'course__title',
+        ):
+            topics.append((
+                item.course.title, item.course_id,
+                item.group_number * LESSONS_PER_COURSE_GROUP, rank,
+                f'{prefix}:{item.id}', f'{label}: {item.title}',
+            ))
+    return [
+        {'course_id': course_id, 'value': value, 'title': title}
+        for _, course_id, _, _, value, title in sorted(topics)
+    ]
+
+
 def _parse_schedule_post(request, schedule=None):
     schedule_date = date.fromisoformat(request.POST.get('schedule_date'))
     start_time = time.fromisoformat(request.POST.get('start_time'))
@@ -49,9 +83,27 @@ def _parse_schedule_post(request, schedule=None):
         raise ValueError('Tanlangan sana va hafta kuni bir-biriga mos kelishi kerak.')
 
     course_id = request.POST.get('course')
-    lesson_id = request.POST.get('lesson')
+    topic = request.POST.get('lesson', '')
     course = get_object_or_404(Course, id=course_id) if course_id else None
-    lesson = get_object_or_404(Lesson, id=lesson_id) if lesson_id else None
+    lesson = exam = project = None
+    if topic.startswith('exam:') or topic.startswith('project:'):
+        kind, _, activity_id = topic.partition(':')
+        if not activity_id.isdigit() or not course:
+            raise ValueError('Tanlangan mavzu noto‘g‘ri.')
+        if not _schedule_courses(request.user).filter(id=course.id).exists():
+            raise ValueError('Tanlangan kursga ruxsatingiz yo‘q.')
+        if kind == 'exam':
+            exam = CourseExam.objects.filter(id=activity_id, course=course).first()
+            if not exam:
+                raise ValueError('Tanlangan imtihon kursga tegishli emas.')
+        else:
+            project = CourseProject.objects.filter(id=activity_id, course=course).first()
+            if not project:
+                raise ValueError('Tanlangan loyiha kursga tegishli emas.')
+    elif topic:
+        if not topic.isdigit():
+            raise ValueError('Tanlangan mavzu noto‘g‘ri.')
+        lesson = get_object_or_404(Lesson, id=topic)
     assignment_ids = list(dict.fromkeys(
         assignment_id
         for assignment_id in request.POST.getlist('assignment_templates')
@@ -87,7 +139,11 @@ def _parse_schedule_post(request, schedule=None):
     schedule.subject = course.title if course else request.POST.get('subject', '').strip()
     schedule.class_name = request.POST.get('class_name', '').strip()
     schedule.lesson = lesson
-    schedule.auto_assignment = request.POST.get('auto_assignment') == 'on'
+    schedule.exam = exam
+    schedule.project = project
+    schedule.auto_assignment = (
+        request.POST.get('auto_assignment') == 'on' and not (exam or project)
+    )
     if assignment_templates:
         schedule.assignment_title = assignment_templates[0].title
         schedule.assignment_description = assignment_templates[0].description
@@ -123,6 +179,8 @@ def schedule_list(request):
         'course',
         'lesson',
         'lesson__course',
+        'exam',
+        'project',
     )
     if not (request.user.is_superuser or is_admin(request.user)):
         schedules = schedules.filter(teacher=request.user)
@@ -193,7 +251,8 @@ def schedule_add(request):
         'schedule': None,
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
-        'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
+        'topics': _schedule_topics(request.user),
+        'selected_topic': request.POST.get('lesson', '') if request.method == 'POST' else '',
         'assignments': Assignment.objects.filter(
             schedule__isnull=True,
         ).select_related(
@@ -246,7 +305,13 @@ def schedule_edit(request, schedule_id):
         'schedule': schedule,
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
-        'lessons': Lesson.objects.select_related('course').order_by('course__title', 'order'),
+        'topics': _schedule_topics(request.user),
+        'selected_topic': (
+            request.POST.get('lesson', '') if request.method == 'POST'
+            else f'exam:{schedule.exam_id}' if schedule.exam_id
+            else f'project:{schedule.project_id}' if schedule.project_id
+            else str(schedule.lesson_id) if schedule.lesson_id else ''
+        ),
         'assignments': Assignment.objects.filter(
             schedule__isnull=True,
         ).select_related(
@@ -298,7 +363,7 @@ def schedule_generate(request):
 def student_schedule(request):
     profile = getattr(request.user, 'userprofile', None)
     class_name = getattr(profile, 'class_name', '').strip()
-    schedules = ClassSchedule.objects.select_related('teacher', 'lesson', 'lesson__course').filter(
+    schedules = ClassSchedule.objects.select_related('teacher', 'lesson', 'lesson__course', 'exam', 'project').filter(
         is_active=True,
         class_name__iexact=class_name,
     ) if class_name else ClassSchedule.objects.none()
@@ -311,21 +376,25 @@ def student_schedule(request):
         )
         for schedule in schedules:
             assignments = []
-            if schedule.schedule_date:
+            if schedule.schedule_date and schedule.lesson_id:
                 assignments = list(
                     schedule.assignments.filter(
                         scheduled_for=schedule.schedule_date,
                         target_class_name__iexact=class_name,
+                        lesson_id=schedule.lesson_id,
                     ).order_by('deadline', 'title')
                 )
 
-            if not assignments:
+            if not assignments and schedule.lesson_id:
                 assignments = [
                     template
                     for template in schedule.assignment_templates.all()
                     if (
-                        not template.target_class_name
-                        or template.target_class_name.lower() == class_name.lower()
+                        template.lesson_id == schedule.lesson_id
+                        and (
+                            not template.target_class_name
+                            or template.target_class_name.lower() == class_name.lower()
+                        )
                     )
                 ]
 

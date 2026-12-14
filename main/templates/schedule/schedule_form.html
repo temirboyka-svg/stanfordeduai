@@ -76,7 +76,7 @@
     <section class="schedule-section">
       <div class="schedule-section-title">
         <span>2</span>
-        <div><h2>O‘quv guruhi</h2><p>Kurs, sinf va dars mavzusini tanlang</p></div>
+        <div><h2>O‘quv guruhi</h2><p>Kurs, sinf va dars, imtihon yoki loyihani tanlang</p></div>
       </div>
       <div class="schedule-grid schedule-grid-three">
         <div class="schedule-field">
@@ -98,13 +98,14 @@
           </select>
         </div>
         <div class="schedule-field">
-          <label for="lesson-select">Avtomatik vazifa uchun mavzu</label>
+          <label for="lesson-select">Dars, imtihon yoki amaliy loyiha</label>
           <select name="lesson" id="lesson-select">
             <option value="">Mavzuni tanlang</option>
-            {% for lesson in lessons %}
-              <option value="{{ lesson.id }}" data-course="{{ lesson.course_id }}" {% if schedule.lesson_id == lesson.id %}selected{% endif %}>{{ lesson.title }}</option>
+            {% for topic in topics %}
+              <option value="{{ topic.value }}" data-course="{{ topic.course_id }}" {% if selected_topic == topic.value %}selected{% endif %}>{{ topic.title }}</option>
             {% endfor %}
           </select>
+          <small>Imtihon va loyiha uchun sinfga ruxsat alohida beriladi.</small>
         </div>
       </div>
     </section>
@@ -112,7 +113,7 @@
     <section class="schedule-section">
       <div class="schedule-section-title">
         <span>3</span>
-        <div><h2>Vazifa sozlamalari</h2><p>Uyga vazifa va muddatni belgilang</p></div>
+        <div><h2>Vazifa sozlamalari</h2><p>Uyga vazifalar faqat dars mavzulari uchun yaratiladi.</p></div>
       </div>
       <div class="schedule-grid schedule-grid-assignment">
         <div class="schedule-field">
@@ -134,7 +135,7 @@
         <textarea name="assignment_description" id="assignment-description" rows="4">{{ schedule.assignment_description|default:'' }}</textarea>
       </div>
       <div class="schedule-switches">
-        <label><input type="checkbox" name="auto_assignment" {% if not schedule or schedule.auto_assignment %}checked{% endif %}><span>Avtomatik vazifa yaratish</span></label>
+        <label><input type="checkbox" name="auto_assignment" id="auto-assignment" {% if not schedule or schedule.auto_assignment %}checked{% endif %}><span>Avtomatik vazifa yaratish</span></label>
         <label><input type="checkbox" name="is_active" {% if not schedule or schedule.is_active %}checked{% endif %}><span>Jadval faol</span></label>
       </div>
     </section>
@@ -151,6 +152,7 @@
   const courseSelect = document.getElementById('course-select');
   const lessonSelect = document.getElementById('lesson-select');
   const assignmentSelect = document.getElementById('assignment-select');
+  const autoAssignment = document.getElementById('auto-assignment');
   const dateInput = document.getElementById('schedule-date');
   const weekdaySelect = document.getElementById('schedule-weekday');
 
@@ -176,6 +178,9 @@
   function applyLesson() {
     filterOptions(assignmentSelect, 'lesson', lessonSelect.value);
     resetHiddenSelection(assignmentSelect);
+    const isActivity = lessonSelect.value.startsWith('exam:') || lessonSelect.value.startsWith('project:');
+    assignmentSelect.disabled = isActivity;
+    autoAssignment.disabled = isActivity;
   }
 
   function syncWeekday() {

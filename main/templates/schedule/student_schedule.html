@@ -17,7 +17,7 @@
   <div class="assignment-card">
     <h3>{{ item.schedule_date|date:"d.m.Y" }} — {{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}</h3>
     <p><strong>Fan:</strong> {{ item.course.title|default:item.subject }}</p>
-    <p><strong>Mavzu:</strong> {{ item.lesson.title|default:"—" }}</p>
+    <p><strong>Mavzu:</strong> {% if item.exam %}Imtihon: {{ item.exam.title }}{% elif item.project %}Amaliy loyiha: {{ item.project.title }}{% else %}{{ item.lesson.title|default:"—" }}{% endif %}</p>
     <p><strong>Sinf:</strong> {{ item.class_name }}</p>
     <p><strong>O‘qituvchi:</strong> {{ item.teacher.get_full_name|default:item.teacher.username }}</p>
     {% if card.assignments %}

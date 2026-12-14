@@ -4588,6 +4588,117 @@ class AdminStudentCountTests(TestCase):
 
 
 class ScheduleDeadlineTest(TestCase):
+    def test_schedule_exam_and_project_choices_are_saved_without_granting_access(self):
+        teacher = User.objects.create_user(username='schedule_activity_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        course = Course.objects.create(title='C++', teacher=teacher)
+        student = User.objects.create_user(username='schedule_activity_student')
+        student.userprofile.class_name = '7-B'
+        student.userprofile.save()
+        exam = CourseExam.objects.create(course=course, group_number=1, title='Birinchi imtihon')
+        project = CourseProject.objects.create(
+            course=course, group_number=1, title='Kassa loyihasi',
+            theory='Nazariya', description='Topshiriq', solution='Yechim',
+        )
+        for number in range(1, 6):
+            Lesson.objects.create(
+                course=course, title=f'Mavzu {number}',
+                content='Dars', order=number,
+            )
+        self.client.force_login(teacher)
+        form = self.client.get(reverse('schedule_add'))
+        self.assertContains(form, 'Birinchi imtihon')
+        self.assertContains(form, 'Kassa loyihasi')
+        html = form.content.decode()
+        self.assertLess(html.index('Mavzu 4'), html.index('Birinchi imtihon'))
+        self.assertLess(html.index('Kassa loyihasi'), html.index('Mavzu 5'))
+
+        for period, activity, field, title in (
+            (1, f'exam:{exam.id}', 'exam_id', exam.title),
+            (2, f'project:{project.id}', 'project_id', project.title),
+        ):
+            response = self.client.post(reverse('schedule_add'), {
+                'weekday': '5', 'schedule_date': '2026-12-11',
+                'period': str(period), 'start_time': '08:00', 'end_time': '08:45',
+                'course': str(course.id), 'class_name': '7-B', 'lesson': activity,
+                'auto_assignment': 'on', 'is_active': 'on', 'deadline_days': '7',
+            })
+            self.assertRedirects(response, reverse('schedule_list'))
+            schedule = ClassSchedule.objects.get(teacher=teacher, period=period)
+            self.assertEqual(getattr(schedule, field), exam.id if field == 'exam_id' else project.id)
+            self.assertIsNone(schedule.lesson_id)
+            self.assertFalse(schedule.auto_assignment)
+            self.assertFalse(schedule.assignments.exists())
+            edit = self.client.get(reverse('schedule_edit', args=[schedule.id]))
+            self.assertContains(edit, f'value="{activity}" data-course="{course.id}" selected')
+            self.assertContains(edit, title)
+        self.assertFalse(CourseExamClassPermission.objects.exists())
+        self.assertFalse(CourseProjectClassPermission.objects.exists())
+        schedule_list = self.client.get(reverse('schedule_list'))
+        self.assertContains(schedule_list, exam.title)
+        self.assertContains(schedule_list, project.title)
+        self.client.force_login(student)
+        student_schedule = self.client.get(reverse('student_schedule'))
+        self.assertContains(student_schedule, exam.title)
+        self.assertContains(student_schedule, project.title)
+
+    def test_schedule_rejects_activity_from_another_course(self):
+        teacher = User.objects.create_user(username='schedule_validation_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        course = Course.objects.create(title='C++', teacher=teacher)
+        other_course = Course.objects.create(title='Python', teacher=teacher)
+        exam = CourseExam.objects.create(
+            course=other_course, group_number=1, title='Boshqa imtihon',
+        )
+        self.client.force_login(teacher)
+        response = self.client.post(reverse('schedule_add'), {
+            'weekday': '5', 'schedule_date': '2026-12-11',
+            'period': '1', 'start_time': '08:00', 'end_time': '08:45',
+            'course': str(course.id), 'class_name': '7-B', 'lesson': f'exam:{exam.id}',
+            'is_active': 'on',
+        })
+        self.assertContains(response, 'Tanlangan imtihon kursga tegishli emas.')
+        self.assertFalse(ClassSchedule.objects.exists())
+
+    def test_edit_lesson_schedule_to_project_hides_old_assignment(self):
+        teacher = User.objects.create_user(username='schedule_edit_activity_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        student = User.objects.create_user(username='schedule_edit_activity_student')
+        student.userprofile.class_name = '7-B'
+        student.userprofile.save()
+        course = Course.objects.create(title='C++', teacher=teacher)
+        lesson = Lesson.objects.create(course=course, title='Dars', content='Dars')
+        project = CourseProject.objects.create(
+            course=course, group_number=1, title='Kassa',
+            theory='Nazariya', description='Topshiriq', solution='Yechim',
+        )
+        schedule = ClassSchedule.objects.create(
+            teacher=teacher, course=course, lesson=lesson, weekday=5, period=1,
+            schedule_date=date(2026, 12, 11), start_time=time(8, 0), end_time=time(8, 45),
+            subject='C++', class_name='7-B',
+        )
+        generate_schedule_assignments(schedule)
+        self.assertTrue(schedule.assignments.exists())
+        self.client.force_login(teacher)
+        response = self.client.post(reverse('schedule_edit', args=[schedule.id]), {
+            'weekday': '5', 'schedule_date': '2026-12-11',
+            'period': '1', 'start_time': '08:00', 'end_time': '08:45',
+            'course': str(course.id), 'class_name': '7-B',
+            'lesson': f'project:{project.id}', 'auto_assignment': 'on', 'is_active': 'on',
+        })
+        self.assertRedirects(response, reverse('schedule_list'))
+        schedule.refresh_from_db()
+        self.assertEqual(schedule.project_id, project.id)
+        self.assertIsNone(schedule.lesson_id)
+        self.assertFalse(schedule.auto_assignment)
+        self.client.force_login(student)
+        student_schedule = self.client.get(reverse('student_schedule'))
+        self.assertContains(student_schedule, 'Amaliy loyiha: Kassa')
+        self.assertEqual(student_schedule.context['schedule_cards'][0]['assignments'], [])
+
     def test_schedule_can_create_multiple_selected_assignments(self):
         teacher = User.objects.create_user(
             username='multi_schedule_teacher',

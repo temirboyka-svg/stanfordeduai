@@ -405,6 +405,20 @@ class ClassSchedule(models.Model):
         blank=True,
         related_name='schedule_entries',
     )
+    exam = models.ForeignKey(
+        'CourseExam',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='schedule_entries',
+    )
+    project = models.ForeignKey(
+        'CourseProject',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='schedule_entries',
+    )
     assignment_templates = models.ManyToManyField(
         'Assignment',
         blank=True,

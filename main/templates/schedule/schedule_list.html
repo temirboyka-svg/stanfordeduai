@@ -128,7 +128,7 @@
                   </span>
                 </td>
                 <td data-label="Fan">{{ item.course.title|default:item.subject }}</td>
-                <td data-label="Mavzu">{{ item.lesson.title|default:"—" }}</td>
+                <td data-label="Mavzu">{% if item.exam %}Imtihon: {{ item.exam.title }}{% elif item.project %}Amaliy loyiha: {{ item.project.title }}{% else %}{{ item.lesson.title|default:"—" }}{% endif %}</td>
                 <td data-label="Sinf">
                   <span class="schedule-class-chip">{{ item.class_name }}</span>
                 </td>
