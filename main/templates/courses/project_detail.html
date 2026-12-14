@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ project.title }} — Amaliy loyiha</title>
     <link rel="stylesheet" href="{% static 'css/project_workspace.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=5">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
 </head>
 <body>
@@ -30,11 +31,11 @@
     <div class="project-brief-grid">
         <section class="brief-card">
             <h2>📘 Loyiha nazariyasi</h2>
-            <div>{{ project.theory|linebreaksbr }}</div>
+            <div class="assignment-rich-content">{{ project.theory|linebreaksbr }}</div>
         </section>
         <section class="brief-card">
             <h2>🧩 Topshiriq va izoh</h2>
-            <div>{{ project.description|linebreaksbr }}</div>
+            <div class="assignment-rich-content">{{ project.description|linebreaksbr }}</div>
         </section>
     </div>
 

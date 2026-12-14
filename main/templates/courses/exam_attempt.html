@@ -1,10 +1,11 @@
-{% load assignment_tags %}
+{% load static assignment_tags %}
 <!doctype html>
 <html lang="uz">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ exam.title }} — Imtihon</title>
+    <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=5">
     <style>
         body { margin: 0; background: #f5f7fb; color: #172033; font: 16px/1.5 Arial, sans-serif; }
         main { max-width: 900px; margin: 32px auto; padding: 16px; }
@@ -57,7 +58,7 @@
         {% for item in assignments %}
         <section style="margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:8px;">
             <h3>{{ forloop.counter }}. {{ item.assignment.title }}</h3>
-            <div>{{ item.assignment.description|assignment_rich_text }}</div>
+            <div class="assignment-rich-content">{{ item.assignment.description|assignment_rich_text }}</div>
             <label for="assignment-{{ item.assignment.id }}">Javobingiz</label>
             <textarea id="assignment-{{ item.assignment.id }}" name="assignment_{{ item.assignment.id }}" rows="5" required>{{ item.answer }}</textarea>
         </section>
