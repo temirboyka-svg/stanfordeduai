@@ -20,8 +20,9 @@ ONLINE_COMPILERS = {
         'language_id': 54,
         'initial_code': (
             '#include <iostream>\n\n'
+            'using namespace std;\n\n'
             'int main() {\n'
-            '    std::cout << "Salom, dunyo!";\n'
+            '    cout << "Salom, dunyo!";\n'
             '    return 0;\n'
             '}'
         ),

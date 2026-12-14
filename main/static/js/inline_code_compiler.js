@@ -1,8 +1,9 @@
 document.addEventListener('DOMContentLoaded', function(){
     const starterCode = {
         cpp: '#include <iostream>\n\n'
+            + 'using namespace std;\n\n'
             + 'int main() {\n'
-            + '    std::cout << "Salom, dunyo!";\n'
+            + '    cout << "Salom, dunyo!";\n'
             + '    return 0;\n'
             + '}',
         python: 'print("Salom, dunyo!")'

@@ -3659,6 +3659,10 @@ class AdminStudentCountTests(TestCase):
                     'Kod paste qilish bloklangan',
                 )
                 self.assertNotContains(response, 'onecompiler.com')
+                if language == 'cpp':
+                    self.assertContains(response, 'using namespace std;')
+                    self.assertContains(response, 'cout &lt;&lt;')
+                    self.assertNotContains(response, 'std::cout')
 
     @override_settings(
         JUDGE0_API_URL='https://judge0.example',
