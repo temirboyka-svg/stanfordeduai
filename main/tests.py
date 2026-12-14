@@ -1,6 +1,8 @@
 from django.contrib.auth.models import User
 from django.core.management import call_command
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.storage import default_storage
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -9,6 +11,7 @@ from unittest.mock import Mock, patch
 import io
 import json
 import os
+import re
 import tempfile
 import zipfile
 from datetime import date, time, timedelta
@@ -69,6 +72,7 @@ from main.services.ranking_reward_service import (
 )
 from main.services.schedule_service import generate_schedule_assignments
 from main.services.python_course_import import _guide_pdf, import_python_course_group
+from main.services.lesson_guide import has_completed_lesson_guides, record_guide_page_progress
 from main.views.exam_views import _assignment_pool, _question_pool
 from quiz.models import AnswerOption, Question as QuizQuestion
 from quiz.models import Quiz, QuizAttempt
@@ -90,7 +94,60 @@ class PythonCourseFirstGroupTests(SimpleTestCase):
                 group = json.loads(path.read_text(encoding='utf-8'))
                 lesson = next(item for item in group['lessons'] if item['order'] == order)
                 description = dict(lesson['assignments'])[title]
-                self.assertTrue(description.endswith(expected))
+                self.assertIn(expected, description)
+
+    def test_expanded_guides_render_at_least_two_pages(self):
+        directory = Path(__file__).parent / 'data'
+        for number in range(1, 8):
+            group = json.loads(
+                (directory / f'python_course_group_{number:02d}.json')
+                .read_text(encoding='utf-8')
+            )
+            for lesson in group['lessons']:
+                with self.subTest(lesson=lesson['order']):
+                    pdf = _guide_pdf(lesson)
+                    self.assertGreaterEqual(len(re.findall(rb'/Type\s*/Page\b', pdf)), 2)
+
+    def test_updated_code_questions_match_their_correct_options(self):
+        cases = {
+            2: [], 4: ['4'], 5: [], 9: [], 16: [], 18: [],
+            19: [], 20: [], 22: ['3', '5', '5', '8'], 23: [],
+        }
+        directory = Path(__file__).parent / 'data'
+        for order, values in cases.items():
+            with self.subTest(lesson=order):
+                group = json.loads(
+                    (directory / f'python_course_group_{(order - 1) // 4 + 1:02d}.json')
+                    .read_text(encoding='utf-8')
+                )
+                lesson = next(item for item in group['lessons'] if item['order'] == order)
+                question, options = lesson['questions'][0]
+                code = question.split('\n\n', 1)[1]
+                output = io.StringIO()
+                with patch('builtins.input', side_effect=values), patch('sys.stdout', output):
+                    exec(code, {})
+                self.assertEqual(output.getvalue().strip(), options[0])
+
+    def test_updated_list_questions_match_python_results(self):
+        directory = Path(__file__).parent / 'data'
+        for order in (25, 26, 27, 28):
+            with self.subTest(lesson=order):
+                group = json.loads(
+                    (directory / f'python_course_group_{(order - 1) // 4 + 1:02d}.json')
+                    .read_text(encoding='utf-8')
+                )
+                lesson = next(item for item in group['lessons'] if item['order'] == order)
+                question, options = lesson['questions'][0]
+                code = question.split('\n\n', 1)[1]
+                namespace = {}
+                if order in (25, 26):
+                    exec(code, namespace)
+                    result = namespace['a']
+                else:
+                    lines = code.splitlines()
+                    exec('\n'.join(lines[:-1]), namespace)
+                    result = eval(lines[-1], namespace)
+                self.assertEqual(str(result), options[0])
 
     def test_first_group_has_usable_lesson_and_exam_material(self):
         path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
@@ -190,6 +247,34 @@ class PythonCourseFirstGroupTests(SimpleTestCase):
 
 
 class PythonCourseImportTests(TestCase):
+    def test_replaced_guide_requires_reading_again_without_deleting_progress(self):
+        teacher = User.objects.create_user(username='python_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        student = User.objects.create_user(username='python_student')
+        path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                course, _ = import_python_course_group(group, teacher.username)
+                lesson = Lesson.objects.get(course=course, order=1)
+                material = LessonMaterial.objects.get(lesson=lesson)
+                progress = record_guide_page_progress(student, material, 1, 1)
+                self.assertTrue(has_completed_lesson_guides(student, lesson))
+                original_name = material.file.name
+                material.file = default_storage.save(
+                    'materials/revised.pdf', ContentFile(_guide_pdf(group['lessons'][0])),
+                )
+                material.save(update_fields=['file'])
+                self.assertTrue(default_storage.exists(original_name))
+                self.assertFalse(has_completed_lesson_guides(student, lesson))
+                progress.refresh_from_db()
+                self.assertIsNotNone(progress.completed_at)
+                record_guide_page_progress(student, material, 1, 2)
+                self.assertFalse(has_completed_lesson_guides(student, lesson))
+                record_guide_page_progress(student, material, 2, 2)
+                self.assertTrue(has_completed_lesson_guides(student, lesson))
+
     def test_import_creates_usable_exam_and_refuses_duplicate(self):
         teacher = User.objects.create_user(username='python_teacher')
         teacher.userprofile.role = 'teacher'
