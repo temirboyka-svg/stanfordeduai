@@ -1471,3 +1471,30 @@ class CourseExamAttempt(models.Model):
 
     def __str__(self):
         return f'{self.student} — {self.exam}'
+
+
+class CourseProject(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='projects',
+    )
+    group_number = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    theory = models.TextField()
+    description = models.TextField()
+    solution = models.TextField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('group_number',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('course', 'group_number'),
+                name='unique_course_project_group',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.course.title} — {self.title}'

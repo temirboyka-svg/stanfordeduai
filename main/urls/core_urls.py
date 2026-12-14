@@ -17,6 +17,7 @@ from main.views.question_views import chat_updates, serve_media, add_question
 from main.views.mentor_views import add_answer, my_notifications
 from main.views.certificate_views import certificate, certificate_verify
 from main.views.exam_views import course_exam_attempt, course_exam_start
+from main.views.project_views import course_project_detail
 from main.views.chatbot_views import chatbot
 from main.views.assignment_views import (
     add_assignment_submission,
@@ -50,6 +51,7 @@ urlpatterns = [
     path('course/<int:id>/enroll/', enroll_course, name='enroll_course'),
     path('course-exam/<int:exam_id>/start/', course_exam_start, name='course_exam_start'),
     path('course-exam/attempt/<int:attempt_id>/', course_exam_attempt, name='course_exam_attempt'),
+    path('course-project/<int:project_id>/', course_project_detail, name='course_project_detail'),
 
     # Lessons
     path('lesson/<int:lesson_id>/', lesson_detail_view, name='lesson_detail'),

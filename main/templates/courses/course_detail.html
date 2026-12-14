@@ -502,6 +502,21 @@ Ochish
     {% endif %}
 </div>
 {% endif %}
+
+    {% if group.project and group.is_complete %}
+    <div class="lesson-card project-card">
+        <div class="lesson-number">💻</div>
+        <h3>{{ group.project.title }}</h3>
+        <p>Shu 4 ta darsda o‘rganganlaringizdan foydalanib amaliy loyiha bajaring.</p>
+        {% if is_course_teacher %}
+        <a class="btn" href="{% url 'teacher_course_projects' course.id %}">Loyihani boshqarish va yechimni ko‘rish</a>
+        {% elif enrollment and enrollment.status == 'approved' %}
+        <a class="btn" href="{% url 'course_project_detail' group.project.id %}">Loyihani ochish</a>
+        {% else %}
+        <span class="lesson-locked" role="status">🔒 Kursga yozilgandan keyin ochiladi</span>
+        {% endif %}
+    </div>
+    {% endif %}
 {% empty %}
 <p>Bu kurs uchun darslar mavjud emas.</p>
 {% endfor %}

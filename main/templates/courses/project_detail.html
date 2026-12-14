@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ project.title }} — Amaliy loyiha</title>
+    <style>
+        body { margin: 0; background: #f5f7fb; color: #172033; font: 16px/1.6 Arial, sans-serif; }
+        main { max-width: 900px; margin: 32px auto; padding: 20px; }
+        section { background: white; border: 1px solid #dce2ec; border-radius: 10px; padding: 20px; margin: 18px 0; }
+        .project-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="{% url 'course_detail' project.course_id %}">← Kursga qaytish</a>
+    <h1>💻 {{ project.title }}</h1>
+    <p>Ushbu loyiha oxirgi 4 ta darsdagi bilimlarni amalda qo‘llash uchun tayyorlandi.</p>
+    <section>
+        <h2>📘 Loyiha nazariyasi</h2>
+        <div class="project-text">{{ project.theory|linebreaksbr }}</div>
+    </section>
+    <section>
+        <h2>🧩 Loyiha topshirig‘i va izohi</h2>
+        <div class="project-text">{{ project.description|linebreaksbr }}</div>
+    </section>
+</main>
+</body>
+</html>

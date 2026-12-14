@@ -16,6 +16,7 @@ from main.models import (
     Lesson,
     UserProfile,
 )
+from main.constants import LESSONS_PER_COURSE_GROUP
 from main.permissions import (
     is_student,
     owns_course_or_superuser,
@@ -25,16 +26,15 @@ from main.services.lesson_progression import get_lesson_assignments
 from quiz.models import Question as QuizQuestion
 
 
-LESSONS_PER_EXAM = 4
 EXAM_QUESTION_COUNT = 10
 EXAM_ASSIGNMENT_COUNT = 5
 
 
 def _group_lessons(course, group_number):
-    start = (group_number - 1) * LESSONS_PER_EXAM
+    start = (group_number - 1) * LESSONS_PER_COURSE_GROUP
     return list(
         Lesson.objects.filter(course=course)
-        .order_by('order', 'id')[start:start + LESSONS_PER_EXAM]
+        .order_by('order', 'id')[start:start + LESSONS_PER_COURSE_GROUP]
     )
 
 
@@ -91,7 +91,7 @@ def teacher_course_exams(request, course_id):
         return redirect('/')
 
     lessons = list(Lesson.objects.filter(course=course).order_by('order', 'id'))
-    group_count = len(lessons) // LESSONS_PER_EXAM
+    group_count = len(lessons) // LESSONS_PER_COURSE_GROUP
     exams = list(
         CourseExam.objects.filter(course=course).prefetch_related(
             'class_permissions',
@@ -101,8 +101,8 @@ def teacher_course_exams(request, course_id):
     groups = []
     for group_number in range(1, group_count + 1):
         group_lessons = lessons[
-            (group_number - 1) * LESSONS_PER_EXAM:
-            group_number * LESSONS_PER_EXAM
+            (group_number - 1) * LESSONS_PER_COURSE_GROUP:
+            group_number * LESSONS_PER_COURSE_GROUP
         ]
         groups.append({
             'number': group_number,
@@ -147,7 +147,10 @@ def teacher_exam_add(request, course_id):
     except (TypeError, ValueError):
         group_number = 0
 
-    group_count = Lesson.objects.filter(course=course).count() // LESSONS_PER_EXAM
+    group_count = (
+        Lesson.objects.filter(course=course).count()
+        // LESSONS_PER_COURSE_GROUP
+    )
     title = request.POST.get('title', '').strip()
     if not 1 <= group_number <= group_count:
         messages.error(request, 'Imtihon uchun 4 ta darsli mavzu guruhini tanlang.')
@@ -250,7 +253,7 @@ def course_exam_start(request, exam_id):
         return redirect('course_detail', exam.course_id)
 
     lessons = _group_lessons(exam.course, exam.group_number)
-    if len(lessons) != LESSONS_PER_EXAM:
+    if len(lessons) != LESSONS_PER_COURSE_GROUP:
         messages.error(request, 'Imtihon uchun kerakli darslar topilmadi.')
         return redirect('course_detail', exam.course_id)
     questions = _question_pool(lessons)

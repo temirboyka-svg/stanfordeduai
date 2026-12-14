@@ -64,6 +64,12 @@ from main.views.exam_views import (
     teacher_exam_grant_class,
     teacher_exam_revoke_class,
 )
+from main.views.project_views import (
+    teacher_course_projects,
+    teacher_project_add,
+    teacher_project_edit,
+    teacher_project_delete,
+)
 
 urlpatterns = [
     path('teacher-dashboard/schedule/', schedule_list, name='teacher_schedule'),
@@ -77,6 +83,26 @@ urlpatterns = [
         'teacher-dashboard/course/<int:course_id>/exams/',
         teacher_course_exams,
         name='teacher_course_exams',
+    ),
+    path(
+        'teacher-dashboard/course/<int:course_id>/projects/',
+        teacher_course_projects,
+        name='teacher_course_projects',
+    ),
+    path(
+        'teacher-dashboard/course/<int:course_id>/project/add/',
+        teacher_project_add,
+        name='teacher_project_add',
+    ),
+    path(
+        'teacher-dashboard/project/<int:project_id>/edit/',
+        teacher_project_edit,
+        name='teacher_project_edit',
+    ),
+    path(
+        'teacher-dashboard/project/<int:project_id>/delete/',
+        teacher_project_delete,
+        name='teacher_project_delete',
     ),
     path(
         'teacher-dashboard/course/<int:course_id>/exam/add/',

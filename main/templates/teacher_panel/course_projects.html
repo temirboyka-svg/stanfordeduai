@@ -1,0 +1,61 @@
+{% extends 'teacher_panel/teacher_base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1>💻 {{ course.title }} — amaliy loyihalar</h1>
+    <p>Har bir loyiha ketma-ket 4 ta dars mavzusini mustahkamlash uchun beriladi. Yechim faqat o‘qituvchi sahifasida ko‘rinadi.</p>
+
+    <h2>Yangi loyiha</h2>
+    <form method="post" action="{% url 'teacher_project_add' course.id %}">
+        {% csrf_token %}
+        <label for="project-group">4 ta dars guruhi</label>
+        <select id="project-group" name="group_number" required>
+            <option value="">Guruhni tanlang</option>
+            {% for group in groups %}
+                {% if not group.exists %}
+                <option value="{{ group.number }}">
+                    {{ group.number }}-loyiha: {{ group.lessons.0.title }} – {{ group.lessons.3.title }}
+                </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <label for="project-title">Loyiha nomi</label>
+        <input id="project-title" type="text" name="title" maxlength="200" required>
+        <label for="project-theory">Loyiha nazariyasi</label>
+        <textarea id="project-theory" name="theory" rows="5" required></textarea>
+        <label for="project-description">O‘quvchiga beriladigan topshiriq va izoh</label>
+        <textarea id="project-description" name="description" rows="8" required></textarea>
+        <label for="project-solution">Yechim (faqat o‘qituvchiga ko‘rinadi)</label>
+        <textarea id="project-solution" name="solution" rows="12" required></textarea>
+        <button class="btn" type="submit">Loyiha yaratish</button>
+    </form>
+
+    {% for project in projects %}
+    <section class="card" style="margin-top:24px;">
+        <h2>{{ project.group_number }}-guruh: {{ project.title }}</h2>
+        <form method="post" action="{% url 'teacher_project_edit' project.id %}">
+            {% csrf_token %}
+            <label for="project-title-{{ project.id }}">Loyiha nomi</label>
+            <input id="project-title-{{ project.id }}" type="text" name="title" value="{{ project.title }}" maxlength="200" required>
+            <label for="project-theory-{{ project.id }}">Loyiha nazariyasi</label>
+            <textarea id="project-theory-{{ project.id }}" name="theory" rows="5" required>{{ project.theory }}</textarea>
+            <label for="project-description-{{ project.id }}">O‘quvchiga beriladigan topshiriq va izoh</label>
+            <textarea id="project-description-{{ project.id }}" name="description" rows="8" required>{{ project.description }}</textarea>
+            <label for="project-solution-{{ project.id }}">Yechim — faqat sizga ko‘rinadi</label>
+            <textarea id="project-solution-{{ project.id }}" name="solution" rows="14" required>{{ project.solution }}</textarea>
+            <label>
+                <input type="checkbox" name="is_active" {% if project.is_active %}checked{% endif %}>
+                O‘quvchilarga loyiha ko‘rsatilsin
+            </label>
+            <button class="btn" type="submit">Loyihani saqlash</button>
+        </form>
+        <form method="post" action="{% url 'teacher_project_delete' project.id %}" style="margin-top:10px;">
+            {% csrf_token %}
+            <button class="btn" type="submit" onclick="return confirm('Loyiha o‘chirilsinmi?')">Loyihani o‘chirish</button>
+        </form>
+    </section>
+    {% empty %}
+    <p>Hozircha loyiha kiritilmagan.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -39,6 +39,7 @@ from main.models import (
     CourseExam,
     CourseExamAttempt,
     CourseExamClassPermission,
+    CourseProject,
 )
 from main.middleware import CanonicalDomainMiddleware
 from main.services.ai_provider import get_ai_provider_config
@@ -241,6 +242,160 @@ class CourseExamTests(TestCase):
             delete_response,
             reverse('teacher_course_exams', args=[self.course.id]),
         )
+
+
+class CourseProjectTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='project_teacher',
+            password='password',
+        )
+        teacher_profile, _ = UserProfile.objects.get_or_create(user=self.teacher)
+        teacher_profile.role = 'teacher'
+        teacher_profile.save()
+        self.teacher.userprofile.role = 'teacher'
+        self.teacher.userprofile.save()
+
+        self.student = User.objects.create_user(
+            username='project_student',
+            password='password',
+        )
+        student_profile, _ = UserProfile.objects.get_or_create(user=self.student)
+        student_profile.role = 'student'
+        student_profile.save()
+        self.student.userprofile.role = 'student'
+        self.student.userprofile.save()
+
+        self.course = Course.objects.create(
+            teacher=self.teacher,
+            title='C++ dars',
+            description='Kurs',
+            image='courses/project-course.jpg',
+        )
+        self.lessons = [
+            Lesson.objects.create(
+                course=self.course,
+                title=f'Dars {number}',
+                content='Dars mazmuni',
+                order=number,
+            )
+            for number in range(1, 5)
+        ]
+        CourseEnrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status='approved',
+        )
+        self.project = CourseProject.objects.create(
+            course=self.course,
+            group_number=1,
+            title='Mini loyiha: Aqlli kassa cheki',
+            theory='O‘zgaruvchilar va cin/cout.',
+            description='Mahsulot narxidan chek hisoblang.',
+            solution='TEACHER_ONLY_SECRET\n#include <iostream>',
+        )
+
+    def test_student_sees_project_instructions_but_not_solution(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(
+            reverse('course_project_detail', args=[self.project.id]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.project.theory)
+        self.assertContains(response, self.project.description)
+        self.assertNotContains(response, 'TEACHER_ONLY_SECRET')
+        self.assertNotContains(response, '#include &lt;iostream&gt;')
+
+        course_response = self.client.get(
+            reverse('course_detail', args=[self.course.id]),
+        )
+        self.assertContains(course_response, self.project.title)
+        self.assertNotContains(course_response, 'TEACHER_ONLY_SECRET')
+
+    def test_teacher_can_read_and_crud_project_solution(self):
+        for number in range(5, 9):
+            Lesson.objects.create(
+                course=self.course,
+                title=f'Dars {number}',
+                content='Dars mazmuni',
+                order=number,
+            )
+        self.client.force_login(self.teacher)
+
+        manager_response = self.client.get(
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+        self.assertEqual(manager_response.status_code, 200)
+        self.assertContains(manager_response, 'TEACHER_ONLY_SECRET')
+
+        add_response = self.client.post(
+            reverse('teacher_project_add', args=[self.course.id]),
+            {
+                'group_number': '2',
+                'title': 'Ikkinchi loyiha',
+                'theory': 'Ikkinchi nazariya',
+                'description': 'Ikkinchi topshiriq',
+                'solution': 'Ikkinchi maxfiy yechim',
+            },
+        )
+        self.assertTrue(
+            CourseProject.objects.filter(
+                course=self.course,
+                group_number=2,
+                solution='Ikkinchi maxfiy yechim',
+            ).exists()
+        )
+        self.assertRedirects(
+            add_response,
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+
+        edit_response = self.client.post(
+            reverse('teacher_project_edit', args=[self.project.id]),
+            {
+                'title': 'Loyiha yangilandi',
+                'theory': 'Nazariya yangilandi',
+                'description': 'Topshiriq yangilandi',
+                'solution': 'Yangi maxfiy yechim',
+                'is_active': 'on',
+            },
+        )
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.solution, 'Yangi maxfiy yechim')
+        self.assertTrue(self.project.is_active)
+        self.assertRedirects(
+            edit_response,
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+
+        delete_response = self.client.post(
+            reverse('teacher_project_delete', args=[self.project.id]),
+        )
+        self.assertFalse(CourseProject.objects.filter(id=self.project.id).exists())
+        self.assertRedirects(
+            delete_response,
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+
+    def test_other_teacher_cannot_view_project_solution(self):
+        other_teacher = User.objects.create_user(
+            username='other_project_teacher',
+            password='password',
+        )
+        profile, _ = UserProfile.objects.get_or_create(user=other_teacher)
+        profile.role = 'teacher'
+        profile.save()
+        other_teacher.userprofile.role = 'teacher'
+        other_teacher.userprofile.save()
+        self.client.force_login(other_teacher)
+
+        response = self.client.get(
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+
+        self.assertRedirects(response, '/')
 
 
 class EBookLibraryTests(TestCase):
