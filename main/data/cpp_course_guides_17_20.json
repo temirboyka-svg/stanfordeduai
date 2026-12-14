@@ -1,0 +1,124 @@
+{
+  "lessons": [
+    {
+      "order": 17,
+      "title": "17. Matnlar: string asoslari — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "`string` bilan matn o'qish, uzunligini aniqlash va belgilarini xavfsiz ko'rib chiqishni o'rganasiz.",
+        "## 1. So'z va uning uzunligi",
+        "```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    cout << s << \"\\n\";\n    cout << s.size() << \"\\n\";\n    return 0;\n}\n```",
+        "```input\nSalom\n```",
+        "```output\nSalom\n5\n```",
+        "`#include <string>` matn turini ulaydi. `cin >> s` bo'sh joygacha bo'lgan bitta so'zni o'qiydi. Bu darsdagi so'z misollari ASCII harflar va raqamlar bilan cheklangan.",
+        "UTF-8 shaklida kodlangan matnda `string::size()` baytlar sonini beradi; bu ko'rinadigan harflar soniga har doim teng emas.",
+        "## 2. Indeks va belgi",
+        "`s = \"kod\"` bo'lsa, `s[0]` — `k`, `s[1]` — `o`, `s[2]` — `d`. Bo'sh bo'lmagan satrda oxirgi belgi indeksi `s.size() - 1`. Belgilarni ko'rishda `i < s.size()` shartidan foydalaning.",
+        "`'a'` bitta belgi, `\"a\"` esa matn literali. Katta va kichik harflar farqli: `'A'` va `'a'` bir xil emas. `banana` ichida kichik `a` uch marta uchraydi.",
+        "## 3. Butun qatorni o'qish",
+        "```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string line;\n    getline(cin, line);\n    cout << line.size() << \"\\n\";\n    return 0;\n}\n```",
+        "```input\nhi cpp\n```",
+        "```output\n6\n```",
+        "`getline` qator ichidagi bo'sh joylarni ham oladi. Bu misolda u birinchi kiritish amali. Agar oldin `cin >>` ishlatilgan bo'lsa, oqimda qolgan qator oxirini alohida hisobga olish kerak.",
+        "> Bo'sh satrda birinchi yoki oxirgi haqiqiy belgini olmang. Avval `s.empty()` bilan tekshiring.",
+        "## Mustaqil tekshirib ko'ring",
+        "`kod` so'zining uzunligi va uchta belgisini toping. Bo'sh qator, bitta belgi va takroriy harflarni ham sinang."
+      ]
+    },
+    {
+      "order": 18,
+      "title": "18. Matnlar: string asoslari — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "So'z chegaralarini, belgi sonini va teskari chiqarishni tekshirasiz.",
+        "## 1. Birinchi va oxirgi belgi",
+        "```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    cout << s.size() << \"\\n\";\n    cout << s[0] << \" \" << s[s.size() - 1] << \"\\n\";\n    return 0;\n}\n```",
+        "```input\nkod\n```",
+        "```output\n3\nk d\n```",
+        "Bu dastur uchun kirish bitta bo'sh bo'lmagan ASCII so'z bo'lishi kafolatlangan. `a` uchun uzunlik 1, birinchi va oxirgi belgi `a a`.",
+        "## 2. Belgini sanash",
+        "```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int count = 0;\n    for (string::size_type i = 0; i < s.size(); i++) {\n        if (s[i] == 'a') {\n            count++;\n        }\n    }\n    cout << count << \"\\n\";\n    return 0;\n}\n```",
+        "```input\nbanana\n```",
+        "```output\n3\n```",
+        "`Cpp` uchun kichik `a` soni 0. `A` va `a` alohida belgilar.",
+        "## 3. Teskari chiqarish",
+        "```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    for (string::size_type i = s.size(); i > 0; i--) {\n        cout << s[i - 1];\n    }\n    cout << \"\\n\";\n    return 0;\n}\n```",
+        "```input\nkod\n```",
+        "```output\ndok\n```",
+        "`i` uzunlikdan boshlanadi, lekin murojaat `i - 1` indeksiga qilinadi. `i > 0` sharti unsigned indeksni 0 dan pastga kamaytirishning oldini oladi.",
+        "> `getline` bo'sh joylarni ham o'qiydi: ASCII `hi cpp` uzunligi 6. Bo'sh qator uzunligi 0; unda birinchi belgini olmang.",
+        "## Mustaqil tekshirib ko'ring",
+        "`non` va `a` palindrom: chapdan va o'ngdan bir xil o'qiladi. `kod` palindrom emas. Faqat kichik ASCII harflardan iborat so'zni teskari nusxasi bilan solishtirib ko'ring."
+      ]
+    },
+    {
+      "order": 19,
+      "title": "19. Funksiyalar — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Funksiya, parametr, argument, qaytarish turi va prototip vazifasini tushunasiz.",
+        "## 1. Funksiya nima?",
+        "Funksiya — aniq vazifani bajaradigan nomlangan kod bo'lagi. Uni bir marta yozib, turli joylarda qayta chaqirish mumkin. Bu katta masalani kichikroq, tekshirish oson qismlarga ajratadi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint kvadrat(int son) {\n    return son * son;\n}\n\nint main() {\n    cout << kvadrat(6) << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n36\n```",
+        "`int` qaytarish turi; `son` — funksiya ta'rifidagi parametr; `6` — chaqiruvdagi argument. `return` qiymatni qaytarib funksiyani yakunlaydi; u qiymatni o'zi ekranga chiqarmaydi.",
+        "## 2. void va qiymat bo'yicha uzatish",
+        "`void` funksiya qiymat qaytarmaydi va uni odatda alohida buyruq sifatida chaqiramiz. Qiymat bo'yicha uzatilgan parametr argumentning nusxasini oladi: parametrni o'zgartirish asl oddiy o'zgaruvchini o'zgartirmaydi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint ikkiBaravar(int son) {\n    son = son * 2;\n    return son;\n}\n\nint main() {\n    int a = 4;\n    cout << ikkiBaravar(a) << \" \" << a << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n8 4\n```",
+        "## 3. Prototip",
+        "Agar funksiya `main()` dan keyin ta'riflansa, uni oldindan e'lon qilish mumkin. Prototip qaytarish turi, nom va parametr turlarini ko'rsatadi; deklaratsiya `;` bilan tugaydi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint kopaytma(int, int);\n\nint main() {\n    cout << kopaytma(4, 5) << \"\\n\";\n    return 0;\n}\n\nint kopaytma(int a, int b) {\n    return a * b;\n}\n```",
+        "```output\n20\n```",
+        "## 4. Kasrli natija",
+        "Butun `3 / 2` natijasi 1. Kasrli o'rtacha olish uchun mos chegaralardagi qiymatlarda `(a + b) / 2.0` ishlatish mumkin. Juda katta butun qiymatlarda qo'shishning o'zi ham toshib ketmasligini hisobga oling.",
+        "> Qiymat qaytarishi kerak bo'lgan funksiyaning barcha bajarilish yo'llari mos qiymat qaytarsin. Prototip va ta'rif turlari mos bo'lishi kerak.",
+        "## Mustaqil tekshirib ko'ring",
+        "`yigindi(int a, int b)` yozing. Chaqiruvdagi argumentlar va ta'rifdagi parametrlarni ajrating; so'ng qaytgan qiymatni `main()` ichida chiqaring."
+      ]
+    },
+    {
+      "order": 20,
+      "title": "20. Funksiyalar — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Hisoblashni funksiyaga ajratish, qiymatni qaytarish va funksiyalarni birgalikda ishlatishni mashq qilasiz.",
+        "## 1. Ikki baravar",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint ikkiBaravar(int son) {\n    return son * 2;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    cout << ikkiBaravar(n) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n4\n```",
+        "```output\n8\n```",
+        "`main` kiritishni va chiqarishni boshqaradi; funksiya esa hisoblangan qiymatni qaytaradi. Misolda son va natija `int` ga sig'adi deb olinadi.",
+        "## 2. EKUB va EKUK",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nlong long ekub(long long a, long long b) {\n    while (b != 0) {\n        long long qoldiq = a % b;\n        a = b;\n        b = qoldiq;\n    }\n    return a;\n}\n\nlong long ekuk(long long a, long long b) {\n    return a / ekub(a, b) * b;\n}\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << ekub(a, b) << \" \" << ekuk(a, b) << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n15 20\n```",
+        "```output\n5 60\n```",
+        "Bu misolda `1 <= a, b <= 1000000000`. `ekuk` avval `ekub` ni chaqiradi. Avval bo'lish oraliq qiymatni kamaytiradi; berilgan chegaralarda natija `long long` ga sig'adi.",
+        "## 3. Qo'shimcha tekshiruvlar",
+        "`void` funksiya qiymat qaytarmaydi; uni `int main()` ichida `chiqar(5);` kabi alohida buyruq sifatida chaqirish mumkin. Parametr qiymat bo'yicha uzatilsa, uning nusxasini o'zgartirish `main` dagi asl o'zgaruvchini o'zgartirmaydi.",
+        "Tub son 1 dan katta va faqat 1 hamda o'ziga bo'linadi; 1 tub emas. Raqamlar yig'indisida `n = 0` ham mumkin va uning natijasi 0. Sonli palindromda 0 va bir xonali sonlar ham palindrom.",
+        "## 4. Loyiha bilan bog'lanish",
+        "Matnni tahlil qilish loyihasida `getline` bilan butun ASCII satrni o'qing. Alohida funksiyalar kichik `a` lar sonini va palindromlikni hisoblasin; `main` natijalarni chiqarsin.",
+        "> Bo'sh satrga indeks bilan murojaat qilmang. Funksiyani bo'sh, bitta belgili va takroriy belgili holatlar bilan ham sinang.",
+        "## Mustaqil tekshirib ko'ring",
+        "`kub(3)` ni hisoblang. `double` o'rtacha uchun `2` va `5` sonlarida natija 3.5 bo'lishini tekshiring. EKUB va EKUK uchun teng musbat qiymatlarni ham sinang."
+      ]
+    }
+  ],
+  "question_update": {
+    "id": 239,
+    "original_title": "void chiqar(int x) { cout << x; } funksiyasini qaysi usulda chaqirish ճիշտ?",
+    "title": "void chiqar(int x) { cout << x; } funksiyasini int main() ichida qaysi usulda chaqirish to‘g‘ri?"
+  },
+  "assignment_update": {
+    "id": 186,
+    "original_description": "raqamlarYigindisi(n) funksiyasi musbat butun son raqamlari yig‘indisini qaytarsin. Hisoblashni funksiya ichida bajaring.\nKirish: 0 ≤ n ≤ 10^9.\nChiqish: raqamlar yig‘indisi.\nNamuna: 5082 → 15",
+    "description": "raqamlarYigindisi(n) funksiyasi nomanfiy butun son raqamlari yig‘indisini qaytarsin. Hisoblashni funksiya ichida bajaring; n = 0 uchun natija 0.\nKirish: 0 ≤ n ≤ 10^9.\nChiqish: raqamlar yig‘indisi.\nNamuna: 5082 → 15"
+  },
+  "project": {
+    "group_number": 5,
+    "title": "Mini loyiha: Matnni tahlil qilish",
+    "theory": "17–20-darslardagi string, getline, sikl va funksiyalar yordamida satr uzunligi, belgi soni va palindromlikni tekshirish mumkin. Hisoblashlarni alohida funksiyalarda bajaring, main esa kiritish va chiqarishni boshqarsin.\n\nBu loyihada faqat ASCII kichik harflar va bo‘sh joylar ishlatiladi; size() shu kirishda belgilar soniga teng. Bo‘sh satr palindrom deb olinadi va indekslashdan oldin chegara tekshiriladi.",
+    "description": "Bitta satr beriladi. Satr 0 dan 100 tagacha ASCII kichik harf va bo‘sh joydan iborat; bo‘sh satr ham mumkin. Satrdagi barcha belgilar, jumladan bo‘sh joylar palindromni tekshirishda qatnashadi.\n\nBirinchi satrda satr uzunligi va undagi kichik a harflari sonini bo‘sh joy bilan ajratib chiqaring. Ikkinchi satrda satr palindrom bo‘lsa YES, aks holda NO chiqaring. Bo‘sh satr uchun YES chiqaring. Kichik a larni sanash va palindromni tekshirish uchun alohida funksiyalar yozing.\n\nKirish:\nanna\n\nChiqish:\n4 2\nYES",
+    "solution": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint aSoni(string s) {\n    int count = 0;\n    for (string::size_type i = 0; i < s.size(); i++) {\n        if (s[i] == 'a') {\n            count++;\n        }\n    }\n    return count;\n}\n\nbool palindrommi(string s) {\n    for (string::size_type i = 0; i < s.size() / 2; i++) {\n        if (s[i] != s[s.size() - 1 - i]) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint main() {\n    string s;\n    getline(cin, s);\n    cout << s.size() << \" \" << aSoni(s) << \"\\n\";\n    if (palindrommi(s)) {\n        cout << \"YES\\n\";\n    } else {\n        cout << \"NO\\n\";\n    }\n    return 0;\n}"
+  }
+}

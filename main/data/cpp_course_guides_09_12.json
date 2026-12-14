@@ -1,0 +1,109 @@
+{
+  "lessons": [
+    {
+      "order": 9,
+      "title": "9. while sikli — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "`while` bilan takrorlashni tashkil etib, hisoblagich va yig'indining qanday o'zgarishini tushunasiz.",
+        "## 1. while qanday ishlaydi?",
+        "`while (shart)` avval shartni tekshiradi. Shart rost bo'lsa, sikl tanasi bajariladi va shart qayta tekshiriladi. Shart yolg'on bo'lsa, sikl tugaydi. Shart boshidanoq yolg'on bo'lsa, tana biror marta ham bajarilmaydi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int i = 1;\n    while (i <= 3) {\n        cout << i << \"\\n\";\n        i++;\n    }\n    return 0;\n}\n```",
+        "```output\n1\n2\n3\n```",
+        "`i` avval 1. Har aylanishda u chiqarilib, birga oshiriladi. `i` 4 bo'lganda `i <= 3` yolg'on bo'ladi va sikl tugaydi. `i++` bu yerda `i = i + 1` bilan bir xil maqsadda ishlatilgan.",
+        "## 2. Yig'indini hisoblash",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int i = 1, sum = 0;\n    while (i <= n) {\n        sum += i;\n        i++;\n    }\n    cout << sum << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n3\n```",
+        "```output\n6\n```",
+        "`sum` avval 0; so'ng uning qiymati 1, 3 va 6 bo'ladi. `sum += i` bu misolda `sum = sum + i` degani. `n = 0` uchun tana bajarilmaydi va natija 0 bo'lib qoladi.",
+        "## 3. Chegara va yangilanish",
+        "`i <= n` chegaradagi `n` ni qamrab oladi; `i < n` esa olmaydi. Boshlanish, shart va yangilanishni birga tekshiring. Masalalardagi sonlar chegarasiga rioya qiling: juda katta yig'indi tanlangan turga sig'masligi mumkin.",
+        "> Agar `i++` unutilsa va shartni o'zgartiradigan boshqa amal bo'lmasa, sikl tugamay qolishi mumkin.",
+        "## Mustaqil tekshirib ko'ring",
+        "Yig'indi dasturini `0`, `1` va `4` bilan sinang. `n = 4` bo'lganda yig'indining har bir aylanishdagi qiymatini qog'ozga yozing."
+      ]
+    },
+    {
+      "order": 10,
+      "title": "10. while sikli — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "`while` yordamida sonlarni chiqarish, yig'indini hisoblash va juft sonlarni ajratishni mashq qilasiz.",
+        "## 1. 1 dan n gacha",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int i = 1;\n    while (i <= n) {\n        cout << i << \"\\n\";\n        i++;\n    }\n    return 0;\n}\n```",
+        "```input\n3\n```",
+        "```output\n1\n2\n3\n```",
+        "Bu darsda `n` nomanfiy deb olinadi. `n = 0` bo'lsa siklga kirilmaydi va hech qanday satr chiqmaydi. `i < n` yozilsa oxirgi `n` chiqarilmaydi.",
+        "## 2. Juft sonlar",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int i = 1;\n    while (i <= n) {\n        if (i % 2 == 0) {\n            cout << i << \"\\n\";\n        }\n        i++;\n    }\n    return 0;\n}\n```",
+        "```input\n5\n```",
+        "```output\n2\n4\n```",
+        "`i++` `if` tashqarisida, lekin `while` ichida: u toq sonlarda ham bajariladi. Aks holda birinchi toq qiymatda sikl to'xtab qolishi mumkin.",
+        "## 3. Yig'indini kuzatish",
+        "`sum` ni sikldan oldin 0 ga tenglang va har aylanishda `sum += i` bajaring. `n = 4` uchun yig'indi 1, 3, 6, 10 bo'lib o'zgaradi; `n = 0` da 0 qoladi.",
+        "> `while (i < n)` va `while (i <= n)` bir xil emas. `i = 1`, `n = 3` da birinchisi 1 va 2 ni, ikkinchisi 1, 2 va 3 ni qamrab oladi.",
+        "## Mustaqil tekshirib ko'ring",
+        "`n = 0`, `n = 1` va `n = 5` uchun chiqishni oldin taxmin qiling, keyin dastur bilan tekshiring. Juft sonlar sonini ham alohida hisoblang."
+      ]
+    },
+    {
+      "order": 11,
+      "title": "11. for sikli — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "`for` siklining boshlash, shart va yangilash qismlarini o'rganib, uni `while` bilan solishtirasiz.",
+        "## 1. for tuzilishi",
+        "`for (boshlash; shart; yangilash)` uch qismdan iborat. Boshlash bir marta ishlaydi. Har aylanishdan oldin shart tekshiriladi; rost bo'lsa tana, undan keyin yangilash bajariladi.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 3; i++) {\n        cout << i << \"\\n\";\n    }\n    return 0;\n}\n```",
+        "```output\n1\n2\n3\n```",
+        "`i` 4 bo'lganda shart yolg'on bo'ladi. Shart boshidanoq yolg'on bo'lsa, tana bajarilmaydi. Qavs ichida e'lon qilingan `i` sikl doirasiga tegishli va uni sikldan keyin ishlatib bo'lmaydi.",
+        "## 2. Yig'indi",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int sum = 0;\n    for (int i = 1; i <= n; i++) {\n        sum += i;\n    }\n    cout << sum << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n4\n```",
+        "```output\n10\n```",
+        "`sum` sikldan keyin ham kerak bo'lgani uchun undan oldin e'lon qilinadi. `n = 0` da sikl bajarilmaydi va natija 0. `sum += i` bu misolda `sum = sum + i` ga teng.",
+        "## 3. Kamayib sanash",
+        "Kamayishda `i` ni `n` dan boshlang, `i >= 1` shartini va `i--` yangilanishini qo'llang. `n = 3` uchun 3, 2, 1 chiqadi; `n = 0` da tana bajarilmaydi.",
+        "`for` va `while` ikkisi ham tanaga kirishdan oldin shartni tekshiradi. `while` da boshlash va yangilash ko'pincha alohida yoziladi; `for` da ular bitta qavsga jamlanadi.",
+        "> `i <= n` chegarani qamrab oladi, `i < n` esa olmaydi. Hisoblagich yo'nalishi bilan shart bir-biriga mos bo'lsin.",
+        "## Mustaqil tekshirib ko'ring",
+        "`i = 1; i < 3; i++` uchun tanaga qaysi qiymatlar kirishini ayting. So'ng yig'indi dasturini `0`, `1` va `4` bilan sinang."
+      ]
+    },
+    {
+      "order": 12,
+      "title": "12. for sikli — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "`for` yordamida sonlarni tanlash, yig'indi hisoblash va teskari sanashni mashq qilasiz.",
+        "## 1. Juft sonlar",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) {\n        if (i % 2 == 0) {\n            cout << i << \"\\n\";\n        }\n    }\n    return 0;\n}\n```",
+        "```input\n5\n```",
+        "```output\n2\n4\n```",
+        "Yangilanish `for` qavsida, har aylanishdan keyin bajariladi. `n = 0` uchun chiqish yo'q. `i < n` yozilsa, `i = n` holati tanaga kirmaydi.",
+        "## 2. Yig'indini saqlash",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int sum = 0;\n    for (int i = 1; i <= n; i++) {\n        sum += i;\n    }\n    cout << sum << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n4\n```",
+        "```output\n10\n```",
+        "`sum` ni har aylanishda qaytadan 0 ga tenglamang: avvalgi qiymat saqlanishi kerak. `n = 0` da 0, `n = 1` da 1 chiqadi.",
+        "## 3. Teskari sanash",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = n; i >= 1; i--) {\n        cout << i << \"\\n\";\n    }\n    return 0;\n}\n```",
+        "```input\n3\n```",
+        "```output\n3\n2\n1\n```",
+        "`i--` kamaytiradi. O'rniga `i++` qo'yilsa, shart rost qolib ketishi mumkin. `n = 0` da hech narsa chiqmaydi.",
+        "## 4. Loyiha bilan bog'lanish",
+        "Ikki sinf xayriyasini hisoblash loyihasida birinchi guruh qiymatlarini `while`, ikkinchisini `for` bilan o'qing. Har bir guruh yig'indisini alohida saqlang; ikkala yig'indining qo'shilishi umumiy summani beradi.",
+        "> Har bir guruh uchun o'quvchilar soni 0 bo'lishi mumkin: bunday guruh yig'indisi 0 bo'lib qoladi.",
+        "## Mustaqil tekshirib ko'ring",
+        "`n = 0`, `1` va `3` holatlarini tekshiring. 1 dan `n` gacha sonlarning kvadratlari yig'indisini `for` yordamida yozishga urinib ko'ring."
+      ]
+    }
+  ],
+  "project": {
+    "group_number": 3,
+    "title": "Mini loyiha: Sinflar xayriya yig‘imi",
+    "theory": "9–12-darslardagi while va for sikllari bir nechta qiymatni ketma-ket o‘qish va yig‘ish uchun ishlatiladi. Yig‘indi sikldan oldin 0 ga tenglanadi, har kiritilgan summa unga qo‘shiladi.\n\nBirinchi sinf yig‘imini while, ikkinchisinikini for bilan hisoblang. Guruhda o‘quvchi bo‘lmasa, sikl ishlamaydi va uning yig‘indisi 0 bo‘ladi.",
+    "description": "Ikki sinf to‘plagan xayriya summasini hisoblang. Avval birinchi va ikkinchi sinf o‘quvchilari soni a va b beriladi (0 ≤ a, b ≤ 100). So‘ng birinchi sinfdagi a ta, keyin ikkinchi sinfdagi b ta xayriya summasi beriladi (har biri 0 dan 5000 gacha butun son).\n\nBirinchi guruhni while, ikkinchi guruhni for bilan o‘qing. Bitta satrda birinchi sinf yig‘indisi, ikkinchi sinf yig‘indisi va ularning umumiy yig‘indisini bo‘sh joy bilan ajratib chiqaring. Qo‘shimcha matn chiqarmang.\n\nKirish:\n2 3\n100 50\n40 60 100\n\nChiqish:\n150 200 350\n\nAgar biror guruh bo‘sh bo‘lsa, uning yig‘indisi 0 bo‘ladi.",
+    "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    int first = 0, second = 0;\n    int i = 0;\n    while (i < a) {\n        int amount;\n        cin >> amount;\n        first += amount;\n        i++;\n    }\n    for (int j = 0; j < b; j++) {\n        int amount;\n        cin >> amount;\n        second += amount;\n    }\n    cout << first << \" \" << second << \" \" << first + second << \"\\n\";\n    return 0;\n}"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "lessons": [
+    {
+      "order": 13,
+      "title": "13. Bir o‘lchovli massivlar — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Bir xil turdagi qiymatlarni massivda saqlash, indeks bilan olish va `for` yordamida ko'rib chiqishni o'rganasiz.",
+        "## 1. Massiv va indeks",
+        "`int a[3] = {4, 7, 2};` uchta butun son saqlaydi. Indeks 0 dan boshlanadi: birinchi element `a[0]`, oxirgisi `a[2]`. `a[3]` esa bu massiv chegarasidan tashqarida.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[3] = {4, 7, 2};\n    cout << a[0] << \" \" << a[2] << \"\\n\";\n    return 0;\n}\n```",
+        "```output\n4 2\n```",
+        "Chegaradan tashqariga murojaat qilish C++ da aniqlanmagan xatti-harakatga olib keladi. Mahalliy massivning qiymat berilmagan elementini ham o'qimang.",
+        "## 2. Qiymatlarni kiritish va yig'ish",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        sum += a[i];\n    }\n    cout << sum << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n3\n4 7 2\n```",
+        "```output\n13\n```",
+        "Bu misolda `1 <= n <= 100`, har bir qiymat esa -1000 dan 1000 gacha deb olinadi. Faqat o'qilgan `a[0]` dan `a[n-1]` gacha elementlardan foydalaning; `i < n` oxirgi indeksdan o'tmaslikka yordam beradi.",
+        "## 3. Maksimum",
+        "Bo'sh bo'lmagan massivda eng kattasini `largest = a[0]` bilan boshlang va qolgan elementlarni solishtiring. Bu barcha sonlar manfiy bo'lganda ham ishlaydi. `n = 1` da birinchi elementning o'zi javob.",
+        "> Bo'sh massiv uchun `a[0]` ni o'qimang. Yig'indi turini va massiv o'lchamini masaladagi chegaralarga qarab tanlang.",
+        "## Mustaqil tekshirib ko'ring",
+        "`4, 7, 2` ning yig'indisini hisoblang. `-8, -3, -6` orasida eng katta qiymatni toping va nima uchun 0 dan boshlash noto'g'ri bo'lishini ayting."
+      ]
+    },
+    {
+      "order": 14,
+      "title": "14. Bir o‘lchovli massivlar — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Massivni o'qib, yig'indi, eng katta qiymat va juft elementlar sonini tekshirasiz.",
+        "## 1. Eng katta qiymat",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int largest = a[0];\n    for (int i = 1; i < n; i++) {\n        if (a[i] > largest) {\n            largest = a[i];\n        }\n    }\n    cout << largest << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n3\n-8 -3 -6\n```",
+        "```output\n-3\n```",
+        "Kirish sharti: `1 <= n <= 100`. `largest` birinchi kiritilgan elementdan boshlanadi. Agar 0 dan boshlasangiz, barcha son manfiy bo'lganda massivda yo'q 0 noto'g'ri natija bo'lishi mumkin.",
+        "## 2. Juftlarni sanash",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] % 2 == 0) {\n            count++;\n        }\n    }\n    cout << count << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n3\n4 7 2\n```",
+        "```output\n2\n```",
+        "`0` ham juft son. Yig'indi uchun xuddi shu siklda `count++` o'rniga `sum += a[i]` ishlatish mumkin; `sum` avval 0 bo'lsin. Masalan, `4 7 2` yig'indisi 13.",
+        "> `n = 3` da kiritilgan indekslar 0, 1, 2. `i <= n` yozilsa `a[3]` kiritilmagan bo'lishi mumkin; `n = 100` bo'lsa u butun massiv chegarasidan ham tashqarida.",
+        "## Mustaqil tekshirib ko'ring",
+        "Bitta `-5` elementi uchun yig'indi va maksimumni toping. Keyin takroriy qiymatlar hamda 0 qatnashgan juftlik misolini sinang."
+      ]
+    },
+    {
+      "order": 15,
+      "title": "15. Massivda chiziqli qidirish — nazariya",
+      "guide": [
+        "## Dars maqsadi",
+        "Tartiblanmagan massivda qiymatni ketma-ket qidirish, birinchi indeksini topish va uchrashuvlarni sanashni o'rganasiz.",
+        "## 1. Birinchi mos indeks",
+        "Chiziqli qidirish elementlarni boshidan ketma-ket solishtiradi; massiv saralangan bo'lishi shart emas. Izlangan son yo'q yoki bir necha marta bo'lishi mumkin.",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, a[100], x;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> x;\n    int pos = -1;\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            pos = i;\n            break;\n        }\n    }\n    cout << pos << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n3\n4 7 4\n4\n```",
+        "```output\n0\n```",
+        "Bu misolda `1 <= n <= 100`. `pos = -1` — topilmadi belgisi; to'g'ri indekslar 0 dan `n-1` gacha. `break` birinchi moslikda joriy siklni tugatadi. `x = 9` bo'lsa natija -1.",
+        "## 2. Uchrashuvlar soni",
+        "Sanashda `count = 0` dan boshlang va har bir `a[i] == x` holatida `count++` qiling. Barcha elementlar tekshirilishi uchun `break` ishlatmang. `[4, 7, 4]` da 4 ikki marta, 9 esa 0 marta uchraydi.",
+        "Izlangan qiymatning o'zi -1 bo'lishi mumkin: `pos` qiymat emas, indeks saqlagani uchun topilmadi belgisi bilan chalkashmaydi. Eng yomon holatda `n` ta element solishtiriladi: vaqt murakkabligi `O(n)`.",
+        "> `i < n` chegarasini saqlang. Birinchi, oxirgi, yo'q va takroriy qiymatlarni alohida sinang.",
+        "## Mustaqil tekshirib ko'ring",
+        "`[4, 7, 4]` massivida `x = 4` va `x = 9` uchun birinchi indeks va uchrashuvlar sonini qo'lda toping."
+      ]
+    },
+    {
+      "order": 16,
+      "title": "16. Massivda chiziqli qidirish — amaliyot",
+      "guide": [
+        "## Dars maqsadi",
+        "Birinchi va oxirgi indeksni, mavjudlikni hamda takrorlanish sonini amalda topasiz.",
+        "## 1. Birinchi indeks",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, x, a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> x;\n    int pos = -1;\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            pos = i;\n            break;\n        }\n    }\n    cout << pos << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n5\n3 8 3 -1 8\n8\n```",
+        "```output\n1\n```",
+        "`1 <= n <= 100` deb olinadi. Shu massivda `x = 2` topilmaydi va -1 chiqadi; `x = -1` uchun indeks 3.",
+        "## 2. Oxirgi indeks va soni",
+        "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, x, a[100];\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n    }\n    cin >> x;\n    int last = -1, count = 0;\n    for (int i = 0; i < n; i++) {\n        if (a[i] == x) {\n            last = i;\n            count++;\n        }\n    }\n    cout << last << \" \" << count << \"\\n\";\n    return 0;\n}\n```",
+        "```input\n5\n3 8 3 -1 8\n8\n```",
+        "```output\n4 2\n```",
+        "Bu yerda `break` yo'q: har yangi moslik `last` ni yangilaydi. Topilmasa `last` -1, `count` 0 qoladi. `count > 0` kamida bitta moslik borligini bildiradi.",
+        "## 3. Loyiha bilan bog'lanish",
+        "Mahsulot kodlari ro'yxatida berilgan kodning birinchi indeksi va necha marta uchraganini topasiz. Har bir indeks 0 dan boshlanadi. Kod topilmasa `-1 0` chiqaring.",
+        "> Birinchi indeks uchun birinchi moslikni saqlang; barcha mosliklarni sanash uchun esa butun massivni tekshirishda davom eting.",
+        "## Mustaqil tekshirib ko'ring",
+        "`[5]` da 5 va 2 ni qidiring. Keyin birinchi, oxirgi, takroriy va umuman yo'q qiymatlar bilan dasturni tekshiring."
+      ]
+    }
+  ],
+  "project": {
+    "group_number": 4,
+    "title": "Mini loyiha: Mahsulot kodini qidirish",
+    "theory": "13–16-darslarda massiv elementlarini 0 dan boshlanuvchi indeks bilan ko‘rib chiqish va chiziqli qidirish o‘rganildi. Birinchi moslik indeksini saqlash bilan birga barcha elementlarni tekshirib, kod necha marta uchraganini sanash mumkin.\n\nIndeksni -1 dan, sanoqni 0 dan boshlang. Birinchi moslik topilganda indeksni faqat bir marta o‘zgartiring; sanash davom etishi uchun sikldan erta chiqmang.",
+    "description": "Do‘kondagi mahsulot kodlari ro‘yxatidan berilgan kodni qidiring. Avval n (1 ≤ n ≤ 100), keyin n ta mahsulot kodi va oxirida izlanadigan x kodi beriladi. Har bir kod 0 dan 9999 gacha butun son.\n\nBitta satrda x kodining birinchi uchrashuv indeksi va jami uchrashuvlar sonini bo‘sh joy bilan ajratib chiqaring. Indekslar 0 dan boshlanadi; kod topilmasa -1 0 chiqaring.\n\nKirish:\n5\n101 205 101 400 205\n205\n\nChiqish:\n1 2",
+    "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, codes[100], x;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> codes[i];\n    }\n    cin >> x;\n    int first = -1, count = 0;\n    for (int i = 0; i < n; i++) {\n        if (codes[i] == x) {\n            if (first == -1) {\n                first = i;\n            }\n            count++;\n        }\n    }\n    cout << first << \" \" << count << \"\\n\";\n    return 0;\n}"
+  }
+}
