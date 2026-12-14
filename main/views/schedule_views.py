@@ -247,12 +247,14 @@ def schedule_add(request):
             messages.success(request, 'Dars jadvali saqlandi va vazifalar tekshirildi.')
             return redirect('schedule_list')
 
+    selected_topic = request.POST.get('lesson', '') if request.method == 'POST' else ''
     return render(request, 'schedule/schedule_form.html', {
         'schedule': None,
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
         'topics': _schedule_topics(request.user),
-        'selected_topic': request.POST.get('lesson', '') if request.method == 'POST' else '',
+        'selected_topic': selected_topic,
+        'is_activity_selected': selected_topic.startswith(('exam:', 'project:')),
         'assignments': Assignment.objects.filter(
             schedule__isnull=True,
         ).select_related(
@@ -301,17 +303,19 @@ def schedule_edit(request, schedule_id):
             messages.success(request, 'Dars jadvali yangilandi.')
             return redirect('schedule_list')
 
+    selected_topic = (
+        request.POST.get('lesson', '') if request.method == 'POST'
+        else f'exam:{schedule.exam_id}' if schedule.exam_id
+        else f'project:{schedule.project_id}' if schedule.project_id
+        else str(schedule.lesson_id) if schedule.lesson_id else ''
+    )
     return render(request, 'schedule/schedule_form.html', {
         'schedule': schedule,
         'teachers': _schedule_teachers(),
         'courses': _schedule_courses(request.user),
         'topics': _schedule_topics(request.user),
-        'selected_topic': (
-            request.POST.get('lesson', '') if request.method == 'POST'
-            else f'exam:{schedule.exam_id}' if schedule.exam_id
-            else f'project:{schedule.project_id}' if schedule.project_id
-            else str(schedule.lesson_id) if schedule.lesson_id else ''
-        ),
+        'selected_topic': selected_topic,
+        'is_activity_selected': selected_topic.startswith(('exam:', 'project:')),
         'assignments': Assignment.objects.filter(
             schedule__isnull=True,
         ).select_related(

@@ -125,9 +125,9 @@
           </select>
           <small>Bir nechta vazifani tanlash uchun Ctrl (Mac’da Cmd) tugmasini bosib turing.</small>
         </div>
-        <div class="schedule-field">
+        <div class="schedule-field" id="deadline-field" {% if is_activity_selected %}hidden{% endif %}>
           <label for="deadline-days">Muddat (kun)</label>
-          <input name="deadline_days" id="deadline-days" type="number" min="1" max="365" value="{{ schedule.deadline_days|default:7 }}">
+          <input name="deadline_days" id="deadline-days" type="number" min="1" max="365" value="{{ schedule.deadline_days|default:7 }}" {% if is_activity_selected %}disabled{% endif %}>
         </div>
       </div>
       <div class="schedule-field">
@@ -153,6 +153,8 @@
   const lessonSelect = document.getElementById('lesson-select');
   const assignmentSelect = document.getElementById('assignment-select');
   const autoAssignment = document.getElementById('auto-assignment');
+  const deadlineField = document.getElementById('deadline-field');
+  const deadlineDays = document.getElementById('deadline-days');
   const dateInput = document.getElementById('schedule-date');
   const weekdaySelect = document.getElementById('schedule-weekday');
 
@@ -181,6 +183,8 @@
     const isActivity = lessonSelect.value.startsWith('exam:') || lessonSelect.value.startsWith('project:');
     assignmentSelect.disabled = isActivity;
     autoAssignment.disabled = isActivity;
+    deadlineField.hidden = isActivity;
+    deadlineDays.disabled = isActivity;
   }
 
   function syncWeekday() {

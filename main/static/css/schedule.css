@@ -97,6 +97,10 @@
   margin-bottom: 14px;
 }
 
+.schedule-field[hidden] {
+  display: none;
+}
+
 .schedule-grid .schedule-field {
   margin-bottom: 0;
 }
