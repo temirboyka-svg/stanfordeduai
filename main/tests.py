@@ -129,6 +129,32 @@ class PythonCourseFirstGroupTests(SimpleTestCase):
             for call in paragraph.call_args_list
         ))
 
+    def test_fourth_group_project_example_and_empty_input(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_04.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        for values, expected in (
+            (['3', '50000', '100000', '125000'], '275000\n2\n'),
+            (['0'], '0\n0\n'),
+        ):
+            with self.subTest(values=values):
+                output = io.StringIO()
+                with patch('builtins.input', side_effect=values), patch('sys.stdout', output):
+                    exec(group['project']['solution'], {})
+                self.assertEqual(output.getvalue(), expected)
+
+    def test_fifth_group_project_example_and_case_handling(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_05.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        for values, expected in (
+            (['Ali', 'Salom Ali'], 'ALI\n9\n2\n'),
+            (['  Nodir  ', 'A a'], 'NODIR\n3\n2\n'),
+        ):
+            with self.subTest(values=values):
+                output = io.StringIO()
+                with patch('builtins.input', side_effect=values), patch('sys.stdout', output):
+                    exec(group['project']['solution'], {})
+                self.assertEqual(output.getvalue(), expected)
+
 
 class PythonCourseImportTests(TestCase):
     def test_import_creates_usable_exam_and_refuses_duplicate(self):
@@ -218,6 +244,24 @@ class PythonCourseImportTests(TestCase):
                 _, third_exam = import_python_course_group(third, teacher.username)
                 self.assertEqual(third_exam.group_number, 3)
                 self.assertEqual(Lesson.objects.filter(course=course).count(), 12)
+                fourth = json.loads((directory / 'python_course_group_04.json').read_text(encoding='utf-8'))
+                _, fourth_exam = import_python_course_group(fourth, teacher.username)
+                self.assertEqual(fourth_exam.group_number, 4)
+                lessons = list(Lesson.objects.filter(course=course, order__gte=13).order_by('order'))
+                self.assertEqual(len(lessons), 4)
+                self.assertEqual(len(_question_pool(lessons)), 40)
+                self.assertEqual(Assignment.objects.filter(lesson__in=lessons).count(), 20)
+                with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
+                    import_python_course_group(fourth, teacher.username)
+                fifth = json.loads((directory / 'python_course_group_05.json').read_text(encoding='utf-8'))
+                _, fifth_exam = import_python_course_group(fifth, teacher.username)
+                self.assertEqual(fifth_exam.group_number, 5)
+                lessons = list(Lesson.objects.filter(course=course, order__gte=17).order_by('order'))
+                self.assertEqual(len(lessons), 4)
+                self.assertEqual(len(_question_pool(lessons)), 40)
+                self.assertEqual(Assignment.objects.filter(lesson__in=lessons).count(), 20)
+                with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
+                    import_python_course_group(fifth, teacher.username)
 
 
 class CourseExamTests(TestCase):

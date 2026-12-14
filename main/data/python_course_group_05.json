@@ -1,0 +1,107 @@
+{
+  "group_number": 5,
+  "lessons": [
+    {
+      "order": 17,
+      "title": "Matnlar va indekslash — nazariya",
+      "guide": "Python da matn str turiga kiradi. Matn qo'shtirnoq yoki bittalik tirnoq orasiga yoziladi:\n\nism = \"Ali\"\nprint(ism)\n\ninput() qatorni matn sifatida qaytaradi. len(matn) matndagi belgilar sonini beradi; bo'sh joylar ham belgi hisoblanadi.\n\nMatn indekslari 0 dan boshlanadi. \"Salom\" matnida matn[0] — S, matn[1] — a, matn[-1] — oxirgi m. Mavjud bo'lmagan indeksga murojaat qilish IndexError keltiradi; bo'sh matnda matn[0] ham xato.\n\nKesma matn[start:stop] start indeksidan boshlanadi va stop indeksini o'z ichiga olmaydi:\n\nmatn = \"Python\"\nprint(matn[0:3])\n\nNatija Pyt. matn[:3] boshidan 3-indeksgacha, matn[3:] esa 3-indeksdan oxirigacha oladi. Matnlar o'zgarmas: matn[0] = \"X\" bilan bitta belgini almashtirib bo'lmaydi.",
+      "assignments": [
+        ["Matn uzunligi", "Bir qator matn o'qing va belgilar sonini chiqaring. Bo'sh joylarni ham hisoblang. Kirish: Salom. Chiqish: 5."],
+        ["Birinchi belgi", "Bo'sh bo'lmagan bir qator matn o'qing va birinchi belgisini chiqaring. Kirish: Python. Chiqish: P."],
+        ["Oxirgi belgi", "Bo'sh bo'lmagan matn o'qing va oxirgi belgisini chiqaring. Kirish: Salom. Chiqish: m."],
+        ["Dastlabki uchta", "Kamida uch belgili matn o'qing va dastlabki uchta belgisini chiqaring. Kirish: Python. Chiqish: Pyt."],
+        ["Oxirgi uchta", "Kamida uch belgili matn o'qing va oxirgi uchta belgisini chiqaring. Kirish: Python. Chiqish: hon."]
+      ],
+      "questions": [
+        ["Matnning turi qaysi?", ["str", "int", "float", "bool"]],
+        ["len(\"Salom\") natijasi nima?", ["5", "4", "6", "0"]],
+        ["\"Salom\"[0] natijasi nima?", ["S", "a", "m", "Xatolik"]],
+        ["\"Salom\"[-1] natijasi nima?", ["m", "S", "o", "Xatolik"]],
+        ["\"Python\"[0:3] natijasi nima?", ["Pyt", "Pyth", "yth", "hon"]],
+        ["Kesmaning stop chegarasi odatda qo'shiladimi?", ["Yo'q", "Ha, har doim", "Faqat 0 bo'lsa", "Faqat manfiy bo'lsa"]],
+        ["len(\"A B\") natijasi nima?", ["3", "2", "1", "4"]],
+        ["Bo'sh matnning 0-indeksiga murojaat qilinsa nima bo'ladi?", ["IndexError", "Bo'sh matn qaytadi", "0 qaytadi", "Birinchi bo'sh joy qaytadi"]],
+        ["\"Python\"[3:] natijasi nima?", ["hon", "Pyt", "thon", "yt"]],
+        ["Matnning bitta belgisiga matn[0] = \"X\" deb qiymat berish mumkinmi?", ["Yo'q", "Ha, har doim", "Faqat uzunligi 1 bo'lsa", "Faqat print ichida"]]
+      ]
+    },
+    {
+      "order": 18,
+      "title": "Matnlar va indekslash — amaliyot",
+      "guide": "Matn bilan ishlashda avval bo'sh bo'lishi mumkinligini aniqlang. Quyidagi dastur bo'sh bo'lmagan matnning birinchi va oxirgi belgisini chiqaradi:\n\nmatn = input()\nif len(matn) > 0:\n    print(matn[0])\n    print(matn[-1])\nelse:\n    print(\"Bo'sh\")\n\nAgar bitta belgili matn kiritilsa, birinchi va oxirgi belgi bir xil bo'ladi. Shartda bo'sh matnga ruxsat berilmasa, shu tekshiruvni talab qilish shart emas.\n\nIkki matnni + bilan ulash mumkin: \"Ali\" + \" \" + \"Vali\" natijasi \"Ali Vali\". Bu sonlarni qo'shish emas, belgilarni ketma-ket birlashtirishdir.",
+      "assignments": [
+        ["Birinchi va oxirgi", "Bo'sh bo'lmagan matn o'qing. Uning birinchi va oxirgi belgisini alohida qatorda chiqaring. Kirish: Ali. Chiqish qatorlari: A, i."],
+        ["Ikki ism", "Ikki qatorda ikkita ism o'qing va ularni bitta bo'sh joy bilan ajratib bir qatorda chiqaring. Kirish qatorlari: Ali, Vali. Chiqish: Ali Vali."],
+        ["Bo'sh yoki to'liq", "Bir qator matn o'qing. Agar matn uzunligi 0 bo'lsa Bo'sh, aks holda To'liq chiqaring. Faqat bo'sh joylardan iborat satrning uzunligi 0 emas."],
+        ["O'rta belgi", "Uzunligi toq va kamida 1 bo'lgan matn o'qing. Uning o'rtadagi bitta belgisini chiqaring. Kirish: salom. Chiqish: l."],
+        ["Birinchi va oxirgi uchlik", "Kamida olti belgili matn o'qing. Dastlabki uch va oxirgi uch belgisini alohida qatorda chiqaring. Kirish: dasturlash. Chiqish qatorlari: das, ash."]
+      ],
+      "questions": [
+        ["\"Ali\"[0] natijasi nima?", ["A", "l", "i", "Xatolik"]],
+        ["\"Ali\"[-1] natijasi nima?", ["i", "A", "l", "Xatolik"]],
+        ["\"Ali\" + \" \" + \"Vali\" natijasi nima?", ["Ali Vali", "AliVali", "Ali  Vali", "Xatolik"]],
+        ["len(\"\") natijasi nima?", ["0", "1", "None", "Xatolik"]],
+        ["len(\" \") natijasi nima?", ["1", "0", "2", "Xatolik"]],
+        ["\"salom\" ning o'rta belgisi qaysi?", ["l", "s", "a", "m"]],
+        ["5 belgili matnning o'rta indeksi nima?", ["2", "3", "1", "5"]],
+        ["\"dasturlash\"[:3] natijasi nima?", ["das", "dast", "tur", "ash"]],
+        ["\"dasturlash\"[-3:] natijasi nima?", ["ash", "las", "dast", "tur"]],
+        ["Agar matn bitta belgidan iborat bo'lsa, birinchi va oxirgi belgilari qanday?", ["Bir xil", "Har doim turli", "Oxirgisi yo'q", "Birinchisi yo'q"]]
+      ]
+    },
+    {
+      "order": 19,
+      "title": "Matn metodlari — nazariya",
+      "guide": "Metod — qiymatga nuqta orqali chaqiriladigan amal. upper() harflarni katta, lower() kichik ko'rinishga o'tkazilgan yangi matn qaytaradi:\n\nmatn = \"Salom\"\nprint(matn.upper())\nprint(matn.lower())\n\nNatijalar SALOM va salom. Dastlabki matn o'zgarmaydi; yangi qiymatni saqlash uchun matn = matn.lower() deb yozish mumkin.\n\nstrip() matnning bosh va oxiridagi bo'sh joylarni olib tashlaydi, ichkaridagi bo'sh joylarni saqlaydi. replace(eski, yangi) uchragan qismlarni almashtirib yangi matn qaytaradi.\n\ncount(qism) qismning ustma-ust kelmaydigan uchrashlari sonini beradi. find(qism) birinchi uchrashning indeksini qaytaradi; topilmasa -1 qaytaradi. Misol: \"banan\".find(\"an\") = 1 va \"banan\".count(\"an\") = 2.",
+      "assignments": [
+        ["Katta harflar", "Bir qator matn o'qing va upper() yordamida katta harflarga o'tkazib chiqaring. Kirish: salom. Chiqish: SALOM."],
+        ["Kichik harflar", "Bir qator matn o'qing va lower() yordamida kichik harflarga o'tkazib chiqaring. Kirish: PYTHON. Chiqish: python."],
+        ["Chetdagi bo'shliqlar", "Bir qator matn o'qing. Bosh va oxiridagi bo'sh joylarni olib tashlab chiqaring. Kirish matni: ikkita bo'sh joy, Ali, bitta bo'sh joy. Chiqish: Ali."],
+        ["Bo'lak soni", "Ikki qatorda matn va bo'sh bo'lmagan qism beriladi. Matndagi qismning ustma-ust kelmaydigan uchrashlari sonini chiqaring. Kirish qatorlari: banan, an. Chiqish: 2."],
+        ["Birinchi indeks", "Ikki qatorda matn va bo'sh bo'lmagan qism beriladi. Qismning birinchi indeksini, topilmasa -1 chiqaring. Kirish qatorlari: banan, an. Chiqish: 1."]
+      ],
+      "questions": [
+        ["\"Salom\".upper() natijasi nima?", ["SALOM", "salom", "Salom", "Xatolik"]],
+        ["\"PYTHON\".lower() natijasi nima?", ["python", "PYTHON", "Python", "Xatolik"]],
+        ["\"  Ali  \".strip() natijasi nima?", ["Ali", "  Ali", "Ali  ", "A l i"]],
+        ["\"A B\".strip() natijasi nima?", ["A B", "AB", " A B ", "Xatolik"]],
+        ["\"banan\".find(\"an\") natijasi nima?", ["1", "0", "2", "-1"]],
+        ["\"banan\".count(\"an\") natijasi nima?", ["2", "1", "3", "0"]],
+        ["Topilmagan qism uchun find() nima qaytaradi?", ["-1", "0", "None", "Xatolik"]],
+        ["\"aaa\".count(\"aa\") natijasi nima?", ["1", "2", "3", "0"]],
+        ["\"olma\".replace(\"o\", \"a\") natijasi nima?", ["alma", "olma", "aolma", "oalma"]],
+        ["upper() chaqiruvi dastlabki matnni o'zgartiradimi?", ["Yo'q, yangi matn qaytaradi", "Ha, har doim", "Faqat bo'sh matnda", "Faqat input bilan"]]
+      ]
+    },
+    {
+      "order": 20,
+      "title": "Matn metodlari — amaliyot",
+      "guide": "Metodlarni birlashtirib kirishni tartibga keltirish mumkin:\n\nism = input()\ntoza = ism.strip()\nprint(toza.upper())\n\nBosh yoki oxirida bo'sh joylari bor \"  Ali  \" kiritilsa, ALI chiqadi. Ichki bo'sh joylar strip() bilan o'chmaydi.\n\nBelgilarni for sikli bilan ko'rib chiqish mumkin:\n\nmatn = input()\nsanoq = 0\nfor belgi in matn:\n    if belgi == \"a\":\n        sanoq = sanoq + 1\nprint(sanoq)\n\nBu dastur faqat kichik a harflarini sanaydi. Katta A ni ham hisoblash kerak bo'lsa, matnni oldindan lower() bilan kichik harfga aylantirish mumkin.",
+      "assignments": [
+        ["Ismni tartibga keltirish", "Bir qator ism o'qing. Bosh va oxiridagi bo'sh joylarni olib, katta harflarda chiqaring. Kirish: Ali. Chiqish: ALI."],
+        ["Unli a soni", "Bir qator matn o'qing. Katta va kichik a harflarining umumiy sonini chiqaring. Kirish: AnAnas. Chiqish: 3."],
+        ["Bo'shliqlarni almashtirish", "Bir qator matn o'qing. Har bir oddiy bo'sh joyni pastki chiziq bilan almashtirib chiqaring. Kirish: salom dunyo. Chiqish: salom_dunyo."],
+        ["Qism mavjudligi", "Ikki qatorda matn va bo'sh bo'lmagan qism beriladi. Qism matnda bo'lsa Ha, aks holda Yo'q chiqaring. Katta-kichik harfni farqlang. Kirish qatorlari: Python, th. Chiqish: Ha."],
+        ["Raqamlarni sanash", "Bir qator matn o'qing. Undagi ASCII 0 dan 9 gacha raqamlar sonini for sikli bilan sanang va chiqaring. Kirish: A1b20. Chiqish: 3."]
+      ],
+      "questions": [
+        ["\"  Ali  \".strip().upper() natijasi nima?", ["ALI", "  ALI  ", "Ali", "ali"]],
+        ["\"AnAnas\".lower().count(\"a\") natijasi nima?", ["3", "2", "1", "4"]],
+        ["\"salom dunyo\".replace(\" \", \"_\") natijasi nima?", ["salom_dunyo", "salomdunyo", "salom__dunyo", "salom dunyo"]],
+        ["\"Python\".find(\"th\") natijasi nima?", ["2", "1", "3", "-1"]],
+        ["\"Python\".find(\"TH\") natijasi nima?", ["-1", "2", "1", "0"]],
+        ["A1b20 matnida nechta ASCII raqam bor?", ["3", "2", "1", "4"]],
+        ["for belgi in matn sikli nimani oladi?", ["Matn belgilarini navbat bilan", "Faqat butun matnni bir marta", "Faqat birinchi belgini", "Faqat raqamlarni"]],
+        ["Matnda oddiy bo'sh joyni aniqlash sharti qaysi?", ["belgi == \" \"", "belgi == \"\"", "belgi == 0", "belgi == \"_\""]],
+        ["\"Ali Vali\".strip() natijasi nima?", ["Ali Vali", "AliVali", " ALI VALI ", "Ali_Vali"]],
+        ["\"A\".lower() natijasi nima?", ["a", "A", "1", "0"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: Ism va xabar tekshiruvchisi",
+    "theory": "strip() chetdagi bo'shliqlarni olib tashlaydi. len() matn uzunligini hisoblaydi. lower() katta-kichik harfni birxillashtirib, count() orqali harfni sanashga yordam beradi.",
+    "description": "Ikki qatorda ism va xabarni o'qing. Ismning bosh va oxiridagi bo'sh joylarni olib tashlang. Uch qatorda tozalangan ismni katta harflarda, xabarning belgilar sonini va xabardagi katta-kichik harfni farqlamasdan a harflari sonini chiqaring. Xabordagi bo'sh joylar uning uzunligiga kiradi.\n\nKirish:\nAli\nSalom Ali\n\nChiqish:\nALI\n9\n2",
+    "solution": "ism = input().strip()\nxabar = input()\nprint(ism.upper())\nprint(len(xabar))\nprint(xabar.lower().count(\"a\"))"
+  }
+}

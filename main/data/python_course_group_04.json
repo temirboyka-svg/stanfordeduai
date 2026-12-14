@@ -1,0 +1,107 @@
+{
+  "group_number": 4,
+  "lessons": [
+    {
+      "order": 13,
+      "title": "for sikli va range() — nazariya",
+      "guide": "Sikl bir xil amallarni qayta-qayta bajarish imkonini beradi. for sikli ketma-ketlikdagi har bir qiymatni navbat bilan oladi. range(n) esa 0 dan n gacha, n ning o'zini kiritmasdan butun sonlar ketma-ketligini beradi.\n\nfor i in range(3):\n    print(i)\n\nNatija uch qatorda 0, 1, 2 bo'ladi. Sikl tanasidagi buyruq to'rt bo'sh joy bilan surib yozilgan. Ikki nuqta va chekinish Python sintaksisining muhim qismidir.\n\nrange(boshlanish, tugash) boshlanishni oladi, tugash qiymatini olmaydi. Masalan, range(1, 4) qiymatlari 1, 2, 3. range(2, 9, 2) qiymatlari 2, 4, 6, 8; uchinchi argument qadamni bildiradi.\n\nYig'indini hisoblashda boshlang'ich qiymatni sikldan oldin o'rnating:\n\njami = 0\nfor son in range(1, 4):\n    jami = jami + son\nprint(jami)\n\nNatija 6. print jami o'zgaruvchisini faqat sikl tugagach bir marta chiqaradi.",
+      "assignments": [
+        ["N ta qator", "0 dan 20 gacha butun n o'qing. 0 dan n-1 gacha sonlarni har birini alohida qatorda chiqaring. n = 0 bo'lsa, hech narsa chiqarmang. Kirish: 3. Chiqish qatorlari: 0, 1, 2."],
+        ["Bir dan n gacha", "1 dan 20 gacha n o'qing. 1 dan n gacha barcha sonlarni alohida qatorda chiqaring. Kirish: 3. Chiqish qatorlari: 1, 2, 3."],
+        ["Juft sonlar", "0 dan 20 gacha n o'qing. 0 dan n gacha juft sonlarni, n juft bo'lsa uni ham qo'shib, alohida qatorda chiqaring. Kirish: 5. Chiqish qatorlari: 0, 2, 4."],
+        ["Yig'indi", "0 dan 100 gacha n o'qing va 1 dan n gacha butun sonlar yig'indisini chiqaring. n = 0 bo'lsa 0 chiqaring. Kirish: 4. Chiqish: 10."],
+        ["Siklni tuzating", "Quyidagi kod 1, 2, 3 ni alohida qatorlarda chiqarishi kerak. Uni tuzating:\nfor i in range(1, 3):\n    print(i)"]
+      ],
+      "questions": [
+        ["range(3) qanday qiymatlar beradi?", ["0, 1, 2", "1, 2, 3", "0, 1, 2, 3", "3, 2, 1"]],
+        ["range(1, 4) qanday qiymatlar beradi?", ["1, 2, 3", "1, 2, 3, 4", "0, 1, 2, 3", "2, 3, 4"]],
+        ["range(2, 9, 2) oxirgi qiymati nima?", ["8", "9", "10", "7"]],
+        ["range(0) sikl tanasini necha marta bajaradi?", ["0", "1", "2", "Cheksiz"]],
+        ["for i in range(3): dan keyingi tanani qanday yozamiz?", ["Chekinish bilan", "Faqat bosh harfda", "Chekinishsiz", "Faqat izohda"]],
+        ["range(1, 4) dagi sonlar yig'indisi nima?", ["6", "10", "3", "4"]],
+        ["range(2, 8, 2) qiymatlari qaysi?", ["2, 4, 6", "2, 4, 6, 8", "2, 3, 4, 5, 6, 7", "0, 2, 4, 6"]],
+        ["Yig'indi hisoblashda boshlang'ich jami odatda nimaga teng?", ["0", "1", "10", "Sikl soniga"]],
+        ["range(5) dagi eng katta qiymat nima?", ["4", "5", "0", "6"]],
+        ["print(jami) sikl tanasidan tashqarida bo'lsa qachon ishlaydi?", ["Sikl tugagach", "Har aylanishda", "Sikl boshlanishidan oldin", "Hech qachon"]]
+      ]
+    },
+    {
+      "order": 14,
+      "title": "for sikli va range() — amaliyot",
+      "guide": "Hisoblagich va yig'uvchi o'zgaruvchilardan foydalanamiz. Hisoblagich hodisalar sonini, yig'uvchi esa qiymatlar yig'indisini saqlaydi.\n\nn = int(input())\njami = 0\nfor i in range(n):\n    qiymat = int(input())\n    jami = jami + qiymat\nprint(jami)\n\nBu dastur avval n ni, keyin aynan n ta butun sonni alohida qatorlardan o'qiydi. Masalan, n=3, so'ng 2, 4, 6 kiritilsa, natija 12 bo'ladi. n=0 bo'lsa, qo'shimcha son o'qilmaydi va 0 chiqadi.\n\nAgar faqat juft qiymatlarni qo'shish kerak bo'lsa, sikl ichida if qiymat % 2 == 0: shartini ishlatish mumkin. Har bir qatordagi chekinishni diqqat bilan tekshiring.",
+      "assignments": [
+        ["Kiritilgan sonlar yig'indisi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Sonlar yig'indisini chiqaring. Kirish qatorlari: 3, 2, 4, 6. Chiqish: 12."],
+        ["Musbatlar soni", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. 0 dan katta sonlar sonini chiqaring. Kirish qatorlari: 4, -1, 0, 3, 5. Chiqish: 2."],
+        ["Juftlar yig'indisi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Juft sonlar yig'indisini chiqaring; juft son bo'lmasa 0 chiqaring. Kirish qatorlari: 3, 2, 5, 4. Chiqish: 6."],
+        ["Ko'paytirish jadvali", "Butun a va 1 dan 10 gacha n alohida qatorlarda beriladi. a * 1 dan a * n gacha natijalarni alohida qatorda chiqaring. Kirish: 3 va 3. Chiqish qatorlari: 3, 6, 9."],
+        ["Berilgan songa tenglar", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda butun x, keyingi n qatorda sonlar beriladi. x ga teng qiymatlar sonini chiqaring. Kirish qatorlari: 4, 2, 2, 1, 2, 3. Chiqish: 2."]
+      ],
+      "questions": [
+        ["n=3 bo'lsa range(n) nechta qiymat beradi?", ["3", "2", "4", "0"]],
+        ["2, 4 va 6 yig'indisi qancha?", ["12", "10", "24", "6"]],
+        ["-1, 0, 3, 5 orasida musbatlar soni qancha?", ["2", "3", "1", "4"]],
+        ["2, 5, 4 orasidagi juft sonlar yig'indisi qancha?", ["6", "11", "5", "2"]],
+        ["for i in range(3) siklidagi input() necha marta chaqiriladi?", ["3", "2", "4", "1"]],
+        ["n=0 bo'lsa range(n) ichidagi input() chaqiriladimi?", ["Yo'q", "Bir marta", "Ikki marta", "Cheksiz"]],
+        ["Hisoblagichni bittaga oshiruvchi to'g'ri ifoda qaysi?", ["sanoq = sanoq + 1", "sanoq == sanoq + 1", "sanoq + = 1", "1 = sanoq"]],
+        ["for i in range(1, 4) uchun 3 * i natijalari qaysi?", ["3, 6, 9", "0, 3, 6", "3, 6, 9, 12", "1, 2, 3"]],
+        ["Qaysi shart x musbat ekanini tekshiradi?", ["x > 0", "x >= 0", "x < 0", "x == 0"]],
+        ["0 dan boshlagan yig'uvchiga hech narsa qo'shilmasa natija nima?", ["0", "1", "None", "Xatolik"]]
+      ]
+    },
+    {
+      "order": 15,
+      "title": "while sikli — nazariya",
+      "guide": "while sikli shart rost bo'lib turganida o'z tanasini takrorlaydi. Shart har aylanishdan oldin qayta tekshiriladi.\n\nson = 1\nwhile son <= 3:\n    print(son)\n    son = son + 1\n\nNatija alohida qatorlarda 1, 2, 3. Har aylanishda son bittaga oshadi; son 4 bo'lganda shart yolg'on va sikl tugaydi.\n\nAgar shart boshidanoq yolg'on bo'lsa, tana biror marta ham bajarilmaydi. Masalan, son = 5 va while son < 3: bo'lsa, sikl ichiga kirilmaydi.\n\nSikl o'zgaruvchisini yangilash esdan chiqsa, shart doim rost qolishi va dastur to'xtamasligi mumkin. Masalan, sonni oshirmasdan while son <= 3 ni yozish xatodir. Dastur ishga tushishidan oldin boshlang'ich qiymat, shart va yangilanishni tekshiring.",
+      "assignments": [
+        ["Uchgacha sanash", "while yordamida 1, 2, 3 sonlarini alohida qatorlarda chiqaring."],
+        ["n gacha sanash", "0 dan 20 gacha n o'qing. while yordamida 1 dan n gacha sonlarni alohida qatorda chiqaring. n=0 bo'lsa hech narsa chiqarmang. Kirish: 3. Chiqish qatorlari: 1, 2, 3."],
+        ["Orqaga sanash", "0 dan 20 gacha n o'qing. while yordamida n dan 0 gacha sonlarni alohida qatorda chiqaring. Kirish: 2. Chiqish qatorlari: 2, 1, 0."],
+        ["Yig'indi", "0 dan 100 gacha n o'qing. while yordamida 1 dan n gacha yig'indini chiqaring. Kirish: 4. Chiqish: 10."],
+        ["Siklni tuzating", "Quyidagi kod 1, 2, 3 ni chiqarib to'xtashi kerak. Yetishmayotgan yangilanishni qo'shing:\ni = 1\nwhile i <= 3:\n    print(i)"]
+      ],
+      "questions": [
+        ["while sikli qachon davom etadi?", ["Shart rost bo'lganda", "Shart yolg'on bo'lganda", "Faqat bir marta", "Faqat input bo'lmaganda"]],
+        ["Shart boshida yolg'on bo'lsa tana necha marta bajariladi?", ["0", "1", "2", "Cheksiz"]],
+        ["i = 1; while i <= 3 va har safar i bittaga oshsa nechta aylanish bo'ladi?", ["3", "2", "4", "1"]],
+        ["i = 1; while i <= 3 da i yangilanmasa nima xavf bor?", ["Sikl tugamasligi mumkin", "i avtomatik oshadi", "Sikl darhol tugaydi", "Natija doim 0 bo'ladi"]],
+        ["i = i + 1 qanday ta'sir qiladi?", ["i qiymatini bittaga oshiradi", "i ni nol qiladi", "Tenglikni tekshiradi", "i ni o'chiradi"]],
+        ["while shartidan keyin qaysi belgi qo'yiladi?", [":", ";", ",", "#"]],
+        ["i = 5 bo'lsa i < 3 sharti nima?", ["False", "True", "5", "3"]],
+        ["3 dan 0 gacha sanashda i qanday o'zgaradi?", ["Har safar bittaga kamayadi", "Har safar bittaga ortadi", "O'zgarmaydi", "Har safar ikki baravar bo'ladi"]],
+        ["while sharti qachon tekshiriladi?", ["Har aylanishdan oldin", "Faqat sikl tugagach", "Faqat dastur oxirida", "Hech qachon"]],
+        ["Quyidagilardan qaysi biri butun sonni bittaga kamaytiradi?", ["i = i - 1", "i == i - 1", "i + 1", "i = 1 - i"]]
+      ]
+    },
+    {
+      "order": 16,
+      "title": "while sikli — amaliyot",
+      "guide": "while yordamida takrorlanish soni oldindan berilgan holatlarni ham yechish mumkin. Quyidagi dastur n ta sonni o'qib, ularning yig'indisini chiqaradi:\n\nn = int(input())\ni = 0\njami = 0\nwhile i < n:\n    qiymat = int(input())\n    jami = jami + qiymat\n    i = i + 1\nprint(jami)\n\nn=3 va sonlar 2, 4, 6 bo'lsa, jami 12. i ni yangilash har bir aylanishda amalga oshishi zarur; aks holda dastur ortiqcha ma'lumot kutishi yoki tugamasligi mumkin.\n\nOrqaga sanashda n ni har safar bittaga kamaytirish mumkin. n = 0 chegaraviy holatini ham sinab ko'ring. Ushbu darsdagi masalalarda kirish shartda ko'rsatilgan chegaralarda bo'ladi.",
+      "assignments": [
+        ["Sonlar yig'indisi", "Birinchi qatorda 0 dan 20 gacha n, so'ng n qatorda butun sonlar beriladi. while yordamida yig'indini chiqaring. Kirish qatorlari: 3, 2, 4, 6. Chiqish: 12."],
+        ["Musbatlar soni", "Birinchi qatorda 0 dan 20 gacha n, so'ng n qatorda butun sonlar beriladi. while yordamida musbat sonlar miqdorini chiqaring. Kirish qatorlari: 3, -1, 2, 3. Chiqish: 2."],
+        ["Uch qadam bilan", "0 dan 30 gacha n o'qing. while yordamida 0 dan n gacha 3 ga bo'linadigan sonlarni alohida qatorda chiqaring. Kirish: 7. Chiqish qatorlari: 0, 3, 6."],
+        ["Raqamlar soni", "0 dan katta butun son o'qing. while va // 10 yordamida uning o'nlik raqamlari sonini chiqaring. Kirish: 2045. Chiqish: 4."],
+        ["Raqamlar yig'indisi", "Manfiy bo'lmagan butun son o'qing. while va % 10 yordamida raqamlari yig'indisini chiqaring. 0 kiritilsa 0 chiqaring. Kirish: 2045. Chiqish: 11."]
+      ],
+      "questions": [
+        ["2045 // 10 natijasi nima?", ["204", "205", "204.5", "5"]],
+        ["2045 % 10 natijasi nima?", ["5", "204", "0", "4"]],
+        ["2045 da nechta raqam bor?", ["4", "3", "5", "11"]],
+        ["2045 raqamlari yig'indisi nima?", ["11", "10", "9", "4"]],
+        ["0 dan 7 gacha 3 ga bo'linadigan qiymatlar qaysilar?", ["0, 3, 6", "3, 6, 9", "0, 3, 6, 9", "1, 4, 7"]],
+        ["i=0 va while i < 3 da i har safar bittaga oshsa nechta aylanish?", ["3", "2", "4", "0"]],
+        ["n=0 bo'lsa i=0; while i < n tanasi necha marta ishlaydi?", ["0", "1", "2", "Cheksiz"]],
+        ["n // 10 musbat butun n ning qaysi qismini olib tashlaydi?", ["Oxirgi o'nlik raqamini", "Birinchi raqamini", "Barcha raqamlarini", "Faqat nolni"]],
+        ["while i < n siklida i yangilanmasa nima yuz berishi mumkin?", ["Sikl tugamasligi yoki ortiqcha kirish kutishi", "i avtomatik ortishi", "Doim to'g'ri natija chiqishi", "Python i ni o'chirishi"]],
+        ["0 soni raqamlari yig'indisi nechaga teng?", ["0", "1", "10", "Aniqlanmaydi"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: Do'kon xaridlari yig'indisi",
+    "theory": "Sikl yordamida berilgan sondagi narxlarni o'qing. Har narxni jami summaga qo'shing; 100000 yoki undan katta narxlar sonini alohida hisoblang.",
+    "description": "Birinchi qatorda xaridlar soni n (0 dan 20 gacha), keyingi n qatorda har bir xarid narxi butun manfiy bo'lmagan son sifatida beriladi. Ikki qatorda jami summani va narxi kamida 100000 bo'lgan xaridlar sonini chiqaring. n=0 bo'lsa ikkala natija ham 0 bo'lsin.\n\nKirish:\n3\n50000\n100000\n125000\n\nChiqish:\n275000\n2",
+    "solution": "n = int(input())\njami = 0\nqimmatlar = 0\nfor i in range(n):\n    narx = int(input())\n    jami = jami + narx\n    if narx >= 100000:\n        qimmatlar = qimmatlar + 1\nprint(jami)\nprint(qimmatlar)"
+  }
+}
