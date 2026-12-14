@@ -1,0 +1,107 @@
+{
+  "group_number": 6,
+  "lessons": [
+    {
+      "order": 21,
+      "title": "Ro'yxat va uning elementlari — nazariya",
+      "guide": "Ro'yxat bir nechta qiymatni tartib bilan saqlaydi. U list deb ataladi va kvadrat qavslar orasida yoziladi:\n\nsonlar = [4, 7, 2]\nprint(sonlar[0])\nprint(sonlar[-1])\nprint(len(sonlar))\n\nNatijalar alohida qatorlarda 4, 2 va 3. Indeks 0 dan boshlanadi; -1 oxirgi elementni bildiradi. Bo'sh ro'yxat [] deb yoziladi va uning uzunligi 0.\n\nMatndan farqli ravishda ro'yxat elementini o'zgartirish mumkin:\n\nsonlar = [4, 7, 2]\nsonlar[1] = 9\nprint(sonlar[1])\n\nNatija 9. Mavjud bo'lmagan indeksga murojaat qilish IndexError keltiradi. append(qiymat) ro'yxatning oxiriga bitta element qo'shadi; avval mavjud bo'lmagan indeksga qiymat berish o'rniga append ishlating.\n\nRo'yxat ichida bir xil qiymat bir necha marta uchrashi mumkin. len() jami elementlarni, takrorlanganlarini ham qo'shib sanaydi.",
+      "assignments": [
+        ["Ro'yxat uzunligi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Sonlarni ro'yxatga qo'shing va uning uzunligini chiqaring. Kirish qatorlari: 3, 5, 5, 8. Chiqish: 3."],
+        ["Birinchi element", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Birinchi elementni chiqaring. Kirish qatorlari: 3, 7, 4, 9. Chiqish: 7."],
+        ["Oxirgi element", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Oxirgi elementni chiqaring. Kirish qatorlari: 3, 7, 4, 9. Chiqish: 9."],
+        ["Elementni almashtirish", "Uch qatorda a, b va x butun sonlari beriladi. [a, b] ro'yxatining ikkinchi elementini x ga almashtiring. Natijadagi ikkala elementni alohida qatorda chiqaring. Kirish qatorlari: 4, 7, 9. Chiqish qatorlari: 4, 9."],
+        ["Bo'sh ro'yxatga qo'shish", "Ikkita butun sonni alohida qatorda o'qing. Bo'sh ro'yxat yarating, ikkala sonni kiritilgan tartibda append bilan qo'shing va alohida qatorda chiqaring. Kirish qatorlari: 2, 6. Chiqish qatorlari: 2, 6."]
+      ],
+      "questions": [
+        ["Bo'sh ro'yxat qaysi yozuv?", ["[]", "{}", "\"\"", "0"]],
+        ["[4, 7, 2][0] qiymati nima?", ["4", "7", "2", "0"]],
+        ["[4, 7, 2][-1] qiymati nima?", ["2", "4", "7", "-1"]],
+        ["len([4, 7, 2]) natijasi nima?", ["3", "2", "4", "0"]],
+        ["len([]) natijasi nima?", ["0", "1", "None", "Xatolik"]],
+        ["Ro'yxat oxiriga bitta element qo'shuvchi metod qaysi?", ["append()", "lower()", "strip()", "find()"]],
+        ["a = [4, 7]; a[1] = 9 dan keyin a qanday?", ["[4, 9]", "[9, 7]", "[4, 7, 9]", "[9]"]],
+        ["[5, 5, 8] ro'yxatida nechta element bor?", ["3", "2", "1", "8"]],
+        ["Bo'sh ro'yxatning 0-indeksini o'qish nima beradi?", ["IndexError", "0", "None", "Bo'sh matn"]],
+        ["Ro'yxat elementlarini o'zgartirish mumkinmi?", ["Ha", "Yo'q", "Faqat bo'sh ro'yxatda", "Faqat print ichida"]]
+      ]
+    },
+    {
+      "order": 22,
+      "title": "Ro'yxat va uning elementlari — amaliyot",
+      "guide": "Bo'sh ro'yxat yaratib, qiymatlarni siklda ketma-ket o'qish mumkin:\n\nn = int(input())\nsonlar = []\nfor i in range(n):\n    sonlar.append(int(input()))\nprint(len(sonlar))\n\nAgar n 3 bo'lib keyingi qatorlarda 5, 5, 8 berilsa, ro'yxat [5, 5, 8], uzunligi 3 bo'ladi. Bir xil qiymatlar alohida elementlardir.\n\nIndeksni ishlatishdan oldin ro'yxat yetarli uzunlikda ekanini tekshiring. Masalan, 1 dan kichik bo'lmagan n uchun sonlar[0] mavjud, ammo n = 0 bo'lsa mavjud emas. Shartda bo'sh ro'yxat mumkin bo'lsa, if bilan uni alohida ko'rib chiqing.",
+      "assignments": [
+        ["Ikkita chekka", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Birinchi va oxirgi elementni alohida qatorda chiqaring. Kirish qatorlari: 3, 5, 2, 8. Chiqish qatorlari: 5, 8."],
+        ["Bo'sh ro'yxat", "Birinchi qatorda 0 dan 20 gacha n va keyingi n qatorda sonlar beriladi. n=0 bo'lsa Bo'sh, aks holda ro'yxatning birinchi sonini chiqaring. Kirish: 0. Chiqish: Bo'sh."],
+        ["Berilgan indeks", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar va oxirgi qatorda 0 dan n-1 gacha k beriladi. k indeksidagi qiymatni chiqaring. Kirish qatorlari: 3, 10, 20, 30, 1. Chiqish: 20."],
+        ["Oxirgisini o'zgartirish", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar, oxirgi qatorda x beriladi. Oxirgi elementni x ga almashtirib, ro'yxat elementlarini alohida qatorda chiqaring. Kirish qatorlari: 2, 3, 4, 9. Chiqish qatorlari: 3, 9."],
+        ["Takroriy qiymatlar", "Uchta butun sonni alohida qatorda o'qing. Ularni ro'yxatga joylang va ro'yxat uzunligini chiqaring; teng sonlarni ham alohida saqlang. Kirish qatorlari: 5, 5, 5. Chiqish: 3."]
+      ],
+      "questions": [
+        ["n=3 bo'lsa ro'yxatga nechta kiritilgan qiymat qo'shiladi?", ["3", "2", "4", "0"]],
+        ["[10, 20, 30][1] natijasi nima?", ["20", "10", "30", "1"]],
+        ["[5, 2, 8] ning birinchi va oxirgi qiymatlari qaysi?", ["5 va 8", "2 va 8", "5 va 2", "8 va 5"]],
+        ["[7] ning [0] va [-1] qiymatlari qanday?", ["Ikkalasi 7", "7 va xatolik", "0 va 7", "Har xil"]],
+        ["0 dan boshlanuvchi n elementli ro'yxatda oxirgi indeks nima?", ["n - 1", "n", "n + 1", "Har doim 0"]],
+        ["Bo'sh ro'yxatda birinchi element bormi?", ["Yo'q", "Ha, 0", "Ha, None", "Ha, bo'sh matn"]],
+        ["a = [3, 4]; a[-1] = 9 dan keyin a nima?", ["[3, 9]", "[9, 4]", "[3, 4, 9]", "[9]"]],
+        ["len([5, 5, 5]) natijasi nima?", ["3", "1", "5", "15"]],
+        ["a.append(8) qayerga qiymat qo'shadi?", ["Ro'yxat oxiriga", "Ro'yxat boshiga", "Har indeksga", "Faqat 0-indeksga"]],
+        ["3 elementli ro'yxat uchun qaysi indeks mavjud?", ["2", "3", "4", "5"]]
+      ]
+    },
+    {
+      "order": 23,
+      "title": "Ro'yxatni aylanib chiqish — nazariya",
+      "guide": "for sikli ro'yxatdagi qiymatlarni tartib bilan olishi mumkin:\n\nsonlar = [2, 4, 6]\njami = 0\nfor son in sonlar:\n    jami = jami + son\nprint(jami)\n\nNatija 12. Sikl bo'sh ro'yxatda biror marta bajarilmaydi. Boshlang'ich jami 0 bo'lgani uchun bo'sh ro'yxat yig'indisi 0 bo'ladi.\n\nsum(sonlar) sonli ro'yxat yig'indisini hisoblaydi. max(sonlar) eng katta, min(sonlar) eng kichik elementni qaytaradi; max va min bo'sh ro'yxatda ValueError beradi. Shuning uchun ularni ishlatishdan oldin ro'yxat bo'sh emasligini tekshiring.\n\nQiymatlar orqali aylanishda son o'zgaruvchisi qiymatni bildiradi; u indeks emas. Indekslar kerak bo'lsa range(len(sonlar)) orqali 0 dan oxirgi indeksgacha yurish mumkin.",
+      "assignments": [
+        ["Yig'indi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Ro'yxat elementlari yig'indisini chiqaring. n=0 bo'lsa 0 chiqaring. Kirish qatorlari: 3, 2, 4, 6. Chiqish: 12."],
+        ["Eng katta", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Eng katta qiymatni chiqaring. Kirish qatorlari: 3, -5, -2, -8. Chiqish: -2."],
+        ["Eng kichik", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Eng kichik qiymatni chiqaring. Kirish qatorlari: 3, 4, 1, 7. Chiqish: 1."],
+        ["Musbatlar soni", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Musbat elementlar sonini chiqaring. Kirish qatorlari: 3, -1, 0, 5. Chiqish: 1."],
+        ["Ikki baravar", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Har bir qiymatning ikki baravarini alohida qatorda chiqaring. Kirish qatorlari: 2, 3, -2. Chiqish qatorlari: 6, -4."]
+      ],
+      "questions": [
+        ["sum([2, 4, 6]) natijasi nima?", ["12", "24", "6", "3"]],
+        ["sum([]) natijasi nima?", ["0", "1", "None", "Xatolik"]],
+        ["max([-5, -2, -8]) natijasi nima?", ["-2", "-5", "-8", "0"]],
+        ["min([4, 1, 7]) natijasi nima?", ["1", "4", "7", "12"]],
+        ["max([]) nima qiladi?", ["ValueError beradi", "0 qaytaradi", "None qaytaradi", "Bo'sh ro'yxat qaytaradi"]],
+        ["for x in [2, 4] da x navbat bilan qanday qiymatlar oladi?", ["2 va 4", "0 va 1", "1 va 2", "Faqat 2"]],
+        ["for i in range(len([2, 4])) da i qanday qiymatlar oladi?", ["0 va 1", "2 va 4", "1 va 2", "0, 1 va 2"]],
+        ["Bo'sh ro'yxat ustida for tanasi necha marta ishlaydi?", ["0", "1", "2", "Cheksiz"]],
+        ["[-1, 0, 5] da musbat elementlar soni qancha?", ["1", "2", "3", "0"]],
+        ["Qaysi shart son juft ekanini tekshiradi?", ["son % 2 == 0", "son % 2 == 1", "son > 0", "son == 2"]]
+      ]
+    },
+    {
+      "order": 24,
+      "title": "Ro'yxatni aylanib chiqish — amaliyot",
+      "guide": "Ro'yxatdan kerakli qiymatlarni ajratib olish uchun sikl va shartni birlashtiramiz:\n\nsonlar = [2, 5, 4]\njuftlar = []\nfor son in sonlar:\n    if son % 2 == 0:\n        juftlar.append(son)\nprint(len(juftlar))\n\nNatija 2; yangi ro'yxat [2, 4]. Dastlabki sonlar ro'yxati o'zgarmaydi. Agar hech bir qiymat mos kelmasa, yangi ro'yxat bo'sh qoladi.\n\nO'rtacha qiymatni topishda yig'indini elementlar soniga bo'ling. Bo'sh ro'yxatda sonlar soni 0 bo'lgani uchun bunday bo'lishdan oldin alohida holatni tekshirish kerak. Ikki kasr xonasini chiqarish misoli:\n\nsonlar = [2, 4, 6]\nortacha = sum(sonlar) / len(sonlar)\nprint(f\"{ortacha:.2f}\")\n\nNatija 4.00.",
+      "assignments": [
+        ["Juft elementlar", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Juft qiymatlarni berilgan tartibda alohida qatorda chiqaring. Kirish qatorlari: 3, 2, 5, 4. Chiqish qatorlari: 2, 4."],
+        ["Manfiylar soni", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Manfiy qiymatlar sonini chiqaring. Kirish qatorlari: 4, -2, 0, -3, 1. Chiqish: 2."],
+        ["O'rtacha", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. O'rtacha qiymatni ikki kasr xonasi bilan chiqaring. Kirish qatorlari: 3, 2, 4, 6. Chiqish: 4.00."],
+        ["Chegaradan katta", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda butun chegara, keyingi n qatorda sonlar beriladi. Chegaradan qat'iy katta qiymatlar sonini chiqaring. Kirish qatorlari: 3, 5, 5, 6, 8. Chiqish: 2."],
+        ["Musbatlar yig'indisi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Musbat elementlar yig'indisini chiqaring; bunday element bo'lmasa 0 chiqaring. Kirish qatorlari: 3, -1, 2, 5. Chiqish: 7."]
+      ],
+      "questions": [
+        ["[2, 5, 4] dagi juft qiymatlar qaysilar?", ["2 va 4", "2 va 5", "5", "2, 5 va 4"]],
+        ["[-2, 0, -3, 1] dagi manfiylar soni nima?", ["2", "3", "1", "4"]],
+        ["[2, 4, 6] ning o'rtachasi nima?", ["4", "12", "3", "6"]],
+        ["Bo'sh ro'yxat o'rtachasini hisoblashda qanday xavf bor?", ["Nolga bo'lish", "Indeks avtomatik 1 bo'lishi", "Sikl doim cheksiz bo'lishi", "Matn katta harfga aylanishi"]],
+        ["5 dan qat'iy katta qiymatlar [5, 6, 8] da nechta?", ["2", "3", "1", "0"]],
+        ["[-1, 2, 5] musbatlari yig'indisi nima?", ["7", "6", "8", "5"]],
+        ["[2, 5, 4] da juft qiymatlar soni nima?", ["2", "1", "3", "0"]],
+        ["Yangi juftlar ro'yxatiga append qo'llash asl sonlar ro'yxatini o'zgartiradimi?", ["Yo'q", "Ha, har doim", "Faqat sonlar manfiy bo'lsa", "Faqat ro'yxat bo'sh bo'lsa"]],
+        ["0 < 0 natijasi nima?", ["False", "True", "0", "1"]],
+        ["2 + 4 + 6 ni 3 ga bo'lganda natija nima?", ["4.0", "12.0", "3.0", "6.0"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: Sinf baholari",
+    "theory": "Baholarni ro'yxatga qo'shing, yig'indini hisoblang va kamida 60 ball olganlar sonini sikl bilan sanang. Bo'sh ro'yxatda o'rtacha topish uchun nolga bo'linmasligi kerak.",
+    "description": "Birinchi qatorda 0 dan 20 gacha o'quvchilar soni n, keyingi n qatorda 0 dan 100 gacha butun baholar beriladi. Ikki qatorda baholar yig'indisini va kamida 60 ball olganlar sonini chiqaring. n=0 bo'lsa ikkala natija ham 0.\n\nKirish:\n4\n70\n59\n60\n100\n\nChiqish:\n289\n3",
+    "solution": "n = int(input())\nbaholar = []\nfor i in range(n):\n    baholar.append(int(input()))\njami = 0\notganlar = 0\nfor ball in baholar:\n    jami = jami + ball\n    if ball >= 60:\n        otganlar = otganlar + 1\nprint(jami)\nprint(otganlar)"
+  }
+}

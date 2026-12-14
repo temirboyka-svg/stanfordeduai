@@ -1,0 +1,107 @@
+{
+  "group_number": 7,
+  "lessons": [
+    {
+      "order": 25,
+      "title": "Ro'yxat metodlari — nazariya",
+      "guide": "Ro'yxatni metodlar yordamida o'zgartirish mumkin. append(x) x ni oxiriga qo'shadi; insert(i, x) x ni i indeksiga joylashtirib, keyingi elementlarni o'ngga suradi:\n\nsonlar = [2, 4]\nsonlar.insert(1, 3)\nsonlar.append(5)\nprint(sonlar)\n\nNatija [2, 3, 4, 5].\n\nremove(x) x ning birinchi uchrashini o'chiradi; x mavjud bo'lmasa ValueError yuz beradi. pop(i) i indeksdagi elementni o'chiradi va qaytaradi; indeks bo'lmasa yoki ro'yxat bo'sh bo'lsa IndexError yuz beradi. pop() oxirgi elementni o'chiradi va qaytaradi.\n\nx in sonlar qiymat mavjud bo'lsa True beradi. count(x) nechta uchrash borligini sanaydi. index(x) birinchi uchrash indeksini beradi va x topilmasa ValueError yuz beradi. remove va index oldidan in bilan tekshirish mumkin.",
+      "assignments": [
+        ["O'rtaga qo'shish", "Uch qatorda a, b va x butun sonlari beriladi. [a, b] ro'yxatining 1-indeksiga x ni qo'shing va barcha qiymatlarni alohida qatorda chiqaring. Kirish qatorlari: 2, 4, 3. Chiqish qatorlari: 2, 3, 4."],
+        ["Uchrash soni", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda butun x, keyingi n qatorda sonlar beriladi. x necha marta uchrashini chiqaring. Kirish qatorlari: 3, 2, 2, 1, 2. Chiqish: 2."],
+        ["Mavjudlik", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda butun x, keyingi n qatorda sonlar beriladi. x ro'yxatda bo'lsa Ha, aks holda Yo'q chiqaring. Kirish qatorlari: 2, 3, 1, 2. Chiqish: Yo'q."],
+        ["Birinchi uchrash indeksi", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda x, keyingi n qatorda sonlar beriladi. x ning birinchi indeksini, topilmasa -1 chiqaring. Kirish qatorlari: 3, 5, 2, 5, 5. Chiqish: 1."],
+        ["Oxirgini olish", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda sonlar beriladi. pop() bilan oxirgi qiymatni olib, shu qiymatni va qolgan ro'yxat uzunligini alohida qatorda chiqaring. Kirish qatorlari: 2, 8, 3. Chiqish qatorlari: 3, 1."]
+      ],
+      "questions": [
+        ["[2, 4] ga insert(1, 3) qo'llansa ro'yxat qanday bo'ladi?", ["[2, 3, 4]", "[3, 2, 4]", "[2, 4, 3]", "[2, 3]"]],
+        ["append(5) qiymatni qayerga qo'shadi?", ["Oxiriga", "Boshiga", "Faqat 1-indeksga", "Har bir element o'rniga"]],
+        ["[2, 1, 2].count(2) nima?", ["2", "1", "3", "0"]],
+        ["5 in [2, 5, 5] natijasi nima?", ["True", "False", "1", "-1"]],
+        ["[2, 5, 5].index(5) natijasi nima?", ["1", "2", "0", "5"]],
+        ["remove(x) takrorlangan x qiymatlarning qaysi birini o'chiradi?", ["Birinchi uchrashini", "Hammasini", "Oxirgisini", "Hech birini"]],
+        ["Ro'yxatda yo'q qiymatni remove qilish nima beradi?", ["ValueError", "IndexError", "0", "False"]],
+        ["pop() odatda qaysi elementni oladi?", ["Oxirgisini", "Birinchisini", "Eng kattasini", "Barcha elementlarni"]],
+        ["Bo'sh ro'yxatda pop() nima beradi?", ["IndexError", "0", "None", "ValueError"]],
+        ["pop(i) nima qaytaradi?", ["O'chirilgan elementni", "Ro'yxat uzunligini", "Har doim None", "Faqat True"]]
+      ]
+    },
+    {
+      "order": 26,
+      "title": "Ro'yxat metodlari — amaliyot",
+      "guide": "Ro'yxatdan qiymatni xavfsiz olib tashlash uchun avval mavjudligini tekshiramiz:\n\nsonlar = [2, 5, 5]\nx = 5\nif x in sonlar:\n    sonlar.remove(x)\nprint(sonlar)\n\nNatija [2, 5]. remove faqat birinchi uchrashni o'chiradi. Hamma uchrashlarni olib tashlash talab qilinsa, yangi ro'yxat tuzib x ga teng bo'lmaganlarni qo'shish mumkin:\n\nyangi = []\nfor son in sonlar:\n    if son != x:\n        yangi.append(son)\n\npop() ning qaytgan qiymatini o'zgaruvchida saqlash mumkin. Bo'sh ro'yxatdan olishdan oldin len(sonlar) > 0 shartini tekshiring.",
+      "assignments": [
+        ["Birinchi uchrashni o'chirish", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda x, keyingi n qatorda sonlar beriladi. x mavjud bo'lsa uning faqat birinchi uchrashini olib tashlang. Qolgan sonlarni alohida qatorda chiqaring. Kirish qatorlari: 3, 5, 5, 2, 5. Chiqish qatorlari: 2, 5."],
+        ["Barchasini o'chirish", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda x, keyingi n qatorda sonlar beriladi. x ga teng bo'lmagan sonlarni tartibni saqlab alohida qatorda chiqaring. Kirish qatorlari: 4, 5, 5, 2, 5, 3. Chiqish qatorlari: 2, 3."],
+        ["Xavfsiz oxirgi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Ro'yxat bo'sh bo'lsa Bo'sh, aks holda pop() bilan olingan oxirgi sonni chiqaring. Kirish: 0. Chiqish: Bo'sh."],
+        ["Boshiga qo'shish", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda x, keyingi n qatorda sonlar beriladi. x ni ro'yxat boshiga qo'shib hamma qiymatni alohida qatorda chiqaring. Kirish qatorlari: 2, 7, 1, 2. Chiqish qatorlari: 7, 1, 2."],
+        ["Olingan indeks", "Birinchi qatorda 1 dan 20 gacha n, ikkinchi qatorda 0 dan n-1 gacha k, keyingi n qatorda sonlar beriladi. k indeksdagi elementni pop(k) bilan olib, olingan qiymatni va qolgan uzunlikni alohida qatorda chiqaring. Kirish qatorlari: 3, 1, 4, 8, 9. Chiqish qatorlari: 8, 2."]
+      ],
+      "questions": [
+        ["[5, 2, 5] dan bitta 5 remove qilinsa nima qoladi?", ["[2, 5]", "[5, 2]", "[2]", "[5, 5]"]],
+        ["[5, 2, 5, 3] dan barcha 5 lar olib tashlansa nima qoladi?", ["[2, 3]", "[5, 2, 3]", "[5, 5]", "[]"]],
+        ["Bo'sh ro'yxatga insert(0, 7) qo'llansa nima hosil bo'ladi?", ["[7]", "[]", "[0, 7]", "Xatolik"]],
+        ["[4, 8, 9].pop(1) qanday qiymat qaytaradi?", ["8", "4", "9", "1"]],
+        ["[4, 8, 9] dan pop(1) so'ng nima qoladi?", ["[4, 9]", "[8, 9]", "[4, 8]", "[4, 8, 9]"]],
+        ["7 in [] natijasi nima?", ["False", "True", "0", "Xatolik"]],
+        ["[5, 5].count(5) nima?", ["2", "1", "0", "5"]],
+        ["Ro'yxatda yo'q qiymat uchun index nima qiladi?", ["ValueError beradi", "-1 qaytaradi", "0 qaytaradi", "False qaytaradi"]],
+        ["Ro'yxat bo'shligini uzunlik orqali qaysi shart tekshiradi?", ["len(a) == 0", "len(a) == 1", "len(a) < 0", "len(a) == 2"]],
+        ["Yangi ro'yxatga faqat son != x bo'lganlarni qo'shish nima qiladi?", ["x qiymatlarni ajratib tashlaydi", "Faqat x larni oladi", "Ro'yxatni teskari qiladi", "Barcha qiymatni x ga almashtiradi"]]
+      ]
+    },
+    {
+      "order": 27,
+      "title": "Ro'yxat kesmasi va saralash — nazariya",
+      "guide": "Ro'yxat kesmasi matndagi kesmaga o'xshaydi: a[start:stop] start dan boshlab stop gacha, stop ni olmasdan yangi ro'yxat yaratadi.\n\nsonlar = [5, 2, 8, 1]\nprint(sonlar[1:3])\nprint(sonlar[:2])\nprint(sonlar[2:])\n\nNatijalar [2, 8], [5, 2] va [8, 1]. a[:] yangi ro'yxat nusxasini yaratadi. b = a esa nusxa yaratmaydi: ikkala nom bitta ro'yxatni bildiradi.\n\nsort() sonli ro'yxatning o'zini o'sish tartibida saralaydi va None qaytaradi. sorted(a) esa asl ro'yxatni o'zgartirmay, saralangan yangi ro'yxat qaytaradi. reverse() ro'yxatning mavjud tartibini teskarilaydi; u qiymatlarni saralamaydi.\n\na = [5, 2, 8]\nb = sorted(a)\nprint(a)\nprint(b)\n\nNatijalar [5, 2, 8] va [2, 5, 8].",
+      "assignments": [
+        ["Dastlabki ikkita", "Birinchi qatorda 2 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Birinchi ikkita qiymatni kesma bilan olib alohida qatorda chiqaring. Kirish qatorlari: 3, 5, 2, 8. Chiqish qatorlari: 5, 2."],
+        ["Oxirgi ikkita", "Birinchi qatorda 2 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Oxirgi ikkita qiymatni tartibni saqlab alohida qatorda chiqaring. Kirish qatorlari: 3, 5, 2, 8. Chiqish qatorlari: 2, 8."],
+        ["O'sish tartibi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda butun sonlar beriladi. Ularni o'sish tartibida alohida qatorda chiqaring. Kirish qatorlari: 3, 5, 2, 8. Chiqish qatorlari: 2, 5, 8."],
+        ["Teskari tartib", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Kiritilgan tartibni teskari qilib alohida qatorda chiqaring; saralamang. Kirish qatorlari: 3, 5, 2, 8. Chiqish qatorlari: 8, 2, 5."],
+        ["Nusxani o'zgartirish", "Ikkita butun sonni alohida qatorda o'qing. Ulardan ro'yxat tuzing, kesma bilan nusxa oling va nusxaning birinchi elementini 0 ga almashtiring. Asl ro'yxatning birinchi elementini chiqaring. Kirish qatorlari: 7, 9. Chiqish: 7."]
+      ],
+      "questions": [
+        ["[5, 2, 8, 1][1:3] nima?", ["[2, 8]", "[2, 8, 1]", "[5, 2]", "[5, 2, 8]"]],
+        ["Kesmadagi stop indeksi natijaga kiritiladimi?", ["Yo'q", "Ha", "Faqat juft bo'lsa", "Faqat manfiy bo'lsa"]],
+        ["[5, 2, 8][:2] nima?", ["[5, 2]", "[5, 2, 8]", "[2, 8]", "[8]"]],
+        ["[5, 2, 8][-2:] nima?", ["[2, 8]", "[5, 2]", "[8, 2]", "[5, 8]"]],
+        ["sorted([5, 2, 8]) nima qaytaradi?", ["[2, 5, 8]", "[8, 2, 5]", "[5, 2, 8]", "None"]],
+        ["sorted(a) asl a ro'yxatini o'zgartiradimi?", ["Yo'q", "Ha, har doim", "Faqat bo'sh bo'lsa", "Faqat uzunligi 1 bo'lsa"]],
+        ["a.sort() qanday ishlaydi?", ["a ni o'z joyida saralaydi", "a ni o'zgartirmay nusxa qaytaradi", "Faqat birinchi elementni o'zgartiradi", "Ro'yxatni o'chiradi"]],
+        ["a.sort() qaytargan qiymat nima?", ["None", "Saralangan ro'yxat", "True", "Uzunlik"]],
+        ["reverse() nima qiladi?", ["Mavjud tartibni teskarilaydi", "Har doim o'sish tartibida saralaydi", "Faqat takrorlarni o'chiradi", "Yig'indini hisoblaydi"]],
+        ["b = a[:] da b qanday ro'yxat?", ["a ning yangi nusxasi", "a bilan aynan bir ro'yxat", "Har doim bo'sh", "Saralangan ro'yxat"]]
+      ]
+    },
+    {
+      "order": 28,
+      "title": "Ro'yxat kesmasi va saralash — amaliyot",
+      "guide": "Asl tartibni saqlab, saralangan nusxa olish uchun sorted() ishlating:\n\nsonlar = [5, 2, 8]\ntartibli = sorted(sonlar)\nfor son in tartibli:\n    print(son)\n\nNatija alohida qatorlarda 2, 5, 8; sonlar esa [5, 2, 8] bo'lib qoladi. Takroriy qiymatlar ham saqlanadi.\n\nAgar b = sonlar deb yozilsa, b va sonlar aynan bitta ro'yxatga murojaat qiladi. b[0] ni o'zgartirish sonlar[0] ni ham o'zgartiradi. b = sonlar[:] esa yangi ro'yxat yaratadi, shu sababli b[0] ni almashtirish asl ro'yxatga ta'sir qilmaydi.\n\nBo'sh ro'yxatni saralash va teskari qilish mumkin; ammo uning birinchi yoki oxirgi elementini o'qib bo'lmaydi.",
+      "assignments": [
+        ["Kamayish tartibi", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Sonlarni kamayish tartibida alohida qatorda chiqaring. Kirish qatorlari: 3, 2, 8, 5. Chiqish qatorlari: 8, 5, 2."],
+        ["Birinchi k ta", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda 0 dan n gacha k, keyingi n qatorda sonlar beriladi. Kiritilgan tartibda dastlabki k sonni alohida qatorda chiqaring. Kirish qatorlari: 3, 2, 7, 4, 9. Chiqish qatorlari: 7, 4."],
+        ["Saralangan nusxa", "Birinchi qatorda 1 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Saralangan nusxaning birinchi elementini, keyin asl ro'yxatning birinchi elementini alohida qatorda chiqaring. Kirish qatorlari: 3, 7, 2, 5. Chiqish qatorlari: 2, 7."],
+        ["Takrorlar bilan saralash", "Birinchi qatorda 0 dan 20 gacha n, keyingi n qatorda sonlar beriladi. Takrorlarni saqlab, o'sish tartibida alohida qatorda chiqaring. Kirish qatorlari: 3, 3, 1, 3. Chiqish qatorlari: 1, 3, 3."],
+        ["Oxirgi k ta", "Birinchi qatorda 0 dan 20 gacha n, ikkinchi qatorda 0 dan n gacha k, keyingi n qatorda sonlar beriladi. Oxirgi k ta sonni asl tartibda alohida qatorda chiqaring; k=0 bo'lsa hech narsa chiqarmang. Kirish qatorlari: 3, 2, 7, 4, 9. Chiqish qatorlari: 4, 9."]
+      ],
+      "questions": [
+        ["sorted([7, 2, 5]) natijasi nima?", ["[2, 5, 7]", "[7, 5, 2]", "[7, 2, 5]", "[5, 2, 7]"]],
+        ["[3, 1, 3] o'sish tartibida qanday?", ["[1, 3, 3]", "[1, 3]", "[3, 3, 1]", "[3, 1, 3]"]],
+        ["[7, 4, 9][:2] nima?", ["[7, 4]", "[4, 9]", "[7, 4, 9]", "[9]"]],
+        ["[7, 4, 9][1:] nima?", ["[4, 9]", "[7, 4]", "[9]", "[7, 4, 9]"]],
+        ["sorted([]) natijasi nima?", ["[]", "None", "0", "Xatolik"]],
+        ["a = [7, 2]; b = a; b[0] = 0 dan keyin a nima?", ["[0, 2]", "[7, 2]", "[0, 7, 2]", "[]"]],
+        ["a = [7, 2]; b = a[:]; b[0] = 0 dan keyin a nima?", ["[7, 2]", "[0, 2]", "[0, 7, 2]", "[]"]],
+        ["[5, 2, 8] teskari tartibda qanday?", ["[8, 2, 5]", "[2, 5, 8]", "[8, 5, 2]", "[5, 2, 8]"]],
+        ["k=0 bo'lganda a[-k:] nimani qaytaradi?", ["Butun ro'yxat nusxasini", "Bo'sh ro'yxatni", "Xatolikni", "Faqat birinchi elementni"]],
+        ["sorted() takroriy qiymatlarni nima qiladi?", ["Saqlaydi", "O'chiradi", "Faqat bittasini qoldiradi", "Nolga almashtiradi"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: Saralangan xaridlar",
+    "theory": "Ro'yxatga narxlarni qo'shing, byudjetga mos qiymatlarni yangi ro'yxatga ajrating va sorted() bilan o'sish tartibida saralang. Takroriy narxlar alohida xaridlar sifatida qoladi.",
+    "description": "Birinchi qatorda 0 dan 20 gacha mahsulotlar soni n, ikkinchi qatorda manfiy bo'lmagan butun byudjet, keyingi n qatorda manfiy bo'lmagan butun narxlar beriladi. Byudjetdan katta bo'lmagan narxlar sonini birinchi qatorda, keyin shu narxlarni o'sish tartibida alohida qatorlarda chiqaring. Mos narx bo'lmasa faqat 0 chiqaring.\n\nKirish:\n4\n50\n70\n20\n50\n20\n\nChiqish:\n3\n20\n20\n50",
+    "solution": "n = int(input())\nbyudjet = int(input())\nnarxlar = []\nfor i in range(n):\n    narxlar.append(int(input()))\nmos = []\nfor narx in narxlar:\n    if narx <= byudjet:\n        mos.append(narx)\nmos = sorted(mos)\nprint(len(mos))\nfor narx in mos:\n    print(narx)"
+  }
+}

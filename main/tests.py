@@ -155,6 +155,24 @@ class PythonCourseFirstGroupTests(SimpleTestCase):
                     exec(group['project']['solution'], {})
                 self.assertEqual(output.getvalue(), expected)
 
+    def test_list_group_project_examples_and_boundaries(self):
+        cases = (
+            (6, ['4', '70', '59', '60', '100'], '289\n3\n'),
+            (6, ['0'], '0\n0\n'),
+            (6, ['2', '0', '59'], '59\n0\n'),
+            (7, ['4', '50', '70', '20', '50', '20'], '3\n20\n20\n50\n'),
+            (7, ['0', '50'], '0\n'),
+            (7, ['2', '0', '1', '2'], '0\n'),
+        )
+        for number, values, expected in cases:
+            with self.subTest(group=number, values=values):
+                path = Path(__file__).parent / 'data' / f'python_course_group_{number:02d}.json'
+                group = json.loads(path.read_text(encoding='utf-8'))
+                output = io.StringIO()
+                with patch('builtins.input', side_effect=values), patch('sys.stdout', output):
+                    exec(group['project']['solution'], {})
+                self.assertEqual(output.getvalue(), expected)
+
 
 class PythonCourseImportTests(TestCase):
     def test_import_creates_usable_exam_and_refuses_duplicate(self):
@@ -262,6 +280,27 @@ class PythonCourseImportTests(TestCase):
                 self.assertEqual(Assignment.objects.filter(lesson__in=lessons).count(), 20)
                 with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
                     import_python_course_group(fifth, teacher.username)
+                for number in (6, 7):
+                    with self.subTest(group=number):
+                        group = json.loads(
+                            (directory / f'python_course_group_{number:02d}.json')
+                            .read_text(encoding='utf-8')
+                        )
+                        _, exam = import_python_course_group(group, teacher.username)
+                        self.assertEqual(exam.group_number, number)
+                        lessons = list(Lesson.objects.filter(
+                            course=course, order__gte=(number - 1) * 4 + 1,
+                            order__lte=number * 4,
+                        ).order_by('order'))
+                        self.assertEqual(len(lessons), 4)
+                        self.assertEqual(len(_question_pool(lessons)), 40)
+                        self.assertEqual(Assignment.objects.filter(lesson__in=lessons).count(), 20)
+                        self.assertTrue(CourseProject.objects.filter(
+                            course=course, group_number=number,
+                        ).exists())
+                        self.assertEqual(LessonMaterial.objects.filter(lesson__in=lessons).count(), 4)
+                        with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
+                            import_python_course_group(group, teacher.username)
 
 
 class CourseExamTests(TestCase):
