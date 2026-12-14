@@ -21,7 +21,7 @@
             <div class="project-icon">＋</div>
             <div>
                 <h2>Yangi loyiha yaratish</h2>
-                <p>Guruhni tanlang — loyiha maydonlari avtomatik to‘ldiriladi. Kerak bo‘lsa, matnlarni tahrirlang.</p>
+                <p>{% if course.show_compiler %}Guruhni tanlang va Python loyiha maydonlarini to‘ldiring.{% else %}Guruhni tanlang — loyiha maydonlari avtomatik to‘ldiriladi. Kerak bo‘lsa, matnlarni tahrirlang.{% endif %}</p>
             </div>
         </div>
 
@@ -66,7 +66,7 @@
 
             <div class="project-form__footer">
                 <span id="project-template-status" class="project-template-status" aria-live="polite">
-                    Avtomatik shablonni yuklash uchun darslar guruhini tanlang.
+                    {% if course.show_compiler %}Loyiha yaratish uchun darslar guruhini tanlang.{% else %}Avtomatik shablonni yuklash uchun darslar guruhini tanlang.{% endif %}
                 </span>
                 <button class="project-button" type="submit">Loyihani yaratish</button>
             </div>
@@ -190,7 +190,7 @@
             Object.keys(fields).forEach(function (fieldName) {
                 fields[fieldName].value = projectTemplate[fieldName];
             });
-            status.textContent = 'Guruhga mos loyiha shabloni yuklandi. Maydonlarni tahrirlashingiz mumkin.';
+            status.textContent = {% if course.show_compiler %}'Python loyihasi ma’lumotlarini kiriting.'{% else %}'Guruhga mos loyiha shabloni yuklandi. Maydonlarni tahrirlashingiz mumkin.'{% endif %};
         });
     }());
 </script>

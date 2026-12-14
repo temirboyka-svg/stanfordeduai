@@ -17,14 +17,14 @@
 
 <main class="project-workspace-page">
     <section class="project-intro">
-        <span class="project-label">C++ AMALIY LOYIHA</span>
+        <span class="project-label">{% if project_language == 'python' %}PYTHON{% else %}C++{% endif %} AMALIY LOYIHA</span>
         <h1>💻 {{ project.title }}</h1>
         <p>Yechimingizni shu sahifada yozing, sinab ko‘ring va natijani o‘qituvchiga yuboring.</p>
     </section>
 
     {% if not backend_configured %}
     <p class="workspace-alert" role="alert">
-        C++ compiler hozir sozlanmagan. Natijani ishga tushirish va yuborish uchun serverda Judge0 xizmati kerak.
+        Compiler hozir sozlanmagan. Natijani ishga tushirish va yuborish uchun serverda Judge0 xizmati kerak.
     </p>
     {% endif %}
 
@@ -44,11 +44,11 @@
             <div class="workspace-section-heading">
                 <div>
                     <span class="project-label">KOD MUHARRIRI</span>
-                    <h2>C++ yechimingiz</h2>
+                    <h2>{% if project_language == 'python' %}Python{% else %}C++{% endif %} yechimingiz</h2>
                 </div>
-                <span class="language-pill">C++17</span>
+                <span class="language-pill">{% if project_language == 'python' %}Python{% else %}C++17{% endif %}</span>
             </div>
-            <div id="cpp-editor" aria-label="C++ kod muharriri"></div>
+            <div id="cpp-editor" aria-label="{% if project_language == 'python' %}Python{% else %}C++{% endif %} kod muharriri"></div>
             <div class="workspace-actions">
                 <button class="run-code-button" id="run-project-code" type="button" {% if not backend_configured %}disabled{% endif %}>
                     ▶ Sinab ko‘rish
@@ -129,7 +129,7 @@
 <script>
     const projectEditor = ace.edit('cpp-editor');
     projectEditor.setTheme('ace/theme/monokai');
-    projectEditor.session.setMode('ace/mode/c_cpp');
+    projectEditor.session.setMode('ace/mode/{% if project_language == "python" %}python{% else %}c_cpp{% endif %}');
     projectEditor.setOptions({
         fontSize: 15,
         showPrintMargin: false,
@@ -180,7 +180,7 @@
         projectOutput.textContent = 'Compiler ishlayapti...';
         try {
             const response = await sendCompilerRequest(
-                "{% url 'online_compiler_run' 'cpp' %}"
+                "{% url 'online_compiler_run' project_language %}"
             );
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Compiler xatosi.');

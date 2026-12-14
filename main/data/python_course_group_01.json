@@ -1,0 +1,107 @@
+{
+  "group_number": 1,
+  "lessons": [
+    {
+      "order": 1,
+      "title": "Python bilan tanishuv va ekranga chiqarish — nazariya",
+      "guide": "Python — kompyuterga aniq buyruqlar yozish uchun dasturlash tili. Dastur buyruqlari ketma-ket bajariladi. Python kodini shu sahifadagi muharrirga yozib, «Ishga tushirish» tugmasi orqali natijasini ko'rishingiz mumkin.\n\nEkranga matn chiqarish uchun print() funksiyasidan foydalanamiz. Matn qo'shtirnoq yoki bittalik tirnoq orasiga yoziladi:\n\nprint(\"Salom, dunyo!\")\n\nNatija:\nSalom, dunyo!\n\nprint(\"Ali\")\nprint(\"Vali\")\n\nBu ikki buyruq natijani ikki qatorga chiqaradi. print(5) dagi 5 son, print(\"5\") dagi \"5\" esa matn. Ikkalasi ekranda bir xil ko'rinishi mumkin, ammo dasturda turi boshqacha.\n\nIzoh dasturchiga eslatma uchun yoziladi; Python uni bajarmaydi:\n\n# Bu izoh\nprint(\"Boshladik\")\n\nKo'p uchraydigan xatolar: yopilmagan tirnoq, yopilmagan qavs va print so'zini noto'g'ri yozish. Xatolik chiqsa, satrni va belgilar juftligini tekshiring.",
+      "assignments": [
+        ["Salomlashish", "Ekranga aynan Salom, dunyo! matnini chiqaring."],
+        ["Ism chiqarish", "Ekranga Ali so'zini chiqaring."],
+        ["Ikki qator", "Birinchi qatorga Python, ikkinchi qatorga Dasturlash so'zini chiqaring."],
+        ["Son va matn", "Birinchi qatorga 25 sonini, ikkinchi qatorga 25 matnini chiqaring. Biri print(25), boshqasi print(\"25\") bo'lsin."],
+        ["Xatoni tuzating", "Quyidagi koddagi xatolarni tuzating va ekranga Salom chiqaring:\nprint(\"Salom\""]
+      ],
+      "questions": [
+        ["Python nima?", ["Dasturlash tili", "Kompyuter ekrani", "Fayl papkasi", "Klaviatura tugmasi"]],
+        ["Ekranga matn chiqarish uchun qaysi funksiya ishlatiladi?", ["print()", "input()", "int()", "type()"]],
+        ["Qaysi kod Salom matnini chiqaradi?", ["print(\"Salom\")", "print(Salom)", "print \"Salom\"", "output(\"Salom\")"]],
+        ["Matnni belgilash uchun qaysi belgilar ishlatiladi?", ["Tirnoq belgilari", "Faqat vergul", "Faqat nuqta", "Faqat tenglik belgisi"]],
+        ["print(8) nimani chiqaradi?", ["8", "\"8\"", "print", "Hech narsa"]],
+        ["Izoh qaysi belgidan boshlanadi?", ["#", "@", "$", "&"]],
+        ["Ikkita alohida print() odatda natijani qanday chiqaradi?", ["Alohida qatorlarda", "Faqat bitta qatorda", "Faqat faylga", "Teskari tartibda"]],
+        ["print(\"5\") ichidagi qiymat qanday tur?", ["Matn", "Butun son", "Mantiqiy qiymat", "Bo'sh qiymat"]],
+        ["Python qaysi kodni bajarishda xato beradi?", ["print(\"Salom)", "print(\"Salom\")", "print(2)", "# salom"]],
+        ["Dastur qatorlari odatda qanday tartibda bajariladi?", ["Yuqoridan pastga", "Pastdan yuqoriga", "Tasodifiy", "Faqat juft qatorlar"]]
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Python bilan tanishuv va ekranga chiqarish — amaliyot",
+      "guide": "Ushbu darsda print() yordamida aniq natija chiqarishni mashq qilamiz. Har bir topshiriqni alohida dastur sifatida yozing va ishga tushiring.\n\nMisol: ikki qatorli e'lon.\n\nprint(\"Kutubxona\")\nprint(\"Xush kelibsiz!\")\n\nKutilgan natija:\nKutubxona\nXush kelibsiz!\n\nBir print() ichida bir nechta qiymatni vergul bilan berish mumkin. Odatiy holatda ularning orasiga bitta bo'sh joy qo'yiladi:\n\nprint(\"Ball:\", 5)\n\nNatija:\nBall: 5\n\nNatijani shart bilan solishtiring: katta-kichik harf, tinish belgisi, bo'sh joy va qatorlar soni muhim. Kod ishlamasa, avval qavs va tirnoqlar juftligini tekshiring.",
+      "assignments": [
+        ["Dars jadvali", "Uch qator chiqaring: Dushanba, Seshanba, Chorshanba."],
+        ["Natijani takrorlang", "Aynan quyidagi ikki qatorni chiqaring:\nPython\noson va qiziqarli"],
+        ["Ball", "Bitta print() da matn va sonni vergul bilan berib, Ball: 5 natijasini chiqaring."],
+        ["Vizitka", "Uch qatorda quyidagilarni chiqaring:\nIsm: Ali\nSinf: 7-B\nFan: Python"],
+        ["Koddagi xato", "Quyidagi dasturni tuzating. Natija ikki qatorda Bir va Ikki bo'lsin:\nprint(\"Bir\")\nprnt(\"Ikki\")"]
+      ],
+      "questions": [
+        ["print(\"A\", \"B\") odatda nimani chiqaradi?", ["A B", "AB", "A,B", "A va B alohida qatorda"]],
+        ["print(\"A\"); print(\"B\") natijasi qanday?", ["A va B alohida qatorlarda", "AB bitta so'z", "A B bitta qatorda", "Xatolik"]],
+        ["Qaysi kod Ball: 5 ni chiqaradi?", ["print(\"Ball:\", 5)", "print(\"Ball:\" 5)", "print(Ball: 5)", "print = Ball: 5"]],
+        ["print(\"Python\") da qaysi qism matn?", ["\"Python\"", "print", "(", ")"]],
+        ["Qaysi belgi print ichidagi qiymatlarni ajratadi?", [",", ":", "#", "="]],
+        ["Qaysi kod ikki alohida qator chiqaradi?", ["print(\"A\") va keyingi qatorda print(\"B\")", "print(\"A\", \"B\")", "print(\"AB\")", "print(\"A B\")"]],
+        ["print(\"A\") dagi qavs yopilmasa nima bo'ladi?", ["Sintaksis xatosi yuz beradi", "Dastur avtomatik tuzatadi", "A ikki marta chiqadi", "Kompyuter o'chadi"]],
+        ["Qaysi biri to'g'ri yozilgan?", ["print(\"Test\")", "Print(\"Test\")", "prnt(\"Test\")", "print(\"Test)"]],
+        ["print(\"7\") va print(7) ko'rinadigan natijasi qanday?", ["Ikkalasi ham 7 ko'rsatadi", "Birinchisi 8 chiqaradi", "Ikkalasi xato", "Ikkinchisi matn chiqarmaydi"]],
+        ["Natijani tekshirishda nimaga e'tibor beriladi?", ["Qatorlar, bo'shliqlar va tinish belgilariga", "Faqat dastur uzunligiga", "Faqat fayl nomiga", "Faqat klaviatura turiga"]]
+      ]
+    },
+    {
+      "order": 3,
+      "title": "O'zgaruvchilar va ma'lumot kiritish — nazariya",
+      "guide": "O'zgaruvchi qiymatni nom bilan saqlaydi. Qiymat berish uchun = belgisi ishlatiladi:\n\nism = \"Ali\"\nyosh = 14\nprint(ism)\nprint(yosh)\n\nism — matn, yosh — butun son. O'zgaruvchi nomi harf yoki pastki chiziq bilan boshlanadi; unda bo'sh joy bo'lmaydi. Masalan, fan_nomi to'g'ri, 2ism va fan nomi noto'g'ri.\n\ninput() foydalanuvchidan bir qator o'qiydi va matn qaytaradi:\n\nism = input()\nprint(\"Salom,\", ism)\n\nAgar kiritilgan qiymat 12 bo'lsa, input() qaytargan natija \"12\" matnidir. Hisoblash uchun uni int() bilan butun songa aylantirish mumkin:\n\nson = int(input())\nprint(son + 1)\n\nKirish 12 bo'lsa natija 13 bo'ladi. int() ga butun songa aylantirib bo'lmaydigan matn berilsa ValueError xatosi yuz beradi. Topshiriq shartida kirish turi ko'rsatiladi.",
+      "assignments": [
+        ["Ism", "Bir qator ism o'qing va Salom, so'zidan keyin ismni chiqaring. Kirish: Ali. Chiqish: Salom, Ali"],
+        ["Sevimli fan", "Bir qator fan nomini o'qing. Bitta qatorda Fan: va fan nomini chiqaring. Kirish: Python. Chiqish: Fan: Python"],
+        ["Keyingi son", "Bitta butun son o'qing va undan 1 katta sonni chiqaring. Kirish: 12. Chiqish: 13"],
+        ["Ikki qator", "Birinchi qatordan ism, ikkinchi qatordan shahar o'qing. Ularni ikki alohida qatorda avval ism, keyin shahar tartibida chiqaring."],
+        ["Xatoni tuzating", "Dastur butun songa 1 qo'shishi kerak. Xatoni tuzating:\nson = input()\nprint(son + 1)"]
+      ],
+      "questions": [
+        ["input() odatda qanday qiymat qaytaradi?", ["Matn", "Butun son", "Haqiqiy son", "Ro'yxat"]],
+        ["Matnni butun songa aylantiruvchi funksiya qaysi?", ["int()", "print()", "input()", "str()"]],
+        ["Qaysi o'zgaruvchi nomi to'g'ri?", ["fan_nomi", "2fan", "fan nomi", "fan-nomi"]],
+        ["x = 5 nimani anglatadi?", ["5 qiymati x nomiga biriktiriladi", "x 5 ga tengmi tekshiriladi", "x o'chiriladi", "5 ekranga chiqadi"]],
+        ["int(\"12\") natijasi qaysi?", ["12 butun son", "\"12\" matn", "13", "Xatolik"]],
+        ["int(\"salom\") chaqirilsa nima bo'ladi?", ["ValueError yuz beradi", "0 qaytadi", "salom qaytadi", "12 qaytadi"]],
+        ["ism = input() dan keyin ism nimani saqlaydi?", ["Kiritilgan qator matnini", "Har doim butun sonni", "Dastur faylini", "Faqat birinchi harfni"]],
+        ["print(\"Salom,\", \"Ali\") natijasi nima?", ["Salom, Ali", "Salom,Ali", "Salom Ali,", "Ali Salom"]],
+        ["Qaysi nom bo'sh joy sababli noto'g'ri?", ["fan nomi", "fan_nomi", "fan2", "_fan"]],
+        ["int(input()) ga 4 kiritilgach unga 1 qo'shilsa natija nima?", ["5", "41", "4", "Xatolik"]]
+      ]
+    },
+    {
+      "order": 4,
+      "title": "O'zgaruvchilar va ma'lumot kiritish — amaliyot",
+      "guide": "Kirishdan o'qish va oddiy hisoblashni mashq qilamiz. Har bir input() bitta qator o'qiydi; misollarda sonlar alohida qatorlarda beriladi.\n\nIkki son yig'indisi:\n\na = int(input())\nb = int(input())\nyigindi = a + b\nprint(yigindi)\n\nKirish:\n4\n3\nNatija:\n7\n\nMatnlarni ulash va sonlarni qo'shish farqli: \"4\" + \"3\" natijasi \"43\", 4 + 3 natijasi esa 7. Shu sabab hisoblashdan oldin sonli kirishni int() bilan aylantiring.\n\nIfodada qavslar avval hisoblanadi. Masalan, (3 + 2) * 4 natijasi 20. Natijani shartdagi misol bilan tekshiring.",
+      "assignments": [
+        ["Ikki son yig'indisi", "Ikki butun sonni alohida qatorlarda o'qing va yig'indisini chiqaring. Kirish: 4 va 3. Chiqish: 7"],
+        ["To'rtburchak perimetri", "Ikki qatorda butun son ko'rinishidagi uzunlik va enni o'qing. 2 * (uzunlik + en) ni chiqaring. Kirish: 3 va 2. Chiqish: 10"],
+        ["Uchta daftar", "Bitta daftarning butun narxini o'qing va uchta daftarning umumiy narxini chiqaring. Kirish: 4000. Chiqish: 12000"],
+        ["Yosh", "Ismni birinchi qatordan, yoshni ikkinchi qatordan o'qing. Bir qatorda ism va keyingi yoshini bo'sh joy bilan ajratib chiqaring. Kirish: Ali va 14. Chiqish: Ali 15"],
+        ["O'rin almashtirish", "Ikki qatorda ikkita matn o'qing. Dastlab ikkinchi matnni, keyin birinchi matnni alohida qatorlarda chiqaring. Kirish: olma va anor. Chiqish: anor, keyingi qatorda olma"]
+      ],
+      "questions": [
+        ["int(input()) ga 4 kiritilsa, unga 3 qo'shilganda natija nima?", ["7", "43", "1", "Xatolik"]],
+        ["\"4\" + \"3\" natijasi nima?", ["\"43\"", "7", "\"7\"", "12"]],
+        ["3 * 4 natijasi nima?", ["12", "7", "34", "1"]],
+        ["(3 + 2) * 4 natijasi nima?", ["20", "11", "14", "24"]],
+        ["To'rtburchak perimetri qaysi ifoda?", ["2 * (a + b)", "a * b", "a + b", "2 * a * b"]],
+        ["Ikki qator kirishni o'qish uchun nima qilish mumkin?", ["Ikki marta input() chaqirish", "Faqat bitta print() chaqirish", "Faqat int() yozish", "O'zgaruvchini o'chirish"]],
+        ["Kiritilgan son bilan arifmetik amal bajarishdan oldin nima kerak?", ["Sonli turga aylantirish", "Uni izohga aylantirish", "Tirnoq qo'shish", "print nomini o'zgartirish"]],
+        ["a = 3; b = 2; print(a + b) natijasi nima?", ["5", "32", "1", "6"]],
+        ["Bo'sh joy bilan ajratib ikkita qiymat chiqarish uchun qaysi kod mos?", ["print(a, b)", "print(a b)", "input(a, b)", "print = a, b"]],
+        ["Sonli qiymatni 1 ga oshirish qaysi ifoda bilan bajariladi?", ["son + 1", "son # 1", "son, 1", "son: 1"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: O'quvchi vizitkasi",
+    "theory": "input() foydalanuvchi kiritgan satrni oladi. int() butun son ko'rinishidagi matnni songa aylantiradi. print() natijalarni ekranga chiqaradi.",
+    "description": "O'quvchi vizitkasini yarating. Uchta alohida qatordan ism, sinf va yoshni o'qing. Uch qatorda Ism:, Sinf: va Keyingi yosh: yozuvlari bilan qiymatlarni chiqaring. Keyingi yosh hozirgi yoshdan 1 katta bo'lsin.\n\nKirish:\nAli\n7-B\n14\n\nChiqish:\nIsm: Ali\nSinf: 7-B\nKeyingi yosh: 15",
+    "solution": "ism = input()\nsinf = input()\nyosh = int(input())\nprint(\"Ism:\", ism)\nprint(\"Sinf:\", sinf)\nprint(\"Keyingi yosh:\", yosh + 1)"
+  }
+}

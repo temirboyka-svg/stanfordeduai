@@ -50,6 +50,10 @@ def _has_project_content(values):
     return all(values.values())
 
 
+def _project_language(course):
+    return 'python' if course.show_compiler else 'cpp'
+
+
 def _student_has_project_access(user, project):
     if not is_student(user):
         return False
@@ -100,9 +104,10 @@ def teacher_course_projects(request, course_id):
             'number': group_number,
             'lessons': group_lessons,
             'exists': group_number in existing_groups,
-            'template': get_course_project_template(
-                group_number,
-                group_lessons,
+            'template': (
+                {'title': '', 'theory': '', 'description': '', 'solution': ''}
+                if _project_language(course) == 'python'
+                else get_course_project_template(group_number, group_lessons)
             ),
         })
     project_templates = {
@@ -345,6 +350,7 @@ def course_project_detail(request, project_id):
         )
         return redirect('course_detail', project.course_id)
 
+    language = _project_language(project.course)
     return render(
         request,
         'courses/project_detail.html',
@@ -355,7 +361,12 @@ def course_project_detail(request, project_id):
                 student=request.user,
             ),
             'backend_configured': bool(settings.JUDGE0_API_URL),
-            'starter_code': 'int main() {\n    \n    return 0;\n}',
+            'project_language': language,
+            'starter_code': (
+                'print("Salom, dunyo!")'
+                if language == 'python'
+                else 'int main() {\n    \n    return 0;\n}'
+            ),
         },
     )
 
@@ -389,8 +400,10 @@ def course_project_submit(request, project_id):
 
     source_code = payload.get('source_code')
     stdin = payload.get('stdin', '')
+    language = _project_language(project.course)
     if not isinstance(source_code, str) or not source_code.strip():
-        return JsonResponse({'error': 'Avval C++ kod yozing.'}, status=400)
+        name = 'Python' if language == 'python' else 'C++'
+        return JsonResponse({'error': f'Avval {name} kod yozing.'}, status=400)
     if not isinstance(stdin, str):
         return JsonResponse(
             {'error': 'Kiritish ma’lumoti matn bo‘lishi kerak.'},
@@ -403,7 +416,7 @@ def course_project_submit(request, project_id):
         )
 
     try:
-        result = run_compiler('cpp', source_code, stdin)
+        result = run_compiler(language, source_code, stdin)
     except CompilerServiceError as error:
         return JsonResponse(
             {'error': str(error)},

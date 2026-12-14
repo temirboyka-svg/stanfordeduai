@@ -1,0 +1,107 @@
+{
+  "group_number": 3,
+  "lessons": [
+    {
+      "order": 9,
+      "title": "Taqqoslash va if sharti — nazariya",
+      "guide": "Taqqoslash ifodasi True (rost) yoki False (yolg'on) natija beradi. == tenglikni tekshiradi; != teng emaslikni; <, <=, >, >= esa kattalik munosabatlarini tekshiradi. = qiymat biriktiradi, == esa taqqoslaydi.\n\nprint(5 > 3)\nprint(5 == 3)\n\nNatijalar True va False. Shartga qarab kodni bajarish uchun if ishlatiladi:\n\nyosh = int(input())\nif yosh >= 18:\n    print(\"Voyaga yetgan\")\n\nif dan keyin shart va ikki nuqta yoziladi. Ichkaridagi satrlar bir xil miqdorda, odatda 4 ta bo'sh joy bilan suriladi. Shart yolg'on bo'lsa, if bloki o'tkazib yuboriladi.\n\nelse if sharti yolg'on bo'lganda bajariladi:\n\nson = int(input())\nif son > 0:\n    print(\"Musbat\")\nelse:\n    print(\"Musbat emas\")\n\n0 musbat emas. Manfiy sonni alohida ajratish kerak bo'lsa, keyingi darslarda elif dan foydalanamiz.",
+      "assignments": [
+        ["Musbat son", "Bir butun son o'qing. Agar u 0 dan katta bo'lsa, Musbat chiqaring; aks holda Musbat emas chiqaring. Kirish: 3. Chiqish: Musbat."],
+        ["Tenglik", "Ikki butun sonni alohida qatorda o'qing. Ular teng bo'lsa Teng, aks holda Teng emas chiqaring. Kirish: 5 va 5. Chiqish: Teng."],
+        ["Katta qiymat", "Ikki butun sonni alohida qatorda o'qing. Kattasini chiqaring; teng bo'lsa ulardan birini chiqaring. Kirish: 4 va 9. Chiqish: 9."],
+        ["Juftlik", "Bir butun son o'qing. Agar son 2 ga qoldiqsiz bo'linsa Juft, aks holda Toq chiqaring. Kirish: 7. Chiqish: Toq."],
+        ["Xatoni tuzating", "Quyidagi kod 10 ga tenglikni tekshirishi kerak. Xatolarni tuzating:\nx = int(input())\nif x = 10\n    print(\"Teng\")"]
+      ],
+      "questions": [
+        ["5 > 3 natijasi nima?", ["True", "False", "5", "3"]],
+        ["5 == 3 natijasi nima?", ["False", "True", "2", "8"]],
+        ["Tenglikni qaysi operator tekshiradi?", ["==", "=", "!=", "<"]],
+        ["Qiymat biriktirish uchun qaysi belgi ishlatiladi?", ["=", "==", ">=", "!="]],
+        ["3 != 4 natijasi nima?", ["True", "False", "1", "7"]],
+        ["if shartidan keyin nima qo'yiladi?", [":", ";", ",", "#"]],
+        ["Python if bloki qanday belgilanadi?", ["Bir xil chekinish bilan", "Faqat nuqtali vergul bilan", "Faqat qavs bilan", "Faqat katta harf bilan"]],
+        ["0 > 0 natijasi nima?", ["False", "True", "0", "1"]],
+        ["if sharti yolg'on bo'lsa, else qachon bajariladi?", ["else mavjud bo'lsa", "Har doim if bilan birga", "Faqat shart rost bo'lsa", "Hech qachon"]],
+        ["Juftlikni tekshirish uchun qaysi shart mos?", ["son % 2 == 0", "son / 2 == 0", "son % 2 == 1", "son == 2"]]
+      ]
+    },
+    {
+      "order": 10,
+      "title": "Taqqoslash va if sharti — amaliyot",
+      "guide": "Shartli masalalarda chegaraviy qiymatni alohida tekshiring. Masalan, 60 ball o'tish chegarasi bo'lsa, 59 o'tmaydi, 60 va 61 o'tadi:\n\nball = int(input())\nif ball >= 60:\n    print(\"O'tdi\")\nelse:\n    print(\"O'tmadi\")\n\nBo'linish tekshiruvi uchun % qoldiq operatoridan foydalaniladi. son % 5 == 0 sharti son 5 ga qoldiqsiz bo'linganda rost bo'ladi. 0 ham 5 ga qoldiqsiz bo'linadi, chunki 0 % 5 = 0.\n\nBerilgan masala sharti chiqish matnini qanday talab qilsa, aynan shunday yozing; boshqa qo'shimcha izoh chiqarmang.",
+      "assignments": [
+        ["Test natijasi", "0 dan 100 gacha butun ball o'qing. Ball 60 yoki undan katta bo'lsa O'tdi, aks holda O'tmadi chiqaring. Kirish: 60. Chiqish: O'tdi."],
+        ["Beshga bo'linish", "Butun son o'qing. 5 ga qoldiqsiz bo'linsa Ha, aks holda Yo'q chiqaring. Kirish: 15. Chiqish: Ha."],
+        ["Eng kichigi", "Ikki butun sonni alohida qatorda o'qing va kichigini chiqaring. Teng bo'lsa shu sonni chiqaring. Kirish: 9 va 4. Chiqish: 4."],
+        ["Balans", "Birinchi qatorda hisobdagi mablag', ikkinchi qatorda xarid narxi butun musbat sonlar. Mablag' narxga yetganda Yetarli, aks holda Yetarli emas chiqaring. Kirish: 100 va 100. Chiqish: Yetarli."],
+        ["Chegara", "Ikki qatorda x va chegara b butun sonlarini o'qing. x b dan qat'iy kichik bo'lsa Kichik, aks holda Kichik emas chiqaring. Kirish: 4 va 4. Chiqish: Kichik emas."]
+      ],
+      "questions": [
+        ["60 >= 60 natijasi nima?", ["True", "False", "60", "0"]],
+        ["59 >= 60 natijasi nima?", ["False", "True", "59", "1"]],
+        ["15 % 5 natijasi nima?", ["0", "3", "5", "1"]],
+        ["0 % 5 natijasi nima?", ["0", "5", "1", "Xatolik"]],
+        ["4 < 4 natijasi nima?", ["False", "True", "4", "0"]],
+        ["4 <= 4 natijasi nima?", ["True", "False", "4", "0"]],
+        ["Qaysi shart 5 ga bo'linishni tekshiradi?", ["x % 5 == 0", "x // 5 == 0", "x % 5 == 5", "x == 5"]],
+        ["100 >= 100 sharti asosida mablag' yetarlimi?", ["Ha", "Yo'q", "Faqat 101 bo'lsa", "Aniqlab bo'lmaydi"]],
+        ["if False bo'lganda else bloki mavjud bo'lsa nima bo'ladi?", ["else bloki bajariladi", "if bloki bajariladi", "Ikkalasi bajariladi", "Xatolik shart"]],
+        ["if x > 0: satridan keyingi blok qayerda bo'ladi?", ["Chekinish bilan keyingi satrda", "Chekinishsiz keyingi satrda", "Faqat boshqa faylda", "Faqat izoh ichida"]]
+      ]
+    },
+    {
+      "order": 11,
+      "title": "Bir nechta shart va mantiqiy operatorlar — nazariya",
+      "guide": "Uch yoki undan ko'p holatni if, elif va else orqali ajratamiz:\n\nson = int(input())\nif son > 0:\n    print(\"Musbat\")\nelif son < 0:\n    print(\"Manfiy\")\nelse:\n    print(\"Nol\")\n\nPython shartlarni yuqoridan tekshiradi va birinchi rost blokni bajaradi. Shartlar tartibi muhim.\n\nand ikkala shart rost bo'lganda True beradi. or kamida bitta shart rost bo'lganda True beradi. not mantiqiy natijani teskarisiga o'zgartiradi.\n\nx = int(input())\nif x >= 1 and x <= 10:\n    print(\"Oraliqda\")\nelse:\n    print(\"Oraliqdan tashqari\")\n\nBu yerda 1 va 10 ham oraliqqa kiradi. Shartni 1 <= x <= 10 shaklida ham yozish mumkin.",
+      "assignments": [
+        ["Sonning ishorasi", "Bir butun son o'qing. Musbat, Manfiy yoki Nol matnidan mosini chiqaring. Kirish: -2. Chiqish: Manfiy."],
+        ["Yopiq oraliq", "Butun son o'qing. U 1 dan 10 gacha chegaralar bilan birga bo'lsa Ha, aks holda Yo'q chiqaring. Kirish: 10. Chiqish: Ha."],
+        ["Ikki shart", "Ikki qatorda 0 dan 100 gacha ball va davomatni o'qing. Ball kamida 70 va davomat kamida 80 bo'lsa Ha, aks holda Yo'q chiqaring. Kirish: 70 va 80. Chiqish: Ha."],
+        ["Ruxsat", "Ikki qatorda 0 yoki 1 qiymat o'qing. Kamida biri 1 bo'lsa Ruxsat, aks holda Rad chiqaring. Kirish: 0 va 1. Chiqish: Ruxsat."],
+        ["Uch baho", "0 dan 100 gacha ball o'qing. 90 yoki yuqori bo'lsa A, aks holda 60 yoki yuqori bo'lsa B, qolganida C chiqaring. Kirish: 90. Chiqish: A."]
+      ],
+      "questions": [
+        ["elif qachon tekshiriladi?", ["Oldingi if yoki elif rost bo'lmaganida", "Har doim birinchi", "Faqat else dan keyin", "Faqat if rost bo'lganda"]],
+        ["True and False natijasi nima?", ["False", "True", "0.5", "Xatolik"]],
+        ["True or False natijasi nima?", ["True", "False", "0", "Xatolik"]],
+        ["not True natijasi nima?", ["False", "True", "1", "None"]],
+        ["1 <= 10 <= 10 natijasi nima?", ["True", "False", "10", "0"]],
+        ["0 > 0 ham, 0 < 0 ham yolg'on bo'lsa, ishora dasturida nima chiqadi?", ["Nol", "Musbat", "Manfiy", "Hech qanday natija shart"]],
+        ["and qachon rost bo'ladi?", ["Ikkala shart rost bo'lganda", "Kamida bittasi rost bo'lganda", "Ikkalasi yolg'on bo'lganda", "Har doim"]],
+        ["or qachon yolg'on bo'ladi?", ["Ikkala shart yolg'on bo'lganda", "Bittasi rost bo'lganda", "Ikkalasi rost bo'lganda", "Har doim"]],
+        ["Ball 90 bo'lsa va birinchi shart ball >= 90 bo'lsa qaysi blok ishlaydi?", ["Birinchi blok", "Faqat else", "Barcha bloklar", "Hech biri"]],
+        ["Qaysi ifoda 1 dan 10 gacha yopiq oraliqni ifodalaydi?", ["1 <= x <= 10", "1 < x < 10", "x < 1 and x > 10", "x == 1 and x == 10"]]
+      ]
+    },
+    {
+      "order": 12,
+      "title": "Bir nechta shart va mantiqiy operatorlar — amaliyot",
+      "guide": "Amaliy masalalarda har bir shart va uning chegarasini aniq yozib oling. Masalan, kirish uchun yosh kamida 12 va bo'y kamida 140 bo'lishi kerak:\n\nyosh = int(input())\nboy = int(input())\nif yosh >= 12 and boy >= 140:\n    print(\"Mumkin\")\nelse:\n    print(\"Mumkin emas\")\n\n12 va 140 qiymatlari shartga kiradi. 12 va 139 juftligi esa ikkinchi shart sabab o'tmaydi. Sinovlar uchun chegaradan past, chegaraning o'zi va chegaradan yuqori qiymatlarni tanlang.\n\nBir nechta diapazonda eng yuqori chegarani birinchi tekshirish osonroq: avval ball >= 90, keyin ball >= 60, oxirida else.",
+      "assignments": [
+        ["Attraksion", "Ikki qatorda yosh va bo'yni o'qing. Yosh kamida 12 va bo'y kamida 140 bo'lsa Mumkin, aks holda Mumkin emas chiqaring. Kirish: 12 va 140. Chiqish: Mumkin."],
+        ["Harorat", "Butun harorat o'qing. 0 dan kichik bo'lsa Sovuq, 0 dan 25 gacha chegaralar bilan bo'lsa Mo'tadil, 25 dan yuqori bo'lsa Issiq chiqaring. Kirish: 25. Chiqish: Mo'tadil."],
+        ["Chegirma huquqi", "Ikki qatorda yosh va talabalik belgisi (0 yoki 1) beriladi. Yosh kamida 65 yoki talabalik belgisi 1 bo'lsa Ha, aks holda Yo'q chiqaring. Kirish: 20 va 1. Chiqish: Ha."],
+        ["Uch sonning kattasi", "Uchta butun sonni alohida qatorlarda o'qing va eng kattasini chiqaring. Kirish: 4, 9, 3. Chiqish: 9."],
+        ["Parol uzunligi", "Bir qator matn o'qing. Uzunligi 8 dan 20 gacha chegaralar bilan birga bo'lsa Qabul, aks holda Rad chiqaring. Matn uzunligini len() bilan toping. Kirish: abcdefgh. Chiqish: Qabul."]
+      ],
+      "questions": [
+        ["12 >= 12 and 140 >= 140 natijasi nima?", ["True", "False", "12", "140"]],
+        ["12 >= 12 and 139 >= 140 natijasi nima?", ["False", "True", "139", "1"]],
+        ["20 >= 65 or 1 == 1 natijasi nima?", ["True", "False", "20", "65"]],
+        ["0 va 25 chegaralar bilan qo'shilgan oraliqdami?", ["Ikkalasi ham", "Faqat 0", "Faqat 25", "Hech biri"]],
+        ["len(\"abcdefgh\") natijasi nima?", ["8", "7", "9", "0"]],
+        ["8 <= 8 <= 20 natijasi nima?", ["True", "False", "8", "20"]],
+        ["Qaysi qiymat 0 <= x <= 25 oraliqdan tashqarida?", ["26", "0", "25", "12"]],
+        ["Qaysi operator kamida bitta shartni talab qiladi?", ["or", "and", "not", "=="]],
+        ["if/elif/else zanjirida nechta blok ishlaydi?", ["Ko'pi bilan bitta", "Har doim uchta", "Har doim ikkita", "Cheksiz"]],
+        ["max(4, 9, 3) natijasi nima?", ["9", "4", "3", "16"]]
+      ]
+    }
+  ],
+  "project": {
+    "title": "Mini loyiha: To'garakka qabul",
+    "theory": "Qabul qilish uchun yosh va test balli shartlarini and bilan tekshiring. Chegaralar shartga kirishi uchun >= ishlatiladi.",
+    "description": "Ikki qatorda o'quvchining yoshi va test balini butun son sifatida o'qing. Yosh kamida 12 va ball kamida 70 bo'lsa Qabul qilindi, aks holda Qabul qilinmadi chiqaring.\n\nKirish:\n12\n70\n\nChiqish:\nQabul qilindi",
+    "solution": "yosh = int(input())\nball = int(input())\nif yosh >= 12 and ball >= 70:\n    print(\"Qabul qilindi\")\nelse:\n    print(\"Qabul qilinmadi\")"
+  }
+}

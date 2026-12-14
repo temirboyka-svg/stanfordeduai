@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import HttpResponse
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from unittest.mock import Mock, patch
@@ -12,6 +12,7 @@ import os
 import tempfile
 import zipfile
 from datetime import date, time, timedelta
+from pathlib import Path
 
 from PIL import Image
 import requests
@@ -67,10 +68,156 @@ from main.services.ranking_reward_service import (
     process_ranking_reward_campaign,
 )
 from main.services.schedule_service import generate_schedule_assignments
+from main.services.python_course_import import _guide_pdf, import_python_course_group
+from main.views.exam_views import _assignment_pool, _question_pool
 from quiz.models import AnswerOption, Question as QuizQuestion
 from quiz.models import Quiz, QuizAttempt
 from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
+
+
+class PythonCourseFirstGroupTests(SimpleTestCase):
+    def test_first_group_has_usable_lesson_and_exam_material(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(group['group_number'], 1)
+        self.assertEqual([lesson['order'] for lesson in group['lessons']], [1, 2, 3, 4])
+        for lesson in group['lessons']:
+            with self.subTest(lesson=lesson['order']):
+                self.assertTrue(lesson['guide'].strip())
+                self.assertEqual(len(lesson['assignments']), 5)
+                self.assertTrue(all(title.strip() and description.strip()
+                                    for title, description in lesson['assignments']))
+                self.assertEqual(len(lesson['questions']), 10)
+                for question, options in lesson['questions']:
+                    self.assertTrue(question.strip())
+                    self.assertEqual(len(options), 4)
+                    self.assertEqual(len(set(options)), 4)
+                    self.assertTrue(all(option.strip() for option in options))
+
+    def test_project_solution_matches_published_example(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        output = io.StringIO()
+        with patch('builtins.input', side_effect=['Ali', '7-B', '14']):
+            with patch('sys.stdout', output):
+                exec(group['project']['solution'], {})
+        self.assertEqual(output.getvalue(), 'Ism: Ali\nSinf: 7-B\nKeyingi yosh: 15\n')
+
+    def test_second_group_project_solution_matches_example(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_02.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        output = io.StringIO()
+        with patch('builtins.input', side_effect=['12.5', '4', '10', '3']):
+            with patch('sys.stdout', output):
+                exec(group['project']['solution'], {})
+        self.assertEqual(output.getvalue(), '50.00\n5.00\n48.00\n')
+
+    def test_third_group_project_solution_and_guide_indentation(self):
+        path = Path(__file__).parent / 'data' / 'python_course_group_03.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        output = io.StringIO()
+        with patch('builtins.input', side_effect=['12', '70']):
+            with patch('sys.stdout', output):
+                exec(group['project']['solution'], {})
+        self.assertEqual(output.getvalue(), 'Qabul qilindi\n')
+        from reportlab.platypus import Paragraph
+        with patch('main.services.python_course_import.Paragraph', wraps=Paragraph) as paragraph:
+            _guide_pdf(group['lessons'][0])
+        self.assertTrue(any(
+            '&nbsp;&nbsp;&nbsp;&nbsp;print(' in call.args[0]
+            for call in paragraph.call_args_list
+        ))
+
+
+class PythonCourseImportTests(TestCase):
+    def test_import_creates_usable_exam_and_refuses_duplicate(self):
+        teacher = User.objects.create_user(username='python_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        student = User.objects.create_user(username='python_student')
+        student.userprofile.role = 'student'
+        student.userprofile.class_name = '7-B'
+        student.userprofile.save()
+        path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                course, exam = import_python_course_group(group, teacher.username)
+                lessons = list(Lesson.objects.filter(course=course).order_by('order'))
+                self.assertEqual(course.teacher, teacher)
+                self.assertTrue(course.show_compiler)
+                self.assertFalse(course.show_cpp_compiler)
+                self.assertTrue(course.image.storage.exists(course.image.name))
+                self.assertEqual(len(lessons), 4)
+                self.assertEqual(len(_question_pool(lessons)), 40)
+                self.assertEqual(len(_assignment_pool(lessons, student)), 20)
+                self.assertEqual(exam.group_number, 1)
+                self.assertEqual(course.projects.count(), 1)
+                self.assertEqual(LessonMaterial.objects.filter(lesson__in=lessons).count(), 4)
+                CourseEnrollment.objects.create(
+                    student=student, course=course, status='approved',
+                )
+                CourseExamClassPermission.objects.create(
+                    exam=exam, class_name='7-B', granted_by=teacher,
+                )
+                self.client.force_login(student)
+                response = self.client.post(reverse('course_exam_start', args=[exam.id]))
+                attempt = CourseExamAttempt.objects.get(exam=exam, student=student)
+                self.assertRedirects(response, reverse('course_exam_attempt', args=[attempt.id]))
+                self.assertEqual(len(attempt.question_ids), 10)
+                self.assertEqual(len(attempt.assignment_ids), 5)
+                for material in LessonMaterial.objects.filter(lesson__in=lessons):
+                    with material.file.open('rb') as pdf:
+                        self.assertEqual(pdf.read(5), b'%PDF-')
+                with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
+                    import_python_course_group(group, teacher.username)
+                self.assertEqual(Course.objects.filter(title='Python darsi').count(), 1)
+
+    def test_import_failure_removes_new_files_and_rolls_back(self):
+        teacher = User.objects.create_user(username='python_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
+        group = json.loads(path.read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                with patch('main.services.python_course_import.Quiz.objects.create',
+                           side_effect=RuntimeError('test failure')):
+                    with self.assertRaisesMessage(RuntimeError, 'test failure'):
+                        import_python_course_group(group, teacher.username)
+                self.assertFalse(Course.objects.filter(title='Python darsi').exists())
+                self.assertFalse(any(path.is_file() for path in Path(media_root).rglob('*')))
+
+    def test_second_group_appends_without_replacing_existing_content(self):
+        teacher = User.objects.create_user(username='python_teacher')
+        teacher.userprofile.role = 'teacher'
+        teacher.userprofile.save()
+        directory = Path(__file__).parent / 'data'
+        first = json.loads((directory / 'python_course_group_01.json').read_text(encoding='utf-8'))
+        second = json.loads((directory / 'python_course_group_02.json').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                with self.assertRaisesMessage(ValueError, 'mavjud Python darsi'):
+                    import_python_course_group(second, teacher.username)
+                course, first_exam = import_python_course_group(first, teacher.username)
+                first_lesson = Lesson.objects.get(course=course, order=1)
+                updated_course, second_exam = import_python_course_group(second, teacher.username)
+                self.assertEqual(updated_course.pk, course.pk)
+                self.assertTrue(Lesson.objects.filter(pk=first_lesson.pk).exists())
+                self.assertTrue(CourseExam.objects.filter(pk=first_exam.pk).exists())
+                self.assertEqual(second_exam.group_number, 2)
+                self.assertEqual(Lesson.objects.filter(course=course).count(), 8)
+                self.assertEqual(Assignment.objects.filter(lesson__course=course).count(), 40)
+                self.assertEqual(QuizQuestion.objects.filter(quiz__lesson__course=course).count(), 80)
+                self.assertEqual(CourseProject.objects.filter(course=course).count(), 2)
+                with self.assertRaisesMessage(ValueError, 'allaqachon mavjud'):
+                    import_python_course_group(second, teacher.username)
+                self.assertEqual(Lesson.objects.filter(course=course).count(), 8)
+                third = json.loads((directory / 'python_course_group_03.json').read_text(encoding='utf-8'))
+                _, third_exam = import_python_course_group(third, teacher.username)
+                self.assertEqual(third_exam.group_number, 3)
+                self.assertEqual(Lesson.objects.filter(course=course).count(), 12)
 
 
 class CourseExamTests(TestCase):
@@ -521,6 +668,19 @@ class CourseProjectTests(TestCase):
 
         self.assertRedirects(response, '/')
 
+    def test_python_project_manager_does_not_offer_cpp_templates(self):
+        self.course.show_compiler = True
+        self.course.save(update_fields=['show_compiler'])
+        self.project.delete()
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse('teacher_course_projects', args=[self.course.id]),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['project_templates']['1']['solution'], '')
+        self.assertNotContains(response, '#include')
+
     def test_project_submission_requires_class_permission(self):
         self.client.force_login(self.student)
 
@@ -535,6 +695,39 @@ class CourseProjectTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertFalse(CourseProjectSubmission.objects.exists())
+
+    @override_settings(JUDGE0_API_URL='https://judge0.example')
+    @patch('main.views.project_views.run_compiler')
+    def test_python_project_uses_python_for_editing_and_submission(self, run_compiler_mock):
+        self.course.show_compiler = True
+        self.course.save(update_fields=['show_compiler'])
+        CourseProjectClassPermission.objects.create(
+            project=self.project,
+            class_name='C++ 1',
+            granted_by=self.teacher,
+        )
+        run_compiler_mock.return_value = {
+            'stdout': 'Salom',
+            'stderr': '',
+            'compile_output': '',
+            'status': 'Accepted',
+        }
+        self.client.force_login(self.student)
+
+        page = self.client.get(reverse('course_project_detail', args=[self.project.id]))
+        self.assertContains(page, 'ace/mode/python')
+        self.assertContains(page, reverse('online_compiler_run', args=['python']))
+        self.assertContains(page, 'Python yechimingiz')
+        self.assertNotContains(page, 'C++17')
+
+        response = self.client.post(
+            reverse('course_project_submit', args=[self.project.id]),
+            data=json.dumps({'source_code': 'print("Salom")', 'stdin': ''}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        run_compiler_mock.assert_called_once_with('python', 'print("Salom")', '')
+        self.assertEqual(CourseProjectSubmission.objects.get().stdout, 'Salom')
 
     @override_settings(JUDGE0_API_URL='https://judge0.example')
     @patch('main.views.project_views.run_compiler')
