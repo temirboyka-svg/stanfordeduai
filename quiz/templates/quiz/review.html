@@ -73,11 +73,7 @@
 
             <!-- Question -->
 
-            <h5>
-
-                {{ answer.question.title }}
-
-            </h5>
+            <h5 class="question-content">{{ answer.question.title }}</h5>
 
             {% if answer.question.image %}
 
@@ -129,11 +125,7 @@
 
                         {% endif %}
 
-                        <div class="mt-2">
-
-                            {{ option.text }}
-
-                        </div>
+                        <div class="mt-2 question-content">{{ option.text }}</div>
 
                     </div>
 

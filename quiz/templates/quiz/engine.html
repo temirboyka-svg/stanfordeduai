@@ -114,11 +114,7 @@
 
             <div class="card-body">
 
-                <h4 class="mb-4">
-
-                    {{ question.title }}
-
-                </h4>
+                <h4 class="mb-4 question-content">{{ question.title }}</h4>
 
                 {% if question.image %}
 
@@ -176,7 +172,7 @@ style="width:22px;height:22px;">
 
                                     style="font-size:18px;">
 
-                                    {{ option.text }}
+                                    <span class="question-content">{{ option.text }}</span>
 
                                 </label>
 
@@ -228,7 +224,7 @@ style="width:22px;height:22px;">
 
                                     style="font-size:18px;">
 
-                                    {{ option.text }}
+                                    <span class="question-content">{{ option.text }}</span>
 
                                 </label>
 
@@ -284,7 +280,7 @@ style="width:22px;height:22px;">
 
                                     style="font-size:18px;">
 
-                                    {{ option.text }}
+                                    <span class="question-content">{{ option.text }}</span>
 
                                 </label>
 

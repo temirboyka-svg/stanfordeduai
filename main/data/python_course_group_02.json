@@ -6,11 +6,11 @@
       "title": "Butun sonlar va arifmetik amallar — nazariya",
       "guide": "Butun sonlar int turiga kiradi: -3, 0 va 12. Python yordamida + qo'shish, - ayirish, * ko'paytirish va / bo'lish amallarini bajarish mumkin.\n\nprint(7 + 3)\nprint(7 - 3)\nprint(7 * 3)\nprint(7 / 2)\n\nNatijalar mos ravishda 10, 4, 21 va 3.5 bo'ladi. / butun sonlar ustida ham haqiqiy son natijasini qaytaradi.\n\n// bo'linmani pastga yaxlitlaydi, % esa qoldiqni topadi. Masalan, 17 // 5 = 3 va 17 % 5 = 2. Manfiy sonlarda // nolga emas, pastga qarab yaxlitlaydi: -7 // 3 = -3; -7 % 3 = 2.\n\n** darajaga ko'taradi: 2 ** 3 = 8. Amal tartibida avval qavslar, keyin daraja, keyin ko'paytirish va bo'lish, oxirida qo'shish va ayirish bajariladi. Bo'luvchi nol bo'lsa, bo'lish amallari ZeroDivisionError xatosini beradi.",
       "assignments": [
-        ["Yig'indi va ayirma", "Ikki butun sonni alohida qatorlarda o'qing. Avval ularning yig'indisini, keyin birinchi sondan ikkinchisini ayirgan natijani alohida qatorlarda chiqaring. Kirish: 9 va 4. Chiqish: 13 va keyingi qatorda 5."],
-        ["Ko'paytma", "Ikki qatordan butun son o'qing va ko'paytmasini chiqaring. Kirish: 6 va 7. Chiqish: 42."],
-        ["Bo'linma va qoldiq", "Ikki qatorda manfiy bo'lmagan butun a va musbat butun b beriladi. Avval a // b, keyin a % b ni alohida qatorda chiqaring. Kirish: 17 va 5. Chiqish: 3 va keyingi qatorda 2."],
-        ["Kvadrat", "Bitta butun son o'qing. Uning kvadratini ** yordamida chiqaring. Kirish: -4. Chiqish: 16."],
-        ["Ifoda", "Ikki qatorda a va b butun sonlarini o'qing. (a + b) * 2 qiymatini chiqaring. Kirish: 3 va 5. Chiqish: 16."]
+        ["Yig'indi va ayirma", "Ikki butun sonni alohida qatorlarda o'qing. Avval ularning yig'indisini, keyin birinchi sondan ikkinchisini ayirgan natijani alohida qatorlarda chiqaring.\n\nKirish:\n9\n4\n\nChiqish:\n13\n5"],
+        ["Ko'paytma", "Ikki qatordan butun son o'qing va ko'paytmasini chiqaring.\n\nKirish:\n6\n7\n\nChiqish:\n42"],
+        ["Bo'linma va qoldiq", "Ikki qatorda manfiy bo'lmagan butun a va musbat butun b beriladi. Avval a // b, keyin a % b ni alohida qatorda chiqaring.\n\nKirish:\n17\n5\n\nChiqish:\n3\n2"],
+        ["Kvadrat", "Bitta butun son o'qing. Uning kvadratini ** yordamida chiqaring.\n\nKirish:\n-4\n\nChiqish:\n16"],
+        ["Ifoda", "Ikki qatorda a va b butun sonlarini o'qing. (a + b) * 2 qiymatini chiqaring.\n\nKirish:\n3\n5\n\nChiqish:\n16"]
       ],
       "questions": [
         ["17 // 5 natijasi nima?", ["3", "3.4", "2", "4"]],
@@ -30,11 +30,11 @@
       "title": "Butun sonlar va arifmetik amallar — amaliyot",
       "guide": "Masalani yechishda avval kirish qiymatlarining turini, keyin formulani aniqlang. Sonlar alohida qatorlarda berilsa, har biri uchun int(input()) ishlating.\n\nMasalan, umumiy daqiqani soat va qoldiq daqiqaga ajratamiz:\n\ndaqiqa = int(input())\nsoat = daqiqa // 60\nqoldiq = daqiqa % 60\nprint(soat)\nprint(qoldiq)\n\nKirish 130 bo'lsa, chiqish ikki qatorda 2 va 10 bo'ladi. 130 = 2 * 60 + 10.\n\nQavslarni e'tiborsiz qoldirmang: 2 * (a + b) perimetr formulasi, 2 * a + b esa boshqa ifodadir. Dasturingizni shartdagi misol va o'zingiz o'ylagan boshqa qiymat bilan tekshiring.",
       "assignments": [
-        ["Soat va daqiqa", "Manfiy bo'lmagan butun daqiqani o'qing. To'liq soatlar sonini va qolgan daqiqalarni alohida qatorda chiqaring. Kirish: 130. Chiqish: 2 va 10."],
-        ["Oxirgi raqam", "Manfiy bo'lmagan butun son o'qing va uning oxirgi raqamini chiqaring. Kirish: 147. Chiqish: 7."],
-        ["To'plamlar", "O'quvchilar soni n va bir guruh sig'imi k alohida qatorlarda beriladi; n >= 0 va k > 0. Avval to'liq guruhlar sonini, keyin guruhga kirmagan o'quvchilar sonini chiqaring. Kirish: 23 va 5. Chiqish: 4 va 3."],
-        ["Yuza", "To'g'ri to'rtburchakning uzunligi va eni musbat butun son sifatida alohida qatorlarda beriladi. Yuzasini chiqaring. Kirish: 4 va 6. Chiqish: 24."],
-        ["Ikki xonali son raqamlari", "10 dan 99 gacha son o'qing. O'nlik raqamini va birlik raqamini alohida qatorda chiqaring. Kirish: 47. Chiqish: 4 va 7."]
+        ["Soat va daqiqa", "Manfiy bo'lmagan butun daqiqani o'qing. To'liq soatlar sonini va qolgan daqiqalarni alohida qatorda chiqaring.\n\nKirish:\n130\n\nChiqish:\n2\n10"],
+        ["Oxirgi raqam", "Manfiy bo'lmagan butun son o'qing va uning oxirgi raqamini chiqaring.\n\nKirish:\n147\n\nChiqish:\n7"],
+        ["To'plamlar", "O'quvchilar soni n va bir guruh sig'imi k alohida qatorlarda beriladi; n >= 0 va k > 0. Avval to'liq guruhlar sonini, keyin guruhga kirmagan o'quvchilar sonini chiqaring.\n\nKirish:\n23\n5\n\nChiqish:\n4\n3"],
+        ["Yuza", "To'g'ri to'rtburchakning uzunligi va eni musbat butun son sifatida alohida qatorlarda beriladi. Yuzasini chiqaring.\n\nKirish:\n4\n6\n\nChiqish:\n24"],
+        ["Ikki xonali son raqamlari", "10 dan 99 gacha son o'qing. O'nlik raqamini va birlik raqamini alohida qatorda chiqaring.\n\nKirish:\n47\n\nChiqish:\n4\n7"]
       ],
       "questions": [
         ["130 daqiqada necha to'liq soat bor?", ["2", "10", "60", "3"]],
@@ -54,10 +54,10 @@
       "title": "Haqiqiy sonlar va natijani formatlash — nazariya",
       "guide": "Kasrli qiymatlar uchun float turidan foydalanamiz. Python kodida o'nlik ajratgichi nuqta bilan yoziladi: 3.5. float(input()) kiritilgan son matnini float ga aylantiradi.\n\nnarx = float(input())\nsoni = int(input())\njami = narx * soni\nprint(jami)\n\nKirish 2.5 va 3 bo'lsa, natija 7.5. Kiritishda 2,5 emas, 2.5 yoziladi.\n\nPulga o'xshash natijani ikki xona bilan chiqarish uchun f-satridan foydalanamiz:\n\njami = 7.5\nprint(f\"{jami:.2f}\")\n\nNatija 7.50. Bu formatlash chiqish ko'rinishini o'zgartiradi; jami o'zgaruvchisidagi qiymatni o'zgartirmaydi.\n\nBa'zi o'nlik kasrlar kompyuterda aniq saqlanmasligi mumkin: 0.1 + 0.2 natijasi ko'pincha 0.30000000000000004 ko'rinishida chiqadi. Pul hisobida haqiqiy tizimlar uchun decimal.Decimal kabi aniq o'nlik arifmetikadan foydalaniladi.",
       "assignments": [
-        ["Haqiqiy son", "Bir qator haqiqiy son o'qing va uni ikki kasr xonasi bilan chiqaring. Kirish: 3.5. Chiqish: 3.50."],
-        ["Narx", "Birinchi qatorda bitta mahsulot narxini float, ikkinchi qatorda sonini int sifatida o'qing. Jami narxni ikki kasr xonasi bilan chiqaring. Kirish: 2.5 va 3. Chiqish: 7.50."],
-        ["O'rtacha", "Ikki qatorda haqiqiy son o'qing. Ularning arifmetik o'rtachasini ikki kasr xonasi bilan chiqaring. Kirish: 4.0 va 7.0. Chiqish: 5.50."],
-        ["Harorat", "Selsiydagi haqiqiy haroratni o'qing. Farengeytni c * 9 / 5 + 32 formulasi bilan hisoblab, bir kasr xonasi bilan chiqaring. Kirish: 20. Chiqish: 68.0."],
+        ["Haqiqiy son", "Bir qator haqiqiy son o'qing va uni ikki kasr xonasi bilan chiqaring.\n\nKirish:\n3.5\n\nChiqish:\n3.50"],
+        ["Narx", "Birinchi qatorda bitta mahsulot narxini float, ikkinchi qatorda sonini int sifatida o'qing. Jami narxni ikki kasr xonasi bilan chiqaring.\n\nKirish:\n2.5\n3\n\nChiqish:\n7.50"],
+        ["O'rtacha", "Ikki qatorda haqiqiy son o'qing. Ularning arifmetik o'rtachasini ikki kasr xonasi bilan chiqaring.\n\nKirish:\n4.0\n7.0\n\nChiqish:\n5.50"],
+        ["Harorat", "Selsiydagi haqiqiy haroratni o'qing. Farengeytni c * 9 / 5 + 32 formulasi bilan hisoblab, bir kasr xonasi bilan chiqaring.\n\nKirish:\n20\n\nChiqish:\n68.0"],
         ["Formatlash", "Quyidagi kodni natija 4.20 bo'ladigan qilib tuzating:\nx = 4.2\nprint(x)"]
       ],
       "questions": [
@@ -78,11 +78,11 @@
       "title": "Haqiqiy sonlar va natijani formatlash — amaliyot",
       "guide": "Hisob-kitob natijasini o'quvchiga qulay shaklda chiqarishni mashq qilamiz. Masalan, narx va chegirma foizi berilganida:\n\nnarx = float(input())\nfoiz = float(input())\nchegirma = narx * foiz / 100\nyakun = narx - chegirma\nprint(f\"{yakun:.2f}\")\n\n100 va 10 kirishlari uchun natija 90.00. Formula foizni 100 ga bo'lishni talab qiladi: 10 foiz — 0.10.\n\nMasalalarimizda kiritilgan qiymatlar shartda ko'rsatilgan chegaralarga mos deb olinadi. Yechimni kamida ikkita misolda tekshiring. Katta tizimlarda pul hisoblashda float o'rniga decimal.Decimal ishlatilishi mumkin.",
       "assignments": [
-        ["Chegirma", "Ikki qatorda narx va chegirma foizini o'qing. Chegirmadan keyingi narxni ikki kasr xonasi bilan chiqaring. Kirish: 100 va 10. Chiqish: 90.00."],
-        ["Chekning jami", "Narx, dona soni va yetkazish haqini uch qatordan o'qing. Narx va haq float, dona soni int. Jami narxni ikki kasr xonasi bilan chiqaring. Kirish: 2.5, 3, 1. Chiqish: 8.50."],
-        ["Uch baho o'rtachasi", "Uchta haqiqiy sonni alohida qatorlarda o'qing va o'rtachasini ikki kasr xonasi bilan chiqaring. Kirish: 4, 5, 3. Chiqish: 4.00."],
-        ["Kilometrni metrga", "Kilometr miqdorini haqiqiy son sifatida o'qing. Metr qiymatini ikki kasr xonasi bilan chiqaring. Kirish: 1.25. Chiqish: 1250.00."],
-        ["Uchburchak yuzi", "Asos va balandlikni haqiqiy son sifatida alohida qatorlarda o'qing. a * h / 2 ni ikki kasr xonasi bilan chiqaring. Kirish: 5 va 3. Chiqish: 7.50."]
+        ["Chegirma", "Ikki qatorda narx va chegirma foizini o'qing. Chegirmadan keyingi narxni ikki kasr xonasi bilan chiqaring.\n\nKirish:\n100\n10\n\nChiqish:\n90.00"],
+        ["Chekning jami", "Narx, dona soni va yetkazish haqini uch qatordan o'qing. Narx va haq float, dona soni int. Jami narxni ikki kasr xonasi bilan chiqaring.\n\nKirish:\n2.5\n3\n1\n\nChiqish:\n8.50"],
+        ["Uch baho o'rtachasi", "Uchta haqiqiy sonni alohida qatorlarda o'qing va o'rtachasini ikki kasr xonasi bilan chiqaring.\n\nKirish:\n4\n5\n3\n\nChiqish:\n4.00"],
+        ["Kilometrni metrga", "Kilometr miqdorini haqiqiy son sifatida o'qing. Metr qiymatini ikki kasr xonasi bilan chiqaring.\n\nKirish:\n1.25\n\nChiqish:\n1250.00"],
+        ["Uchburchak yuzi", "Asos va balandlikni haqiqiy son sifatida alohida qatorlarda o'qing. a * h / 2 ni ikki kasr xonasi bilan chiqaring.\n\nKirish:\n5\n3\n\nChiqish:\n7.50"]
       ],
       "questions": [
         ["100 ning 10 foizi qancha?", ["10", "1", "90", "1000"]],

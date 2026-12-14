@@ -77,6 +77,21 @@ from main.forms import EBookForm
 
 
 class PythonCourseFirstGroupTests(SimpleTestCase):
+    def test_examples_keep_actual_input_and_output_lines(self):
+        examples = (
+            (1, 4, "Ikki son yig'indisi", "\n\nKirish:\n4\n3\n\nChiqish:\n7"),
+            (2, 6, "Soat va daqiqa", "\n\nKirish:\n130\n\nChiqish:\n2\n10"),
+            (5, 18, "Ikki ism", "\n\nKirish:\nAli\nVali\n\nChiqish:\nAli Vali"),
+            (6, 21, "Elementni almashtirish", "\n\nKirish:\n4\n7\n9\n\nChiqish:\n4\n9"),
+        )
+        for number, order, title, expected in examples:
+            with self.subTest(order=order, title=title):
+                path = Path(__file__).parent / 'data' / f'python_course_group_{number:02d}.json'
+                group = json.loads(path.read_text(encoding='utf-8'))
+                lesson = next(item for item in group['lessons'] if item['order'] == order)
+                description = dict(lesson['assignments'])[title]
+                self.assertTrue(description.endswith(expected))
+
     def test_first_group_has_usable_lesson_and_exam_material(self):
         path = Path(__file__).parent / 'data' / 'python_course_group_01.json'
         group = json.loads(path.read_text(encoding='utf-8'))
@@ -446,6 +461,24 @@ class CourseExamTests(TestCase):
         )
         self.assertEqual(len(attempt.question_ids), 10)
         self.assertEqual(len(attempt.assignment_ids), 5)
+
+        question = QuizQuestion.objects.get(pk=attempt.question_ids[0])
+        question.title = 'Natija?\nif x < 3:\n    print(x)'
+        question.save(update_fields=['title'])
+        option = question.options.first()
+        option.text = '  bir\n    ikki  '
+        option.save(update_fields=['text'])
+        assignment = Assignment.objects.get(pk=attempt.assignment_ids[0])
+        assignment.description = 'Kod:\nfor i in range(2):\n    print(i)'
+        assignment.save(update_fields=['description'])
+        response = self.client.get(reverse('course_exam_attempt', args=[attempt.id]))
+        self.assertContains(
+            response,
+            '<span class="question-content">Natija?\nif x &lt; 3:\n    print(x)</span>',
+        )
+        self.assertContains(response, '<span class="question-content">  bir\n    ikki  </span>')
+        self.assertContains(response, 'Kod:\nfor i in range(2):\n    print(i)')
+        self.assertContains(response, 'css/question_content.css')
 
         submitted_answers = {}
         for question in QuizQuestion.objects.filter(id__in=attempt.question_ids):

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ exam.title }} — Imtihon</title>
     <link rel="stylesheet" href="{% static 'css/assignment_editor.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'css/question_content.css' %}?v=1">
     <style>
         body { margin: 0; background: #f5f7fb; color: #172033; font: 16px/1.5 Arial, sans-serif; }
         main { max-width: 900px; margin: 32px auto; padding: 16px; }
@@ -37,7 +38,7 @@
         <h2>Testlar</h2>
         {% for item in questions %}
         <fieldset style="margin:18px 0;padding:16px;">
-            <legend>{{ forloop.counter }}. {{ item.question.title }}</legend>
+            <legend>{{ forloop.counter }}. <span class="question-content">{{ item.question.title }}</span></legend>
             {% if item.question.code %}<pre>{{ item.question.code }}</pre>{% endif %}
             {% if item.question.image %}<img src="{{ item.question.image.url }}" alt="" style="max-width:100%;">{% endif %}
             {% for option in item.options %}
@@ -47,7 +48,7 @@
                 {% else %}
                 <input type="radio" name="question_{{ item.question.id }}" value="{{ option.id }}">
                 {% endif %}
-                {{ option.text }}
+                <span class="question-content">{{ option.text }}</span>
                 {% if option.image %}<img src="{{ option.image.url }}" alt="" style="max-width:120px;">{% endif %}
             </label>
             {% endfor %}

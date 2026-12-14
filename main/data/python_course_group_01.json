@@ -38,13 +38,13 @@
       ],
       "questions": [
         ["print(\"A\", \"B\") odatda nimani chiqaradi?", ["A B", "AB", "A,B", "A va B alohida qatorda"]],
-        ["print(\"A\"); print(\"B\") natijasi qanday?", ["A va B alohida qatorlarda", "AB bitta so'z", "A B bitta qatorda", "Xatolik"]],
+        ["Quyidagi kod natijasi qanday?\n\nprint(\"A\")\nprint(\"B\")", ["A va B alohida qatorlarda", "AB bitta so'z", "A B bitta qatorda", "Xatolik"]],
         ["Qaysi kod Ball: 5 ni chiqaradi?", ["print(\"Ball:\", 5)", "print(\"Ball:\" 5)", "print(Ball: 5)", "print = Ball: 5"]],
         ["print(\"Python\") da qaysi qism matn?", ["\"Python\"", "print", "(", ")"]],
         ["Qaysi belgi print ichidagi qiymatlarni ajratadi?", [",", ":", "#", "="]],
         ["Qaysi kod ikki alohida qator chiqaradi?", ["print(\"A\") va keyingi qatorda print(\"B\")", "print(\"A\", \"B\")", "print(\"AB\")", "print(\"A B\")"]],
         ["print(\"A\") dagi qavs yopilmasa nima bo'ladi?", ["Sintaksis xatosi yuz beradi", "Dastur avtomatik tuzatadi", "A ikki marta chiqadi", "Kompyuter o'chadi"]],
-        ["Qaysi biri to'g'ri yozilgan?", ["print(\"Test\")", "Print(\"Test\")", "prnt(\"Test\")", "print(\"Test)"]],
+        ["Pythonning standart print funksiyasini qaysi kod to'g'ri chaqiradi?", ["print(\"Test\")", "Print(\"Test\")", "prnt(\"Test\")", "print(\"Test)"]],
         ["print(\"7\") va print(7) ko'rinadigan natijasi qanday?", ["Ikkalasi ham 7 ko'rsatadi", "Birinchisi 8 chiqaradi", "Ikkalasi xato", "Ikkinchisi matn chiqarmaydi"]],
         ["Natijani tekshirishda nimaga e'tibor beriladi?", ["Qatorlar, bo'shliqlar va tinish belgilariga", "Faqat dastur uzunligiga", "Faqat fayl nomiga", "Faqat klaviatura turiga"]]
       ]
@@ -54,9 +54,9 @@
       "title": "O'zgaruvchilar va ma'lumot kiritish — nazariya",
       "guide": "O'zgaruvchi qiymatni nom bilan saqlaydi. Qiymat berish uchun = belgisi ishlatiladi:\n\nism = \"Ali\"\nyosh = 14\nprint(ism)\nprint(yosh)\n\nism — matn, yosh — butun son. O'zgaruvchi nomi harf yoki pastki chiziq bilan boshlanadi; unda bo'sh joy bo'lmaydi. Masalan, fan_nomi to'g'ri, 2ism va fan nomi noto'g'ri.\n\ninput() foydalanuvchidan bir qator o'qiydi va matn qaytaradi:\n\nism = input()\nprint(\"Salom,\", ism)\n\nAgar kiritilgan qiymat 12 bo'lsa, input() qaytargan natija \"12\" matnidir. Hisoblash uchun uni int() bilan butun songa aylantirish mumkin:\n\nson = int(input())\nprint(son + 1)\n\nKirish 12 bo'lsa natija 13 bo'ladi. int() ga butun songa aylantirib bo'lmaydigan matn berilsa ValueError xatosi yuz beradi. Topshiriq shartida kirish turi ko'rsatiladi.",
       "assignments": [
-        ["Ism", "Bir qator ism o'qing va Salom, so'zidan keyin ismni chiqaring. Kirish: Ali. Chiqish: Salom, Ali"],
-        ["Sevimli fan", "Bir qator fan nomini o'qing. Bitta qatorda Fan: va fan nomini chiqaring. Kirish: Python. Chiqish: Fan: Python"],
-        ["Keyingi son", "Bitta butun son o'qing va undan 1 katta sonni chiqaring. Kirish: 12. Chiqish: 13"],
+        ["Ism", "Bir qator ism o'qing va Salom, so'zidan keyin ismni chiqaring.\n\nKirish:\nAli\n\nChiqish:\nSalom, Ali"],
+        ["Sevimli fan", "Bir qator fan nomini o'qing. Bitta qatorda Fan: va fan nomini chiqaring.\n\nKirish:\nPython\n\nChiqish:\nFan: Python"],
+        ["Keyingi son", "Bitta butun son o'qing va undan 1 katta sonni chiqaring.\n\nKirish:\n12\n\nChiqish:\n13"],
         ["Ikki qator", "Birinchi qatordan ism, ikkinchi qatordan shahar o'qing. Ularni ikki alohida qatorda avval ism, keyin shahar tartibida chiqaring."],
         ["Xatoni tuzating", "Dastur butun songa 1 qo'shishi kerak. Xatoni tuzating:\nson = input()\nprint(son + 1)"]
       ],
@@ -78,11 +78,11 @@
       "title": "O'zgaruvchilar va ma'lumot kiritish — amaliyot",
       "guide": "Kirishdan o'qish va oddiy hisoblashni mashq qilamiz. Har bir input() bitta qator o'qiydi; misollarda sonlar alohida qatorlarda beriladi.\n\nIkki son yig'indisi:\n\na = int(input())\nb = int(input())\nyigindi = a + b\nprint(yigindi)\n\nKirish:\n4\n3\nNatija:\n7\n\nMatnlarni ulash va sonlarni qo'shish farqli: \"4\" + \"3\" natijasi \"43\", 4 + 3 natijasi esa 7. Shu sabab hisoblashdan oldin sonli kirishni int() bilan aylantiring.\n\nIfodada qavslar avval hisoblanadi. Masalan, (3 + 2) * 4 natijasi 20. Natijani shartdagi misol bilan tekshiring.",
       "assignments": [
-        ["Ikki son yig'indisi", "Ikki butun sonni alohida qatorlarda o'qing va yig'indisini chiqaring. Kirish: 4 va 3. Chiqish: 7"],
-        ["To'rtburchak perimetri", "Ikki qatorda butun son ko'rinishidagi uzunlik va enni o'qing. 2 * (uzunlik + en) ni chiqaring. Kirish: 3 va 2. Chiqish: 10"],
-        ["Uchta daftar", "Bitta daftarning butun narxini o'qing va uchta daftarning umumiy narxini chiqaring. Kirish: 4000. Chiqish: 12000"],
-        ["Yosh", "Ismni birinchi qatordan, yoshni ikkinchi qatordan o'qing. Bir qatorda ism va keyingi yoshini bo'sh joy bilan ajratib chiqaring. Kirish: Ali va 14. Chiqish: Ali 15"],
-        ["O'rin almashtirish", "Ikki qatorda ikkita matn o'qing. Dastlab ikkinchi matnni, keyin birinchi matnni alohida qatorlarda chiqaring. Kirish: olma va anor. Chiqish: anor, keyingi qatorda olma"]
+        ["Ikki son yig'indisi", "Ikki butun sonni alohida qatorlarda o'qing va yig'indisini chiqaring.\n\nKirish:\n4\n3\n\nChiqish:\n7"],
+        ["To'rtburchak perimetri", "Ikki qatorda butun son ko'rinishidagi uzunlik va enni o'qing. 2 * (uzunlik + en) ni chiqaring.\n\nKirish:\n3\n2\n\nChiqish:\n10"],
+        ["Uchta daftar", "Bitta daftarning butun narxini o'qing va uchta daftarning umumiy narxini chiqaring.\n\nKirish:\n4000\n\nChiqish:\n12000"],
+        ["Yosh", "Ismni birinchi qatordan, yoshni ikkinchi qatordan o'qing. Bir qatorda ism va keyingi yoshini bo'sh joy bilan ajratib chiqaring.\n\nKirish:\nAli\n14\n\nChiqish:\nAli 15"],
+        ["O'rin almashtirish", "Ikki qatorda ikkita matn o'qing. Dastlab ikkinchi matnni, keyin birinchi matnni alohida qatorlarda chiqaring.\n\nKirish:\nolma\nanor\n\nChiqish:\nanor\nolma"]
       ],
       "questions": [
         ["int(input()) ga 4 kiritilsa, unga 3 qo'shilganda natija nima?", ["7", "43", "1", "Xatolik"]],
@@ -92,7 +92,7 @@
         ["To'rtburchak perimetri qaysi ifoda?", ["2 * (a + b)", "a * b", "a + b", "2 * a * b"]],
         ["Ikki qator kirishni o'qish uchun nima qilish mumkin?", ["Ikki marta input() chaqirish", "Faqat bitta print() chaqirish", "Faqat int() yozish", "O'zgaruvchini o'chirish"]],
         ["Kiritilgan son bilan arifmetik amal bajarishdan oldin nima kerak?", ["Sonli turga aylantirish", "Uni izohga aylantirish", "Tirnoq qo'shish", "print nomini o'zgartirish"]],
-        ["a = 3; b = 2; print(a + b) natijasi nima?", ["5", "32", "1", "6"]],
+        ["Quyidagi kod natijasi nima?\n\na = 3\nb = 2\nprint(a + b)", ["5", "32", "1", "6"]],
         ["Bo'sh joy bilan ajratib ikkita qiymat chiqarish uchun qaysi kod mos?", ["print(a, b)", "print(a b)", "input(a, b)", "print = a, b"]],
         ["Sonli qiymatni 1 ga oshirish qaysi ifoda bilan bajariladi?", ["son + 1", "son # 1", "son, 1", "son: 1"]]
       ]

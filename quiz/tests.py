@@ -630,6 +630,47 @@ class QuizAttemptRulesTests(TestCase):
         self.client.force_login(self.teacher)
 
     @patch("quiz.views.student._guide_completion_redirect", return_value=None)
+    def test_quiz_and_review_preserve_question_and_option_whitespace(self, _video_check):
+        question = Question.objects.create(
+            quiz=self.quiz,
+            title='Natija?\n\nif x < 3:\n    print("  ha  ")',
+        )
+        option = AnswerOption.objects.create(
+            question=question,
+            text='  bir\n    ikki  ',
+            is_correct=True,
+        )
+        attempt = QuizAttempt.objects.create(
+            user=self.teacher, quiz=self.quiz, remaining_seconds=60,
+        )
+        expected_question = 'Natija?\n\nif x &lt; 3:\n    print(&quot;  ha  &quot;)'
+        expected_option = '  bir\n    ikki  '
+
+        for question_type in ("single", "true_false", "multiple"):
+            with self.subTest(question_type=question_type):
+                question.question_type = question_type
+                question.save(update_fields=["question_type"])
+                response = self.client.get(reverse("quiz:quiz_play", args=[attempt.id]))
+                self.assertContains(
+                    response,
+                    f'<h4 class="mb-4 question-content">{expected_question}</h4>',
+                )
+                self.assertContains(
+                    response,
+                    f'<span class="question-content">{expected_option}</span>',
+                )
+                self.assertContains(response, "css/question_content.css")
+
+        question.question_type = "single"
+        question.save(update_fields=["question_type"])
+        StudentAnswer.objects.create(
+            attempt=attempt, question=question, selected_option=option,
+        )
+        response = self.client.get(reverse("quiz:quiz_review", args=[attempt.id]))
+        self.assertContains(response, f'<h5 class="question-content">{expected_question}</h5>')
+        self.assertContains(response, f'<div class="mt-2 question-content">{expected_option}</div>')
+
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
     def test_only_two_attempts_can_be_started(self, _video_check):
         first_response = self.client.get(
             reverse("quiz:quiz_start", args=[self.quiz.id])
