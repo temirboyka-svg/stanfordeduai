@@ -44,6 +44,8 @@ DATABASE_URL
 
 BOT_TOKEN
 
+BOT_USERNAME
+
 AI_PROVIDER (optional: auto, groq, or openrouter)
 
 GROQ_API_KEY or OPENROUTER_API_KEY
@@ -86,14 +88,21 @@ python manage.py runserver
 
 Before deployment:
 
+Set `BOT_USERNAME` to the bot's Telegram username without `@`. The `Procfile`
+declares a separate `worker` process for polling; if the host does not start
+Procfile worker types automatically, deploy a worker service with
+`python manage.py runbot` and the same environment variables as the web service.
+
 ✓ DEBUG=False
 ✓ SECRET_KEY in ENV
 ✓ BOT_TOKEN in ENV
+✓ BOT_USERNAME in ENV (bot's public username, without @)
 ✓ GROQ_API_KEY or OPENROUTER_API_KEY in ENV
 ✓ ALLOWED_HOSTS configured
 ✓ collectstatic works
 ✓ Self-hosted CKEditor assets are built
 ✓ database migrations applied
+✓ Telegram `worker` process from `Procfile` is running
 ✓ Custom domain added in Railway
 ✓ Eskiz DNS records point to Railway
 

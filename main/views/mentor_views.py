@@ -3,7 +3,7 @@ from django.db import transaction
 from django.views.decorators.http import require_POST
 from main.permissions import superuser_required, mentor_required, mentor_or_superuser_required
 from main.services.statistics_service import mentor_dashboard_statistics
-from main.telegram_utils import send_telegram_message_to_user
+from main.services.notification_service import NotificationService
 from main.models import (
     MentorStudent,
     RankingRewardAward,
@@ -378,7 +378,7 @@ def add_answer(request, question_id):
         reply_to = request.POST.get('reply_to')
         attachment = request.FILES.get("attachment")
 
-        LessonAnswer.objects.create(
+        answer = LessonAnswer.objects.create(
             question=question,
             mentor=request.user,
             answer=answer_text,
@@ -386,14 +386,7 @@ def add_answer(request, question_id):
             reply_to_id=reply_to if reply_to else None
         )
 
-        profile = UserProfile.objects.filter(user=question.user).first()
-        if profile and profile.telegram_chat_id:
-            send_telegram_message_to_user(
-                profile.telegram_chat_id,
-                f"📩 Sizning savolingizga mentor javob berdi!\n\n"
-                f"👨‍🏫 Mentor: {request.user.username}\n\n"
-                f"{answer_text}"
-            )
+        NotificationService.notify_student_answer(answer)
 
         question.status = 'answered'
         question.save()

@@ -435,12 +435,10 @@ def add_assignment_reply(request, submission_id):
             'status',
         ])
 
-        profile, _ = UserProfile.objects.get_or_create(user=submission.student)
-        if profile.telegram_chat_id:
-            send_telegram_message_to_user(
-                profile.telegram_chat_id,
-                "✅ Vazifangiz tekshirildi!"
-            )
+        send_telegram_message_to_user(
+            submission.student,
+            "✅ Vazifangiz tekshirildi!"
+        )
 
     return redirect('lesson_detail', lesson_id=submission.assignment.lesson.id)
 
@@ -751,12 +749,10 @@ def mentor_assignment(request, id):
             score=adjusted_score
         )
 
-        profile = UserProfile.objects.filter(user=submission.student).first()
-        if profile and profile.telegram_chat_id:
-            send_telegram_message_to_user(
-                profile.telegram_chat_id,
-                f"✅ Vazifangiz tekshirildi!\n⭐ Ball: {adjusted_score}"
-            )
+        send_telegram_message_to_user(
+            submission.student,
+            f"✅ Vazifangiz tekshirildi!\n⭐ Ball: {adjusted_score}"
+        )
 
         return redirect('mentor_assignments')
 

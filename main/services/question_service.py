@@ -1,12 +1,6 @@
-from main.models import (
-    Lesson,
-    LessonQuestion,
-    MentorNotification,
-)
+from main.models import LessonQuestion
 
-from main.telegram_utils import (
-    send_telegram_message,
-)
+from main.services.notification_service import NotificationService
 
 
 class QuestionService:
@@ -26,24 +20,6 @@ class QuestionService:
             attachment=attachment,
         )
 
-        MentorNotification.objects.create(
-            question=question
-        )
-
-        send_telegram_message(
-            f"""
-📩 Yangi savol
-
-👤 Talaba:
-{user.username}
-
-📚 Dars:
-{lesson.title}
-
-❓ Savol:
-
-{question.question}
-"""
-        )
+        NotificationService.notify_mentor_question(question)
 
         return question

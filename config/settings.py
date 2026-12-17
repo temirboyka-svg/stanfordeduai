@@ -182,7 +182,7 @@ LOGOUT_REDIRECT_URL = "/login/"
 
 # Telegram Bot
 BOT_TOKEN = os.getenv('BOT_TOKEN')
-BOT_USERNAME = os.getenv('BOT_USERNAME', 'stanfordeduai_bot')
+BOT_USERNAME = os.getenv('BOT_USERNAME', '').strip().lstrip('@')
 BOT_ADMIN_CHAT_ID = os.getenv('BOT_ADMIN_CHAT_ID')
 
 

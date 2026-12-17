@@ -605,14 +605,12 @@ def admin_enrollment_approve(request, id):
     enrollment.status = 'approved'
     enrollment.save()
 
-    profile = UserProfile.objects.filter(user=enrollment.student).first()
-    if profile and profile.telegram_chat_id:
-        send_telegram_message_to_user(
-            profile.telegram_chat_id,
-            f"🎉 Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
-            f"✅ Sizning kursga yozilish so'rovingiz tasdiqlandi.\n\n"
-            f"🚀 Endi kursni boshlashingiz mumkin."
-        )
+    send_telegram_message_to_user(
+        enrollment.student,
+        f"🎉 Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
+        f"✅ Sizning kursga yozilish so'rovingiz tasdiqlandi.\n\n"
+        f"🚀 Endi kursni boshlashingiz mumkin."
+    )
 
     return redirect('admin_course_requests')
 
@@ -624,12 +622,10 @@ def admin_enrollment_reject(request, id):
     enrollment.status = 'rejected'
     enrollment.save()
 
-    profile = UserProfile.objects.filter(user=enrollment.student).first()
-    if profile and profile.telegram_chat_id:
-        send_telegram_message_to_user(
-            profile.telegram_chat_id,
-            f"❌ Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
-            f"Kursga yozilish so'rovingiz rad etildi."
-        )
+    send_telegram_message_to_user(
+        enrollment.student,
+        f"❌ Stanford EduAI\n\n📚 Kurs: {enrollment.course.title}\n\n"
+        f"Kursga yozilish so'rovingiz rad etildi."
+    )
 
     return redirect('admin_course_requests')

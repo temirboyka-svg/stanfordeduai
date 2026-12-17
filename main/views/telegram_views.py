@@ -1,21 +1,37 @@
-from asgiref.sync import async_to_sync
+from urllib.parse import urlencode
+
+from django.http import HttpResponseServerError
+
 from .common import *
 from main.telegram_utils import send_telegram_message_to_user
 
 
 @login_required
 def generate_telegram_token(request):
+    bot_username = settings.BOT_USERNAME
+    if not settings.BOT_TOKEN or not bot_username:
+        return HttpResponseServerError(
+            "Telegram bot sozlanmagan. BOT_TOKEN va BOT_USERNAME ni tekshiring."
+        )
 
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-
     profile.telegram_token = str(uuid.uuid4())
-
     profile.save(update_fields=["telegram_token"])
 
-    bot_username = getattr(settings, "BOT_USERNAME", "stanfordeduai_bot")
+    start_parameter = urlencode({"start": profile.telegram_token})
+    app_url = "tg://resolve?" + urlencode({
+        "domain": bot_username,
+        "start": profile.telegram_token,
+    })
+    web_url = f"https://t.me/{bot_username}?{start_parameter}"
 
-    return redirect(
-        f"https://t.me/{bot_username}?start={profile.telegram_token}"
+    return render(
+        request,
+        "auth/telegram_connect.html",
+        {
+            "telegram_app_url": app_url,
+            "telegram_web_url": web_url,
+        },
     )
 
 
@@ -27,7 +43,7 @@ def telegram_test(request):
         return HttpResponse("Telegram ulanmagan ❌")
 
     res = send_telegram_message_to_user(
-        profile.telegram_chat_id,
+        request.user,
         """🎉 Stanford EduAI
 
 Bu Notification Service orqali yuborilgan birinchi test xabari.

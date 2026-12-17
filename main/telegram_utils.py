@@ -1,6 +1,7 @@
 import logging
 import requests
 from django.conf import settings
+from main.models import UserProfile
 
 logger = logging.getLogger(__name__)
 
@@ -12,11 +13,17 @@ def _send_telegram(chat_id, message):
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     try:
-        return requests.post(
+        response = requests.post(
             url,
             data={"chat_id": chat_id, "text": message},
             timeout=5,
         )
+        if not response.ok:
+            logger.warning(
+                "Telegram API rejected a message with status %s",
+                response.status_code,
+            )
+        return response
     except requests.RequestException as exc:
         logger.warning("Telegram message delivery failed: %s", exc)
         return None
@@ -28,6 +35,11 @@ def send_telegram_message(message):
     return _send_telegram(admin_chat_id, message)
 
 
-def send_telegram_message_to_user(chat_id, message):
-    """Foydalanuvchiga uning chat_id si orqali xabar yuborish."""
-    return _send_telegram(chat_id, message)
+def send_telegram_message_to_user(user, message):
+    """Foydalanuvchiga uning ulangan Telegram chatiga xabar yuborish."""
+    profile = UserProfile.objects.filter(user=user).only(
+        "telegram_chat_id"
+    ).first()
+    if not profile:
+        return None
+    return _send_telegram(profile.telegram_chat_id, message)

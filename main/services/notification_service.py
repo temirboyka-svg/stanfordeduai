@@ -1,11 +1,9 @@
 from main.models import (
-    LessonAnswer,
     MentorNotification,
+    MentorStudent,
 )
 
-from telegram_bot.sender import (
-    send_telegram_message
-)
+from main.telegram_utils import send_telegram_message_to_user
 
 
 class NotificationService:
@@ -18,12 +16,16 @@ class NotificationService:
         answer.save(update_fields=["is_read"])
 
         # Telegram notification
-        send_telegram_message(
+        send_telegram_message_to_user(
+            answer.question.user,
             f"""
 📩 Sizning savolingizga mentor javob berdi!
 
 📚 Dars:
 {answer.question.lesson.title}
+
+👨‍🏫 Mentor:
+{answer.mentor.username}
 
 💬 Javob:
 {answer.answer}
@@ -37,8 +39,7 @@ class NotificationService:
             question=question
         )
 
-        send_telegram_message(
-            f"""
+        message = f"""
 📩 Yangi savol
 
 👤 Talaba:
@@ -51,4 +52,12 @@ class NotificationService:
 
 {question.question}
 """
-        )
+        mentors = MentorStudent.objects.filter(
+            student=question.user,
+            mentor__userprofile__role="mentor",
+        ).select_related("mentor")
+        for mentor_student in mentors:
+            send_telegram_message_to_user(
+                mentor_student.mentor,
+                message,
+            )
