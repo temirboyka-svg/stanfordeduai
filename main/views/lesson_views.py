@@ -277,16 +277,19 @@ def lesson_detail_view(request, lesson_id):
 
 
 
-    total_score = sum(best_scores.values())
-
-    max_score = len(assignments) * 5
-
-    progress = 0
-
-    if max_score > 0:
-        progress = int(
-            (total_score / max_score) * 100
+    max_score = sum(max(task.score, 0) for task in assignments)
+    total_score = sum(
+        min(
+            max(best_scores.get(task.id, 0), 0),
+            max(task.score, 0),
         )
+        for task in assignments
+    )
+    progress = (
+        min(100, int(total_score * 100 / max_score))
+        if max_score
+        else 0
+    )
 
 
 

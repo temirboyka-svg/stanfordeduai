@@ -501,33 +501,7 @@ def quiz_review(request, attempt_id):
     if blocked_response:
         return blocked_response
 
-    answers = (
-
-        attempt.answers
-
-        .select_related(
-
-            "question",
-
-            "selected_option",
-
-        )
-
-        .prefetch_related(
-
-            "selected_options__option",
-
-            "question__options",
-
-        )
-
-        .order_by(
-
-            "question__order"
-
-        )
-
-    )
+    answers = ResultService.get_attempt_answers(attempt)
 
     total_score = sum(
         answer.score

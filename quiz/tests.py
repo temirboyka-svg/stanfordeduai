@@ -11,7 +11,9 @@ from main.models import (
     Course,
     Lesson,
     LessonAnswer,
+    LessonProgress,
     LessonQuestion,
+    Result,
     UserProfile,
 )
 from quiz.models import (
@@ -770,3 +772,133 @@ class QuizAttemptRulesTests(TestCase):
         self.assertEqual(answer.score, 0.8)
         self.assertEqual(attempt.score, 0.8)
         self.assertEqual(attempt.percentage, 80)
+
+    def test_finish_counts_each_active_quiz_question_once(self):
+        correct_question = Question.objects.create(
+            quiz=self.quiz,
+            title="Correct question",
+            order=1,
+        )
+        correct_option = AnswerOption.objects.create(
+            question=correct_question,
+            text="Correct",
+            is_correct=True,
+        )
+        wrong_option = AnswerOption.objects.create(
+            question=correct_question,
+            text="Wrong",
+            is_correct=False,
+        )
+        wrong_question = Question.objects.create(
+            quiz=self.quiz,
+            title="Wrong question",
+            order=2,
+        )
+        wrong_question_option = AnswerOption.objects.create(
+            question=wrong_question,
+            text="Correct",
+            is_correct=True,
+        )
+        Question.objects.create(
+            quiz=self.quiz,
+            title="Unanswered question",
+            order=3,
+        )
+        inactive_question = Question.objects.create(
+            quiz=self.quiz,
+            title="Inactive question",
+            is_active=False,
+        )
+        inactive_option = AnswerOption.objects.create(
+            question=inactive_question,
+            text="Correct",
+            is_correct=True,
+        )
+        other_lesson = Lesson.objects.create(
+            course=self.course,
+            title="Other lesson",
+            content="",
+        )
+        other_quiz = Quiz.objects.create(
+            lesson=other_lesson,
+            title="Other quiz",
+        )
+        other_question = Question.objects.create(
+            quiz=other_quiz,
+            title="Other quiz question",
+        )
+        other_option = AnswerOption.objects.create(
+            question=other_question,
+            text="Correct",
+            is_correct=True,
+        )
+        attempt = QuizAttempt.objects.create(
+            user=self.teacher,
+            quiz=self.quiz,
+        )
+
+        StudentAnswer.objects.create(
+            attempt=attempt,
+            question=correct_question,
+            selected_option=correct_option,
+        )
+        StudentAnswer.objects.create(
+            attempt=attempt,
+            question=correct_question,
+            selected_option=wrong_option,
+        )
+        StudentAnswer.objects.create(
+            attempt=attempt,
+            question=wrong_question,
+            selected_option=wrong_question_option,
+        )
+        StudentAnswer.objects.create(
+            attempt=attempt,
+            question=inactive_question,
+            selected_option=inactive_option,
+        )
+        StudentAnswer.objects.create(
+            attempt=attempt,
+            question=other_question,
+            selected_option=other_option,
+        )
+        Result.objects.create(
+            user=self.teacher,
+            lesson=self.lesson,
+            score=11,
+            total_questions=10,
+            percentage=110,
+        )
+        LessonProgress.objects.create(
+            user=self.teacher,
+            lesson=self.lesson,
+            completed=True,
+            score=110,
+        )
+
+        result = ResultService.finish(attempt)
+
+        attempt.refresh_from_db()
+        stored_result = Result.objects.get(
+            user=self.teacher,
+            lesson=self.lesson,
+        )
+        progress = LessonProgress.objects.get(
+            user=self.teacher,
+            lesson=self.lesson,
+        )
+        self.assertEqual(
+            (result["correct"], result["wrong"], result["unanswered"], result["total"]),
+            (1, 1, 1, 3),
+        )
+        self.assertEqual(
+            result["correct"] + result["wrong"] + result["unanswered"],
+            result["total"],
+        )
+        self.assertEqual(attempt.percentage, 33.33)
+        self.assertLessEqual(attempt.percentage, 100)
+        self.assertEqual(stored_result.percentage, 33)
+        self.assertEqual(stored_result.score, 1)
+        self.assertEqual(progress.score, 33)
+        self.assertFalse(progress.completed)
+        self.assertEqual(len(ResultService.get_attempt_answers(attempt)), 2)

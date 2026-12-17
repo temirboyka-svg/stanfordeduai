@@ -2,7 +2,10 @@ from urllib.parse import urlencode
 
 from .common import *
 from main.permissions import superuser_required, teacher_required
-from main.services.statistics_service import build_results_ranking
+from main.services.statistics_service import (
+    average_result_percentage,
+    build_results_ranking,
+)
 from main.services.student_export import build_excel_workbook
 from main.models import Certificate, RankingRewardAward, RankingRewardCampaign
 from main.services.ranking_reward_service import process_ranking_reward_campaign
@@ -98,9 +101,7 @@ def course_ratings(request):
             lesson__course=course
         )
 
-        avg_test = results.aggregate(
-            Avg('percentage')
-        )['percentage__avg'] or 0
+        avg_test = average_result_percentage(results)
 
         submissions = AssignmentSubmission.objects.filter(
             assignment__lesson__course=course,
@@ -159,11 +160,10 @@ def lesson_ratings(request):
 
     for lesson in lessons:
 
-        test_avg = Result.objects.filter(
+        test_results = Result.objects.filter(
             lesson=lesson
-        ).aggregate(
-            Avg('percentage')
-        )['percentage__avg'] or 0
+        )
+        test_avg = average_result_percentage(test_results)
 
         assignment_submissions = AssignmentSubmission.objects.filter(
             assignment__lesson=lesson,
@@ -272,11 +272,10 @@ def mentor_ratings(request):
             flat=True
         )
 
-        avg_result = Result.objects.filter(
+        student_results = Result.objects.filter(
             user_id__in=mentor_students
-        ).aggregate(
-            Avg('percentage')
-        )['percentage__avg'] or 0
+        )
+        avg_result = average_result_percentage(student_results)
 
         overall = (
 

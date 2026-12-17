@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Max
 from django.db.models import Q
 from django.utils import timezone
 
@@ -8,6 +9,7 @@ from main.models import (
     RankingRewardAward,
     RankingRewardCampaign,
 )
+from main.services.statistics_service import average_assignment_percentage
 from quiz.models import QuizAttempt
 
 
@@ -50,25 +52,21 @@ def calculate_course_ranking(campaign):
             created_at__gte=campaign.start_at,
             created_at__lte=campaign.end_at,
         ).select_related('assignment')
-        assignment_percentages = [
-            normalize_submission_percentage(submission)
-            for submission in submissions
-        ]
-        assignment_average = (
-            sum(assignment_percentages) / len(assignment_percentages)
-            if assignment_percentages
-            else 0
-        )
+        assignment_average = average_assignment_percentage(submissions)
 
-        quiz_percentages = list(
-            QuizAttempt.objects.filter(
+        quiz_percentages = [
+            min(max(float(percentage), 0), 100)
+            for percentage in QuizAttempt.objects.filter(
                 user=student,
                 quiz__lesson__course=campaign.course,
                 status='submitted',
                 finished_at__gte=campaign.start_at,
                 finished_at__lte=campaign.end_at,
-            ).values_list('percentage', flat=True)
-        )
+            ).values('quiz_id').annotate(
+                best_percentage=Max('percentage'),
+            ).values_list('best_percentage', flat=True)
+        ]
+        has_assignments = submissions.exists()
         test_average = (
             sum(float(percentage) for percentage in quiz_percentages)
             / len(quiz_percentages)
@@ -76,11 +74,11 @@ def calculate_course_ranking(campaign):
             else 0
         )
 
-        if quiz_percentages and assignment_percentages:
+        if quiz_percentages and has_assignments:
             score = test_average * 0.6 + assignment_average * 0.4
         elif quiz_percentages:
             score = test_average
-        elif assignment_percentages:
+        elif has_assignments:
             score = assignment_average
         else:
             continue

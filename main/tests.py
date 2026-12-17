@@ -2394,6 +2394,10 @@ class RankingRewardCampaignTests(TestCase):
             end_at=now + timedelta(days=1),
         )
         student = self.students[5]
+        QuizAttempt.objects.filter(
+            user=student,
+            quiz__lesson__course=self.course,
+        ).update(finished_at=now)
         same_class_assignment = Assignment.objects.create(
             lesson=self.lesson,
             title='10-A vazifasi',

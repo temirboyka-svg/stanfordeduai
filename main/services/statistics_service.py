@@ -1,4 +1,8 @@
-from django.db.models import Avg, Count
+from django.db.models import (
+    Avg,
+    Count,
+    Max,
+)
 
 from main.models import (
     Result,
@@ -15,98 +19,120 @@ def normalize_assignment_score(submission):
     return round(min(max(score * 100 / max_score, 0), 100), 1)
 
 
-def average_assignment_percentage(submissions):
+def normalize_percentage(value):
+    return min(max(float(value), 0), 100)
+
+
+def average_result_percentage(results):
     scores = [
-        normalize_assignment_score(submission)
-        for submission in submissions
+        normalize_percentage(value)
+        for value in results.values_list("percentage", flat=True)
     ]
+    return round(sum(scores) / len(scores), 1) if scores else 0
+
+
+def average_assignment_percentage(submissions):
+    best_scores = {}
+    for submission in submissions:
+        assignment_id = submission.assignment_id
+        percentage = normalize_assignment_score(submission)
+        best_scores[assignment_id] = max(
+            best_scores.get(assignment_id, 0),
+            percentage,
+        )
+
+    scores = list(best_scores.values())
     if not scores:
         return 0
     return round(sum(scores) / len(scores), 1)
 
 
 def build_results_ranking():
+    results = Result.objects.select_related("user", "lesson")
+    submissions = AssignmentSubmission.objects.select_related(
+        "student",
+        "assignment",
+    ).filter(status="checked")
 
-    top_test_averages = (
-        Result.objects.filter(
-            user_id__in=UserProfile.objects.filter(
-                role="student"
-            ).values("user_id")
+    best_test_scores = {}
+    for result in results:
+        lesson_key = (
+            ("lesson", result.lesson_id)
+            if result.lesson_id is not None
+            else ("result", result.pk)
         )
-        .values("user_id")
-        .annotate(avg_score=Avg("percentage"))
-        .order_by("-avg_score", "user_id")[:5]
+        key = (result.user_id, lesson_key)
+        percentage = normalize_percentage(result.percentage)
+        current = best_test_scores.get(key)
+        if current is None or percentage > current[1]:
+            best_test_scores[key] = (result.user, percentage)
+
+    best_assignment_scores = {}
+    for submission in submissions:
+        key = (submission.student_id, submission.assignment_id)
+        percentage = normalize_assignment_score(submission)
+        current = best_assignment_scores.get(key)
+        if current is None or percentage > current[1]:
+            best_assignment_scores[key] = (submission.student, percentage)
+
+    students = {}
+    top_test_scores = {}
+    student_user_ids = set(
+        UserProfile.objects.filter(role="student").values_list(
+            "user_id",
+            flat=True,
+        )
     )
+
+    for (user_id, _), (user, percentage) in best_test_scores.items():
+        student = students.setdefault(
+            user_id,
+            {
+                "user": user,
+                "test_scores": [],
+                "assignment_scores": [],
+            },
+        )
+        student["test_scores"].append(percentage)
+        if user_id in student_user_ids:
+            top_test_scores.setdefault(user_id, []).append(percentage)
+
+    for (user_id, _), (user, percentage) in best_assignment_scores.items():
+        student = students.setdefault(
+            user_id,
+            {
+                "user": user,
+                "test_scores": [],
+                "assignment_scores": [],
+            },
+        )
+        student["assignment_scores"].append(percentage)
+
+    top_test_averages = sorted(
+        (
+            {
+                "user_id": user_id,
+                "avg_score": sum(scores) / len(scores),
+            }
+            for user_id, scores in top_test_scores.items()
+        ),
+        key=lambda item: (-item["avg_score"], item["user_id"]),
+    )[:5]
     top_test_profiles = {
         profile.user_id: profile
         for profile in UserProfile.objects.filter(
             role="student",
-            user_id__in=[
-                item["user_id"] for item in top_test_averages
-            ],
+            user_id__in=[item["user_id"] for item in top_test_averages],
         ).select_related("user")
     }
     top_test_students = [
         {
             "profile": top_test_profiles[item["user_id"]],
-            "avg_score": item["avg_score"],
+            "avg_score": round(item["avg_score"], 1),
         }
         for item in top_test_averages
         if item["user_id"] in top_test_profiles
     ]
-
-    results = Result.objects.select_related(
-        "user",
-        "lesson"
-    )
-
-    submissions = AssignmentSubmission.objects.select_related(
-        "student"
-    ).filter(
-        status="checked"
-    )
-
-    students = {}
-
-    for result in results:
-
-        user_id = result.user.id
-
-        if user_id not in students:
-
-            students[user_id] = {
-
-                "user": result.user,
-
-                "test_scores": [],
-
-                "assignment_scores": []
-
-            }
-
-        students[user_id]["test_scores"].append(
-            result.percentage
-        )
-
-    for submission in submissions:
-
-        user_id = submission.student.id
-
-        if user_id not in students:
-
-            students[user_id] = {
-
-                "user": submission.student,
-
-                "test_scores": [],
-
-                "assignment_scores": []
-
-            }
-
-        students[user_id]["assignment_scores"].append(
-            normalize_assignment_score(submission)
-        )
 
     ranking = []
 
@@ -401,13 +427,15 @@ def student_dashboard_statistics(student):
         status="approved"
     ).count()
 
-    total_assignments = Assignment.objects.filter(
+    eligible_assignments = Assignment.objects.filter(
         lesson__course__courseenrollment__student=student,
         lesson__course__courseenrollment__status="approved"
     ).distinct().count()
 
     submitted_assignments = AssignmentSubmission.objects.filter(
-        student=student
+        student=student,
+        assignment__lesson__course__courseenrollment__student=student,
+        assignment__lesson__course__courseenrollment__status="approved",
     ).values(
         "assignment_id"
     ).distinct().count()
@@ -418,10 +446,11 @@ def student_dashboard_statistics(student):
 
     completed_percent = 0
 
-    if total_assignments > 0:
-        completed_percent = round(
-            (submitted_assignments / total_assignments) * 100,
-            1
+    total_assignments = eligible_assignments
+    if total_assignments:
+        completed_percent = min(
+            100,
+            round(submitted_assignments * 100 / total_assignments, 1),
         )
 
     approved_enrollments = CourseEnrollment.objects.filter(
@@ -456,13 +485,16 @@ def student_dashboard_statistics(student):
         for course_enrollment in enrolled_students:
             course_student = course_enrollment.student
 
-            quiz_percentages = list(
-                QuizAttempt.objects.filter(
+            quiz_percentages = [
+                normalize_percentage(percentage)
+                for percentage in QuizAttempt.objects.filter(
                     user=course_student,
                     quiz__lesson__course=course,
                     status="submitted",
-                ).values_list("percentage", flat=True)
-            )
+                ).values("quiz_id").annotate(
+                    best_percentage=Max("percentage"),
+                ).values_list("best_percentage", flat=True)
+            ]
             test_average = (
                 round(
                     sum(float(value) for value in quiz_percentages)

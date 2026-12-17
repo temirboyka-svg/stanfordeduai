@@ -1,5 +1,3 @@
-from django.db.models import Avg
-
 from quiz.models import QuizAttempt
 
 from main.models import (
@@ -9,6 +7,7 @@ from main.models import (
     Lesson,
     LessonProgress,
 )
+from main.services.statistics_service import average_assignment_percentage
 
 
 def normalize_assignment_score(submission):
@@ -35,7 +34,7 @@ def get_course_certificate_status(user, course):
         user=user,
         lesson_id__in=lesson_ids,
         completed=True,
-    ).count()
+    ).values("lesson_id").distinct().count()
 
     active_quizzes = []
     quiz_attempt_percentages = []
@@ -54,7 +53,9 @@ def get_course_certificate_status(user, course):
                 .first()
             )
             if passed_attempt:
-                quiz_attempt_percentages.append(passed_attempt.percentage)
+                quiz_attempt_percentages.append(
+                    min(max(passed_attempt.percentage, 0), 100)
+                )
             else:
                 quizzes_passed = False
 
@@ -80,21 +81,16 @@ def get_course_certificate_status(user, course):
         if quiz_attempt_percentages
         else 0
     )
-    assignment_percentages = [
-        normalize_assignment_score(submission)
-        for submission in assignment_submissions
-    ]
-    assignment_average = (
-        round(sum(assignment_percentages) / len(assignment_percentages), 2)
-        if assignment_percentages
-        else 0
+    assignment_average = average_assignment_percentage(
+        assignment_submissions
     )
+    has_assignments = assignment_submissions.exists()
 
-    if quiz_attempt_percentages and assignment_percentages:
+    if quiz_attempt_percentages and has_assignments:
         score = round(test_average * 0.6 + assignment_average * 0.4, 2)
     elif quiz_attempt_percentages:
         score = round(test_average, 2)
-    elif assignment_percentages:
+    elif has_assignments:
         score = round(assignment_average, 2)
     else:
         score = 0

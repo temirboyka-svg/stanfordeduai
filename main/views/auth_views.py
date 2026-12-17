@@ -125,17 +125,28 @@ def profile_view(request):
         user=request.user
     )
 
-    total_lessons = Lesson.objects.count()
+    student_lessons = Lesson.objects.filter(
+        course__courseenrollment__student=request.user,
+        course__courseenrollment__status='approved',
+    ).distinct()
+    total_lessons = student_lessons.count()
     completed_lessons = LessonProgress.objects.filter(
         user=request.user,
-        completed=True
-    ).count()
+        completed=True,
+        lesson__in=student_lessons,
+    ).values(
+        'lesson_id'
+    ).distinct().count()
     tests_count = results.count()
     total_score = sum(r.score for r in results)
     certificates_count = Certificate.objects.filter(
         user=request.user
     ).count()
-    progress = int((completed_lessons * 100) / total_lessons) if total_lessons > 0 else 0
+    progress = (
+        min(100, int(completed_lessons * 100 / total_lessons))
+        if total_lessons
+        else 0
+    )
 
     return render(
         request,
