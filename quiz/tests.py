@@ -23,6 +23,7 @@ from quiz.models import (
     QuizAttempt,
     StudentAnswer,
 )
+from quiz.forms import QuizForm
 from quiz.services.result_service import ResultService
 
 
@@ -673,40 +674,75 @@ class QuizAttemptRulesTests(TestCase):
         self.assertContains(response, f'<div class="mt-2 question-content">{expected_option}</div>')
 
     @patch("quiz.views.student._guide_completion_redirect", return_value=None)
-    def test_only_two_attempts_can_be_started(self, _video_check):
-        first_response = self.client.get(
-            reverse("quiz:quiz_start", args=[self.quiz.id])
-        )
-        first_attempt = QuizAttempt.objects.get(attempt_number=1)
-        self.assertEqual(first_response.status_code, 302)
+    def test_unlimited_attempts_use_five_minutes_and_resume_active_attempt(self, _video_check):
+        for number in range(1, 13):
+            response = self.client.get(reverse("quiz:quiz_start", args=[self.quiz.id]))
+            attempt = QuizAttempt.objects.get(user=self.teacher, quiz=self.quiz, attempt_number=number)
+            self.assertRedirects(
+                response, reverse("quiz:quiz_play", args=[attempt.id]),
+                fetch_redirect_response=False,
+            )
+            self.assertEqual(attempt.remaining_seconds, 300)
+            if number == 1:
+                resumed = self.client.get(reverse("quiz:quiz_start", args=[self.quiz.id]))
+                self.assertRedirects(
+                    resumed, reverse("quiz:quiz_play", args=[attempt.id]),
+                    fetch_redirect_response=False,
+                )
+                self.assertEqual(QuizAttempt.objects.count(), 1)
+            attempt.status = "submitted"
+            attempt.save(update_fields=["status"])
 
-        first_attempt.status = "submitted"
-        first_attempt.save(update_fields=["status"])
+    def test_quiz_form_cannot_change_the_five_minute_limit(self):
+        for instance in (None, self.quiz):
+            with self.subTest(existing=instance is not None):
+                form = QuizForm(
+                    data={
+                        "lesson": self.lesson.id,
+                        "title": "Fixed duration",
+                        "passing_score": 60,
+                        "time_limit": 90,
+                    },
+                    instance=instance,
+                )
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.save().time_limit, 5)
 
-        second_response = self.client.get(
-            reverse("quiz:quiz_start", args=[self.quiz.id])
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
+    def test_attempt_number_is_not_reused_when_an_older_attempt_is_deleted(self, _video_check):
+        QuizAttempt.objects.create(
+            user=self.teacher, quiz=self.quiz, attempt_number=1, status="submitted",
         )
-        second_attempt = QuizAttempt.objects.get(attempt_number=2)
-        self.assertEqual(second_response.status_code, 302)
+        deleted = QuizAttempt.objects.create(
+            user=self.teacher, quiz=self.quiz, attempt_number=2, status="submitted",
+        )
+        QuizAttempt.objects.create(
+            user=self.teacher, quiz=self.quiz, attempt_number=3, status="submitted",
+        )
+        deleted.delete()
 
-        second_attempt.status = "submitted"
-        second_attempt.save(update_fields=["status"])
+        self.client.get(reverse("quiz:quiz_start", args=[self.quiz.id]))
 
-        blocked_response = self.client.get(
-            reverse("quiz:quiz_start", args=[self.quiz.id])
-        )
+        self.assertTrue(QuizAttempt.objects.filter(
+            user=self.teacher, quiz=self.quiz, attempt_number=4, status="started",
+        ).exists())
 
-        self.assertRedirects(
-            blocked_response,
-            reverse("lesson_detail", args=[self.lesson.id]),
-        )
-        self.assertEqual(
-            QuizAttempt.objects.filter(
-                user=self.teacher,
-                quiz=self.quiz,
-            ).count(),
-            2,
-        )
+    @patch("main.views.lesson_views.requires_guide_completion", return_value=False)
+    @patch("main.views.lesson_views.can_access_lesson_by_progress", return_value=True)
+    @patch("main.views.lesson_views.can_access_course", return_value=True)
+    def test_lesson_shows_retry_and_five_minutes_after_multiple_attempts(
+        self, _course, _progress, _guide,
+    ):
+        for number in range(1, 4):
+            QuizAttempt.objects.create(
+                user=self.teacher, quiz=self.quiz,
+                attempt_number=number, status="submitted",
+            )
+        response = self.client.get(reverse("lesson_detail", args=[self.lesson.id]))
+        self.assertContains(response, "3 urinish")
+        self.assertContains(response, "5 min")
+        self.assertContains(response, f'href="{reverse("quiz:quiz_start", args=[self.quiz.id])}"')
+        self.assertNotContains(response, "Ikki urinishdan foydalanildi.")
 
     @patch("quiz.views.student._guide_completion_redirect", return_value=None)
     def test_expired_quiz_finishes_even_before_last_question(self, _video_check):
@@ -726,7 +762,7 @@ class QuizAttemptRulesTests(TestCase):
             remaining_seconds=60,
         )
         QuizAttempt.objects.filter(pk=attempt.pk).update(
-            started_at=timezone.now() - timedelta(seconds=61),
+            started_at=timezone.now() - timedelta(seconds=301),
         )
 
         response = self.client.get(
@@ -742,7 +778,22 @@ class QuizAttemptRulesTests(TestCase):
         self.assertEqual(attempt.status, "submitted")
         self.assertEqual(attempt.remaining_seconds, 0)
 
-    def test_second_attempt_score_and_percentage_are_reduced_by_twenty_percent(self):
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
+    def test_existing_attempt_uses_five_minutes_despite_old_quiz_setting(self, _video_check):
+        Question.objects.create(quiz=self.quiz, title="Question")
+        attempt = QuizAttempt.objects.create(user=self.teacher, quiz=self.quiz)
+        QuizAttempt.objects.filter(pk=attempt.pk).update(
+            started_at=timezone.now() - timedelta(seconds=61),
+        )
+
+        response = self.client.get(reverse("quiz:quiz_play", args=[attempt.id]))
+
+        self.assertEqual(response.status_code, 200)
+        attempt.refresh_from_db()
+        self.assertEqual(attempt.status, "started")
+        self.assertGreater(attempt.remaining_seconds, 0)
+
+    def test_attempt_penalties_increase_by_ten_percent_and_stop_at_zero(self):
         question = Question.objects.create(
             quiz=self.quiz,
             title="Correct answer",
@@ -753,25 +804,111 @@ class QuizAttemptRulesTests(TestCase):
             text="Correct",
             is_correct=True,
         )
+        for number, expected in ((1, 100), (2, 90), (3, 80), (10, 10), (11, 0), (12, 0)):
+            with self.subTest(attempt=number):
+                attempt = QuizAttempt.objects.create(
+                    user=self.teacher,
+                    quiz=self.quiz,
+                    attempt_number=number,
+                )
+                answer = StudentAnswer.objects.create(
+                    attempt=attempt,
+                    question=question,
+                    selected_option=correct_option,
+                )
+
+                result = ResultService.finish(attempt)
+
+                attempt.refresh_from_db()
+                answer.refresh_from_db()
+                self.assertEqual(result["correct"], 1)
+                self.assertEqual(answer.score, expected / 100)
+                self.assertEqual(attempt.score, expected / 100)
+                self.assertEqual(attempt.percentage, expected)
+                self.assertEqual(attempt.penalty_percent, 100 - expected)
+
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
+    def test_expired_post_cannot_save_a_late_answer(self, _video_check):
+        question = Question.objects.create(quiz=self.quiz, title="Question")
+        option = AnswerOption.objects.create(
+            question=question, text="Correct", is_correct=True,
+        )
+        attempt = QuizAttempt.objects.create(user=self.teacher, quiz=self.quiz)
+        QuizAttempt.objects.filter(pk=attempt.pk).update(
+            started_at=timezone.now() - timedelta(seconds=301),
+        )
+
+        response = self.client.post(
+            reverse("quiz:quiz_play", args=[attempt.id]),
+            {"selected_option": option.id, "action": "finish"},
+        )
+
+        self.assertRedirects(response, reverse("quiz:quiz_finish", args=[attempt.id]))
+        self.assertFalse(StudentAnswer.objects.filter(attempt=attempt).exists())
+        attempt.refresh_from_db()
+        self.assertEqual(attempt.percentage, 0)
+        self.assertEqual(attempt.remaining_seconds, 0)
+
+    @patch("quiz.views.student.requires_guide_completion", return_value=False)
+    @patch("quiz.views.student.can_access_course", return_value=True)
+    def test_expired_ajax_cannot_save_a_late_answer(self, _course, _guide):
+        question = Question.objects.create(quiz=self.quiz, title="Question")
+        option = AnswerOption.objects.create(
+            question=question, text="Correct", is_correct=True,
+        )
+        attempt = QuizAttempt.objects.create(user=self.teacher, quiz=self.quiz)
+        QuizAttempt.objects.filter(pk=attempt.pk).update(
+            started_at=timezone.now() - timedelta(seconds=301),
+        )
+
+        response = self.client.post(reverse("quiz:save_answer_api"), {
+            "attempt": attempt.id, "question": question.id, "selected_option": option.id,
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(StudentAnswer.objects.filter(attempt=attempt).exists())
+        attempt.refresh_from_db()
+        self.assertEqual((attempt.status, attempt.percentage, attempt.remaining_seconds), ("submitted", 0, 0))
+
+    @patch("quiz.views.student._guide_completion_redirect", return_value=None)
+    def test_viewing_a_legacy_result_does_not_regrade_it(self, _video_check):
+        question = Question.objects.create(quiz=self.quiz, title="Question", points=1)
+        option = AnswerOption.objects.create(
+            question=question, text="Correct", is_correct=True,
+        )
         attempt = QuizAttempt.objects.create(
-            user=self.teacher,
-            quiz=self.quiz,
-            attempt_number=2,
+            user=self.teacher, quiz=self.quiz, attempt_number=2,
+            status="submitted", score=0.8, percentage=80, is_passed=True,
         )
         answer = StudentAnswer.objects.create(
-            attempt=attempt,
-            question=question,
-            selected_option=correct_option,
+            attempt=attempt, question=question, selected_option=option,
+            is_correct=True, score=0.8,
         )
+        old_result = Result.objects.create(
+            user=self.teacher, lesson=self.lesson,
+            score=8, total_questions=10, percentage=80,
+        )
+        progress = LessonProgress.objects.create(
+            user=self.teacher, lesson=self.lesson, completed=True, score=80,
+        )
+        option.is_correct = False
+        option.save(update_fields=["is_correct"])
 
-        result = ResultService.finish(attempt)
+        response = self.client.get(reverse("quiz:quiz_finish", args=[attempt.id]))
+        review = self.client.get(reverse("quiz:quiz_review", args=[attempt.id]))
 
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Try Again")
+        self.assertEqual(review.status_code, 200)
         attempt.refresh_from_db()
         answer.refresh_from_db()
-        self.assertEqual(result["correct"], 1)
-        self.assertEqual(answer.score, 0.8)
-        self.assertEqual(attempt.score, 0.8)
-        self.assertEqual(attempt.percentage, 80)
+        old_result.refresh_from_db()
+        progress.refresh_from_db()
+        self.assertEqual((attempt.score, attempt.percentage, answer.score), (0.8, 80, 0.8))
+        self.assertIsNone(attempt.penalty_percent)
+        self.assertTrue(answer.is_correct)
+        self.assertEqual((old_result.score, old_result.total_questions, old_result.percentage), (8, 10, 80))
+        self.assertEqual((progress.completed, progress.score), (True, 80))
 
     def test_finish_counts_each_active_quiz_question_once(self):
         correct_question = Question.objects.create(

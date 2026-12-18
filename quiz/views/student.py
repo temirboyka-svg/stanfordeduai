@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Max
 from django.http import JsonResponse
 from django.shortcuts import (
     get_object_or_404,
@@ -28,7 +29,7 @@ from quiz.services.result_service import ResultService
 
 def _attempt_remaining_seconds(attempt):
     elapsed = (timezone.now() - attempt.started_at).total_seconds()
-    return max(0, attempt.quiz.time_limit * 60 - int(elapsed))
+    return max(0, attempt.quiz.duration_minutes * 60 - int(elapsed))
 
 
 def _guide_completion_redirect(request, lesson):
@@ -111,23 +112,16 @@ def quiz_start(request, quiz_id):
 
         )
 
-    attempt_count = QuizAttempt.objects.filter(
+    last_number = QuizAttempt.objects.filter(
         user=request.user,
         quiz=quiz,
-    ).count()
-
-    if attempt_count >= QuizAttempt.MAX_ATTEMPTS:
-        messages.warning(
-            request,
-            "Bu test uchun ikki urinishdan ham foydalandingiz.",
-        )
-        return redirect("lesson_detail", lesson_id=quiz.lesson_id)
+    ).aggregate(last_number=Max("attempt_number"))["last_number"] or 0
 
     # --------------------------------------------------
     # Next attempt number
     # --------------------------------------------------
 
-    attempt_number = attempt_count + 1
+    attempt_number = last_number + 1
 
     # --------------------------------------------------
     # Create Attempt
@@ -143,7 +137,7 @@ def quiz_start(request, quiz_id):
 
         status="started",
 
-        remaining_seconds=quiz.time_limit * 60,
+        remaining_seconds=quiz.duration_minutes * 60,
 
     )
 
@@ -166,7 +160,7 @@ def quiz_play(request, attempt_id):
 
     attempt = get_object_or_404(
 
-        QuizAttempt,
+        QuizAttempt.objects.select_for_update(),
 
         pk=attempt_id,
 
@@ -215,6 +209,12 @@ def quiz_play(request, attempt_id):
         )
 
     remaining_seconds = _attempt_remaining_seconds(attempt)
+
+    if remaining_seconds <= 0:
+        attempt.remaining_seconds = 0
+        attempt.save(update_fields=["remaining_seconds"])
+        ResultService.finish(attempt)
+        return redirect("quiz:quiz_finish", attempt.id)
 
     total = questions.count()
 
@@ -355,12 +355,6 @@ def quiz_play(request, attempt_id):
             )
 
     else:
-        if remaining_seconds <= 0:
-            attempt.remaining_seconds = 0
-            attempt.save(update_fields=["remaining_seconds"])
-            ResultService.finish(attempt)
-            return redirect("quiz:quiz_finish", attempt.id)
-
         attempt.remaining_seconds = remaining_seconds
         attempt.save(update_fields=["remaining_seconds"])
 
@@ -431,7 +425,7 @@ def quiz_play(request, attempt_id):
 def quiz_finish(request, attempt_id):
 
     attempt = get_object_or_404(
-        QuizAttempt,
+        QuizAttempt.objects.select_for_update(),
         pk=attempt_id,
         user=request.user,
     )
@@ -461,10 +455,6 @@ def quiz_finish(request, attempt_id):
         "attempt": attempt,
         "quiz": attempt.quiz,
         "lesson": attempt.quiz.lesson,
-        "can_retry": QuizAttempt.objects.filter(
-            user=request.user,
-            quiz=attempt.quiz,
-        ).count() < QuizAttempt.MAX_ATTEMPTS,
     }
 
     return render(
@@ -528,10 +518,6 @@ def quiz_review(request, attempt_id):
         "percentage": attempt.percentage,
 
         "is_passed": attempt.is_passed,
-        "can_retry": QuizAttempt.objects.filter(
-            user=request.user,
-            quiz=attempt.quiz,
-        ).count() < QuizAttempt.MAX_ATTEMPTS,
     }
 
     return render(
@@ -573,7 +559,7 @@ def save_answer_api(request):
 
     attempt = get_object_or_404(
 
-        QuizAttempt,
+        QuizAttempt.objects.select_for_update(),
 
         pk=request.POST.get("attempt"),
 
@@ -635,6 +621,7 @@ def save_answer_api(request):
     )
 
     if _attempt_remaining_seconds(attempt) <= 0:
+        attempt.remaining_seconds = 0
         ResultService.finish(attempt)
         return JsonResponse(
             {

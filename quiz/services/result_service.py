@@ -7,8 +7,6 @@ from quiz.models import QuizAttempt, StudentAnswer
 
 class ResultService:
 
-    SECOND_ATTEMPT_SCORE_MULTIPLIER = 0.8
-
     @staticmethod
     def get_attempt_answers(attempt):
         active_questions = attempt.quiz.questions.filter(
@@ -38,6 +36,27 @@ class ResultService:
 
     @staticmethod
     def finish(attempt):
+        if attempt.status == "submitted":
+            answers = ResultService.get_attempt_answers(attempt)
+            total = attempt.quiz.questions.filter(is_active=True).count()
+            correct = sum(answer.is_correct for answer in answers)
+            wrong = sum(
+                not answer.is_correct and bool(
+                    answer.selected_option_id
+                    or answer.selected_options.exists()
+                    or answer.text_answer.strip()
+                    or answer.code_answer.strip()
+                )
+                for answer in answers
+            )
+            return {
+                "attempt": attempt,
+                "correct": correct,
+                "wrong": wrong,
+                "unanswered": max(total - correct - wrong, 0),
+                "total": total,
+            }
+
         questions = list(
             attempt.quiz.questions.filter(
                 is_active=True,
@@ -55,11 +74,8 @@ class ResultService:
         wrong = 0
         unanswered = 0
         score = 0
-        score_multiplier = (
-            ResultService.SECOND_ATTEMPT_SCORE_MULTIPLIER
-            if attempt.attempt_number == 2
-            else 1
-        )
+        penalty_percent = min(max(attempt.attempt_number - 1, 0) * 10, 100)
+        score_multiplier = (100 - penalty_percent) / 100
 
         total_questions = len(questions)
 
@@ -134,6 +150,7 @@ class ResultService:
 
         attempt.score = score
         attempt.percentage = percentage
+        attempt.penalty_percent = penalty_percent
         attempt.is_passed = percentage >= attempt.quiz.passing_score
         attempt.status = "submitted"
         if attempt.finished_at is None:

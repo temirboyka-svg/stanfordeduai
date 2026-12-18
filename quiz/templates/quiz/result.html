@@ -31,9 +31,9 @@
 
                     </h3>
 
-                    {% if attempt.attempt_number == 2 %}
+                    {% if attempt.penalty_percent %}
                         <p class="text-muted">
-                            Ikkinchi urinish bo‘lgani uchun natijaga 20% chegirma qo‘llandi.
+                            {{ attempt.attempt_number }}-urinish natijasiga {{ attempt.penalty_percent }}% chegirma qo‘llandi.
                         </p>
                     {% endif %}
 
@@ -231,13 +231,11 @@
 
                     <div class="d-flex justify-content-center gap-3 mt-4">
 
-                        {% if can_retry %}
                             <a
                                 href="{% url 'quiz:quiz_start' quiz.id %}"
                                 class="btn btn-primary btn-lg">
                                 🔄 Try Again
                             </a>
-                        {% endif %}
 
 
                         <a

@@ -26,6 +26,9 @@ class QuizForm(forms.ModelForm):
     ):
         super().__init__(*args, **kwargs)
 
+        self.fields["time_limit"].disabled = True
+        self.initial["time_limit"] = Quiz.DURATION_MINUTES
+
         self.fields["lesson"].widget.attrs.update({
             "class": "form-select"
         })

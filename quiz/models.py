@@ -5,6 +5,8 @@ from django.conf import settings
 
 class Quiz(models.Model):
 
+    DURATION_MINUTES = 5
+
     title = models.CharField(
         max_length=255
     )
@@ -44,9 +46,13 @@ class Quiz(models.Model):
     )
 
     time_limit = models.PositiveIntegerField(
-        default=30,
+        default=5,
         help_text="Minute"
     )
+
+    @property
+    def duration_minutes(self):
+        return self.DURATION_MINUTES
 
     created_at = models.DateTimeField(
         auto_now_add=True
@@ -263,8 +269,6 @@ class AnswerOption(models.Model):
 
 class QuizAttempt(models.Model):
 
-    MAX_ATTEMPTS = 2
-
     STATUS_CHOICES = [
 
         ("started", "Started"),
@@ -333,6 +337,11 @@ class QuizAttempt(models.Model):
 
     percentage = models.FloatField(
         default=0
+    )
+
+    penalty_percent = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
     )
 
     is_passed = models.BooleanField(

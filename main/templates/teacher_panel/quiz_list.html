@@ -78,7 +78,7 @@
                                 {{ quiz.description|default:"Tavsif kiritilmagan"|truncatechars:90 }}
                             </div>
                         </td>
-                        <td><span class="teacher-quiz-chip">{{ quiz.time_limit }} daq.</span></td>
+                        <td><span class="teacher-quiz-chip">{{ quiz.duration_minutes }} daq.</span></td>
                         <td><span class="teacher-quiz-score">{{ quiz.passing_score }}%</span></td>
                         <td><span class="teacher-quiz-question-count">{{ quiz.questions.count }}</span></td>
                         <td>

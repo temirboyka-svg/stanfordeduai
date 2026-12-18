@@ -143,7 +143,7 @@ Boshqaruv paneliga qaytish
 
             <span>
 
-                ⏱ {{ quiz.time_limit }} min
+                ⏱ {{ quiz.duration_minutes }} min
 
             </span>
 
@@ -153,7 +153,7 @@ Boshqaruv paneliga qaytish
 
             </span>
             <span>
-                🔁 {{ quiz_attempts_count }}/2 urinish
+                🔁 {{ quiz_attempts_count }} urinish · cheksiz
             </span>
 
         </div>
@@ -225,18 +225,18 @@ Boshqaruv paneliga qaytish
 
     </a>
 
-    {% if quiz_attempts_count < 2 %}
         <a
             href="{% url 'quiz:quiz_start' quiz.id %}"
             class="btn btn-primary">
             🔄 Try Again
         </a>
-    {% else %}
-        <p class="alert alert-info mb-0">Ikki urinishdan foydalanildi.</p>
-    {% endif %}
 
 </div>
 
+            {% else %}
+                <a href="{% url 'quiz:quiz_start' quiz.id %}" class="btn btn-primary">
+                    🔄 Try Again
+                </a>
             {% endif %}
 
         {% else %}
@@ -252,6 +252,7 @@ Boshqaruv paneliga qaytish
             </a>
 
         {% endif %}
+        <p>Urinish natijasi: 1-urinish 100%, 2-urinish 90%, 3-urinish 80% va hokazo (kamida 0%).</p>
         </div>
 
     </div>

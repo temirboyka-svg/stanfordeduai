@@ -53,6 +53,8 @@ class QuestionAdmin(admin.ModelAdmin):
 @admin.register(Quiz)
 class QuizAdmin(admin.ModelAdmin):
 
+    readonly_fields = ("time_limit",)
+
     list_display = (
         "id",
         "title",

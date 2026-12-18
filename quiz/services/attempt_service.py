@@ -33,7 +33,7 @@ class AttemptService:
 
             attempt_number=attempt_number,
 
-            remaining_seconds=quiz.time_limit * 60
+            remaining_seconds=quiz.duration_minutes * 60
 
         )
 
