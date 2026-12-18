@@ -6,7 +6,12 @@ document.addEventListener('DOMContentLoaded', function(){
             + '    cout << "Salom, dunyo!";\n'
             + '    return 0;\n'
             + '}',
-        python: 'print("Salom, dunyo!")'
+        python: 'print("Salom, dunyo!")',
+        java: 'public class Main {\n'
+            + '    public static void main(String[] args) {\n'
+            + '        System.out.println("Salom, dunyo!");\n'
+            + '    }\n'
+            + '}'
     };
     const editors = [];
 
@@ -14,6 +19,9 @@ document.addEventListener('DOMContentLoaded', function(){
         const language = compiler.dataset.language;
         const editorElement = compiler.querySelector('.inline-code-editor');
         const source = compiler.querySelector('.inline-code-source');
+        const initialSource = compiler.querySelector(
+            '.inline-code-initial-source'
+        );
         const stdin = compiler.querySelector('.inline-code-stdin');
         const output = compiler.querySelector('.inline-code-output');
         const runButton = compiler.querySelector('.inline-code-run');
@@ -33,7 +41,11 @@ document.addEventListener('DOMContentLoaded', function(){
 
         editor.setTheme('ace/theme/monokai');
         editor.session.setMode(
-            language === 'python' ? 'ace/mode/python' : 'ace/mode/c_cpp'
+            language === 'python'
+                ? 'ace/mode/python'
+                : language === 'java'
+                    ? 'ace/mode/java'
+                    : 'ace/mode/c_cpp'
         );
         editor.setOptions({
             fontSize: 15,
@@ -41,7 +53,13 @@ document.addEventListener('DOMContentLoaded', function(){
             useSoftTabs: true,
             tabSize: 4
         });
-        editor.setValue(starterCode[language], -1);
+        editor.setValue(
+            initialSource
+                ? initialSource.value
+                : (starterCode[language] || ''),
+            -1
+        );
+        editor.setReadOnly(compiler.dataset.readonly === 'true');
         editors.push({
             editor: editor,
             assignment: assignment

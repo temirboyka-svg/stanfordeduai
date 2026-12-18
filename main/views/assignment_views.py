@@ -963,6 +963,19 @@ def teacher_check_submission(request, id):
     if not owns_course_or_superuser(request.user, submission.assignment.lesson.course):
         return redirect('/')
 
+    course = submission.assignment.lesson.course
+    compiler_language = (
+        'python' if course.show_compiler
+        else 'cpp' if course.show_cpp_compiler
+        else 'java' if course.show_java_compiler
+        else ''
+    )
+    compiler_names = {
+        'python': 'Python',
+        'cpp': 'C++',
+        'java': 'Java',
+    }
+
     if request.method == 'POST':
         score = _validated_assignment_score(request.POST.get('score'))
         if score is None:
@@ -985,7 +998,11 @@ def teacher_check_submission(request, id):
     return render(
         request,
         'teacher_panel/check_submission.html',
-        {'submission': submission}
+        {
+            'submission': submission,
+            'compiler_language': compiler_language,
+            'compiler_name': compiler_names.get(compiler_language, ''),
+        }
     )
 
 

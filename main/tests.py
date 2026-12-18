@@ -4414,6 +4414,59 @@ class AdminStudentCountTests(TestCase):
         )
         self.assertNotContains(response, '🐍 Python Compiler')
 
+    def test_teacher_submission_page_shows_task_and_course_compiler_code(self):
+        self.client.force_login(self.admin)
+        code = 'print(1)'
+        description = '<p>To‘liq <strong>vazifa sharti</strong></p>'
+
+        for language, compiler_field in (
+            ('python', 'show_compiler'),
+            ('cpp', 'show_cpp_compiler'),
+            ('java', 'show_java_compiler'),
+        ):
+            with self.subTest(language=language):
+                course = Course.objects.create(
+                    title=f'{language} course',
+                    description='',
+                    image='courses/programming.jpg',
+                    teacher=self.teacher,
+                    **{compiler_field: True},
+                )
+                lesson = Lesson.objects.create(
+                    course=course,
+                    title=f'{language} lesson',
+                    video_url='',
+                    content='',
+                )
+                assignment = Assignment.objects.create(
+                    lesson=lesson,
+                    title=f'{language} task',
+                    description=description,
+                    assignment_type='code',
+                )
+                submission = AssignmentSubmission.objects.create(
+                    assignment=assignment,
+                    student=self.student,
+                    message=code,
+                )
+
+                response = self.client.get(
+                    reverse('teacher_check_submission', args=[submission.id])
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    'To‘liq <strong>vazifa sharti</strong>',
+                )
+                self.assertContains(response, f'data-language="{language}"')
+                self.assertContains(
+                    response,
+                    reverse('online_compiler_run', args=[language]),
+                )
+                self.assertContains(response, code)
+                self.assertContains(response, 'data-readonly="true"')
+
     def test_course_edit_saves_cpp_and_java_compiler_options(self):
         course = Course.objects.create(
             title='Dasturlash',
