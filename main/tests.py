@@ -81,6 +81,42 @@ from quiz.models import Quiz, QuizAttempt
 from main.forms import EBookForm
 
 
+class RoleSidebarTests(TestCase):
+    @override_settings(BOT_TOKEN='123456:test-token', BOT_USERNAME='example_bot')
+    def test_shared_pages_keep_the_correct_role_sidebar(self):
+        roles = (
+            ('student', 'O‘quvchi menyusi', 'student_dashboard'),
+            ('teacher', 'O‘qituvchi menyusi', 'teacher_dashboard'),
+            ('mentor', 'Mentor menyusi', 'mentor_dashboard'),
+            ('admin', 'Administrator menyusi', 'admin_dashboard'),
+        )
+        for role, label, dashboard in roles:
+            with self.subTest(role=role):
+                user = User.objects.create_user(
+                    username=f'sidebar-{role}',
+                    is_staff=(role == 'admin'),
+                    is_superuser=(role == 'admin'),
+                )
+                profile = user.userprofile
+                profile.role = role
+                profile.save(update_fields=['role'])
+                self.client.force_login(user)
+
+                sidebar = None
+                for page in (dashboard, 'profile', 'generate_telegram_token'):
+                    with self.subTest(page=page):
+                        response = self.client.get(reverse(page))
+                        self.assertContains(response, f'aria-label="{label}"')
+                        self.assertContains(response, f'href="{reverse(dashboard)}"')
+                        self.assertContains(response, 'data-sidebar-toggle')
+                        content = response.content.decode()
+                        current_sidebar = content.split('<nav class="sidebar"', 1)[1].split('</nav>', 1)[0]
+                        if sidebar is None:
+                            sidebar = current_sidebar
+                        else:
+                            self.assertEqual(current_sidebar, sidebar)
+
+
 class CppCourseGuideTests(SimpleTestCase):
     def test_guides_render_cpp_code_and_examples_separately(self):
         from reportlab.platypus import Paragraph

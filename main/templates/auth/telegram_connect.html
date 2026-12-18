@@ -1,12 +1,7 @@
-<!doctype html>
-<html lang="uz">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Telegram botga ulanish</title>
-</head>
-<body>
-    <main>
+{% extends role_panel_template %}
+{% block title %}Telegram botga ulanish{% endblock %}
+{% block content %}
+    <main class="role-connect">
         <h1>Telegram botga ulanish</h1>
         <p>Telegram ilovasi avtomatik ochilishi kerak. Ochilmasa, quyidagi tugmani bosing.</p>
         <p><a href="{{ telegram_app_url }}">Telegram ilovasida ochish</a></p>
@@ -15,5 +10,4 @@
     <script>
         window.location.href = "{{ telegram_app_url|escapejs }}";
     </script>
-</body>
-</html>
+{% endblock %}

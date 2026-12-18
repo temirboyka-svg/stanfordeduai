@@ -7,27 +7,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Student Panel</title>
+<title>{% block title %}Student Panel{% endblock %}</title>
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 
 <link rel="stylesheet" href="{% static 'css/student.css' %}?v=20261211-1">
-<link rel="stylesheet"
-href="{% static 'css/role_layout.css' %}?v=1">
-
 {% block extra_head %}{% endblock %}
-
+<link rel="stylesheet" href="{% static 'css/role_layout.css' %}?v=20261218-2">
 
 </head>
 <body class="role-layout">
 
-<div class="sidebar" id="role-sidebar">
+<nav class="sidebar" id="role-sidebar" aria-label="O‘quvchi menyusi">
 
 <div class="logo">
 
-🎓 Student Panel
+<span class="sidebar-brand">
+<span class="sidebar-brand-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
+<span class="sidebar-brand-text"><strong>Stanford EduAI</strong><small>O‘quvchi paneli</small></span>
+</span>
 <button class="sidebar-toggle" type="button" aria-label="Menyuni ochish" aria-controls="role-sidebar" aria-expanded="false" data-sidebar-toggle>
 <i class="fas fa-bars" aria-hidden="true"></i>
 </button>
@@ -100,7 +100,7 @@ href="{% static 'css/role_layout.css' %}?v=1">
  Chiqish
 </a>
 
-</div>
+</nav>
 
 <div class="main">
 
@@ -110,7 +110,7 @@ href="{% static 'css/role_layout.css' %}?v=1">
 
 </div>
 
-<script src="{% static 'js/responsive_sidebar.js' %}?v=1" defer></script>
+<script src="{% static 'js/responsive_sidebar.js' %}?v=20261218-2" defer></script>
 
 </body>
 </html>

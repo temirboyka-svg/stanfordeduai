@@ -29,7 +29,14 @@ def notifications(request):
 
             'unread_count': unread_count,
 
-            'mentor_unread_count': mentor_unread_count
+            'mentor_unread_count': mentor_unread_count,
+
+            'role_panel_template': {
+                'admin': 'admin_panel/dashboard.html',
+                'teacher': 'teacher_panel/teacher_base.html',
+                'mentor': 'mentor_panel/mentor_base.html',
+                'student': 'student_panel/student_base.html',
+            }[role],
 
         }
 

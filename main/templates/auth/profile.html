@@ -1,21 +1,10 @@
+{% extends role_panel_template %}
 {% load static %}
-
-<!DOCTYPE html>
-
-<html>
-
-<head>
-
-    <title>Profil</title>
-
-    <link
-    rel="stylesheet"
-    href="{% static 'css/profile.css' %}">
-
-</head>
-
-
-<body>
+{% block title %}Profil{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=20261218-1">
+{% endblock %}
+{% block content %}
 <div class="profile-container">
  <h1>Profil</h1>
 
@@ -244,5 +233,4 @@ alt="Profil rasmi">
 </div>
 
 
-</body>
-</html>
+{% endblock %}

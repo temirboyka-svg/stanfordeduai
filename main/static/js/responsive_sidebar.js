@@ -5,6 +5,12 @@
     var sidebar = document.getElementById(toggle.getAttribute('aria-controls'));
     if (!sidebar) return;
 
+    sidebar.querySelectorAll('a').forEach(function (link) {
+        if (link.pathname === window.location.pathname) {
+            link.setAttribute('aria-current', 'page');
+        }
+    });
+
     function setOpen(isOpen) {
         sidebar.classList.toggle('is-open', isOpen);
         toggle.setAttribute('aria-expanded', String(isOpen));
