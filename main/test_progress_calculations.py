@@ -9,6 +9,7 @@ from main.models import (
     CourseEnrollment,
     Lesson,
     LessonProgress,
+    MentorStudent,
     Result,
     UserProfile,
 )
@@ -237,3 +238,147 @@ class StudentProgressCalculationTests(TestCase):
 
         self.assertEqual(rankings["ranking"][0]["test_avg"], 100)
         self.assertEqual(rankings["top_test_students"][0]["avg_score"], 100)
+
+
+class SharedCourseRankingTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username="rank-admin", password="test")
+        self.teacher = self.create_user("rank-teacher", "teacher")
+        self.other_teacher = self.create_user("other-teacher", "teacher")
+        self.mentor = self.create_user("rank-mentor", "mentor")
+        self.course = Course.objects.create(title="Python", description="", teacher=self.teacher)
+        self.lesson = Lesson.objects.create(course=self.course, title="Lesson", content="")
+        self.quiz = Quiz.objects.create(lesson=self.lesson, title="Quiz")
+        self.students = [
+            self.create_user(f"rank-student-{index}", "student", "9-A")
+            for index in range(6)
+        ]
+        for student in self.students:
+            CourseEnrollment.objects.create(student=student, course=self.course, status="approved")
+
+        for student, score in zip(self.students[1:4], (95, 85, 70)):
+            QuizAttempt.objects.create(user=student, quiz=self.quiz, status="submitted", percentage=score)
+        QuizAttempt.objects.create(user=self.students[0], quiz=self.quiz, status="submitted", percentage=100)
+        QuizAttempt.objects.create(user=self.students[0], quiz=self.quiz, status="submitted", percentage=80)
+        second_quiz = Quiz.objects.create(lesson=self.lesson, title="Second quiz")
+        QuizAttempt.objects.create(user=self.students[0], quiz=second_quiz, status="submitted", percentage=80)
+        Result.objects.create(user=self.students[0], lesson=self.lesson, score=5, percentage=50)
+        Result.objects.create(user=self.students[4], lesson=self.lesson, score=6, percentage=60)
+        QuizAttempt.objects.create(user=self.students[5], quiz=self.quiz, status="submitted", percentage=50)
+        assignment = Assignment.objects.create(
+            lesson=self.lesson, title="Task", description="", score=10,
+        )
+        for score in (4, 5):
+            AssignmentSubmission.objects.create(
+                assignment=assignment, student=self.students[0], score=score, status="checked",
+            )
+        MentorStudent.objects.create(mentor=self.mentor, student=self.students[0])
+        MentorStudent.objects.create(mentor=self.mentor, student=self.students[5])
+
+        other_course = Course.objects.create(title="Other", description="", teacher=self.other_teacher)
+        other_lesson = Lesson.objects.create(course=other_course, title="Other lesson", content="")
+        other_quiz = Quiz.objects.create(lesson=other_lesson, title="Other quiz")
+        outsider = self.create_user("other-course-student", "student", "9-A")
+        CourseEnrollment.objects.create(student=outsider, course=other_course, status="approved")
+        QuizAttempt.objects.create(user=outsider, quiz=other_quiz, status="submitted", percentage=100)
+
+        other_class = self.create_user("other-class-student", "student", "9-B")
+        CourseEnrollment.objects.create(student=other_class, course=self.course, status="approved")
+        QuizAttempt.objects.create(user=other_class, quiz=self.quiz, status="submitted", percentage=100)
+        pending = self.create_user("pending-student", "student", "9-A")
+        CourseEnrollment.objects.create(student=pending, course=self.course, status="pending")
+        QuizAttempt.objects.create(user=pending, quiz=self.quiz, status="submitted", percentage=100)
+
+    def create_user(self, username, role, class_name=""):
+        user = User.objects.create_user(username=username)
+        profile = user.userprofile
+        profile.role = role
+        profile.class_name = class_name
+        profile.save(update_fields=["role", "class_name"])
+        return user
+
+    def get_rankings(self, user, url):
+        self.client.force_login(user)
+        response = self.client.get(reverse(url))
+        self.assertEqual(response.status_code, 200)
+        return response.context["course_rankings"]
+
+    def test_role_views_share_scores_and_mentor_only_sees_assigned_top_five(self):
+        admin_groups = self.get_rankings(self.admin, "results_list")
+        teacher_groups = self.get_rankings(self.teacher, "teacher_dashboard")
+        teacher_statistics = self.get_rankings(self.teacher, "teacher_statistics")
+        student_groups = self.get_rankings(self.students[0], "student_dashboard")
+        mentor_groups = self.get_rankings(self.mentor, "mentor_dashboard")
+
+        def group(groups):
+            return next(item for item in groups if item["course"] == self.course and item["class_name"] == "9-A")
+
+        def rows(groups):
+            return [(row["user"].id, row["rank"], row["score"]) for row in group(groups)["students"]]
+
+        expected = [
+            (self.students[1].id, 1, 95),
+            (self.students[2].id, 2, 85),
+            (self.students[0].id, 3, 74),
+            (self.students[3].id, 4, 70),
+            (self.students[4].id, 5, 60),
+        ]
+        self.assertEqual(rows(admin_groups), expected)
+        self.assertEqual(rows(teacher_groups), expected)
+        self.assertEqual(rows(teacher_statistics), expected)
+        self.assertEqual(rows(student_groups), expected)
+        self.assertEqual(rows(mentor_groups), [expected[2]])
+        self.assertTrue(all(item["course"].teacher_id == self.teacher.id for item in teacher_groups))
+        self.assertEqual([item["class_name"] for item in student_groups], ["9-A"])
+
+    def test_teacher_statistics_filters_keep_global_rank_and_course_scope(self):
+        profile = self.students[0].userprofile
+        profile.club_memberships = "IT"
+        profile.save(update_fields=["club_memberships"])
+        self.client.force_login(self.teacher)
+        response = self.client.get(reverse("teacher_statistics"), {
+            "class_name": "9-A",
+            "course_id": str(self.course.id),
+            "club_memberships": "IT",
+        })
+        self.assertEqual(response.status_code, 200)
+        groups = response.context["course_rankings"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(
+            [(row["user"].id, row["rank"]) for row in groups[0]["students"]],
+            [(self.students[0].id, 3)],
+        )
+        other_course = Course.objects.get(teacher=self.other_teacher)
+        response = self.client.get(
+            reverse("teacher_statistics"), {"course_id": str(other_course.id)},
+        )
+        self.assertEqual(response.context["course_rankings"], [])
+
+    def test_assignment_only_scores_ignore_unchecked_and_other_class_tasks(self):
+        student = self.create_user("assignment-only", "student", "8-A")
+        CourseEnrollment.objects.create(student=student, course=self.course, status="approved")
+        assignment = Assignment.objects.create(
+            lesson=self.lesson, title="Task", description="", score=10,
+        )
+        AssignmentSubmission.objects.create(
+            assignment=assignment, student=student, score=8, status="checked",
+        )
+        AssignmentSubmission.objects.create(
+            assignment=assignment, student=student, score=10, status="pending",
+        )
+        other_class_task = Assignment.objects.create(
+            lesson=self.lesson, title="Other class", description="", score=10,
+            target_class_name="8-B",
+        )
+        AssignmentSubmission.objects.create(
+            assignment=other_class_task, student=student, score=0, status="checked",
+        )
+        QuizAttempt.objects.create(
+            user=student, quiz=self.quiz, status="started", percentage=10,
+        )
+
+        rankings = self.get_rankings(student, "student_dashboard")
+        row = rankings[0]["students"][0]
+        self.assertEqual(row["score"], 80)
+        self.assertFalse(row["has_tests"])
+        self.assertTrue(row["has_assignments"])

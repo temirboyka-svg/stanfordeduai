@@ -1,0 +1,61 @@
+<style>
+.course-class-rankings { margin: 28px 0; }
+.course-class-rankings h2 { margin: 0 0 16px; color: #172a4a; font-size: 21px; }
+.course-class-rankings-note { margin: 0 0 16px; color: #64748b; font-size: 13px; line-height: 1.5; }
+.course-class-ranking-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+.course-class-ranking { min-width: 0; overflow: hidden; border: 1px solid #e0e8f3; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px rgba(30, 49, 82, .06); }
+.course-class-ranking-header { padding: 18px 20px; border-bottom: 1px solid #edf1f7; }
+.course-class-ranking-header h3 { margin: 0 0 6px; color: #1b355e; font-size: 16px; }
+.course-class-ranking-header p { margin: 0; color: #64748b; font-size: 13px; }
+.course-class-ranking-table { width: 100%; overflow-x: auto; }
+.course-class-ranking table { width: 100%; min-width: 370px; border-collapse: collapse; font-size: 13px; }
+.course-class-ranking th, .course-class-ranking td { padding: 11px 12px; border-bottom: 1px solid #edf1f7; text-align: left; }
+.course-class-ranking th { color: #64748b; font-weight: 600; }
+.course-class-ranking td { color: #23395c; }
+.course-class-ranking-person { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+.course-class-ranking-avatar { display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center; overflow: hidden; border-radius: 50%; background: #e8efff; color: #3b66b2; object-fit: cover; font-weight: 700; }
+.course-class-ranking tbody tr:last-child td { border-bottom: 0; }
+.course-class-ranking-empty { color: #64748b; }
+</style>
+
+<section class="course-class-rankings">
+    <h2>Sinflar bo‘yicha TOP-5 o‘quvchilar (kurslar kesimida)</h2>
+    <p class="course-class-rankings-note">Test va topshiriq mavjud bo‘lsa, natija mos ravishda 60% va 40% hisoblanadi. Faqat biri mavjud bo‘lsa, o‘sha natija olinadi. O‘rinlar kurs va sinfning umumiy reytingiga mos.</p>
+    <div class="course-class-ranking-grid">
+        {% for group in course_rankings %}
+        <article class="course-class-ranking">
+            <header class="course-class-ranking-header">
+                <h3>🏆 {{ group.course.title }} — TOP Talabalar</h3>
+                <p>Sinf: <strong>{{ group.class_name }}</strong></p>
+            </header>
+            <div class="course-class-ranking-table">
+                <table>
+                    <thead>
+                        <tr><th>O‘rin</th><th>O‘quvchi</th><th>Test</th><th>Topshiriq</th><th>Natija</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for student in group.students %}
+                        <tr>
+                            <td>{{ student.rank }}</td>
+                            <td><span class="course-class-ranking-person">
+                                {% if student.profile.profile_image %}
+                                <img class="course-class-ranking-avatar" src="{{ student.profile.profile_image.url }}" alt="">
+                                {% else %}
+                                <span class="course-class-ranking-avatar" aria-hidden="true">{{ student.user.username|first|upper }}</span>
+                                {% endif %}
+                                {{ student.user.get_full_name|default:student.user.username }}
+                            </span></td>
+                            <td>{% if student.has_tests %}{{ student.test_avg|floatformat:1 }}%{% else %}—{% endif %}</td>
+                            <td>{% if student.has_assignments %}{{ student.assignment_avg|floatformat:1 }}%{% else %}—{% endif %}</td>
+                            <td><strong>{{ student.score|floatformat:1 }}%</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </article>
+        {% empty %}
+        <p class="course-class-ranking-empty">Hozircha reyting natijalari mavjud emas.</p>
+        {% endfor %}
+    </div>
+</section>

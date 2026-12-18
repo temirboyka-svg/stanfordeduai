@@ -79,64 +79,6 @@ O'rtacha ball
 </div>
 
 
-    <div class="top-students">
-
-<h3>
-
-🏆 TOP Talabalar
-
-</h3>
-
-<table class="table">
-
-<thead>
-
-<tr>
-
-<th>#</th>
-<th>Talaba</th>
-<th>Faollik</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{% for student in top_students %}
-
-<tr>
-
-<td>
-
-{{ forloop.counter }}
-
-</td>
-
-<td>
-
-{% if student.student__first_name or student.student__last_name %}
-    {{ student.student__first_name }} {{ student.student__last_name }}
-{% else %}
-    {{ student.student__username }}
-{% endif %}
-
-</td>
-
-<td>
-
-{{ student.total_score }}
-
-</td>
-
-</tr>
-
-{% endfor %}
-
-</tbody>
-
-</table>
-
-</div>
+{% include 'includes/course_rankings.html' %}
 
 {% endblock %}

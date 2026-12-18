@@ -4072,7 +4072,7 @@ class AdminStudentCountTests(TestCase):
         self.assertContains(response, 'TOP Talabalar')
         self.assertContains(response, 'Python')
         self.assertContains(response, 'Sinf: <strong>9-A</strong>')
-        self.assertContains(response, '96.0%')
+        self.assertContains(response, '96,0%')
 
     def test_student_dashboard_limits_course_ranking_to_top_five_classmates(self):
         self.student.userprofile.class_name = '9-A'

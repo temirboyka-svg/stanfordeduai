@@ -1,12 +1,14 @@
+from collections import defaultdict
+
 from django.db.models import (
     Avg,
     Count,
-    Max,
 )
 
 from main.models import (
     Result,
     AssignmentSubmission,
+    CourseEnrollment,
     UserProfile,
 )
 
@@ -45,6 +47,135 @@ def average_assignment_percentage(submissions):
     if not scores:
         return 0
     return round(sum(scores) / len(scores), 1)
+
+
+def build_course_class_rankings(course_ids=None):
+    from quiz.models import QuizAttempt
+
+    enrollments = CourseEnrollment.objects.filter(
+        status="approved",
+        student__userprofile__role="student",
+    ).select_related("course", "student", "student__userprofile")
+    if course_ids is not None:
+        enrollments = enrollments.filter(course_id__in=course_ids)
+
+    groups = {}
+    enrolled = {}
+    for enrollment in enrollments:
+        profile = enrollment.student.userprofile
+        class_name = profile.class_name.strip()
+        if not class_name:
+            continue
+        pair = (enrollment.student_id, enrollment.course_id)
+        enrolled[pair] = enrollment
+        group_key = (enrollment.course_id, class_name.casefold())
+        groups.setdefault(group_key, {
+            "course": enrollment.course,
+            "class_name": class_name,
+            "students": [],
+        })
+
+    if not enrolled:
+        return []
+
+    student_ids = enrollments.values("student_id")
+    ranked_course_ids = enrollments.values("course_id")
+    test_scores = defaultdict(list)
+    best_quizzes = {}
+    lessons_with_attempts = set()
+    attempts = QuizAttempt.objects.filter(
+        user_id__in=student_ids,
+        quiz__lesson__course_id__in=ranked_course_ids,
+        status="submitted",
+    ).values_list(
+        "user_id", "quiz__lesson__course_id", "quiz_id",
+        "quiz__lesson_id", "percentage",
+    )
+    for user_id, course_id, quiz_id, lesson_id, percentage in attempts:
+        pair = (user_id, course_id)
+        if pair not in enrolled:
+            continue
+        lessons_with_attempts.add((user_id, lesson_id))
+        key = (user_id, course_id, quiz_id)
+        best_quizzes[key] = max(
+            best_quizzes.get(key, 0), normalize_percentage(percentage)
+        )
+    for (user_id, course_id, _), percentage in best_quizzes.items():
+        test_scores[(user_id, course_id)].append(percentage)
+
+    legacy_results = Result.objects.filter(
+        user_id__in=student_ids,
+        lesson__course_id__in=ranked_course_ids,
+    ).values_list("user_id", "lesson__course_id", "lesson_id", "percentage")
+    for user_id, course_id, lesson_id, percentage in legacy_results:
+        pair = (user_id, course_id)
+        if pair in enrolled and (user_id, lesson_id) not in lessons_with_attempts:
+            test_scores[pair].append(normalize_percentage(percentage))
+
+    best_assignments = {}
+    submissions = AssignmentSubmission.objects.filter(
+        student_id__in=student_ids,
+        assignment__lesson__course_id__in=ranked_course_ids,
+        status="checked",
+    ).select_related("assignment__lesson")
+    for submission in submissions:
+        pair = (submission.student_id, submission.assignment.lesson.course_id)
+        enrollment = enrolled.get(pair)
+        if enrollment is None:
+            continue
+        target_class = submission.assignment.target_class_name.strip()
+        class_name = enrollment.student.userprofile.class_name.strip()
+        if target_class and target_class.casefold() != class_name.casefold():
+            continue
+        key = (pair, submission.assignment_id)
+        best_assignments[key] = max(
+            best_assignments.get(key, 0), normalize_assignment_score(submission)
+        )
+    assignment_scores = defaultdict(list)
+    for (pair, _), percentage in best_assignments.items():
+        assignment_scores[pair].append(percentage)
+
+    for pair, enrollment in enrolled.items():
+        tests = test_scores[pair]
+        assignments = assignment_scores[pair]
+        if not tests and not assignments:
+            continue
+        test_average = round(sum(tests) / len(tests), 1) if tests else 0
+        assignment_average = (
+            round(sum(assignments) / len(assignments), 1) if assignments else 0
+        )
+        if tests and assignments:
+            score = test_average * 0.6 + assignment_average * 0.4
+        else:
+            score = test_average if tests else assignment_average
+        profile = enrollment.student.userprofile
+        group_key = (enrollment.course_id, profile.class_name.strip().casefold())
+        groups[group_key]["students"].append({
+            "user": enrollment.student,
+            "profile": profile,
+            "test_avg": test_average,
+            "assignment_avg": assignment_average,
+            "has_tests": bool(tests),
+            "has_assignments": bool(assignments),
+            "score": round(score, 1),
+        })
+
+    rankings = []
+    for group in groups.values():
+        students = group["students"]
+        students.sort(key=lambda row: (-row["score"], row["user"].id))
+        for rank, student in enumerate(students, start=1):
+            student["rank"] = rank
+        if students:
+            rankings.append({**group, "students": students[:5]})
+    return sorted(
+        rankings,
+        key=lambda group: (
+            group["class_name"].casefold(),
+            group["course"].title.casefold(),
+            group["course"].id,
+        ),
+    )
 
 
 def build_results_ranking():
@@ -284,6 +415,7 @@ def build_results_ranking():
         "top_students": top_students,
         "top_test_students": top_test_students,
         "class_top_students": class_top_students,
+        "course_rankings": build_course_class_rankings(),
         "it_top_students": it_top_students[:5],
         "it_club_top_students": it_club_top_students[:5],
         "avg_percentage": avg_percentage,
@@ -331,23 +463,19 @@ def mentor_dashboard_statistics(mentor):
         Avg("score")
     )["score__avg"] or 0
 
-    top_students = (
-        AssignmentSubmission.objects
-        .filter(
-            student_id__in=student_ids
-        )
-        .values(
-            "student__username",
-            "student__first_name",
-            "student__last_name",
-        )
-        .annotate(
-            total_score=Count("id")
-        )
-        .order_by(
-            "-total_score"
-        )[:5]
-    )
+    assigned_student_ids = set(student_ids)
+    course_ids = CourseEnrollment.objects.filter(
+        student_id__in=student_ids,
+        status="approved",
+    ).values_list("course_id", flat=True)
+    course_rankings = []
+    for group in build_course_class_rankings(course_ids):
+        students = [
+            row for row in group["students"]
+            if row["user"].id in assigned_student_ids
+        ]
+        if students:
+            course_rankings.append({**group, "students": students})
 
     return {
 
@@ -359,7 +487,7 @@ def mentor_dashboard_statistics(mentor):
 
         "avg_score": round(avg_score, 1),
 
-        "top_students": top_students,
+        "course_rankings": course_rankings,
 
     }
 
@@ -404,6 +532,9 @@ def teacher_dashboard_statistics(teacher):
         "tests_count": tests_count,
 
         "assignments_count": assignments_count,
+        "course_rankings": build_course_class_rankings(
+            Course.objects.filter(teacher=teacher).values_list("id", flat=True)
+        ),
 
     }
 
@@ -412,7 +543,6 @@ def teacher_dashboard_statistics(teacher):
 
 
 from main.models import (
-    CourseEnrollment,
     Assignment,
     AssignmentSubmission,
     Certificate,
@@ -420,8 +550,6 @@ from main.models import (
 
 
 def student_dashboard_statistics(student):
-    from quiz.models import QuizAttempt
-
     courses_count = CourseEnrollment.objects.filter(
         student=student,
         status="approved"
@@ -458,7 +586,6 @@ def student_dashboard_statistics(student):
         status="approved",
     ).select_related("course")
 
-    course_rankings = []
     student_profile = getattr(student, "userprofile", None)
     class_name = (
         student_profile.class_name.strip()
@@ -466,86 +593,12 @@ def student_dashboard_statistics(student):
         else ""
     )
 
-    for enrollment in approved_enrollments:
-        if not class_name:
-            continue
-
-        course = enrollment.course
-        enrolled_students = CourseEnrollment.objects.filter(
-            course=course,
-            status="approved",
-            student__userprofile__role="student",
-            student__userprofile__class_name__iexact=class_name,
-        ).select_related(
-            "student",
-            "student__userprofile",
+    course_rankings = [
+        group for group in build_course_class_rankings(
+            approved_enrollments.values_list("course_id", flat=True)
         )
-
-        ranking = []
-        for course_enrollment in enrolled_students:
-            course_student = course_enrollment.student
-
-            quiz_percentages = [
-                normalize_percentage(percentage)
-                for percentage in QuizAttempt.objects.filter(
-                    user=course_student,
-                    quiz__lesson__course=course,
-                    status="submitted",
-                ).values("quiz_id").annotate(
-                    best_percentage=Max("percentage"),
-                ).values_list("best_percentage", flat=True)
-            ]
-            test_average = (
-                round(
-                    sum(float(value) for value in quiz_percentages)
-                    / len(quiz_percentages),
-                    1,
-                )
-                if quiz_percentages
-                else 0
-            )
-
-            checked_submissions = AssignmentSubmission.objects.filter(
-                student=course_student,
-                assignment__lesson__course=course,
-                status="checked",
-            ).select_related("assignment")
-            assignment_average = average_assignment_percentage(
-                checked_submissions
-            )
-
-            if quiz_percentages and checked_submissions:
-                overall = test_average * 0.6 + assignment_average * 0.4
-            elif quiz_percentages:
-                overall = test_average
-            elif checked_submissions:
-                overall = assignment_average
-            else:
-                continue
-
-            profile = getattr(course_student, "userprofile", None)
-            ranking.append({
-                "rank": 0,
-                "user": course_student,
-                "profile": profile,
-                "score": round(overall, 1),
-            })
-
-        ranking.sort(
-            key=lambda row: (
-                -row["score"],
-                row["user"].id,
-            )
-        )
-        for rank, row in enumerate(ranking[:5], start=1):
-            row["rank"] = rank
-
-        if ranking:
-            course_rankings.append({
-                "course": course,
-                "class_name": class_name,
-                "students": ranking[:5],
-            })
+        if group["class_name"].casefold() == class_name.casefold()
+    ] if class_name else []
 
     return {
 

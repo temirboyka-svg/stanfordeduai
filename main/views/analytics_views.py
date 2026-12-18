@@ -4,6 +4,7 @@ from .common import *
 from main.permissions import superuser_required, teacher_required
 from main.services.statistics_service import (
     average_result_percentage,
+    build_course_class_rankings,
     build_results_ranking,
 )
 from main.services.student_export import build_excel_workbook
@@ -394,6 +395,28 @@ def _teacher_statistics_context(request):
             course__teacher=request.user,
         )
 
+    course_rankings = build_course_class_rankings(
+        enrollments.values_list('course_id', flat=True)
+    )
+    filtered_rankings = []
+    for group in course_rankings:
+        if (
+            filters['class_name']
+            and group['class_name'].casefold() != filters['class_name'].casefold()
+        ):
+            continue
+        if filters['course_id'] and str(group['course'].id) != filters['course_id']:
+            continue
+        students = group['students']
+        if filters['club_memberships']:
+            club = filters['club_memberships'].casefold()
+            students = [
+                row for row in students
+                if club in (row['profile'].club_memberships or '').casefold()
+            ]
+        if students:
+            filtered_rankings.append({**group, 'students': students})
+
     class_names = sorted(
         {
             class_name.strip()
@@ -508,6 +531,7 @@ def _teacher_statistics_context(request):
         'class_names': class_names,
         'course_options': course_options,
         'filters': filters,
+        'course_rankings': filtered_rankings,
     }
 
 
