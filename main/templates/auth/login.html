@@ -10,40 +10,25 @@
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0">
 
-<title>Tizimga kirish</title>
+<title>O‘quvchi kabineti — Kirish</title>
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261130-1">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=20261218-1">
 
 </head>
 
 <body class="auth-page auth-login-page">
-
-<nav class="auth-nav">
-    <a href="/" class="auth-home-link">← Bosh sahifa</a>
-</nav>
-
 <main class="auth-layout">
-    <aside class="auth-showcase">
-        <div class="auth-brand">
+    <section class="auth-card" aria-labelledby="login-heading">
+        <div class="auth-login-brand">
             <span class="auth-brand-mark" aria-hidden="true">S</span>
             <span>Stanford <strong>EduAI</strong></span>
         </div>
-        <div class="auth-showcase-copy">
-            <span class="auth-eyebrow">TA’LIM • TEXNOLOGIYA • IMKONIYAT</span>
-            <h2>Bilim sari keyingi qadamingiz shu yerdan boshlanadi.</h2>
-            <p>Kurslaringiz, darslaringiz va o‘quv natijalaringizni bir joyda davom ettiring.</p>
-        </div>
-        <div class="auth-showcase-decoration" aria-hidden="true">
-            <span></span><span></span><span></span>
-        </div>
-    </aside>
 
-    <section class="auth-card">
         <div class="auth-card-heading">
-            <span class="auth-eyebrow">XUSH KELIBSIZ</span>
-            <h1>Tizimga kirish</h1>
-            <p>Akkauntingizga kirish uchun ma’lumotlaringizni kiriting.</p>
+            <span class="auth-eyebrow">O‘QUVCHI KABINETI</span>
+            <h1 id="login-heading">Xush kelibsiz!</h1>
+            <p>Davom etish uchun loginingiz va parolingizni kiriting.</p>
         </div>
 
 {% if error %}
@@ -57,13 +42,13 @@ content="width=device-width, initial-scale=1.0">
 {% csrf_token %}
 
     <div class="auth-field">
-        <label for="login-username">Foydalanuvchi nomi</label>
+        <label for="login-username">Login</label>
         <input
             id="login-username"
             class="auth-input"
             type="text"
             name="username"
-            placeholder="Foydalanuvchi nomingiz"
+            placeholder="Loginingizni kiriting"
             autocomplete="username"
             required>
     </div>
@@ -75,23 +60,14 @@ content="width=device-width, initial-scale=1.0">
             class="auth-input"
             type="password"
             name="password"
-            placeholder="Parolingiz"
+            placeholder="Parolingizni kiriting"
             autocomplete="current-password"
             required>
     </div>
 
-    <button class="auth-submit" type="submit">Kirish</button>
+    <button class="auth-submit" type="submit">Tizimga kirish</button>
 
 </form>
-
-        <p class="auth-info">
-            🚀 Boshqaruv paneli va test tizimidan foydalanish uchun akkauntingizga kiring. Yangi akkaunt uchun administratorga murojaat qiling.
-        </p>
-
-        <p class="auth-switch">
-            Akkauntingiz yo‘qmi?
-            <span>Adminga murojaat qiling.</span>
-        </p>
     </section>
 </main>
 

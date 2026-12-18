@@ -3464,11 +3464,15 @@ class AdminStudentCountTests(TestCase):
         self.assertNotContains(response, 'href="/register/"')
         self.assertContains(response, 'Tizimga kirish')
 
-    def test_login_page_prompts_students_to_contact_admin(self):
-        response = self.client.get(reverse('login'))
+    def test_login_page_only_shows_login_fields(self):
+        self.client.logout()
+        response = self.client.get('/')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Adminga murojaat qiling.')
+        self.assertContains(response, 'name="username"')
+        self.assertContains(response, 'name="password"')
+        self.assertNotContains(response, 'name="email"')
+        self.assertNotContains(response, 'Adminga murojaat qiling.')
         self.assertNotContains(response, 'Ro‘yxatdan o‘tish')
 
     def test_student_profile_displays_class_and_edit_action(self):

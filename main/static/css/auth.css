@@ -416,3 +416,105 @@ body.auth-page{
         transition-duration:.01ms !important;
     }
 }
+
+body.auth-login-page{
+    justify-content:center;
+    align-items:center;
+    padding:32px 16px;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(191,219,254,.7), transparent 48%),
+        #f4f7fc;
+}
+
+.auth-login-page .auth-layout{
+    display:block;
+    width:min(440px, 100%);
+    min-height:0;
+    margin:0;
+    overflow:visible;
+    border:0;
+    border-radius:24px;
+    background:transparent;
+    box-shadow:0 24px 70px rgba(30,49,82,.12);
+}
+
+.auth-login-page .auth-card{
+    padding:clamp(28px, 7vw, 44px);
+    border:1px solid rgba(226,232,240,.9);
+    border-radius:24px;
+}
+
+.auth-login-brand{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-bottom:36px;
+    color:#172033;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:-.02em;
+}
+
+.auth-login-brand strong{
+    color:#2563eb;
+}
+
+.auth-login-brand .auth-brand-mark{
+    width:40px;
+    height:40px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(145deg, #2563eb, #4f46e5);
+    box-shadow:0 5px 12px rgba(37,99,235,.2);
+    color:#fff;
+    font-size:20px;
+}
+
+.auth-login-page .auth-card-heading{
+    margin-bottom:26px;
+}
+
+.auth-login-page .auth-card-heading .auth-eyebrow{
+    margin-bottom:9px;
+    color:#2563eb;
+}
+
+.auth-login-page .auth-card-heading h1{
+    margin-bottom:8px;
+    font-size:30px;
+}
+
+.auth-login-page .auth-form{
+    gap:18px;
+}
+
+.auth-login-page .auth-field label{
+    margin-bottom:8px;
+    font-size:13px;
+}
+
+.auth-login-page .auth-input{
+    min-height:52px;
+    padding:13px 15px;
+    border-radius:12px;
+    background:#f8fafc;
+    font-size:15px;
+}
+
+.auth-login-page .auth-submit{
+    width:100%;
+    min-height:52px;
+    margin-top:2px;
+    border-radius:12px;
+    font-size:15px;
+}
+
+@media(max-width:480px){
+    .auth-login-brand{
+        margin-bottom:30px;
+    }
+
+    .auth-login-page .auth-card-heading h1{
+        font-size:27px;
+    }
+}

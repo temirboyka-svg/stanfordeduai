@@ -1,4 +1,5 @@
 from django.urls import path
+from main.views.auth_views import login_view
 from main.views.core_views import home, contact_view, health_check
 from main.views.library_views import library, ebook_detail
 from main.views.analytics_views import leaderboard
@@ -29,7 +30,8 @@ from main.views.assignment_views import (
 from main.views.telegram_views import generate_telegram_token, telegram_test
 
 urlpatterns = [
-    path('', home, name='home'),
+    path('', login_view, name='landing'),
+    path('home/', home, name='home'),
     path('health/', health_check, name='health_check'),
     path('leaderboard/', leaderboard, name='leaderboard'),
     path('contact/', contact_view, name='contact'),
