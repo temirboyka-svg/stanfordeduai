@@ -317,9 +317,9 @@ class SharedCourseRankingTests(TestCase):
             return [(row["user"].id, row["rank"], row["score"]) for row in group(groups)["students"]]
 
         expected = [
-            (self.students[1].id, 1, 95),
-            (self.students[2].id, 2, 85),
-            (self.students[0].id, 3, 74),
+            (self.students[0].id, 1, 74),
+            (self.students[1].id, 2, 95),
+            (self.students[2].id, 3, 85),
             (self.students[3].id, 4, 70),
             (self.students[4].id, 5, 60),
         ]
@@ -327,7 +327,7 @@ class SharedCourseRankingTests(TestCase):
         self.assertEqual(rows(teacher_groups), expected)
         self.assertEqual(rows(teacher_statistics), expected)
         self.assertEqual(rows(student_groups), expected)
-        self.assertEqual(rows(mentor_groups), [expected[2]])
+        self.assertEqual(rows(mentor_groups), [expected[0]])
         self.assertTrue(all(item["course"].teacher_id == self.teacher.id for item in teacher_groups))
         self.assertEqual([item["class_name"] for item in student_groups], ["9-A"])
 
@@ -346,7 +346,7 @@ class SharedCourseRankingTests(TestCase):
         self.assertEqual(len(groups), 1)
         self.assertEqual(
             [(row["user"].id, row["rank"]) for row in groups[0]["students"]],
-            [(self.students[0].id, 3)],
+            [(self.students[0].id, 1)],
         )
         other_course = Course.objects.get(teacher=self.other_teacher)
         response = self.client.get(
@@ -382,3 +382,36 @@ class SharedCourseRankingTests(TestCase):
         self.assertEqual(row["score"], 80)
         self.assertFalse(row["has_tests"])
         self.assertTrue(row["has_assignments"])
+
+    def test_complete_zero_scores_rank_above_incomplete_high_scores(self):
+        complete = self.create_user("complete-zero", "student", "8-B")
+        complete_higher = self.create_user("complete-higher", "student", "8-B")
+        test_only = self.create_user("test-only", "student", "8-B")
+        task_only = self.create_user("task-only", "student", "8-B")
+        for student in (complete, complete_higher, test_only, task_only):
+            CourseEnrollment.objects.create(
+                student=student, course=self.course, status="approved",
+            )
+        for student, percentage in ((complete, 0), (complete_higher, 10), (test_only, 100)):
+            QuizAttempt.objects.create(
+                user=student, quiz=self.quiz, status="submitted", percentage=percentage,
+            )
+        assignment = Assignment.objects.create(
+            lesson=self.lesson, title="Task", description="", score=10,
+        )
+        for student, score in ((complete, 0), (complete_higher, 1), (task_only, 10)):
+            AssignmentSubmission.objects.create(
+                assignment=assignment, student=student, score=score, status="checked",
+            )
+        AssignmentSubmission.objects.create(
+            assignment=assignment, student=test_only, score=10, status="pending",
+        )
+
+        rankings = self.get_rankings(complete, "student_dashboard")
+        rows = rankings[0]["students"]
+        self.assertEqual(
+            [row["user"] for row in rows],
+            [complete_higher, complete, test_only, task_only],
+        )
+        self.assertEqual([row["score"] for row in rows], [10, 0, 100, 100])
+        self.assertFalse(rows[2]["has_assignments"])

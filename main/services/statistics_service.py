@@ -163,7 +163,11 @@ def build_course_class_rankings(course_ids=None):
     rankings = []
     for group in groups.values():
         students = group["students"]
-        students.sort(key=lambda row: (-row["score"], row["user"].id))
+        students.sort(key=lambda row: (
+            not (row["has_tests"] and row["has_assignments"]),
+            -row["score"],
+            row["user"].id,
+        ))
         for rank, student in enumerate(students, start=1):
             student["rank"] = rank
         if students:
