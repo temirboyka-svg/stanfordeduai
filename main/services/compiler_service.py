@@ -1,4 +1,5 @@
 import logging
+import time
 from urllib.parse import urlparse
 
 import requests
@@ -68,23 +69,27 @@ def run_compiler(language, source_code, stdin):
             headers['X-RapidAPI-Host'] = hostname
 
     try:
-        response = requests.post(
-            f'{api_url}/submissions',
-            params={
-                'base64_encoded': 'false',
-                'wait': 'true',
-            },
-            json={
-                'source_code': source_code,
-                'language_id': compiler['language_id'],
-                'stdin': stdin,
-                'cpu_time_limit': 2,
-                'wall_time_limit': 5,
-                'memory_limit': 256000,
-            },
-            headers=headers,
-            timeout=(3, 30),
-        )
+        for attempt in range(3):
+            response = requests.post(
+                f'{api_url}/submissions',
+                params={
+                    'base64_encoded': 'false',
+                    'wait': 'true',
+                },
+                json={
+                    'source_code': source_code,
+                    'language_id': compiler['language_id'],
+                    'stdin': stdin,
+                    'cpu_time_limit': 2,
+                    'wall_time_limit': 5,
+                    'memory_limit': 256000,
+                },
+                headers=headers,
+                timeout=(3, 30),
+            )
+            if response.status_code not in (502, 503, 504) or attempt == 2:
+                break
+            time.sleep(1)
         response.raise_for_status()
     except requests.Timeout as error:
         logger.warning('Judge0 request timed out for %s.', language)
@@ -110,6 +115,12 @@ def run_compiler(language, source_code, stdin):
             )
         elif response_status == 429:
             message = 'Compiler xizmatining so‘rovlar limiti tugadi.'
+        elif response_status in (502, 503, 504):
+            message = (
+                'Compiler serveri vaqtincha ishlamayapti. '
+                'Birozdan so‘ng qayta urinib ko‘ring yoki '
+                'JUDGE0_API_URL ni o‘z Judge0 serveringizga almashtiring.'
+            )
         else:
             message = (
                 f'Compiler xizmati HTTP {response_status} xatosini qaytardi.'
