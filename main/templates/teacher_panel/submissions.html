@@ -17,6 +17,26 @@ placeholder="Talaba ismi">
 </div>
 
 <div class="submission-filter-field">
+<label for="submission-class">Sinf</label>
+<select id="submission-class" name="class_name">
+<option value="">Barcha sinflar</option>
+{% for name in class_names %}
+<option value="{{ name }}" {% if class_filter|lower == name|lower %}selected{% endif %}>{{ name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="submission-filter-field">
+<label for="submission-course">Kurs</label>
+<select id="submission-course" name="course">
+<option value="">Barcha kurslar</option>
+{% for course in courses %}
+<option value="{{ course.id }}" {% if course_filter == course.id|stringformat:'s' %}selected{% endif %}>{{ course.title }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="submission-filter-field">
 <label for="submission-assignment">Vazifa</label>
 <select id="submission-assignment" name="assignment">
 <option value="">Barcha vazifalar</option>

@@ -921,6 +921,13 @@ class="lab-btn compiler-launch-link">
     </p>
     {% endif %}
 
+    {% if s.student_id == request.user.id and s.teacher_comment %}
+    <section class="teacher-assignment-comment">
+        <h4>👨‍🏫 O‘qituvchi izohi</h4>
+        <p>{{ s.teacher_comment|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+
     {% if s.student_id == request.user.id %}
         {% if s.ai_graded_at %}
         <section class="ai-assignment-feedback" aria-live="polite">

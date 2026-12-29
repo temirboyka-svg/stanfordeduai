@@ -777,6 +777,11 @@ class AssignmentSubmission(models.Model):
         default="",
     )
 
+    teacher_comment = models.TextField(
+        blank=True,
+        default="",
+    )
+
     ai_resources = models.JSONField(
         default=list,
         blank=True,

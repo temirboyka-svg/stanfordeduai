@@ -918,6 +918,17 @@ def teacher_submissions(request):
     assignment_filter = request.GET.get('assignment', '').strip()
     status_filter = request.GET.get('status', '').strip()
     score_filter = request.GET.get('score', '').strip()
+    class_filter = request.GET.get('class_name', '').strip()
+    course_filter = request.GET.get('course', '').strip()
+
+    if class_filter:
+        submissions = submissions.filter(
+            student__userprofile__class_name__iexact=class_filter
+        )
+    if course_filter.isdigit():
+        submissions = submissions.filter(
+            assignment__lesson__course_id=course_filter
+        )
 
     if student_filter:
         submissions = submissions.filter(
@@ -941,11 +952,31 @@ def teacher_submissions(request):
             lesson__course__teacher=request.user
         )
 
+    if request.user.is_superuser:
+        courses = Course.objects.all()
+    else:
+        courses = Course.objects.filter(teacher=request.user)
+
+    class_names = sorted(
+        {
+            name.strip()
+            for name in AssignmentSubmission.objects.filter(
+                pk__in=submissions.values('pk')
+            ).values_list('student__userprofile__class_name', flat=True)
+            if name and name.strip()
+        },
+        key=str.casefold,
+    )
+
     return render(
         request,
         'teacher_panel/submissions.html',
         {
             'submissions': submissions,
+            'courses': courses.order_by('title'),
+            'class_names': class_names,
+            'class_filter': class_filter,
+            'course_filter': course_filter,
             'assignments': assignments.order_by('title').distinct(),
             'status_choices': AssignmentSubmission.STATUS_CHOICES,
             'student_filter': student_filter,
@@ -987,10 +1018,14 @@ def teacher_check_submission(request, id):
             submission.attempt_number,
         )
         submission.status = 'checked'
+        submission.teacher_comment = request.POST.get(
+            'teacher_comment', ''
+        ).strip()
         submission.save(update_fields=[
             'unadjusted_score',
             'score',
             'status',
+            'teacher_comment',
         ])
 
         return redirect('teacher_submissions')
