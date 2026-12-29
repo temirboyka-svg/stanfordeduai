@@ -63,6 +63,17 @@ ASSIGNMENT_IMAGE_EXTENSIONS = {
 }
 
 
+def _scheduled_copies_q():
+    # Jadvaldan yaratilgan nusxalar (shablon asosidagi yoki jadvali o‘chirilgan yetim nusxalar)
+    return Q(
+        schedule__isnull=False,
+        schedule__assignment_templates__isnull=False,
+    ) | Q(
+        schedule__isnull=True,
+        scheduled_for__isnull=False,
+    ) | Q(schedule_template__isnull=False)
+
+
 def _validated_assignment_score(value):
     try:
         score = int(value)
@@ -447,8 +458,7 @@ def add_assignment_reply(request, submission_id):
 def assignments_list(request):
 
     assignments = Assignment.objects.exclude(
-        schedule__isnull=False,
-        schedule__assignment_templates__isnull=False,
+        _scheduled_copies_q()
     ).select_related(
         'lesson',
         'lesson__course'
@@ -676,8 +686,7 @@ def assignment_detail(request, assignment_id):
 def admin_lesson_assignments(request, lesson_id):
     lesson = get_object_or_404(Lesson, pk=lesson_id)
     assignments = Assignment.objects.filter(lesson=lesson).exclude(
-        schedule__isnull=False,
-        schedule__assignment_templates__isnull=False,
+        _scheduled_copies_q()
     )
 
     return render(
@@ -771,8 +780,7 @@ def teacher_lesson_assignments(request, id):
         return redirect('/')
 
     assignments = Assignment.objects.filter(lesson=lesson).exclude(
-        schedule__isnull=False,
-        schedule__assignment_templates__isnull=False,
+        _scheduled_copies_q()
     )
 
     return render(
