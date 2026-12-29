@@ -4308,6 +4308,30 @@ class AdminStudentCountTests(TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertIn('JUDGE0_API_URL', response.json()['error'])
 
+    @override_settings(
+        JUDGE0_API_URL='https://judge0.example',
+        JUDGE0_API_KEY='',
+    )
+    @patch('main.services.compiler_service.time.sleep')
+    @patch('main.views.lesson_views.requests.post')
+    def test_compiler_run_retries_temporary_judge0_errors(self, post, sleep):
+        ok = Mock(status_code=200)
+        ok.json.return_value = {
+            'stdout': 'Hello',
+            'status': {'description': 'Accepted'},
+        }
+        post.side_effect = [Mock(status_code=502), ok]
+
+        response = self.client.post(
+            reverse('online_compiler_run', args=['python']),
+            data=json.dumps({'source_code': 'print("Hello")', 'stdin': ''}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['stdout'], 'Hello')
+        self.assertEqual(post.call_count, 2)
+
     @override_settings(JUDGE0_API_URL='')
     def test_compiler_run_reports_missing_backend_configuration(self):
         response = self.client.post(

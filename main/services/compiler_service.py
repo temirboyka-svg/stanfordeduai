@@ -1,4 +1,5 @@
 import logging
+import time
 from urllib.parse import urlparse
 
 import requests
@@ -42,6 +43,20 @@ ONLINE_COMPILERS = {
 }
 
 
+# Judge0 (ayniqsa bepul ce.judge0.com) vaqti-vaqti bilan shu xatolarni qaytaradi.
+RETRY_STATUSES = (502, 503)
+RETRY_DELAYS = (1, 2)
+
+
+def _post_submission(url, **kwargs):
+    for delay in RETRY_DELAYS:
+        response = requests.post(url, **kwargs)
+        if response.status_code not in RETRY_STATUSES:
+            return response
+        time.sleep(delay)
+    return requests.post(url, **kwargs)
+
+
 class CompilerServiceError(Exception):
     def __init__(self, message, status_code):
         super().__init__(message)
@@ -68,7 +83,7 @@ def run_compiler(language, source_code, stdin):
             headers['X-RapidAPI-Host'] = hostname
 
     try:
-        response = requests.post(
+        response = _post_submission(
             f'{api_url}/submissions',
             params={
                 'base64_encoded': 'false',
