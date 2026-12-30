@@ -1,6 +1,7 @@
 from django import forms
 
 from main.models import Course, EBook, Lesson
+from main.services.lesson_guide import get_lesson_guide_materials
 
 
 class TeacherCourseForm(forms.ModelForm):
@@ -97,9 +98,12 @@ class TeacherLessonForm(forms.ModelForm):
             self.add_error('video_url', 'Video havolasini kiriting.')
         elif lesson_type == 'pdf':
             pdf_file = cleaned_data.get('pdf_file')
-            if not pdf_file and (
-                pdf_file is False
-                or not (self.instance and self.instance.pdf_file)
+            has_existing_guide = (
+                self.instance.pk
+                and get_lesson_guide_materials(self.instance).exists()
+            )
+            if not pdf_file and not has_existing_guide and (
+                pdf_file is False or not self.instance.pdf_file
             ):
                 self.add_error('pdf_file', 'PDF faylni yuklang.')
 

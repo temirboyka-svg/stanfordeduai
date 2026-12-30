@@ -21,6 +21,7 @@ from main.services.lesson_guide import (
     has_completed_lesson_guides,
     record_guide_page_progress,
     requires_guide_completion,
+    uses_lesson_video,
 )
 
 
@@ -191,7 +192,10 @@ def lesson_detail_view(request, lesson_id):
     materials = LessonMaterial.objects.filter(
         lesson=lesson
     )
-    guide_materials = list(get_lesson_guide_materials(lesson))
+    show_lesson_video = uses_lesson_video(lesson)
+    guide_materials = (
+        [] if show_lesson_video else list(get_lesson_guide_materials(lesson))
+    )
     guide_progress = {
         progress.material_id: progress
         for progress in LessonMaterialProgress.objects.filter(
@@ -335,6 +339,7 @@ def lesson_detail_view(request, lesson_id):
         'lessons/lesson_detail.html',
         {
             'lesson': lesson,
+            'show_lesson_video': show_lesson_video,
             'lesson_video_embed_url': (
                 _youtube_embed_url(lesson.video_url)
                 if lesson.lesson_type == 'video'

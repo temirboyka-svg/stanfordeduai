@@ -8,6 +8,10 @@ from main.permissions import is_student
 MAX_GUIDE_PAGES = 10000
 
 
+def uses_lesson_video(lesson):
+    return lesson.lesson_type == 'video' and bool(lesson.video_url)
+
+
 def get_lesson_guide_materials(lesson):
     return LessonMaterial.objects.filter(
         lesson=lesson,
@@ -18,6 +22,7 @@ def get_lesson_guide_materials(lesson):
 def requires_guide_completion(user, lesson):
     return (
         is_student(user)
+        and not uses_lesson_video(lesson)
         and get_lesson_guide_materials(lesson).exists()
     )
 

@@ -61,7 +61,7 @@ Boshqaruv paneliga qaytish
 </div>
 {% endif %}
 
-{% if lesson.lesson_type == 'video' and not guide_materials %}
+{% if show_lesson_video %}
 <section class="lesson-guide-section lesson-video-section" aria-labelledby="lesson-video-heading">
     <h2 id="lesson-video-heading">🎥 Video darslik</h2>
     {% if lesson_video_embed_url %}
@@ -160,7 +160,7 @@ Boshqaruv paneliga qaytish
     </article>
     {% endfor %}
 </section>
-{% else %}
+{% elif not show_lesson_video and not lesson.pdf_file %}
 <p class="guide-missing-note">
     Bu darsga PDF qo‘llanma yuklanmagan. O‘qish talabi qo‘llanishi uchun o‘qituvchi PDF fayl biriktirishi kerak.
 </p>
