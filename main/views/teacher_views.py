@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from urllib.parse import urlencode
 from main.permissions import teacher_or_superuser_required, owns_course_or_superuser
-from main.forms import TeacherCourseForm
+from main.forms import TeacherCourseForm, TeacherLessonForm
 from main.models import (
     TEACHER_MANUAL_PENALTY_REASON_OPTIONS,
     TEACHER_MANUAL_PENALTY_POINTS,
@@ -437,20 +437,20 @@ def teacher_lesson_add(request, course_id):
     if not owns_course_or_superuser(request.user, course):
         return redirect('/')
 
-    if request.method == 'POST':
-        Lesson.objects.create(
-            course=course,
-            title=request.POST.get('title'),
-            content=request.POST.get('content'),
-            qr_image=request.POST.get('qr_image'),
-            order=request.POST.get('order') or 1
-        )
+    form = TeacherLessonForm(
+        request.POST or None,
+        request.FILES or None,
+    )
+    if request.method == 'POST' and form.is_valid():
+        lesson = form.save(commit=False)
+        lesson.course = course
+        lesson.save()
         return redirect('teacher_course_detail', course.id)
 
     return render(
         request,
         'teacher_panel/lesson_add.html',
-        {'course': course}
+        {'course': course, 'form': form}
     )
 
 
@@ -461,19 +461,19 @@ def teacher_lesson_edit(request, id):
     if not owns_course_or_superuser(request.user, lesson.course):
         return redirect('/')
 
-    if request.method == 'POST':
-        lesson.title = request.POST.get('title')
-        lesson.content = request.POST.get('content')
-        lesson.qr_image = request.POST.get('qr_image')
-        lesson.order = request.POST.get('order') or lesson.order
-        lesson.save()
-
+    form = TeacherLessonForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=lesson,
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
         return redirect('teacher_course_detail', lesson.course.id)
 
     return render(
         request,
         'teacher_panel/lesson_edit.html',
-        {'lesson': lesson}
+        {'lesson': lesson, 'form': form}
     )
 
 

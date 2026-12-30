@@ -10,54 +10,50 @@
 
     <br>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data" class="teacher-lesson-form">
 
         {% csrf_token %}
 
-        <label>Dars nomi</label>
-        <br>
-
-        <input
-            type="text"
-            name="title"
-            value="{{ lesson.title }}"
-            required
-            class="lesson-edit-input">
-
-        <br><br>
-
-        <label>QR Code URL</label>
-        <br>
-
-        <input
-            type="url"
-            name="qr_image"
-            value="{{ lesson.qr_image }}"
-            class="lesson-edit-input">
-
-        <br><br>
-
-        <label>Dars tartibi</label>
-        <br>
-
-        <input
-            type="number"
-            name="order"
-            value="{{ lesson.order }}"
-            min="1"
-            class="lesson-edit-input">
-
-        <br><br>
-
-        <label>Dars matni</label>
-        <br>
-
-        <textarea
-            name="content"
-            rows="12"
-            class="lesson-edit-textarea">{{ lesson.content }}</textarea>
-
-        <br><br>
+        <p>
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </p>
+        <p>
+            <label for="{{ form.lesson_type.id_for_label }}">{{ form.lesson_type.label }}</label>
+            {{ form.lesson_type }}
+            {{ form.lesson_type.errors }}
+        </p>
+        <p data-lesson-field="video">
+            <label for="{{ form.video_url.id_for_label }}">{{ form.video_url.label }}</label>
+            {{ form.video_url }}
+            <small>{{ form.video_url.help_text }}</small>
+            {{ form.video_url.errors }}
+        </p>
+        <p data-lesson-field="pdf">
+            <label for="{{ form.pdf_file.id_for_label }}">{{ form.pdf_file.label }}</label>
+            {% if lesson.pdf_file %}
+            <a href="{{ lesson.pdf_file.url }}" target="_blank" rel="noopener">Joriy PDF faylni ochish</a>
+            {% endif %}
+            {{ form.pdf_file }}
+            <small>{{ form.pdf_file.help_text }}</small>
+            {{ form.pdf_file.errors }}
+        </p>
+        <p>
+            <label for="{{ form.qr_image.id_for_label }}">{{ form.qr_image.label }}</label>
+            {{ form.qr_image }}
+            {{ form.qr_image.errors }}
+        </p>
+        <p>
+            <label for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
+            {{ form.order }}
+            {{ form.order.errors }}
+        </p>
+        <p>
+            <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+            {{ form.content }}
+            {{ form.content.errors }}
+        </p>
 
         <button
             type="submit"
@@ -78,5 +74,20 @@
     </form>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const typeField = document.getElementById('{{ form.lesson_type.id_for_label }}');
+    const videoField = document.querySelector('[data-lesson-field="video"]');
+    const pdfField = document.querySelector('[data-lesson-field="pdf"]');
+    function updateLessonFields(){
+        const isPdf = typeField.value === 'pdf';
+        videoField.hidden = isPdf;
+        pdfField.hidden = !isPdf;
+    }
+    typeField.addEventListener('change', updateLessonFields);
+    updateLessonFields();
+});
+</script>
 
 {% endblock %}

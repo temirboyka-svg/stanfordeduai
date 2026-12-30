@@ -9,42 +9,47 @@
     ➕ Dars qo'shish
 </h1>
 
-<form method="post">
+<form method="post" enctype="multipart/form-data" class="teacher-lesson-form">
 
 {% csrf_token %}
 
-<label><b>Dars nomi</b></label>
-
-<input
-type="text"
-name="title"
-placeholder="Masalan: Python O'zgaruvchilar"
-required
-class="lesson-input">
-
-<label><b>QR Code URL</b></label>
-
-<input
-type="url"
-name="qr_image"
-placeholder="QR rasm havolasi"
-class="lesson-input">
-
-<label><b>Dars tartibi</b></label>
-
-<input
-type="number"
-name="order"
-value="1"
-class="lesson-input">
-
-<label><b>Dars matni</b></label>
-
-<textarea
-name="content"
-rows="15"
-placeholder="Dars matnini kiriting..."
-class="lesson-textarea"></textarea>
+<p>
+    <label for="{{ form.title.id_for_label }}"><b>{{ form.title.label }}</b></label>
+    {{ form.title }}
+    {{ form.title.errors }}
+</p>
+<p>
+    <label for="{{ form.lesson_type.id_for_label }}"><b>{{ form.lesson_type.label }}</b></label>
+    {{ form.lesson_type }}
+    {{ form.lesson_type.errors }}
+</p>
+<p data-lesson-field="video">
+    <label for="{{ form.video_url.id_for_label }}"><b>{{ form.video_url.label }}</b></label>
+    {{ form.video_url }}
+    <small>{{ form.video_url.help_text }}</small>
+    {{ form.video_url.errors }}
+</p>
+<p data-lesson-field="pdf">
+    <label for="{{ form.pdf_file.id_for_label }}"><b>{{ form.pdf_file.label }}</b></label>
+    {{ form.pdf_file }}
+    <small>{{ form.pdf_file.help_text }}</small>
+    {{ form.pdf_file.errors }}
+</p>
+<p>
+    <label for="{{ form.qr_image.id_for_label }}"><b>{{ form.qr_image.label }}</b></label>
+    {{ form.qr_image }}
+    {{ form.qr_image.errors }}
+</p>
+<p>
+    <label for="{{ form.order.id_for_label }}"><b>{{ form.order.label }}</b></label>
+    {{ form.order }}
+    {{ form.order.errors }}
+</p>
+<p>
+    <label for="{{ form.content.id_for_label }}"><b>{{ form.content.label }}</b></label>
+    {{ form.content }}
+    {{ form.content.errors }}
+</p>
 
 <button
 type="submit"
@@ -58,5 +63,19 @@ class="btn lesson-save-btn">
 
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const typeField = document.getElementById('{{ form.lesson_type.id_for_label }}');
+    const videoField = document.querySelector('[data-lesson-field="video"]');
+    const pdfField = document.querySelector('[data-lesson-field="pdf"]');
+    function updateLessonFields(){
+        const isPdf = typeField.value === 'pdf';
+        videoField.hidden = isPdf;
+        pdfField.hidden = !isPdf;
+    }
+    typeField.addEventListener('change', updateLessonFields);
+    updateLessonFields();
+});
+</script>
 
 {% endblock %}

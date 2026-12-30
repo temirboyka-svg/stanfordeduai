@@ -61,6 +61,59 @@ Boshqaruv paneliga qaytish
 </div>
 {% endif %}
 
+{% if lesson.lesson_type == 'video' and not guide_materials %}
+<section class="lesson-guide-section lesson-video-section" aria-labelledby="lesson-video-heading">
+    <h2 id="lesson-video-heading">🎥 Video darslik</h2>
+    {% if lesson_video_embed_url %}
+    <div class="lesson-video-frame">
+        <iframe
+            src="{{ lesson_video_embed_url }}"
+            title="{{ lesson.title }} video darsligi"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+    </div>
+    {% elif lesson.video_url %}
+    <p class="lesson-video-link">
+        Video havolasi:
+        <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer">videoni ochish</a>
+    </p>
+    {% endif %}
+</section>
+{% elif lesson.lesson_type == 'pdf' and lesson.pdf_file %}
+<section class="lesson-guide-section" aria-labelledby="lesson-pdf-heading">
+    <h2 id="lesson-pdf-heading">📖 PDF darslik</h2>
+    <article
+        class="guide-reader"
+        data-guide-reader
+        data-pdf-url="{{ lesson.pdf_file.url }}"
+        data-track-progress="false"
+        data-start-page="0"
+        data-recorded-page-count="0"
+        data-completed="false">
+        <h3>{{ lesson.title }}</h3>
+        <div class="guide-book" aria-label="{{ lesson.title }} PDF kitob">
+            <div class="guide-page-wrap">
+                <canvas class="guide-page" aria-label="Darslik sahifasi"></canvas>
+            </div>
+        </div>
+        <div class="guide-reader-controls">
+            <button type="button" class="guide-page-button" data-page-previous disabled>
+                ← Oldingi
+            </button>
+            <span class="guide-page-count" aria-live="polite">PDF yuklanmoqda…</span>
+            <button type="button" class="guide-page-button" data-page-next disabled>
+                Keyingi →
+            </button>
+        </div>
+        <p class="guide-reader-status" role="status" aria-live="polite"></p>
+        <p class="guide-download">
+            <a href="{{ lesson.pdf_file.url }}" download>PDF faylni yuklab olish</a>
+        </p>
+    </article>
+</section>
+{% endif %}
+
 {% if guide_materials %}
 <section class="lesson-guide-section" aria-labelledby="lesson-guide-heading">
     <h2 id="lesson-guide-heading">📖 Dars qo‘llanmasi</h2>
@@ -1266,7 +1319,7 @@ Ortga qaytish
 
 
 
-{% if guide_materials %}
+{% if guide_materials or lesson.lesson_type == 'pdf' and lesson.pdf_file %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 {% endif %}
 <script>
@@ -1278,7 +1331,7 @@ const LESSON_ID = "{{ lesson.id }}";
 {% if lesson.course.show_compiler or lesson.course.show_cpp_compiler %}
 <script src="{% static 'js/inline_code_compiler.js' %}?v=20261214-1"></script>
 {% endif %}
-{% if guide_materials %}
+{% if guide_materials or lesson.lesson_type == 'pdf' and lesson.pdf_file %}
 <script src="{% static 'js/lesson_guide.js' %}?v=20261211-2"></script>
 {% endif %}
 

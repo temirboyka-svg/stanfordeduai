@@ -6,7 +6,9 @@ from main.services.lesson_progression import (
     get_lesson_assignments,
 )
 import json
+import re
 import requests
+from urllib.parse import parse_qs, urlparse
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from main.services.compiler_service import (
@@ -20,6 +22,36 @@ from main.services.lesson_guide import (
     record_guide_page_progress,
     requires_guide_completion,
 )
+
+
+def _youtube_embed_url(video_url):
+    parsed_url = urlparse(video_url)
+    host = (parsed_url.hostname or '').lower()
+    video_id = ''
+
+    if host == 'youtu.be':
+        video_id = parsed_url.path.strip('/').split('/')[0]
+    elif host in {
+        'youtube.com',
+        'www.youtube.com',
+        'm.youtube.com',
+        'youtube-nocookie.com',
+        'www.youtube-nocookie.com',
+    }:
+        path_parts = parsed_url.path.strip('/').split('/')
+        if parsed_url.path == '/watch':
+            video_id = parse_qs(parsed_url.query).get('v', [''])[0]
+        elif len(path_parts) == 2 and path_parts[0] in {
+            'embed',
+            'shorts',
+            'live',
+        }:
+            video_id = path_parts[1]
+
+    if not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+        return ''
+    return f'https://www.youtube-nocookie.com/embed/{video_id}'
+
 
 @login_required(login_url='/login/')
 def python_course_view(request):
@@ -303,6 +335,11 @@ def lesson_detail_view(request, lesson_id):
         'lessons/lesson_detail.html',
         {
             'lesson': lesson,
+            'lesson_video_embed_url': (
+                _youtube_embed_url(lesson.video_url)
+                if lesson.lesson_type == 'video'
+                else ''
+            ),
             'guide_materials': guide_materials,
             'guide_completion_required': guide_completion_required,
             'guide_completed': guide_completed,

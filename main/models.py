@@ -330,6 +330,10 @@ class Course(models.Model):
 
 
 class Lesson(models.Model):
+    LESSON_TYPE_CHOICES = (
+        ('video', 'Video darslik'),
+        ('pdf', 'PDF darslik'),
+    )
 
     course = models.ForeignKey(
 
@@ -346,6 +350,17 @@ class Lesson(models.Model):
     video_url = models.URLField(
         blank=True,
         default='',
+    )
+
+    lesson_type = models.CharField(
+        max_length=10,
+        choices=LESSON_TYPE_CHOICES,
+        default='video',
+    )
+
+    pdf_file = models.FileField(
+        upload_to='lesson_pdfs/',
+        blank=True,
     )
 
     content = models.TextField()

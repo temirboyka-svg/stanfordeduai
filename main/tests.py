@@ -78,7 +78,7 @@ from main.views.exam_views import _assignment_pool, _question_pool
 from quiz.models import AnswerOption, Question as QuizQuestion
 from quiz.models import Quiz, QuizAttempt
 from quiz.models import Quiz, QuizAttempt
-from main.forms import EBookForm
+from main.forms import EBookForm, TeacherLessonForm
 
 
 class RoleSidebarTests(TestCase):
@@ -1287,6 +1287,144 @@ class EBookLibraryTests(TestCase):
                 )
 
         self.assertEqual(media_response.status_code, 404)
+
+
+class TeacherLessonResourceTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username='lesson_resource_teacher',
+            password='password',
+        )
+        profile, _ = UserProfile.objects.get_or_create(user=self.teacher)
+        profile.role = 'teacher'
+        profile.save()
+        self.teacher.userprofile.role = 'teacher'
+        self.teacher.userprofile.save()
+        self.course = Course.objects.create(
+            title='Darslik kursi',
+            description='',
+            image='courses/lesson-resource.jpg',
+            teacher=self.teacher,
+        )
+        self.client.force_login(self.teacher)
+
+    def test_teacher_can_create_video_lesson_and_embed_youtube(self):
+        response = self.client.post(
+            reverse('teacher_lesson_add', args=[self.course.id]),
+            {
+                'title': 'Video dars',
+                'lesson_type': 'video',
+                'video_url': 'https://youtu.be/dQw4w9WgXcQ',
+                'order': '1',
+                'content': '',
+                'qr_image': '',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            reverse('teacher_course_detail', args=[self.course.id]),
+        )
+        lesson = Lesson.objects.get(course=self.course)
+        self.assertEqual(lesson.lesson_type, 'video')
+        lesson_response = self.client.get(
+            reverse('lesson_detail', args=[lesson.id]),
+        )
+        self.assertContains(
+            lesson_response,
+            'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+        )
+
+    def test_teacher_can_upload_and_render_pdf_lesson(self):
+        upload = SimpleUploadedFile(
+            'lesson.pdf',
+            b'%PDF-1.4\nlesson content',
+            content_type='application/pdf',
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                response = self.client.post(
+                    reverse('teacher_lesson_add', args=[self.course.id]),
+                    {
+                        'title': 'PDF dars',
+                        'lesson_type': 'pdf',
+                        'video_url': '',
+                        'order': '1',
+                        'content': '',
+                        'qr_image': '',
+                        'pdf_file': upload,
+                    },
+                )
+
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(
+                    response.url,
+                    reverse('teacher_course_detail', args=[self.course.id]),
+                )
+                lesson = Lesson.objects.get(course=self.course)
+                self.assertEqual(lesson.lesson_type, 'pdf')
+                self.assertTrue(lesson.pdf_file.name.endswith('lesson.pdf'))
+
+                lesson_response = self.client.get(
+                    reverse('lesson_detail', args=[lesson.id]),
+                )
+
+        self.assertContains(lesson_response, 'PDF darslik')
+        self.assertContains(lesson_response, 'data-track-progress="false"')
+        self.assertContains(lesson_response, 'lesson_pdfs/lesson.pdf')
+
+    def test_teacher_can_switch_lesson_type_to_pdf_without_reuploading(self):
+        lesson = Lesson.objects.create(
+            course=self.course,
+            title='O‘zgartiriladigan dars',
+            video_url='https://youtu.be/dQw4w9WgXcQ',
+            content='',
+            pdf_file='lesson_pdfs/existing.pdf',
+        )
+
+        response = self.client.post(
+            reverse('teacher_lesson_edit', args=[lesson.id]),
+            {
+                'title': lesson.title,
+                'lesson_type': 'pdf',
+                'video_url': '',
+                'order': '1',
+                'content': '',
+                'qr_image': '',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            reverse('teacher_course_detail', args=[self.course.id]),
+        )
+        lesson.refresh_from_db()
+        self.assertEqual(lesson.lesson_type, 'pdf')
+        self.assertEqual(lesson.pdf_file.name, 'lesson_pdfs/existing.pdf')
+
+    def test_pdf_lesson_form_rejects_non_pdf_upload(self):
+        upload = SimpleUploadedFile(
+            'lesson.pdf',
+            b'not a PDF',
+            content_type='application/pdf',
+        )
+        form = TeacherLessonForm(
+            data={
+                'title': 'Noto‘g‘ri PDF',
+                'lesson_type': 'pdf',
+                'video_url': '',
+                'order': '1',
+                'content': '',
+                'qr_image': '',
+            },
+            files={'pdf_file': upload},
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('pdf_file', form.errors)
 
 
 class AssignmentEditorTests(TestCase):
