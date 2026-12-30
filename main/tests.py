@@ -1333,7 +1333,7 @@ class TeacherLessonResourceTests(TestCase):
         )
         self.assertContains(
             lesson_response,
-            'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+            'src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0"',
         )
 
     def test_teacher_can_upload_and_render_pdf_lesson(self):
